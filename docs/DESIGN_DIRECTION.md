@@ -339,7 +339,14 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   with the month's count, then each with its dot and what it came to, spending first
   and largest first, income with "+"), Type (Income and Expenses chips with counts;
   pressing the chosen one shows both) and a search field. They combine, apply as they
-  change, stay set across views and reset with the account. The title row of every
+  change, stay set across views and reset with the account. Manage, beside the
+  Categories heading in the sidebar and the Find sheet, opens a "Categories"
+  dialog: every category in use over all months, with its dot, what uses it, Rename
+  and Remove. A row turns into its own editor, one at a time, which says what will
+  move before Cancel and Rename, Merge or "Move and remove"; Esc in the editor leaves it,
+  not the dialog. Done closes it, back to Manage or to Find. With budgets or
+  recurring items but no transaction, the heading and Manage are all the filters
+  show. The title row of every
   view says "All transactions" or "7 of 20 shown · +€180.00 in · €74.10 out" (only
   the directions present); on Insights it counts the whole account. Plan narrows the
   budget rows by category and search, and the recurring rows by type
@@ -365,8 +372,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   opens Edit transaction; rows have no other buttons.
   Plan is one column of at most 780 px: "{month} plan" with the same arrows, the stat
   strip with a caption under each figure (how many budgets, what was spent without
-  one, "everything counted", the categories over), then the Budgets table, recurring
-  items and categories. The table gives each budget its category's dot and name, a
+  one, "everything counted", the categories over), then the Budgets table and recurring
+  items. The table gives each budget its category's dot and name, a
   meter, what was spent, the limit in a field and what is left or over, in words and
   in the danger colour once over. Enter or leaving the field saves, Escape restores,
   and emptying it removes the budget with an Undo toast. "Set a budget" opens a small

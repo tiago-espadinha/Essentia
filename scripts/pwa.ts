@@ -39,7 +39,8 @@ export function suitePwa(shortName: string, name: string): Plugin {
         html: html.replace(/\s*<(?:link\b[^>]*\brel="(?:manifest|apple-touch-icon)"|meta\b[^>]*\bname="theme-color")[^>]*>/g, ''),
         tags: [
           { tag: 'link', attrs: { rel: 'manifest', href: `${base}manifest.webmanifest` }, injectTo: 'head' },
-          { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}icon-192.png` }, injectTo: 'head' },
+          // Full bleed: iOS paints the transparent cut edge of icon-192 black.
+          { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}icon-maskable-512.png` }, injectTo: 'head' },
           { tag: 'meta', attrs: { name: 'theme-color', content: themeColor }, injectTo: 'head' },
         ],
       }

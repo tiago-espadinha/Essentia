@@ -348,10 +348,18 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   recurring items but no transaction, the heading and Manage are all the filters
   show. The title row of every
   view says "All transactions" or "7 of 20 shown · +€180.00 in · €74.10 out" (only
-  the directions present); on Insights it counts the whole account. Plan narrows the
+  the directions present); on Insights it counts what the chosen range holds. Plan narrows the
   budget rows by category and search, and the recurring rows by type
-  too; the four figures stay for the whole month. Insights narrows the totals, chart
-  and tables; the month list, badges and CSV export use everything. A list the
+  too; the four figures stay for the whole month. Insights has one range in the title
+  row (the last 12 weeks, 6 months or 12 months, ending with today; 6 months at first,
+  kept across views, reset with the account). It counts whole weeks or months, weeks
+  named by their Monday, and drives everything above the badges: four figures (In, Out,
+  Net with its share of what came in, and the biggest week or month out), then By
+  category (each bar in the category's colour against the largest) beside the in and out
+  chart (In pale inside an accent outline, Out solid, so neither needs colour), then the
+  table holding the chart's numbers, the badges (four on a phone until See all) and Your
+  data. Insights narrows all of these figures by the filters; badges and CSV export use
+  everything. A list the
   filters empty says "Nothing matches." with Clear filters. Adding anything, or
   picking a header search result, clears the filters. Below 1024 px the sidebar
   sits above the pane without its filters, which move to the Find sheet behind a

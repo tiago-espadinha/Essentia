@@ -195,21 +195,6 @@
 .skeleton__line:nth-child(2) { width: 80%; }
 .skeleton__line:nth-child(3) { width: 60%; }
 
-.hero__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: var(--space-4);
-  border-block: 1px solid var(--color-faint);
-}
-
-.hero__stats > div {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-2);
-}
-
-.hero__stats > div + div { border-left: 1px solid var(--color-faint); }
-
 /* Amounts: income in the one success green, expenses in ink. */
 .amount {
   font-variant-numeric: tabular-nums;
@@ -616,8 +601,6 @@
   .segmented--tabs .segmented__option:has(input:checked) { text-decoration: underline; }
 }
 
-.segmented--three { grid-template-columns: repeat(3, 1fr); }
-
 .segmented__option + .segmented__option { border-left: 1px solid var(--color-line-strong); }
 
 .segmented__option input {
@@ -667,26 +650,51 @@
 .empty__action { margin-top: var(--space-6); }
 .button-ghost.empty__action { border-image: var(--sketch-line) 9 / 9px stretch; }
 
-/* Insights */
+/* Insights: the range in the title row, four figures, then two columns where there is room. */
 .insight {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--space-4);
   margin-top: var(--space-8);
 }
 
 .insight .section-row { margin: 0; }
 
-.insight .hero__stats { margin-top: 0; }
-
-.insight__subtitle {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--text-lg);
+/* A section's one-line caption, close under its title. */
+.insight__caption {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--color-mid);
+  font-size: var(--text-xs);
 }
 
 .insight__none {
   color: var(--color-mid);
   font-size: var(--text-sm);
+}
+
+.insights > [role='group'] { margin-top: var(--space-4); }
+.ui-desk .insights .ui-stat-strip__value { font-size: var(--figure-number-small); }
+/* What went out is in ink, as amounts are; a range that spent more than came in says so. */
+.ui-desk .insights .ui-stat-strip__figure:nth-child(2n) .ui-stat-strip__value { color: var(--color-ink); }
+.ui-desk .insights--overspent .ui-stat-strip__figure:nth-child(3) .ui-stat-strip__value { color: var(--color-danger); }
+.insights .ui-overview__caption { overflow-wrap: anywhere; }
+
+.aurum .insights__range { width: auto; min-height: 44px; }
+.aurum .ui-title-row .ui-listbox { margin-left: auto; }
+.aurum .title-note ~ .ui-listbox { margin-left: 0; }
+
+@media (max-width: 767px) {
+  .aurum .title-note ~ .ui-listbox { margin-left: auto; }
+  .ui-desk .insights .ui-stat-strip__value { font-size: var(--hand-2xl); }
+  .insights .ui-stat-strip { gap: var(--space-3) var(--space-4); }
+  /* All four columns fit a 390 px phone; narrower ones scroll. */
+  .insights .months { min-width: 19rem; font-size: var(--text-xs); }
+  .badges--short .badge--extra { display: none; }
+  .badges__toggle { margin-inline-end: calc(-1 * var(--space-3)); }
+}
+@media (min-width: 768px) {
+  .section-row .badges__toggle { display: none; }
 }
 
 /* Badges: earned ones solid, locked ones dashed with how far along they are. */
@@ -722,41 +730,44 @@
 .badge--locked .badge__icon,
 .badge--locked .badge__name { color: var(--color-mid); }
 
-/* The interval picker: the segmented control without the fieldset's frame. */
-.interval {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
 .amount--negative { color: var(--color-danger); }
 
-/* Spending by category: the bar is the share, the text says the same. */
+/* Spending by category: the bar is measured against the largest, the amount says it in figures. */
+/* One set of columns for every row, so the tracks are one length and the bars compare. */
 .spend {
   display: grid;
-  gap: var(--space-3);
+  grid-template-columns: fit-content(8rem) minmax(2rem, 1fr) auto;
+  column-gap: var(--space-3);
   list-style: none;
 }
 
 .spend__item {
   display: grid;
-  grid-template-columns: 1fr auto 3.5ch;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 36px;
+  padding-block: var(--space-1);
 }
 
 .spend__name { overflow-wrap: anywhere; }
+.spend__name::first-letter { text-transform: uppercase; }
 
-.spend__share {
-  color: var(--color-mid);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.spend__amount { font-size: var(--text-sm); text-align: right; }
+
+.spend .spend__track {
+  height: 10px;
+  border-radius: 5px 3px 4px 2px;
+  background: var(--color-faint);
 }
 
+.spend .spend__fill {
+  border-radius: 2px 5px 3px 4px;
+  background: var(--category-color);
+}
+
+/* The meter itself, which Plan's budgets use as it is. */
 .spend__track {
-  grid-column: 1 / -1;
   height: 4px;
   border-radius: var(--radius);
   background: var(--color-faint);
@@ -767,6 +778,10 @@
   height: 100%;
   border-radius: inherit;
   background: var(--color-accent);
+}
+
+@media (forced-colors: active) {
+  .spend .spend__fill { forced-color-adjust: none; background: CanvasText; }
 }
 
 /* Month by month */
@@ -795,7 +810,7 @@
   font-weight: 400;
 }
 
-/* The six-month chart: income in the success green, expenses in ink, as amounts are. */
+/* The chart: what came in is pale inside an accent outline, what went out solid, so neither needs its colour. */
 .month-chart__key {
   display: flex;
   align-items: center;
@@ -803,22 +818,38 @@
 }
 
 /* The chart's height in MonthBars.tsx. */
-/* The chart's height in MonthBars.tsx. */
-.month-chart__placeholder { height: 160px; }
+.month-chart__placeholder { height: 196px; }
 
 .month-chart__swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius);
+  width: 14px;
+  height: 14px;
+  border-radius: 3px 4px 2px 3px;
 }
 
 .month-chart__swatch--expenses { margin-left: var(--space-2); }
 
-.month-chart__swatch--income,
-.month-chart__income path { background: var(--color-success); fill: var(--color-success); }
+.month-chart__swatch--income {
+  border: 1.5px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 25%, var(--color-bg));
+}
 
-.month-chart__swatch--expenses,
-.month-chart__expenses path { background: var(--color-ink); fill: var(--color-ink); }
+.month-chart__swatch--expenses { background: var(--color-accent); }
+
+.month-chart__income path {
+  fill: color-mix(in srgb, var(--color-accent) 25%, var(--color-bg));
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.month-chart__expenses path { fill: var(--color-accent); }
+
+@media (forced-colors: active) {
+  .month-chart__swatch { forced-color-adjust: none; }
+  .month-chart__swatch--income { border-color: CanvasText; background: Canvas; }
+  .month-chart__swatch--expenses { background: CanvasText; }
+  .month-chart__income path { fill: Canvas; stroke: CanvasText; }
+  .month-chart__expenses path { fill: CanvasText; }
+}
 
 .month-chart .month-chart__baseline { stroke: var(--color-line-strong); }
 
@@ -1044,27 +1075,26 @@
 .add { max-width: var(--width-column); }
 .row__description { max-width: 65ch; }
 .row__meta { overflow-wrap: anywhere; }
-.empty__text,
-.insight__none { max-width: 65ch; margin-inline: auto; }
-.insight__none { margin-inline: 0; }
+.empty__text { max-width: 65ch; margin-inline: auto; }
+.insight__none { max-width: 65ch; }
 .plan-layout > *,
 .insights-layout > * { min-width: 0; }
 .months-scroll { position: relative; overflow-x: auto; }
 .months { min-width: 28rem; }
-.hero__stats { display: flex; flex-wrap: wrap; }
-.hero__stats > div { flex: 1; min-width: max-content; }
-.hero__stats > div + div { border-left: 0; }
 
-@container (min-width: 56rem) {
+@container (min-width: 50rem) {
   .insights-layout {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 0 var(--space-8);
+    gap: 0 var(--space-12);
   }
 
-  .insights-layout > :last-child,
-  .insights-layout > .badge-shelf { grid-column: 1 / -1; }
+  /* By category and the chart sit side by side; the rest runs across. */
+  .insights-layout > .insight--wide,
+  .insights-layout > :last-child { grid-column: 1 / -1; }
+
+  .badges { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* Plan is one column: the budgets table, then recurring items. */

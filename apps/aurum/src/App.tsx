@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, Toast, Toasts, useLocale, useRecordMotion, useToday } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FindButton, PlusIcon, Search, TitleRow, Toast, Toasts, useLocale, useRecordMotion, useToday } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -10,6 +10,7 @@ import { CategoryManager } from './components/overview/CategoryManager'
 import { DataTools } from './components/transactions/DataTools'
 import { Gate } from './components/common/Gate'
 import { InsightsView } from './components/insights/InsightsView'
+import type { Interval } from './domain/insights'
 import { MonthArrows } from './components/common/MonthArrows'
 import { MercesSidebar } from './components/overview/MercesSidebar'
 import { FIND_BUTTON_ID, MANAGE_BUTTON_ID, MercesFindSheet, SidebarFind } from './components/overview/FindControls'
@@ -23,7 +24,7 @@ import { TransactionDialog } from './components/transactions/TransactionDialog'
 import { TransactionList } from './components/transactions/TransactionList'
 import type { Budget } from './domain/budgets'
 import { categoryUses } from './domain/categories'
-import { monthRange } from './domain/month'
+import { monthName, monthRange } from './domain/month'
 import { formOf } from './domain/transactionForm'
 import {
   activeFilters,
@@ -58,13 +59,6 @@ function subscribeConnection(notify: () => void) {
     window.removeEventListener('online', notify)
     window.removeEventListener('offline', notify)
   }
-}
-
-/** 'November', or 'November 2022' for a month outside the current year. */
-function monthName(month: string, today: string): string {
-  const [year, number] = month.split('-').map(Number)
-  const sameYear = month.slice(0, 4) === today.slice(0, 4)
-  return formatDate(new Date(year, number - 1, 1), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' })
 }
 
 /** Below 768 px the add field is hidden and does not take focus; the New transaction pill stands in. */
@@ -118,6 +112,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   // Renders again at midnight, when rows move between the day groups.
   const today = dayKey(useToday())
   const [month, setMonth] = useState(() => monthOf(today))
+  // Insights' range, kept while the other views are on screen.
+  const [insightRange, setInsightRange] = useState<Interval>('months')
   const addRef = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
@@ -170,8 +166,9 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     setUndoOwner(owner)
     setDeleted(null)
     setRemoved(null)
-    // So do the month and the filters.
+    // So do the month, the range and the filters.
     setMonth(monthOf(today))
+    setInsightRange('months')
     setFilter(NO_FILTER)
     setFinding(false)
     setManaging(null)
@@ -383,25 +380,25 @@ export default function App({ client }: { client: SupabaseClient | null }) {
               </div>
             </>
           ) : view === 'insights' ? (
-            <>
-              <TitleRow title={t('Insights')}>{note(transactions)}</TitleRow>
-              <div className="insights-layout">
-                <InsightsView
-                  transactions={transactions}
-                  budgets={budgets}
-                  recurring={recurring}
-                  planReady={planReady}
-                  filter={activeFilter}
-                  onClearFilters={clearFilters}
-                  onAdd={() => {
-                    focusAfter.current = ''
-                    setMonth(monthOf(today))
-                    setView('month')
-                  }}
-                />
-                <DataTools transactions={transactions} onExport={backup} onImport={addAll} />
-              </div>
-            </>
+            <InsightsView
+              transactions={transactions}
+              budgets={budgets}
+              recurring={recurring}
+              planReady={planReady}
+              range={insightRange}
+              onRangeChange={setInsightRange}
+              filter={activeFilter}
+              onClearFilters={clearFilters}
+              toneOf={toneOf}
+              note={note}
+              onAdd={() => {
+                focusAfter.current = ''
+                setMonth(monthOf(today))
+                setView('month')
+              }}
+            >
+              <DataTools transactions={transactions} onExport={backup} onImport={addAll} />
+            </InsightsView>
           ) : (
             monthView()
           )}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, periodTotals, spendingByCategory, weekOf } from '../domain/insights'
-import { createTransaction, type Transaction, type TransactionFields } from '../domain/transactions'
+import { addDays, addMonths, biggestOut, inRange, periodTotals, spendingByCategory, weekOf } from '../domain/insights'
+import { createTransaction, totals, type Transaction, type TransactionFields } from '../domain/transactions'
 
 const tx = (fields: Partial<TransactionFields>): Transaction =>
   createTransaction(
@@ -87,24 +87,61 @@ describe('periodTotals', () => {
   })
 })
 
+describe('inRange', () => {
+  const list = [
+    tx({ amount: 101, date: '2022-05-31' }), // the day before six months
+    tx({ amount: 202, date: '2022-06-01' }),
+    tx({ amount: 303, date: '2022-11-30' }), // later this month than today
+    tx({ amount: 404, date: '2022-12-01' }),
+    tx({ amount: 505, type: 'income', date: '2022-08-15' }),
+    tx({ amount: 606, date: '2022-08-21' }), // a Sunday, before the first of the 12 weeks
+    tx({ amount: 707, date: '2022-08-22' }), // that Monday
+  ]
+
+  it('keeps the whole weeks or months of the range, and totals them as the buckets do', () => {
+    expect(inRange(list, 'months', '2022-11-08').map((t) => t.amount)).toEqual([202, 303, 505, 606, 707])
+    expect(inRange(list, 'weeks', '2022-11-08').map((t) => t.amount)).toEqual([707])
+    for (const interval of ['weeks', 'months', 'year'] as const) {
+      const buckets = periodTotals(list, interval, '2022-11-08')
+      const counted = totals(inRange(list, interval, '2022-11-08'))
+      expect(counted.income).toBe(buckets.reduce((sum, b) => sum + b.income, 0))
+      expect(counted.expenses).toBe(buckets.reduce((sum, b) => sum + b.expenses, 0))
+    }
+  })
+})
+
+describe('biggestOut', () => {
+  const bucket = (period: string, expenses: number) => ({ period, income: 0, expenses, balance: -expenses })
+
+  it('takes the most gone out, the latest of equals', () => {
+    expect(biggestOut([bucket('2022-09', 500), bucket('2022-10', 900), bucket('2022-11', 100)])?.period).toBe('2022-10')
+    expect(biggestOut([bucket('2022-09', 500), bucket('2022-10', 500)])?.period).toBe('2022-10')
+  })
+
+  it('is null when nothing went out', () => {
+    expect(biggestOut([bucket('2022-10', 0), bucket('2022-11', 0)])).toBeNull()
+    expect(biggestOut([])).toBeNull()
+  })
+})
+
 describe('spendingByCategory', () => {
   const list = [
     tx({ amount: 3000, category: 'food', date: '2022-11-02' }),
-    tx({ amount: 1000, category: 'food', date: '2022-11-09' }),
+    tx({ amount: 1000, category: 'food', date: '2022-10-09' }),
     tx({ amount: 4000, category: 'housing', date: '2022-11-01' }),
     tx({ amount: 2000, category: 'transport', date: '2022-10-12' }),
     tx({ amount: 9000, type: 'income', category: 'salary', date: '2022-11-01' }),
   ]
 
-  it('adds up expenses only, largest first, with ties in name order', () => {
-    expect(spendingByCategory(list, '2022-11')).toEqual([
-      { category: 'food', amount: 4000, share: 0.5 },
-      { category: 'housing', amount: 4000, share: 0.5 },
+  it('adds up expenses only, across months, largest first, with ties in name order', () => {
+    expect(spendingByCategory(list)).toEqual([
+      { category: 'food', amount: 4000 },
+      { category: 'housing', amount: 4000 },
+      { category: 'transport', amount: 2000 },
     ])
-    expect(spendingByCategory(list, '2022-10')).toEqual([{ category: 'transport', amount: 2000, share: 1 }])
   })
 
-  it('is empty for a month with no expenses', () => {
-    expect(spendingByCategory(list, '2022-09')).toEqual([])
+  it('is empty when nothing went out', () => {
+    expect(spendingByCategory(list.filter((t) => t.type === 'income'))).toEqual([])
   })
 })

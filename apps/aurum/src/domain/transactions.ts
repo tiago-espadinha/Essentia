@@ -182,8 +182,3 @@ export function filterTransactions(transactions: Transaction[], filter: Transact
 export function categoriesOf(transactions: Transaction[]): string[] {
   return [...new Set(transactions.map((t) => t.category))].sort((a, b) => a.localeCompare(b))
 }
-
-/** Newest month first. */
-export function monthsOf(transactions: Transaction[]): string[] {
-  return [...new Set(transactions.map((t) => monthOf(t.date)))].sort().reverse()
-}

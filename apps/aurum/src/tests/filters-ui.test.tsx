@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fakeServer } from './fakeServer'
-import { $, buttonNamed, click, picker, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, deleteRow, picker, renderApp, rowButton, setupApp, text, type } from './testing'
 
 setupApp()
 
@@ -101,7 +101,7 @@ describe('filtering transactions', () => {
   it('keeps a picked category the month has none of, and lapses it once nothing uses the name', async () => {
     await withTransactions()
     // Moving Coffee to October gives the arrows a month without housing.
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     type($<HTMLInputElement>('input[name="date"], #edit-date'), '2022-10-05')
     click(buttonNamed('Save'))
     click(buttonNamed('Next month'))
@@ -110,7 +110,7 @@ describe('filtering transactions', () => {
     expect(picker('housing').textContent).toBe('housing, €0.00€0.00')
     expect(pressed()).toEqual(['housing, €0.00€0.00'])
     click(buttonNamed('Next month'))
-    click(buttonNamed('Delete “Rent”'))
+    deleteRow('Rent')
     expect(rows()).toHaveLength(2)
     expect(pressed()).toEqual(['All categories, 2'])
   })
@@ -120,7 +120,7 @@ describe('filtering transactions', () => {
     type($<HTMLInputElement>('#add-transaction'), 'Coffee €3.50')
     act(() => $<HTMLFormElement>('form.add').requestSubmit())
     click(picker('Expenses'))
-    click(buttonNamed('Delete “Coffee”'))
+    deleteRow('Coffee')
     click(buttonNamed('Plan'))
     expect(document.querySelector('.title-note')).toBeNull()
     expect(document.querySelector('.ui-desk__filters [aria-pressed="true"]')).toBeNull()
@@ -129,7 +129,7 @@ describe('filtering transactions', () => {
   it('moves focus to the add field when an edit takes the row out of the filter', async () => {
     await withTransactions()
     click(picker('Expenses'))
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     click($('input[name="edit-type"][value="income"]'))
     click(buttonNamed('Save'))
     expect(rows()).not.toContain('Coffee')

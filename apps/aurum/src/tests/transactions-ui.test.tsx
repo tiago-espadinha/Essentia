@@ -1,7 +1,7 @@
 import { act } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, deleteRow, renderApp, rowButton, setupApp, text, type, picker } from './testing'
 
 setupApp()
 
@@ -37,8 +37,8 @@ describe('adding transactions', () => {
     addField().focus()
     quickAdd('Coffee €3.50')
     expect(rows()).toEqual(['Coffee'])
-    expect(amounts()).toEqual(['Expense −€3.50'])
-    expect(text()).toContain('8 Nov')
+    expect(amounts()).toEqual(['€3.50'])
+    expect(rowButton('Coffee').getAttribute('aria-label')).toBe('Coffee, Expense €3.50, other, Tue 8 Nov')
     expect(addField().value).toBe('')
     expect(document.activeElement).toBe(addField())
   })
@@ -50,7 +50,7 @@ describe('adding transactions', () => {
     expect(rows()).toEqual(['Rent', 'Salary'])
     expect($('.ui-overview__value').textContent).toBe('€1,200.00')
     expect(text()).toContain('housing')
-    expect(document.querySelector('.amount--income.row__amount')?.textContent).toBe('Income +€2,100.00')
+    expect(document.querySelector('.amount--income.row__amount')?.textContent).toBe('+€2,100.00')
   })
 
   it('explains the format when a line has no amount, and keeps what was typed', async () => {
@@ -66,7 +66,7 @@ describe('adding transactions', () => {
     const { server } = await signedIn()
     quickAdd(line)
     expect(rows()).toEqual(['coffee'])
-    expect(amounts()).toEqual(['Income +€3.50'])
+    expect(amounts()).toEqual(['+€3.50'])
     await settle()
     expect(server.transactions).toMatchObject([{ description: 'coffee', amount: 3.5, type: 'income' }])
   })
@@ -92,12 +92,12 @@ describe('adding transactions', () => {
     type(addField(), 'Invoice +450 freelance')
     expect(hint()).toBe('Will be added as income under “freelance”.')
     quickAdd('Vet €45')
-    click(buttonNamed('Edit “Vet”'))
+    click(rowButton('Vet'))
     type(field('edit-category'), 'Pets')
     act(() => field('edit-category').form!.requestSubmit())
     type(addField(), 'Food €12 pets')
     expect(hint()).toBe('Will be filed under “pets”.')
-    click(buttonNamed('Edit “Vet”'))
+    click(rowButton('Vet'))
     expect([...document.querySelectorAll('#edit-categories option')].map((option) => option.getAttribute('value')).at(-1)).toBe('pets')
   })
 
@@ -122,7 +122,7 @@ describe('editing a transaction', () => {
   it('changes every field, and focus returns to the row', async () => {
     await signedIn()
     quickAdd('Coffee €3.50')
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     expect($('dialog').hasAttribute('open')).toBe(true)
     expect(document.activeElement).toBe(field('edit-amount'))
     expect(field('edit-amount').value).toBe('3.50')
@@ -136,7 +136,7 @@ describe('editing a transaction', () => {
 
     expect(document.querySelector('dialog')).toBeNull()
     expect(rows()).toEqual(['Refund'])
-    expect(amounts()).toEqual(['Income +€12.40'])
+    expect(amounts()).toEqual(['+€12.40'])
     expect(text()).toContain('1 Nov')
     expect(text()).toContain('gifts')
     expect(document.activeElement?.id).toMatch(/-edit$/)
@@ -145,7 +145,7 @@ describe('editing a transaction', () => {
   it('shows what to fix and moves to the first field in error', async () => {
     await signedIn()
     quickAdd('Coffee €3.50')
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     type(field('edit-description'), ' ')
     type(field('edit-amount'), '-2')
     click(buttonNamed('Save'))
@@ -159,7 +159,7 @@ describe('editing a transaction', () => {
   it('changes nothing on cancel', async () => {
     await signedIn()
     quickAdd('Coffee €3.50')
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     type(field('edit-description'), 'Tea')
     click(buttonNamed('Cancel'))
     expect(document.querySelector('dialog')).toBeNull()
@@ -170,7 +170,7 @@ describe('editing a transaction', () => {
     const { server } = await signedIn()
     quickAdd('Coffee €3.50')
     await settle()
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     server.transactions[0].deleted_at = '2022-11-08T12:00:00.000Z'
     server.transactions[0].updated_at = '2022-11-08T12:00:00.000Z'
     await settle(() => document.dispatchEvent(new Event('visibilitychange')))
@@ -184,21 +184,21 @@ describe('deleting a transaction', () => {
     await signedIn()
     quickAdd('Coffee €3.50')
     quickAdd('Lunch €12')
-    click(buttonNamed('Delete “Lunch”'))
+    deleteRow('Lunch')
     expect(rows()).toEqual(['Coffee'])
     expect($('.undo').textContent).toContain('Deleted “Lunch”.')
-    expect(document.activeElement).toBe(buttonNamed('Edit “Coffee”'))
+    expect(document.activeElement).toBe(rowButton('Coffee'))
 
     click(buttonNamed('Undo'))
     expect(rows()).toEqual(['Lunch', 'Coffee'])
     expect($('.undo').textContent).toBe('')
-    expect(document.activeElement).toBe(buttonNamed('Edit “Lunch”'))
+    expect(document.activeElement).toBe(rowButton('Lunch'))
   })
 
   it('moves focus to the add field when the last one goes', async () => {
     await signedIn()
     quickAdd('Coffee €3.50')
-    click(buttonNamed('Delete “Coffee”'))
+    deleteRow('Coffee')
     expect(text()).toContain('Nothing recorded yet.')
     expect(document.activeElement).toBe(addField())
   })
@@ -206,7 +206,7 @@ describe('deleting a transaction', () => {
   it('drops the undo once something new is added', async () => {
     await signedIn()
     quickAdd('Coffee €3.50')
-    click(buttonNamed('Delete “Coffee”'))
+    deleteRow('Coffee')
     quickAdd('Tea €2')
     expect($('.undo').textContent).toBe('')
   })
@@ -215,15 +215,97 @@ describe('deleting a transaction', () => {
     const { server } = await signedIn()
     quickAdd('Coffee €3.50')
     await settle()
-    click(buttonNamed('Delete “Coffee”'))
+    deleteRow('Coffee')
     await settle()
     expect(server.transactions[0].deleted_at).not.toBeNull()
   })
   it('drops the undo when another account signs in straight after', async () => {
     const { device } = await signedIn()
     quickAdd('Coffee €3.50')
-    click(buttonNamed('Delete “Coffee”'))
+    deleteRow('Coffee')
     await device.signInAs('ben')
     expect($('.undo').textContent).toBe('')
+  })
+})
+
+const headings = () => [...document.querySelectorAll('.transaction-group__title')].map((title) => title.textContent)
+const sums = () => [...document.querySelectorAll('.transaction-group__totals')].map((total) => total.textContent)
+
+function addOn(date: string, description: string, amount = '1') {
+  click(buttonNamed('New transaction'))
+  type(field('new-amount'), amount)
+  type(field('new-description'), description)
+  type(field('new-date'), date)
+  click(buttonNamed('Add'))
+}
+
+describe('the month by day', () => {
+  it('heads each group with its name and what it adds up to', async () => {
+    await signedIn()
+    addOn('2022-11-08', 'Coffee', '3.50')
+    quickAdd('+Salary €2100')
+    addOn('2022-11-07', 'Lunch', '12')
+    addOn('2022-11-02', 'Rent', '900')
+    addOn('2022-11-20', 'Concert', '40')
+
+    expect(headings()).toEqual(['Coming later', 'Today', 'Yesterday', 'Last week'])
+    expect(sums()).toEqual(['€40.00 out', '+€2,100.00 in · €3.50 out', '€12.00 out', '€900.00 out'])
+    expect(rows()).toEqual(['Concert', 'Salary', 'Coffee', 'Lunch', 'Rent'])
+    // Under Today and Yesterday the heading says the day, so the row does not.
+    const dates = [...document.querySelectorAll('.row--transaction')].map((row) => row.querySelector('.row__date')?.textContent ?? '')
+    expect(dates).toEqual([' · Sun 20 Nov', '', '', '', ' · Wed 2 Nov'])
+  })
+
+  it('adds up only the rows that fit the filters', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    quickAdd('+Salary €2100')
+    click(picker('Income'))
+    expect(sums()).toEqual(['+€2,100.00 in'])
+  })
+
+  it('heads a past month’s weeks by their dates', async () => {
+    await signedIn()
+    addOn('2022-10-01', 'Gym')
+    addOn('2022-10-31', 'Sweets')
+    addOn('2022-10-12', 'Books')
+    expect(headings()).toEqual(['31 Oct', '10 Oct – 16 Oct', '1 Oct – 2 Oct'])
+  })
+
+  it.each(['by the clock', 'on coming back to the tab'])('regroups at midnight %s, keeping the focused row', async (how) => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    rowButton('Coffee').focus()
+    await act(async () => {
+      if (how === 'by the clock') vi.advanceTimersByTime(3 * 60 * 60 * 1000)
+      else {
+        vi.setSystemTime(new Date('2022-11-08T12:00:00Z'))
+        document.dispatchEvent(new Event('visibilitychange'))
+      }
+    })
+    expect(headings()).toEqual(['Yesterday'])
+    expect(rows()).toEqual(['Coffee'])
+    expect(document.activeElement).toBe(rowButton('Coffee'))
+  })
+
+  it('leaves focus where the reader moved it when midnight regroups', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    rowButton('Coffee').focus()
+    rowButton('Coffee').blur()
+    await act(async () => { vi.advanceTimersByTime(3 * 60 * 60 * 1000) })
+    expect(document.activeElement).toBe(document.body)
+  })
+})
+
+describe('opening a row', () => {
+  it('offers Delete when editing and not on a new transaction', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    click(buttonNamed('New transaction'))
+    expect(() => buttonNamed('Delete')).toThrow()
+    click(buttonNamed('Cancel'))
+    click(rowButton('Coffee'))
+    expect(buttonNamed('Delete').type).toBe('button')
   })
 })

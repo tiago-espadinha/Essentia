@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion, useToday } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -19,17 +19,17 @@ import { QuickAdd } from './components/transactions/QuickAdd'
 import { Recurring } from './components/plan/Recurring'
 import { SixMonths } from './components/overview/SixMonths'
 import { TransactionDialog } from './components/transactions/TransactionDialog'
-import { TransactionRow } from './components/transactions/TransactionRow'
+import { TransactionList } from './components/transactions/TransactionList'
 import { categoryUses } from './domain/categories'
 import { clampMonth, monthRange } from './domain/month'
 import { formOf } from './domain/transactionForm'
 import {
   activeFilters,
+  dayKey,
   editId,
   filterTransactions,
   monthOf,
   NO_FILTER,
-  todayKey,
   type Transaction,
   type TransactionFilter,
 } from './domain/transactions'
@@ -101,12 +101,13 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   // The Find sheet, which holds the sidebar's filters below 1024 px.
   const [finding, setFinding] = useState(false)
   const [view, setView] = useState<View>('month')
-  const today = todayKey()
+  // Renders again at midnight, when rows move between the day groups.
+  const today = dayKey(useToday())
   const [chosenMonth, setMonth] = useState(() => monthOf(today))
   const addRef = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
-  // A row whose Edit button takes focus once the list has rendered; '' or a gone row means the add field.
+  // A row whose button takes focus once the list has rendered; '' or a gone row means the add field.
   const focusAfter = useRef<string | null>(null)
   const signedIn = auth.status === 'signed-in'
 
@@ -161,6 +162,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   function deleteTransaction(t: Transaction) {
     const position = visible.findIndex((item) => item.id === t.id)
     focusAfter.current = (visible[position + 1] ?? visible[position - 1])?.id ?? ''
+    setEditingId(null)
     motion(() => remove(t.id))
     setDeleted(t)
   }
@@ -244,7 +246,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
         />
         <UndoNotice deleted={deleted} onUndo={undoDelete} />
         <section className="transactions" aria-labelledby="list-title">
-          <h2 id="list-title" className="aurum-subtitle">
+          <h2 id="list-title" className="visually-hidden">
             {t("Transactions")}</h2>
           {transactions.length === 0 ? (
             <div className="empty">
@@ -259,25 +261,13 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           ) : visible.length === 0 ? (
             <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { clearFilters(); addRef.current?.focus() }} />
           ) : (
-            <>
-            {/* The columns' names for the eye; each row says what it holds in its own words. */}
-            <div className="rows__head" aria-hidden="true">
-              <span>{t('Date')}</span>
-              <span>{t('Description')}</span>
-              <span>{t('Category')}</span>
-              <span>{t('Amount')}</span>
-            </div>
-            <ul className="rows">
-              {visible.map((t) => (
-                <TransactionRow
-                  key={t.id}
-                  transaction={t}
-                  onEdit={(item) => setEditingId(item.id)}
-                  onDelete={deleteTransaction}
-                />
-              ))}
-            </ul>
-            </>
+            <TransactionList
+              transactions={visible}
+              today={today}
+              month={name}
+              toneOf={toneOf}
+              onOpen={(item) => setEditingId(item.id)}
+            />
           )}
         </section>
       </>
@@ -421,6 +411,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
             setMonth(monthOf(fields.date))
             focusAfter.current = editing.id
           }}
+          onDelete={() => deleteTransaction(editing)}
           onClose={() => setEditingId(null)}
         />
       )}

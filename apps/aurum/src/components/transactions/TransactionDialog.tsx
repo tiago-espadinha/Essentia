@@ -22,6 +22,8 @@ interface TransactionDialogProps {
   budgets: Budget[]
   transactions: Transaction[]
   onSave: (fields: TransactionFields) => void
+  /** Given when editing: the footer then offers Delete. */
+  onDelete?: () => void
   onClose: () => void
 }
 
@@ -30,7 +32,7 @@ interface TransactionDialogProps {
  * and day. While the fields hold a valid expense, it says whether it would take its
  * category over this month's budget.
  */
-export function TransactionDialog({ mode, initial, editing, returnFocusId, categories, budgets, transactions, onSave, onClose }: TransactionDialogProps) {
+export function TransactionDialog({ mode, initial, editing, returnFocusId, categories, budgets, transactions, onSave, onDelete, onClose }: TransactionDialogProps) {
   const [form, setForm] = useState(initial)
   const [errors, setErrors] = useState<FormErrors>({})
   const id = (field: string) => `${mode}-${field}`
@@ -62,8 +64,18 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
   const over = valid ? overPlanBy(budgets, transactions, valid, editing?.id) : null
 
   return (
-    <Dialog title={t(mode === 'new' ? 'New transaction' : 'Edit transaction')} titleId={id('title')} returnFocusId={returnFocusId} onClose={onClose}>
-      <form className="dialog__body" onSubmit={submit} noValidate>
+    <Dialog
+      title={t(mode === 'new' ? 'New transaction' : 'Edit transaction')}
+      titleId={id('title')}
+      returnFocusId={returnFocusId}
+      onClose={onClose}
+      footer={<>
+        {onDelete && <Button variant="danger" onClick={onDelete}>{t("Delete")}</Button>}
+        <Button onClick={onClose}>{t("Cancel")}</Button>
+        <Button variant="primary" type="submit" form={id('form')}>{t(mode === 'new' ? 'Add' : 'Save')}</Button>
+      </>}
+    >
+      <form id={id('form')} className="dialog__body" onSubmit={submit} noValidate>
         <fieldset className="field">
           <legend className="visually-hidden">{t("Type")}</legend>
           <div className="segmented">
@@ -139,10 +151,6 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
         <p className="dialog__hint" aria-live="polite">
           {over !== null && t("This puts {category} {amount} over plan.", { category: valid!.category, amount: formatMoney(over) })}
         </p>
-        <div className="dialog__actions">
-          <Button onClick={onClose}>{t("Cancel")}</Button>
-          <Button variant="primary" type="submit">{t(mode === 'new' ? 'Add' : 'Save')}</Button>
-        </div>
       </form>
     </Dialog>
   )

@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, renderApp, rowButton, setupApp, text, type } from './testing'
 
 setupApp()
 
@@ -61,7 +61,7 @@ describe('New transaction', () => {
     submit()
     expect($('h1').textContent).toBe('October')
     expect(rows()).toEqual(['Refund'])
-    expect($('.row__amount').textContent).toBe('Income +€300.00')
+    expect($('.row__amount').textContent).toBe('+€300.00')
   })
 
   it('says what to fix and moves to the first field in error, adding nothing', async () => {
@@ -98,7 +98,7 @@ describe('New transaction', () => {
 
   it('leaves the edited amount out of the hint when editing', async () => {
     await signedIn()
-    click(buttonNamed('Edit “Dinner”'))
+    click(rowButton('Dinner'))
     expect($('.dialog__hint').textContent).toBe('')
     type(field('edit-amount'), '160')
     expect($('.dialog__hint').textContent).toBe('This puts eating out €10.00 over plan.')

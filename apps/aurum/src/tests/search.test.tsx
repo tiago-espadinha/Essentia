@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, type, picker } from './testing'
+import { $, click, picker, renderApp, rowButton, setupApp, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -26,7 +26,7 @@ describe('finance search', () => {
     search(query)
     click($('dialog button[role="option"]'))
     expect($('.row__description').textContent).toBe('Hidden coffee')
-    expect(document.activeElement).toBe(buttonNamed('Edit “Hidden coffee”'))
+    expect(document.activeElement).toBe(rowButton('Hidden coffee'))
     expect(picker('Income').getAttribute('aria-pressed')).toBe('false')
   })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fakeServer } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text } from './testing'
+import { $, buttonNamed, click, deleteRow, renderApp, setupApp, text } from './testing'
 
 setupApp()
 
@@ -94,7 +94,7 @@ describe('the month', () => {
     await withMonths()
     for (let i = 0; i < 4; i++) click(previous())
     expect($('h1').textContent).toBe('July')
-    click(buttonNamed('Delete “Refund”'))
+    deleteRow('Refund')
     expect($('h1').textContent).toBe('July')
     click(buttonNamed('Undo'))
     expect(rows()).toEqual(['Refund'])

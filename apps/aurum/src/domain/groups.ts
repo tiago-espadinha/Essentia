@@ -16,9 +16,8 @@ export interface TransactionGroup extends Totals {
 }
 
 function kindOf(day: string, today: string): GroupKind {
-  if (monthOf(day) > monthOf(today)) return 'later'
-  if (monthOf(day) < monthOf(today)) return 'week'
   if (day > today) return 'later'
+  if (monthOf(day) < monthOf(today)) return 'week'
   if (day === today) return 'today'
   if (day === addDays(today, -1)) return 'yesterday'
   const monday = weekOf(today)

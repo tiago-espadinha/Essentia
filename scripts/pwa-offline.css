@@ -1,5 +1,6 @@
-/* The grain tile is bundled with each app, not with this standalone page. */
-:root { --paper-grain: none !important; }
+/* The grain tile is bundled with each app, not with the standalone offline page.
+   Scoped to that page: Merces also imports this file into the app itself. */
+:root:has(.pwa-offline__brand) { --paper-grain: none; }
 .pwa-offline {
   max-width: var(--width-column);
   margin: var(--space-16) auto;

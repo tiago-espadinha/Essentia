@@ -1009,3 +1009,92 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   .ui-segmented__option:has(input:checked),
   .ui-accent-choice button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
+
+/* Toasts: a deleted habit with Undo, a failed sync with Try again. They float over the page, so nothing moves. */
+.toasts {
+  position: fixed;
+  inset: auto var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: min(100%, 32rem);
+  padding-left: var(--space-4);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: var(--color-side);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-overlay);
+  pointer-events: auto;
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast__text {
+  min-width: 0;
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.bar-action {
+  flex: none;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--text-label);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.bar-action:hover { color: var(--color-ink); }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* Phone: above the create pill. */
+@media (max-width: 767px) {
+  .toasts { bottom: calc(var(--space-4) + var(--control-height) + var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (forced-colors: active) {
+  .toast { border-image-source: none !important; border-color: CanvasText; }
+}
+
+/* Menu button pattern: the ⋯ list of actions. Classes are prefixed so Folio's own menu keeps its styles. */
+.ui-more-menu { position: relative; }
+.ui-more-menu__list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 11rem;
+  padding: var(--space-1);
+  border: 9px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: var(--color-raised);
+  box-shadow: var(--shadow-overlay);
+}
+.ui-more-menu__item {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-base);
+  text-align: left;
+  cursor: pointer;
+}
+.ui-more-menu__item:hover { background: var(--color-bg); }
+.ui-more-menu__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
+.ui-more-menu__item--danger { color: var(--color-danger); }

@@ -1,10 +1,9 @@
-import { Button, formatNumber, StatStrip } from '@essentia/ui'
+import { Button, formatNumber, MoreMenu, StatStrip } from '@essentia/ui'
 import { t } from '../../locale'
 import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatAverage, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../../domain/stats'
 import { useNarrow } from '../../hooks/useNarrow'
 import { CategoryMarker } from '../common/CategoryMarker'
-import { MoreMenu } from '../common/MoreMenu'
 import { HabitHistory } from './HabitHistory'
 import { UnitSentence } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from '../views/HeatGrid'
@@ -88,7 +87,7 @@ export function HabitDetail({ habit, today, onEdit, onDelete, onToggle, onLog, o
         </div>
         <div className="detail__actions">
           {narrow ? (
-            <MoreMenu id={DETAIL_EDIT_ID} label={t('More actions')}
+            <MoreMenu id={DETAIL_EDIT_ID} label={t('More actions')} menuLabel={t('Habit actions')}
               items={[{ label: t('Edit habit'), onSelect: onEdit }, { label: t('Delete'), danger: true, onSelect: onDelete }]} />
           ) : (
             <>

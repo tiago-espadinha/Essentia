@@ -1,7 +1,7 @@
 import { act, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Toast, Toasts, TOAST_MS } from '../components/common/Toasts'
+import { Toast, Toasts, TOAST_MS } from '@essentia/ui'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 

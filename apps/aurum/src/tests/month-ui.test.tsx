@@ -108,7 +108,7 @@ describe('the month', () => {
     type($<HTMLInputElement>('#new-amount'), '50')
     type($<HTMLInputElement>('#new-description'), 'Concert')
     type($<HTMLInputElement>('#new-date'), '2023-01-20')
-    click(buttonNamed('Add'))
+    click($('dialog button[type="submit"]'))
     expect($('h1').textContent).toBe('January 2023')
     expect(rows()).toEqual(['Concert'])
     expect(next().disabled).toBe(true)

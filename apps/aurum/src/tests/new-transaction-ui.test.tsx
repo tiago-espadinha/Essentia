@@ -43,7 +43,7 @@ describe('New transaction', () => {
     type(field('new-amount'), '18,40')
     type(field('new-description'), 'Café Império')
     type(field('new-category'), 'Eating out')
-    click(buttonNamed('Add'))
+    click($('dialog button[type="submit"]'))
     expect(document.querySelector('dialog')).toBeNull()
     expect(rows()).toEqual(['Café Império', 'Dinner'])
     expect(document.activeElement).toBe(buttonNamed('New transaction'))
@@ -102,6 +102,18 @@ describe('New transaction', () => {
     expect($('.dialog__hint').textContent).toBe('')
     type(field('edit-amount'), '160')
     expect($('.dialog__hint').textContent).toBe('This puts eating out €10.00 over plan.')
+  })
+
+  it('says first how far over the category already is', async () => {
+    await signedIn()
+    click(rowButton('Dinner'))
+    type(field('edit-amount'), '160')
+    click(buttonNamed('Save'))
+    click(buttonNamed('New transaction'))
+    type(field('new-description'), 'Café')
+    type(field('new-category'), 'eating out')
+    type(field('new-amount'), '5')
+    expect($('.dialog__hint').textContent).toBe('Eating out is already €10.00 over its €150.00 budget. This makes it €15.00 over.')
   })
 
   it('changes nothing on Cancel and opens from the phone pill too, giving focus back to it', async () => {

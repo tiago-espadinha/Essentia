@@ -236,7 +236,7 @@ function addOn(date: string, description: string, amount = '1') {
   type(field('new-amount'), amount)
   type(field('new-description'), description)
   type(field('new-date'), date)
-  click(buttonNamed('Add'))
+  click($('dialog button[type="submit"]'))
 }
 
 describe('the month by day', () => {
@@ -307,5 +307,24 @@ describe('opening a row', () => {
     click(buttonNamed('Cancel'))
     click(rowButton('Coffee'))
     expect(buttonNamed('Delete').type).toBe('button')
+  })
+})
+
+describe('the dialog', () => {
+  const chip = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('.category-chips button')].find((button) => button.textContent === name)!
+  const pressed = () => [...document.querySelectorAll('.category-chips [aria-pressed="true"]')].map((button) => button.textContent)
+
+  it('fills the category from a chip, offering those of the type', async () => {
+    await signedIn()
+    click(buttonNamed('New transaction'))
+    expect(pressed()).toEqual([])
+    click(chip('food'))
+    expect(field('new-category').value).toBe('food')
+    expect(pressed()).toEqual(['food'])
+    type(field('new-category'), ' Transport ')
+    expect(pressed()).toEqual(['transport'])
+    click($('input[name="new-type"][value="income"]'))
+    expect(chip('salary')).toBeDefined()
+    expect(chip('food')).toBeUndefined()
   })
 })

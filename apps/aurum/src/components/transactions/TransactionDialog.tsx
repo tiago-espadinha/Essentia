@@ -1,5 +1,5 @@
 import { t } from '../../locale'
-import { Button, Dialog } from '@essentia/ui'
+import { Button, Chip, Dialog } from '@essentia/ui'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Field } from '../common/Field'
 import type { Budget } from '../../domain/budgets'
@@ -8,7 +8,7 @@ import { formatMoney } from '../../domain/money'
 import { overPlanBy } from '../../domain/month'
 import { readForm, type FormErrors, type TransactionForm } from '../../domain/transactionForm'
 import { suggestionsFor } from '../../domain/categories'
-import { LIMITS, type Transaction, type TransactionFields } from '../../domain/transactions'
+import { cleanCategory, LIMITS, type Transaction, type TransactionFields } from '../../domain/transactions'
 
 interface TransactionDialogProps {
   /** 'new' adds; 'edit' changes `editing`. Also the prefix of every field id. */
@@ -62,6 +62,22 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
   const draft = readForm(form)
   const valid = draft.errors ? null : draft.fields
   const over = valid ? overPlanBy(budgets, transactions, valid, editing?.id) : null
+  // How far over the category already is without this expense, which the hint then says first.
+  const already = over !== null ? overPlanBy(budgets, transactions, { ...valid!, amount: 0 }, editing?.id) : null
+  const suggestions = suggestionsFor(form.type, categories)
+  const picked = form.category.trim() ? cleanCategory(form.category) : null
+
+  function hint(): string {
+    if (over === null) return ''
+    const { category } = valid!
+    if (already === null) return t('This puts {category} {amount} over plan.', { category, amount: formatMoney(over) })
+    return t('{category} is already {already} over its {budget} budget. This makes it {amount} over.', {
+      category: category.charAt(0).toLocaleUpperCase() + category.slice(1),
+      already: formatMoney(already),
+      budget: formatMoney(budgets.find((budget) => budget.category === category)!.amount),
+      amount: formatMoney(over),
+    })
+  }
 
   return (
     <Dialog
@@ -72,13 +88,13 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
       footer={<>
         {onDelete && <Button variant="danger" onClick={onDelete}>{t("Delete")}</Button>}
         <Button onClick={onClose}>{t("Cancel")}</Button>
-        <Button variant="primary" type="submit" form={id('form')}>{t(mode === 'new' ? 'Add' : 'Save')}</Button>
+        <Button variant="primary" type="submit" form={id('form')}>{t(mode === 'new' ? 'Add transaction' : 'Save')}</Button>
       </>}
     >
-      <form id={id('form')} className="dialog__body" onSubmit={submit} noValidate>
+      <form id={id('form')} className="dialog__body transaction-form" onSubmit={submit} noValidate>
         <fieldset className="field">
           <legend className="visually-hidden">{t("Type")}</legend>
-          <div className="segmented">
+          <div className="segmented segmented--tabs">
             {(['expense', 'income'] as const).map((type) => (
               <label key={type} className="segmented__option">
                 <input
@@ -119,6 +135,13 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
             {...invalid(id('description'), errors.description)}
           />
         </Field>
+        <div className="category-chips" role="group" aria-label={t('Suggested categories')}>
+          {suggestions.map((category) => (
+            <Chip key={category} pressed={picked === category} onClick={() => change({ category })}>
+              <span className="category-chips__name">{category}</span>
+            </Chip>
+          ))}
+        </div>
         <div className="field-row">
           <Field id={id('category')} label={t("Category")} error={errors.category}>
             <input
@@ -132,7 +155,7 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
               {...invalid(id('category'), errors.category)}
             />
             <datalist id={id('categories')}>
-              {suggestionsFor(form.type, categories).map((category) => (
+              {suggestions.map((category) => (
                 <option key={category} value={category} />
               ))}
             </datalist>
@@ -149,7 +172,7 @@ export function TransactionDialog({ mode, initial, editing, returnFocusId, categ
           </Field>
         </div>
         <p className="dialog__hint" aria-live="polite">
-          {over !== null && t("This puts {category} {amount} over plan.", { category: valid!.category, amount: formatMoney(over) })}
+          {hint()}
         </p>
       </form>
     </Dialog>

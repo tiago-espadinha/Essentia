@@ -90,8 +90,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 ## Responsive behavior
 - 375px: full-width working views with 16 px gutters, no horizontal page overflow,
   and touch targets at least 44 px (Week's cells may be narrower on phone). Phone means below 768 px: 64 px header (the
-  sidebar shell puts its view menu in it; Merces keeps a 52 px tab row under
-  it), 44 px controls, bottom-sheet dialogs (except Virtus's amount dialog) and the create pill. On
+  sidebar shell puts its view menu in it), 44 px controls, bottom-sheet dialogs (except Virtus's amount dialog) and the create pill. On
   phones search, categories and tags sit behind one Find button that opens a sheet
   (Clear all, Done). Folio uses one pane at a time with a back control.
 - 768px: preserve clear task priority and readable text. Folio can show list/editor;
@@ -130,8 +129,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   returns focus. Other apps' selects stay native until they move to it.
   "New …" is the create pill. There is no
   active-filter chip: the sidebar shows the filters from 1024 px and the Find badge
-  counts them below that (owner decisions 2026-12-11). Merces moves to this shell when
-  the shared sidebar reaches it; until then its 320 px layout below still holds.
+  counts them below that (owner decisions 2026-12-11).
 - Acta (direction C, picked 2026-12-23: the sidebar shell, with the open task beside
   the list). Tabs: Today, Upcoming, Someday, Done, with
   the tagline "Your tasks". View menu hints: "What is due today", "The week ahead",
@@ -329,23 +327,27 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     - Account sheet: unchanged (the Open Virtus on row is already built).
     Overlaps folded in: legends (single scale), breadcrumb, badges and the select
     tray are already built; the picks only reuse them.
-- Merces (Desk; drawn as Aurum on the boards): one month at a time. Month has a
-  320 px overview column (overview figure "Left in {month}" with "of {income} in"
-  and a meter of what is left of income, or "Over in {month}" when more went out;
-  then In and Out as hairline rows and "Where it went" as category bars) beside the
-  workspace, with a 48 px gap, hairline divider and 32 px outer gutters. The
-  workspace has the title row (the month, previous and next month arrows as
-  bordered icon buttons), six months of spending as bars with the chosen month in
-  the accent, the quick add (plus icon, Enter adds), then Transactions with a
-  search field and a Filter toggle, as a table of date (12 px mono), description,
-  category and amount. Plan and Insights drop the column: Plan has "{month} plan"
-  with the same arrows, the stat strip and By category, then budgets, recurring
-  items and categories in two columns. "New transaction" opens a dialog: Expense or
+- Merces (Desk; the sidebar shell, canvas approved 2026-12-24): one month at a
+  time. Tabs Month, Plan, Insights with the tagline "Your money", and on phones the
+  view menu with "What came in and went out", "Budgets and recurring items",
+  "Totals over time", then New transaction. The 280 px sidebar is in every view:
+  the handwritten figure ("Left in {month}" or "Over in {month}" with "of {income}
+  in" and a meter of what is left), In and Out as handwritten hairline rows, Coming
+  up (the next three recurring items that are not paused, by next date, counted from
+  today) and "Where it went" as category bars. It follows the month chosen with the
+  arrows on Month and Plan, and Insights keeps that month. Below 1024 px the sidebar
+  sits above the pane ("Where it went" under the other blocks); below 768 px it is
+  one line, "{amount} left" or "{amount} over", with the meter, in every view. Month
+  has the title row (the month, previous and next month arrows as bordered icon
+  buttons), six months of spending as bars with the chosen month in the accent, the
+  quick add (plus icon, Enter adds), then Transactions with a search field and a
+  Filter toggle, as a table of date (12 px mono), description, category and amount.
+  Plan has "{month} plan" with the same arrows, the stat strip and By category, then
+  budgets, recurring items and categories in two columns. Until Merces has a Find
+  button, Search stays in its header at every width. "New transaction" opens a dialog: Expense or
   Income, a large serif amount on a rule, description, category and day, a budget
-  hint in the danger colour, Cancel and Add. Below 1024 px the column sits above the
-  workspace (the figure beside In and Out from 768 px); below 768 px only the figure
-  and its arrows stay, the title row is hidden, rows read description over
-  "category · date", and "New transaction" is the create pill. Wide finance tables
+  hint in the danger colour, Cancel and Add. Below 768 px rows read description over
+  "category · date", and "New transaction" is the create pill, on Month only. Wide finance tables
   scroll inside labeled, keyboard-focusable regions; prose stays at most 65
   characters per line. Signed-out finance retains a readable form width.
 - Hub: app cards on the desk, two by two on phones, two columns from 768 px and

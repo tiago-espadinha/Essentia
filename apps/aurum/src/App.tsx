@@ -358,6 +358,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
                   items={recurring}
                   ready={planReady}
                   categories={ownCategories}
+                  toneOf={toneOf}
                   onAdd={(fields) => {
                     addRecurring(fields)
                     clearFilters()

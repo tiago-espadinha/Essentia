@@ -939,16 +939,68 @@
   .budget__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 }
 
-/* Recurring items: the list, then the form that adds one. */
-.recurring-form {
-  display: grid;
+/* Recurring items: the next to post first; the form that adds one is a dialog. */
+.recurring__list { list-style: none; }
+
+.recurring-row {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-faint);
+  min-height: 57px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-faint);
 }
 
-/* The list's last row already draws the rule. */
-.rows + .recurring-form { border-top: none; }
+.recurring-row__body { flex: 1; min-width: 0; }
+.recurring-row__description { max-width: 65ch; font-weight: 500; overflow-wrap: anywhere; }
+.recurring-row__meta { color: var(--color-mid); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.recurring-row__meta .category-marker { margin-right: var(--space-1); }
+
+.recurring-row__amount {
+  font-family: var(--font-hand);
+  font-size: var(--hand-2xl);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+}
+
+.recurring-row__amount.amount--income { color: var(--color-accent); }
+.recurring-row--paused :is(.recurring-row__description, .recurring-row__amount) { color: var(--color-mid); }
+
+.recurring-row__toggle {
+  min-width: 64px;
+  min-height: var(--control-height);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: right;
+  cursor: pointer;
+}
+
+/* In a row the ⋯ has no outline of its own, as the sheet's close has none. */
+.recurring-row .ui-more-menu > .ui-icon-button { border-image-source: none; color: var(--color-mid); }
+
+/* Seven days in one line, the chosen one inked in. */
+.weekday-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); margin-top: var(--space-1); }
+
+.weekday-picker__day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.weekday-picker__day input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.weekday-picker__day:has(input:checked) { border-image-source: var(--sketch-accent); background: var(--color-side); font-weight: 600; }
+.weekday-picker__day:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* The weekly first day: the dates it will post, or the matching day to use instead. */
 .recurring-form__hint {
@@ -971,12 +1023,6 @@
   cursor: pointer;
 }
 
-/* Visible at rest: on touch there is no hover to reveal it. */
-.recurring-form .button-ghost {
-  justify-self: start;
-  border-image: var(--sketch-line) 9 / 9px stretch;
-}
-
 /* Phone: 44 px controls, the band's one line for the figure, room for the create pill on Month. */
 @media (max-width: 767px) {
   .aurum { padding: var(--space-4) var(--space-4) var(--space-12); gap: var(--space-4); }
@@ -995,8 +1041,7 @@
 }
 
 .workspace { container-type: inline-size; }
-.add,
-.recurring-form { max-width: var(--width-column); }
+.add { max-width: var(--width-column); }
 .row__description { max-width: 65ch; }
 .row__meta { overflow-wrap: anywhere; }
 .empty__text,
@@ -1050,5 +1095,7 @@
   .button-primary, .button-ghost, .input, .notice__action, .segmented, .month-arrows .ui-icon-button, .month-strip__chip { border-image-source: none !important; }
   .month-strip__chip[aria-pressed='true'] { border: 2px solid Highlight; }
   .button-primary, .input, .notice__action, .segmented, .month-arrows .ui-icon-button, .month-strip__chip:not([aria-pressed='true']),
-  .button-ghost:is(.empty__action, .data__button), .recurring-form .button-ghost { border-color: CanvasText; }
+  .button-ghost:is(.empty__action, .data__button), .weekday-picker__day { border-color: CanvasText; }
+  .weekday-picker__day { border-image-source: none; }
+  .weekday-picker__day:has(input:checked) { border: 2px solid Highlight; }
 }

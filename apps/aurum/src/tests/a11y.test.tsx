@@ -35,14 +35,6 @@ function quickAdd(line: string) {
   act(() => field.form!.requestSubmit())
 }
 
-function choose(id: string, value: string) {
-  act(() => {
-    const select = $<HTMLSelectElement>(`#${id}`)
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
-}
-
 async function pick(content: string) {
   const input = $<HTMLInputElement>('#import-file')
   Object.defineProperty(input, 'files', { value: [new File([content], 'bank.csv', { type: 'text/csv' })], configurable: true })
@@ -156,8 +148,10 @@ describe('accessibility', () => {
     click(buttonNamed('Plan'))
     await settle()
     expect(await violations()).toEqual([])
+    click(buttonNamed('Add a recurring item'))
     act(() => $<HTMLFormElement>('.recurring-form').requestSubmit())
     expect(await violations()).toEqual([])
+    click(buttonNamed('Cancel'))
     click(buttonNamed('Set a budget'))
     act(() => $<HTMLFormElement>('#budget-form').requestSubmit())
     expect(await violations()).toEqual([])
@@ -168,12 +162,15 @@ describe('accessibility', () => {
     click(buttonNamed('Plan'))
     await settle()
     setBudget('food', '10')
+    click(buttonNamed('Add a recurring item'))
     type($<HTMLInputElement>('#recurring-description'), 'Rent')
     type($<HTMLInputElement>('#recurring-amount'), '900')
     type($<HTMLInputElement>('#recurring-category'), 'housing')
     act(() => $<HTMLFormElement>('.recurring-form').requestSubmit())
     expect($('#budgets-title').closest('section')!.textContent).toContain('food')
-    expect($('#recurring-title').closest('section')!.querySelector('.row')!.textContent).toContain('Rent')
+    expect($('#recurring-title').closest('section')!.querySelector('.recurring-row')!.textContent).toContain('Rent')
+    expect(await violations()).toEqual([])
+    click(buttonNamed('More for Rent'))
     expect(await violations()).toEqual([])
   })
 
@@ -181,10 +178,11 @@ describe('accessibility', () => {
     await withTransactions()
     click(buttonNamed('Plan'))
     await settle()
-    choose('recurring-frequency', 'weekly')
+    click(buttonNamed('Add a recurring item'))
+    click($<HTMLInputElement>('input[name="recurring-frequency"][value="weekly"]'))
     expect($('#recurring-schedule').textContent).toContain('every Tuesday')
     expect(await violations()).toEqual([])
-    choose('recurring-weekday', '1')
+    click($<HTMLInputElement>('input[name="recurring-weekday"][value="1"]'))
     act(() => $<HTMLFormElement>('.recurring-form').requestSubmit())
     expect($('#recurring-date-error').textContent).toContain('not a Monday')
     expect(buttonNamed(/^Use Monday/)).toBeTruthy()

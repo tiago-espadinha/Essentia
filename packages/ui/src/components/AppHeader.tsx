@@ -13,6 +13,8 @@ export interface HeaderViews {
   items: { id: string; label: string; hint?: string; title?: string; 'aria-keyshortcuts'?: string }[]
   current: string
   onSelect: (id: string) => void
+  /** The phone view menu button's id, so a dialog opened from the menu can give focus back to it. */
+  menuId?: string
   /** The view menu's last item, after a rule (the app's New …); the tabs leave it out. */
   action?: { label: string; onSelect: () => void }
 }

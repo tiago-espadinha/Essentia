@@ -1,7 +1,7 @@
 import { CategoryList, CategoryMarker, Chip, DeskSection, FindSheet, formatNumber } from '@essentia/ui'
 import { categoryTotals } from '../../domain/categoryTotals'
 import { formatMoney } from '../../domain/money'
-import type { Transaction, TransactionFilter, TransactionType } from '../../domain/transactions'
+import { NO_FILTER, type Transaction, type TransactionFilter, type TransactionType } from '../../domain/transactions'
 import { t } from '../../locale'
 
 export const FIND_BUTTON_ID = 'find-button'
@@ -98,7 +98,7 @@ export function SidebarFind(props: FindProps) {
 /** The same controls in the shared sheet below 1024 px. */
 export function MercesFindSheet({ onClose, ...props }: FindProps & { onClose: () => void }) {
   return (
-    <FindSheet returnFocusId={FIND_BUTTON_ID} onClear={() => props.onChange({ ...props.filter, query: '', type: null, category: null })} onClose={onClose}>
+    <FindSheet returnFocusId={FIND_BUTTON_ID} onClear={() => props.onChange(NO_FILTER)} onClose={onClose}>
       {/* Escape in a search field makes the browser erase it and keep the sheet open: close instead, keeping the text. */}
       <div role="search" aria-label={t('Find transactions')} onKeyDown={(event) => {
         if (event.key !== 'Escape' || event.nativeEvent.isComposing) return

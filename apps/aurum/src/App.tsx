@@ -120,8 +120,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const uses = categoryUses({ transactions, recurring, budgets })
   const ownCategories = uses.map((use) => use.name)
   const toneOf = useCategoryTones(transactions)
-  // A category filter lapses once nothing in use carries the name.
-  const activeFilter: TransactionFilter = {
+  // A category filter lapses once nothing in use carries the name, and every filter with no transactions, which hides the controls.
+  const activeFilter: TransactionFilter = transactions.length === 0 ? NO_FILTER : {
     ...filter,
     category: filter.category !== null && ownCategories.includes(filter.category) ? filter.category : null,
     month: null,
@@ -315,7 +315,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
                   month={month}
                   onSet={(category, amount) => {
                     setBudget(category, amount)
-                    clearFilters()
+                    // A new budget clears the filters so its row shows; a new limit on a listed one keeps them.
+                    if (!budgets.some((budget) => budget.category === category)) clearFilters()
                   }}
                   onRemove={removeBudget}
                   filter={activeFilter}

@@ -115,6 +115,17 @@ describe('filtering transactions', () => {
     expect(pressed()).toEqual(['All categories, 2'])
   })
 
+  it('drops the filters with the last transaction, which takes their controls with it', async () => {
+    await renderApp(fakeServer().client({ user: { id: 'ana' } }).client)
+    type($<HTMLInputElement>('#add-transaction'), 'Coffee €3.50')
+    act(() => $<HTMLFormElement>('form.add').requestSubmit())
+    click(picker('Expenses'))
+    click(buttonNamed('Delete “Coffee”'))
+    click(buttonNamed('Plan'))
+    expect(document.querySelector('.title-note')).toBeNull()
+    expect(document.querySelector('.ui-desk__filters [aria-pressed="true"]')).toBeNull()
+  })
+
   it('moves focus to the add field when an edit takes the row out of the filter', async () => {
     await withTransactions()
     click(picker('Expenses'))

@@ -41,7 +41,8 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
   }
 
   const months = [...new Set([current, ...monthsOf(transactions)])].sort().reverse()
-  const filtered = isFiltered(filter)
+  // An empty month says so itself; the filters are only blamed for one that has transactions.
+  const hiding = isFiltered(filter) && transactions.some((t) => monthOf(t.date) === month)
   const matching = filterTransactions(transactions, filter)
   const monthMatching = matching.filter((t) => monthOf(t.date) === month)
   const inMonth = totals(monthMatching)
@@ -81,10 +82,10 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
           </div>
         </dl>
         <h3 className="insight__subtitle">{t("Spending by category")}</h3>
-        {filtered && monthMatching.length === 0 ? (
+        {hiding && monthMatching.length === 0 ? (
           <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { onClearFilters(); monthRef.current?.focus() }} />
         ) : spending.length === 0 ? (
-          <p className="insight__none">{t(filtered ? 'No matching expenses in {month}.' : 'No expenses in {month}.', { month: monthLabel(month) })}</p>
+          <p className="insight__none">{t(hiding ? 'No matching expenses in {month}.' : 'No expenses in {month}.', { month: monthLabel(month) })}</p>
         ) : (
           <ul className="spend">
             {spending.map(({ category, amount, share }) => (
@@ -100,7 +101,7 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
           </ul>
         )}
       </section>
-      <OverTime transactions={matching} filtered={filtered} />
+      <OverTime transactions={matching} filtered={isFiltered(filter)} />
       {planReady && <BadgeShelf transactions={transactions} budgets={budgets} recurring={recurring} />}
     </>
   )

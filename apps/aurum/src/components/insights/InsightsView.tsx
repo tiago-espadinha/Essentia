@@ -1,22 +1,23 @@
 import { t } from '../../locale'
 import { formatNumber, Select, StatStrip, TitleRow } from '@essentia/ui'
 import type { ReactNode } from 'react'
-import { biggestOut, inRange, INTERVALS, periodTotals, spendingByCategory, type Interval, type PeriodTotals } from '../../domain/insights'
+import { biggestOut, inRange, INTERVALS, periodTotals, spendingByCategory, type Interval } from '../../domain/insights'
 import { MonthChart } from './MonthChart'
 import { BadgeShelf } from './BadgeShelf'
 import type { Budget } from '../../domain/budgets'
 import { monthName } from '../../domain/month'
 import type { RecurringItem } from '../../domain/recurring'
 import { formatMoney } from '../../domain/money'
-import { filterTransactions, fullDate, isFiltered, monthLabel, shortDate, todayKey, totals, type Transaction, type TransactionFilter } from '../../domain/transactions'
-import { NothingMatches } from '../common/NothingMatches'
+import { filterTransactions, isFiltered, shortDate, todayKey, totals, type Transaction, type TransactionFilter } from '../../domain/transactions'
+import { CategorySpending } from './CategorySpending'
+import { PeriodTable } from './PeriodTable'
+import { Section } from './Section'
 
 const RANGE_ID = 'insights-range'
 
 const RANGE_TEXT: Record<Interval, {
   option: string
   caption: string
-  categories: string
   table: string
   none: string
   noneMatching: string
@@ -25,7 +26,6 @@ const RANGE_TEXT: Record<Interval, {
   weeks: {
     option: 'Last 12 weeks',
     caption: 'last 12 weeks',
-    categories: 'By category, last 12 weeks',
     table: 'Income, expenses and net for each of the last 12 weeks',
     none: 'No expenses in the last 12 weeks.',
     noneMatching: 'No matching expenses in the last 12 weeks.',
@@ -34,7 +34,6 @@ const RANGE_TEXT: Record<Interval, {
   months: {
     option: 'Last 6 months',
     caption: 'last 6 months',
-    categories: 'By category, last 6 months',
     table: 'Income, expenses and net for each of the last 6 months',
     none: 'No expenses in the last 6 months.',
     noneMatching: 'No matching expenses in the last 6 months.',
@@ -43,7 +42,6 @@ const RANGE_TEXT: Record<Interval, {
   year: {
     option: 'Last 12 months',
     caption: 'last 12 months',
-    categories: 'By category, last 12 months',
     table: 'Income, expenses and net for each of the last 12 months',
     none: 'No expenses in the last 12 months.',
     noneMatching: 'No matching expenses in the last 12 months.',
@@ -137,32 +135,17 @@ export function InsightsView({ transactions, budgets, recurring, planReady, rang
       <div className="insights-layout">
         {!empty && (
           <>
-            <Section id="categories-title" title={t(text.categories)} caption={t('What went out, biggest first')}>
-              {held.length > 0 && matching.length === 0 ? (
-                <NothingMatches
-                  text={t('No transaction fits these filters.')}
-                  onClear={() => {
-                    onClearFilters()
-                    document.getElementById(RANGE_ID)?.focus()
-                  }}
-                />
-              ) : spending.length === 0 ? (
-                <p className="insight__none">{t(filtered && held.length > 0 ? text.noneMatching : text.none)}</p>
-              ) : (
-                <ul className="spend">
-                  {spending.map(({ category, amount }) => (
-                    <li key={category} className="spend__item" data-category-tone={toneOf(category)}>
-                      <span className="spend__name">{category}</span>
-                      <span className="spend__track" aria-hidden="true">
-                        {/* Against the largest, which the list starts with. */}
-                        <span className="spend__fill" style={{ width: `${(amount / spending[0].amount) * 100}%` }} />
-                      </span>
-                      <span className="amount spend__amount">{formatMoney(amount)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Section>
+            <CategorySpending
+              title={t('By category, {range}', { range: t(text.caption) })}
+              spending={spending}
+              hiddenByFilters={held.length > 0 && matching.length === 0}
+              none={t(filtered && held.length > 0 ? text.noneMatching : text.none)}
+              toneOf={toneOf}
+              onClearFilters={() => {
+                onClearFilters()
+                document.getElementById(RANGE_ID)?.focus()
+              }}
+            />
 
             <Section id="chart-title" title={chartTitle} caption={t('What came in beside what went out')}>
               {matching.length === 0 ? (
@@ -182,57 +165,5 @@ export function InsightsView({ transactions, budgets, recurring, planReady, rang
         {children}
       </div>
     </div>
-  )
-}
-
-function Section({ id, title, caption, className = '', children }: { id: string; title: string; caption?: string; className?: string; children: ReactNode }) {
-  return (
-    <section className={`insight ${className}`.trim()} aria-labelledby={id}>
-      <div className="section-row">
-        <h2 id={id} className="label">{title}</h2>
-        <span className="section-row__rule" />
-      </div>
-      {caption && <p className="insight__caption">{caption}</p>}
-      {children}
-    </section>
-  )
-}
-
-/** The table's name for a bucket: 'Week of 24 Apr 2023' or 'April 2023'. */
-const periodName = (period: string, weekly: boolean) =>
-  weekly ? t("Week of {day}", { day: fullDate(period) }) : monthLabel(period)
-
-/** Every number the chart draws, newest first. */
-function PeriodTable({ periods, weekly, caption }: { periods: PeriodTotals[]; weekly: boolean; caption: string }) {
-  return (
-    <Section id="periods-title" className="insight--wide" title={t(weekly ? 'Week by week, in figures' : 'Month by month, in figures')}>
-      <div className="months-scroll" role="region" aria-label={t(weekly ? "Weekly totals" : "Monthly totals")} tabIndex={0}>
-        <table className="months">
-          <caption className="visually-hidden">{caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="label">
-                {t(weekly ? "Week" : "Month")}</th>
-              <th scope="col" className="label">
-                {t("In")}</th>
-              <th scope="col" className="label">
-                {t("Out")}</th>
-              <th scope="col" className="label">
-                {t("Net")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...periods].reverse().map(({ period, income, expenses, balance }) => (
-              <tr key={period}>
-                <th scope="row">{periodName(period, weekly)}</th>
-                <td className="amount amount--income">{formatMoney(income)}</td>
-                <td className="amount">{formatMoney(expenses)}</td>
-                <td className={`amount${balance < 0 ? ' amount--negative' : ''}`}>{formatMoney(balance)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Section>
   )
 }

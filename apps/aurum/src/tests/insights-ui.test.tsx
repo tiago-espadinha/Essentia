@@ -238,7 +238,7 @@ describe('export', () => {
     )
     await renderApp(server.client({ user: { id: 'ana' } }).client)
     click(buttonNamed('Insights'))
-    const badgeText = () => $('.badge-shelf ul').textContent
+    const badgeText = () => $('#badge-list').textContent
     const badges = badgeText()
     click(picker('food'))
     expect(figures().slice(0, 3)).toEqual(['In€0.00last 6 months', 'Out€3.50last 6 months', 'Net−€3.50'])

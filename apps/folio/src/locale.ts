@@ -102,6 +102,8 @@ export const messages = {
   "No versions yet.": "Ainda não há versões.",
   "Note": "Nota",
   "Notes": "Notas",
+  "Back to Recent": "Voltar a Recentes",
+  "Back to Shared": "Voltar a Partilhadas",
   "Nothing is lost.": "Nada se perde.",
   "Nothing is lost: they show read-only, and Folio tries again next time.": "Nada se perdeu: são mostradas só para leitura e o Folio volta a tentar da próxima vez.",
   "Nothing matches.": "Sem resultados.",

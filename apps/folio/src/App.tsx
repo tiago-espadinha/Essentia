@@ -24,10 +24,9 @@ import { versionsOf } from './domain/versions'
 import { useAutoVersion } from './hooks/useAutoVersion'
 import { exportAll } from './data/export'
 import { SYNC_FAILED, useNotes } from './hooks/useNotes'
-import { useMedia } from './hooks/useMedia'
-
-/** Matches folio.css: one pane at a time below 768 px. */
-const PHONE = '(width < 768px)'
+import { PHONE, useMedia } from './hooks/useMedia'
+import { useBackEntry } from './hooks/useBackEntry'
+import { useKeyboardViewport } from './hooks/useKeyboardViewport'
 
 /** From 1024 px the filters sit at the head of the list; below, in the Find sheet. */
 const WIDE = '(width >= 1024px)'
@@ -283,6 +282,17 @@ export default function App() {
     return unreachable ? 'none-last-time' : 'none'
   }
 
+  // A phone showing a note: the header's arrow and the browser's Back both lead to the list.
+  const noteShown = phone && view === 'editor' && !!selected
+  useBackEntry(noteShown, (open) => {
+    if (!phone || !selected) return
+    if (open) return openNote(selected.id)
+    if (view !== 'editor') return
+    setDialog(null)
+    backToList(selected.id)
+  })
+  useKeyboardViewport(noteShown)
+
   const link = selected && links?.get(selected.id)
   const toneOf = folderTones(notes)
   const searched = query.trim()
@@ -303,12 +313,41 @@ export default function App() {
     onDeleteFolder: setFolderToDelete,
   }
 
+  // Above the note's page. On a phone they scroll with it, so the keyboard's
+  // smaller screen still has room for the text.
+  const notices = (
+    <>
+      {syncState === 'failed' && (
+        <p className="notice" role="status">
+          {t(SYNC_FAILED)}{' '}
+          <button type="button" className="undo__button" onClick={() => void sync()}>{t("Try again")}</button>
+        </p>
+      )}
+      {saveFailed && (
+        <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
+      )}
+      {/* In Shared, the banner already says the link works. */}
+      {client && !inShared && selected && linkBack?.id === selected.id && (linkBack.stopped || isShared(selected.id)) && (
+        <LinkBackNotice
+          title={selected.title}
+          stopped={linkBack.stopped}
+          onStop={async () => {
+            await unshareNote(client, selected.id)
+            setLinkBack({ id: selected.id, stopped: true })
+            markShared(selected.id, null)
+          }}
+        />
+      )}
+    </>
+  )
+
   return (
     <>
       <AppHeader
         name="Folio"
         icon="folio"
         viewMenu
+        back={noteShown ? { label: t(inShared ? 'Back to Shared' : 'Back to Recent'), onClick: () => backToList(selected.id) } : undefined}
         views={{
           label: t('Views'),
           items: [
@@ -394,27 +433,7 @@ export default function App() {
           aria-label={t("Editor")}
           onFocus={() => selected && setSelectedId(selected.id)}
         >
-          {syncState === 'failed' && (
-            <p className="notice" role="status">
-              {t(SYNC_FAILED)}{' '}
-              <button type="button" className="undo__button" onClick={() => void sync()}>{t("Try again")}</button>
-            </p>
-          )}
-          {saveFailed && (
-            <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
-          )}
-          {/* In Shared, the banner already says the link works. */}
-          {client && !inShared && selected && linkBack?.id === selected.id && (linkBack.stopped || isShared(selected.id)) && (
-            <LinkBackNotice
-              title={selected.title}
-              stopped={linkBack.stopped}
-              onStop={async () => {
-                await unshareNote(client, selected.id)
-                setLinkBack({ id: selected.id, stopped: true })
-                markShared(selected.id, null)
-              }}
-            />
-          )}
+          {!phone && notices}
           {selected ? (
             <Editor
               key={`${selected.id}:${selected.format}:${revision}`}
@@ -432,13 +451,13 @@ export default function App() {
               }}
               onMove={(folder) => moveOpenNote(selected, folder)}
               onLeaveTags={(tags) => update(selected.id, { tags })}
-              onBack={() => backToList(selected.id)}
               onVersions={(returnFocusId) => setDialog({ kind: 'versions', noteId: selected.id, returnFocusId })}
               onConvert={(returnFocusId) => setDialog({ kind: 'convert', noteId: selected.id, returnFocusId })}
               onShare={client ? (returnFocusId) => {
                 setSelectedId(selected.id)
                 setDialog({ kind: 'share', noteId: selected.id, returnFocusId, nextId: neighbourOf(selected.id) })
               } : undefined}
+              notices={phone && notices}
               banner={client && inShared && link && (
                 <SharedBanner
                   key={selected.id}

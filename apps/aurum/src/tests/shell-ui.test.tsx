@@ -96,3 +96,32 @@ describe('the shell', () => {
     expect(document.querySelector('.ui-desk')).toBeNull()
   })
 })
+
+describe('the sidebar figures', () => {
+  const figure = () => $('.aurum-side__figure').classList
+
+  it('steps the handwriting down for a long amount, and writes what goes out in ink', async () => {
+    await signedIn([recurring(1, 'Rent', '2022-12-01'), recurring(2, 'Salary', '2022-11-30', { type: 'income' })])
+    expect(figure()).not.toContain('aurum-side__figure--long')
+    const out = [...document.querySelectorAll('.coming__amount')].map((amount) => amount.classList.contains('amount--out'))
+    expect(out).toEqual([false, true])
+  })
+
+  it('marks an amount too long for full size', async () => {
+    const server = fakeServer()
+    server.transactions.push({
+      id: 'dddddddd-dddd-4ddd-8ddd-000000000001',
+      user_id: 'ana',
+      description: 'Windfall',
+      amount: 123456.78,
+      type: 'income',
+      category: 'other',
+      occurred_on: '2022-11-02',
+      created_at: '2022-11-02T08:00:00Z',
+      updated_at: '2022-11-02T08:00:00Z',
+      deleted_at: null,
+    })
+    await renderApp(server.client({ user: { id: 'ana' } }).client)
+    expect(figure()).toContain('aurum-side__figure--long')
+  })
+})

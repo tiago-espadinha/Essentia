@@ -17,6 +17,9 @@ interface MercesSidebarProps {
   today: string
 }
 
+/** The longest amount the sidebar writes at full size, such as "€12,345.00". */
+const LONG = 10
+
 const shortDay = (day: string) => formatDate(new Date(`${day}T12:00:00`), { day: 'numeric', month: 'short' })
 const signed = (amount: number, income: boolean) => `${income && amount > 0 ? '+' : ''}${formatMoney(amount)}`
 
@@ -37,7 +40,7 @@ export function MercesSidebar({ transactions, recurring, planReady, month, name,
       label={t('Overview')}
       summary={
         <>
-          <div className="aurum-side__figure">
+          <div className={balance.length > LONG ? 'aurum-side__figure aurum-side__figure--long' : 'aurum-side__figure'}>
             <OverviewFigure
               label={t(over ? 'Over in {month}' : 'Left in {month}', { month: name })}
               value={balance}
@@ -57,7 +60,7 @@ export function MercesSidebar({ transactions, recurring, planReady, month, name,
             </div>
             <div className="aurum-facts__row">
               <dt>{t('Out')}</dt>
-              <dd className="amount aurum-facts__value">{formatMoney(overview.expenses)}</dd>
+              <dd className="amount aurum-facts__value amount--out">{formatMoney(overview.expenses)}</dd>
             </div>
           </dl>
           {next.length > 0 && (
@@ -67,7 +70,7 @@ export function MercesSidebar({ transactions, recurring, planReady, month, name,
                   <li key={item.id} className="coming__row">
                     <span className="coming__date">{shortDay(date)}</span>
                     <span className="coming__name">{item.description}</span>
-                    <span className="amount coming__amount">{signed(item.amount, item.type === 'income')}</span>
+                    <span className={item.type === 'income' ? 'amount coming__amount' : 'amount coming__amount amount--out'}>{signed(item.amount, item.type === 'income')}</span>
                   </li>
                 ))}
               </ul>

@@ -373,7 +373,13 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   dialog for a category without one. Below 768 px a row is one button (name, spent,
   "of" the limit and the meter, with "over" spelled out), which opens that dialog to
   change or remove the limit. A line under the heading says a limit applies to every
-  month, past ones too. "New transaction" and
+  month, past ones too. Recurring rows give the name over the category's dot,
+  name, frequency and next date (or "paused", muted), then the handwritten amount,
+  Pause or Resume and a ⋯ menu with Delete; the next to post comes first, paused
+  ones last. Below 768 px Pause and Resume move into that menu. "Add a recurring
+  item" ("Add" on phones) opens a dialog, a bottom sheet on phones: Expense and
+  Income tabs, description and amount, category, Repeats, the weekday as seven
+  boxes when weekly, the first day and the dates it will post. "New transaction" and
   Edit transaction are one dialog, 440 px at most and a bottom sheet on phones:
   Expense and Income as underlined tabs, a large handwritten amount on a rule, the
   description, chips for the type's categories over the category field and the day,

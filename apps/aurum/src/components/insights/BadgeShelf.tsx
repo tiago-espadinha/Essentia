@@ -32,7 +32,7 @@ export function BadgeShelf({ transactions, budgets, recurring }: BadgeData) {
   const short = [...all.filter((badge) => badge.earned), ...all.filter((badge) => !badge.earned)].slice(0, SHORT_SHELF)
 
   return (
-    <section className="insight insight--wide badge-shelf" aria-labelledby="badges-title">
+    <section className="insight insight--wide" aria-labelledby="badges-title">
       <div className="section-row">
         <h2 id="badges-title" className="label">{t('Badges')}</h2>
         <span className="section-row__rule" />

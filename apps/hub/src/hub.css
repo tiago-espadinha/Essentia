@@ -93,7 +93,13 @@
 .hub-card__link:focus-visible { outline: none; }
 .hub-card__link:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.hub-card__catchphrase { color: var(--color-accent); }
+.hub-card__catchphrase {
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-xs);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+}
 
 .hub-sample p,
 .hub-sample li,

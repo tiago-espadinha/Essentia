@@ -36,7 +36,7 @@ describe('Plan', () => {
   it('names the month and sets everything it spent against the plan', async () => {
     await openPlan()
     expect($('h1').textContent).toBe('November plan')
-    expect($('[role="group"]').getAttribute('aria-label')).toBe('November against the plan')
+    expect($('main [role="group"]').getAttribute('aria-label')).toBe('November against the plan')
     expect(strip()).toEqual(['Planned€1,400.00', 'Spent€1,440.00', 'Over plan€40.00', 'Categories over1'])
     expect(byCategory()).toEqual(['eating out€150.00€180.00 · over', 'food€350.00€310.00', 'home€900.00€860.00'])
     expect(document.querySelector('.by-category__row--over th')?.textContent).toBe('eating out')

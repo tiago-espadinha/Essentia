@@ -151,6 +151,10 @@ export const NO_FILTER: TransactionFilter = { type: null, query: '', category: n
 export const isFiltered = (filter: TransactionFilter) =>
   filter.type !== null || filter.query.trim() !== '' || filter.category !== null || filter.month !== null
 
+/** How many of search, type and category are narrowing the views. */
+export const activeFilters = ({ query, type, category }: TransactionFilter) =>
+  Number(query.trim() !== '') + Number(type !== null) + Number(category !== null)
+
 /** The transactions of the type, category and month whose description or category holds the search. */
 export function filterTransactions(transactions: Transaction[], { type, query, category, month }: TransactionFilter): Transaction[] {
   const needle = query.trim().toLowerCase()

@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, renderApp, setupApp, text, type, picker } from './testing'
 
 setupApp()
 
@@ -210,7 +210,7 @@ describe('export', () => {
       row(4, 'Gone', { deleted_at: '2022-11-07T08:00:00Z' }),
     )
     await renderApp(server.client({ user: { id: 'ana' } }).client)
-    choose($<HTMLSelectElement>('#filter-category'), 'salary')
+    click(picker('salary'))
     type($<HTMLInputElement>('#search'), 'sal')
     expect([...document.querySelectorAll('.row__description')].map((cell) => cell.textContent)).toEqual(['Salary, Nov'])
     const { saved } = spyDownload()

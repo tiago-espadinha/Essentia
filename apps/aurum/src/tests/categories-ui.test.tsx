@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fakeServer } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, renderApp, setupApp, text, type, picker } from './testing'
 
 setupApp()
 
@@ -108,13 +108,13 @@ describe('categories', () => {
   it('keeps a category filter on the renamed category', async () => {
     await withData()
     click(buttonNamed('Month'))
-    choose('filter-category', 'food')
+    click(picker('food'))
     click(buttonNamed('Plan'))
     click(buttonNamed('Rename “food”'))
     type(nameField(), 'groceries')
     submit()
     click(buttonNamed('Month'))
-    expect($<HTMLSelectElement>('#filter-category').value).toBe('groceries')
+    expect(picker('groceries').getAttribute('aria-pressed')).toBe('true')
     expect([...document.querySelectorAll('.row__description')].map((cell) => cell.textContent)).toEqual(['Lunch', 'Groceries'])
   })
 

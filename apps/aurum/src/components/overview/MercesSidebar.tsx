@@ -1,10 +1,10 @@
 import { t } from '../../locale'
 import { DeskSection, DeskSidebar, formatDate, OverviewFigure } from '@essentia/ui'
-import { spendingByCategory } from '../../domain/insights'
 import { formatMoney } from '../../domain/money'
 import { monthOverview } from '../../domain/month'
 import { comingUp, type RecurringItem } from '../../domain/recurring'
 import type { Transaction } from '../../domain/transactions'
+import type { ReactNode } from 'react'
 
 interface MercesSidebarProps {
   transactions: Transaction[]
@@ -15,6 +15,8 @@ interface MercesSidebarProps {
   /** The month's name as the title row shows it. */
   name: string
   today: string
+  /** The categories, types and search, shown from 1024 px. */
+  filters?: ReactNode
 }
 
 /** The longest amount the sidebar writes at full size, such as "€12,345.00". */
@@ -24,20 +26,19 @@ const shortDay = (day: string) => formatDate(new Date(`${day}T12:00:00`), { day:
 const signed = (amount: number, income: boolean) => `${income && amount > 0 ? '+' : ''}${formatMoney(amount)}`
 
 /**
- * What is left of the month's income, what came in and went out, what posts next
- * and where the month's money went. It stays mounted across views; a phone keeps
- * only the figure, as one line with its meter.
+ * What is left of the month's income, what came in and went out and what posts
+ * next, over the filters. It stays mounted across views; a phone keeps only the
+ * figure, as one line with its meter.
  */
-export function MercesSidebar({ transactions, recurring, planReady, month, name, today }: MercesSidebarProps) {
+export function MercesSidebar({ transactions, recurring, planReady, month, name, today, filters }: MercesSidebarProps) {
   const overview = monthOverview(transactions, month)
-  const spending = spendingByCategory(transactions, month)
   const next = planReady ? comingUp(recurring, today) : []
   const over = overview.balance < 0
   const balance = formatMoney(Math.abs(overview.balance))
 
   return (
     <DeskSidebar
-      label={t('Overview')}
+      label={t('Overview and filters')}
       summary={
         <>
           <div className={balance.length > LONG ? 'aurum-side__figure aurum-side__figure--long' : 'aurum-side__figure'}>
@@ -76,25 +77,9 @@ export function MercesSidebar({ transactions, recurring, planReady, month, name,
               </ul>
             </DeskSection>
           )}
-          {spending.length > 0 && (
-            <section className="aurum-side__spend" aria-labelledby="where-title">
-              {/* Not a heading: the column comes before the page's h1. */}
-              <p id="where-title" className="ui-overview__label">{t('Where it went')}</p>
-              <ul className="went">
-                {spending.map(({ category, amount, share }) => (
-                  <li key={category} className="went__item">
-                    <span className="went__name">{category}</span>
-                    <span className="amount">{formatMoney(amount)}</span>
-                    <span className="went__track" aria-hidden="true">
-                      <span className="went__fill" style={{ width: `${share * 100}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </>
       }
+      filters={filters}
     />
   )
 }

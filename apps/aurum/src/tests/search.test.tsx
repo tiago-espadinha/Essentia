@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, type } from './testing'
+import { $, buttonNamed, click, renderApp, setupApp, type, picker } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -21,13 +21,13 @@ describe('finance search', () => {
     const server = fakeServer()
     server.transactions.push(transaction('one', 'ana', 'Hidden coffee'))
     await renderApp(server.client({ user: { id: 'ana' } }).client)
-    click(buttonNamed('Income'))
+    click(picker('Income'))
     expect(document.querySelector('.row__description')).toBeNull()
     search(query)
     click($('dialog button[role="option"]'))
     expect($('.row__description').textContent).toBe('Hidden coffee')
     expect(document.activeElement).toBe(buttonNamed('Edit “Hidden coffee”'))
-    expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('true')
+    expect(picker('Income').getAttribute('aria-pressed')).toBe('false')
   })
 
   it('offers destinations with unavailable records when signed out', async () => {

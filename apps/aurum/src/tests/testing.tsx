@@ -79,3 +79,7 @@ export function click(element: HTMLElement) {
 }
 
 export const text = () => container.textContent ?? ''
+
+/** A sidebar category row or type chip, by the name it starts with. */
+export const picker = (name: string, within = '.ui-desk__filters') =>
+  [...$(within).querySelectorAll('button')].find((button) => button.textContent?.startsWith(`${name}, `))!

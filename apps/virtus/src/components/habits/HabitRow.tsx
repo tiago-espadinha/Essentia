@@ -1,4 +1,5 @@
-import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
+import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon, useInk } from '@essentia/ui'
+import { useRef } from 'react'
 import { t } from '../../locale'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { AmountBox } from './AmountBox'
@@ -65,6 +66,9 @@ export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, t
   const logged = habit.log[today] ?? 0
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
+  const milestone = unit === 'd' && MILESTONES.includes(current)
+  const streakRef = useRef<HTMLParagraphElement>(null)
+  useInk(streakRef, `streak-${habit.id}`, milestone ? 1 : 0)
   const periodic = periodOf(habit) !== 'day'
   return (
     <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id} onClick={(event) => openFromRow(event, () => onShowStats(habit), '.amount-box')}>
@@ -108,11 +112,17 @@ export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, t
           {periodic && <p className="habit__period">{periodText(habit, today)}</p>}
         </div>
       )}
-      <p className="habit__streak">
-        <span aria-hidden="true">{formatNumber(current)}<span className="habit__streak-unit">{t(streakText.short)}</span></span>
+      <p ref={streakRef} className="habit__streak">
+        <span className="habit__streak-figure" aria-hidden="true">
+          {milestone && (
+            <svg className="habit__milestone" viewBox="0 0 60 36" preserveAspectRatio="none" fill="none">
+              <path d="M37 3.4C20 0.8 3.6 7 3 18.4C2.6 29 17 34 32 33.2C47 32.4 57.6 26 57 16.6C56.4 7.4 42 1.6 24 4.6" pathLength={1} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          )}
+          {formatNumber(current)}<span className="habit__streak-unit">{t(streakText.short)}</span></span>
         <span className="visually-hidden">
           {t(current === 1 || currentLocale() === 'en-GB' ? streakText.one : streakText.many, { count: formatNumber(current) })}
-          {unit === 'd' && MILESTONES.includes(current) && t(' · milestone')}
+          {milestone && t(' · milestone')}
         </span>
       </p>
     </li>

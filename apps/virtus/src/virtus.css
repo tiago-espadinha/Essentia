@@ -283,6 +283,10 @@
   line-height: var(--leading-hand);
   font-variant-numeric: lining-nums;
 }
+/* A milestone is circled by hand, once round and a little over. */
+.habit__streak-figure { position: relative; display: inline-block; }
+.habit__milestone { position: absolute; inset: -3px -7px; width: calc(100% + 14px); height: calc(100% + 6px); overflow: visible; pointer-events: none; }
+.habit__streak[data-ink='draw'] .habit__milestone path { animation: ink-draw var(--duration-normal) var(--ease-pen); }
 .habit__streak-unit { margin-left: 2px; color: var(--color-mid); font-size: var(--hand-xs); }
 
 :is(.habit__step, .habit__name):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -428,6 +432,7 @@ select.input { cursor: pointer; }
   .amount-box--partial .ui-checkbox__input,
   .amount-box--done .ui-checkbox__input { border-image-source: var(--sketch-accent); }
   .amount-box--partial .ui-checkbox__input { background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 5px) bottom / 100% calc(var(--week-share, 0.5) * 100%) no-repeat; }
+  .amount-box--partial .ui-checkbox[data-ink] .ui-checkbox__input { animation: ink-shade var(--duration-normal) var(--ease-pen); }
   .amount-box--done .ui-checkbox__input { background: var(--color-part); }
   .habit .ui-checkbox:is(.ui-checkbox--checked, :has(:checked)) .ui-checkbox__input { border-image-source: var(--sketch-accent); }
   /* The sketched line is the border now; only the yes/no tick is still drawn. */
@@ -684,6 +689,10 @@ button.week-cell--done { background: transparent; }
   padding-inline-end: 5px;
 }
 .week-cell__cross { color: var(--color-mid); }
+.week-cell[data-ink='draw'] .week-cell__tick path { animation: ink-draw var(--duration-normal) var(--ease-pen); }
+.week-cell[data-ink='erase'] .week-cell__cross path { animation: ink-draw var(--duration-fast) var(--ease-pen) backwards; }
+.week-cell[data-ink='erase'] .week-cell__cross path + path { animation-delay: var(--duration-fast); }
+.week-cell--partial[data-ink] { animation: ink-shade var(--duration-normal) var(--ease-pen); }
 .week-cell__input:focus { outline: none; }
 .week-cell__input::placeholder,
 .week-cell__hint { color: var(--color-mid); }
@@ -722,7 +731,7 @@ button.week-cell--done { background: transparent; }
 .week-strip__meter { display: block; width: 100%; height: 10px; margin-top: 2px; overflow: visible; }
 .week-strip__track, .week-strip__fill { fill: none; stroke-width: 3; stroke-linecap: round; }
 .week-strip__track { stroke: var(--color-faint); }
-.week-strip__fill { stroke: var(--color-accent); }
+.week-strip__fill { stroke: var(--color-accent); transition: stroke-dasharray var(--duration-normal) var(--ease-pen); }
 .week-strip__rate { display: block; margin-top: var(--space-0-5); font-size: var(--text-2xs); color: var(--color-mid); }
 
 /* Phone: names and the seven days fit the width. The days share what a 64 px name leaves until

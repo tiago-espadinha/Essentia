@@ -7,6 +7,12 @@ import { test } from 'node:test'
 import { build } from 'vite'
 import { suitePwa } from './pwa.ts'
 
+test('iOS gets the full-bleed icon, never one with a transparent edge', () => {
+  const { html, tags } = suitePwa('Virtus', 'Virtus').transformIndexHtml('<link rel="apple-touch-icon" href="/icon-192.png" />', { filename: 'index.html' })
+  assert.equal(html, '')
+  assert.deepEqual(tags.filter(({ attrs }) => attrs.rel === 'apple-touch-icon').map(({ attrs }) => attrs.href), ['/icon-maskable-512.png'])
+})
+
 test('precache integrity matches final Vite output after lazy-import CSS rewriting', async () => {
   const root = mkdtempSync(join(tmpdir(), 'essentia-pwa-build-'))
   try {

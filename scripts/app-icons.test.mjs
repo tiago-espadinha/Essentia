@@ -31,6 +31,11 @@ for (const [app, name] of Object.entries(appIcons)) {
   })
 }
 
+test('a heavier stroke reaches the static files as an SVG attribute', () => {
+  assert.match(faviconSvg('acta'), / stroke-width="2\.1"/)
+  assert.doesNotMatch(faviconSvg('acta'), /strokeWidth/)
+})
+
 test('the tile is the default light accent from the tokens', () => {
   const tokens = readFileSync(new URL('../packages/tokens/tokens.css', import.meta.url), 'utf8')
   assert.equal(tokens.match(/^  --color-accent: (#[0-9A-F]{6});/m)?.[1], TILE)

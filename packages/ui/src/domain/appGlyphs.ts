@@ -1,54 +1,53 @@
-// The suite's app icons as plain data, drawn on a 24 px box with round 1.5
-// strokes in currentColor. One source for the React icon and for the static
+// The suite's app icons as plain data, drawn by hand on a 24 px box with round
+// 1.5 strokes in currentColor. One source for the React icon and for the static
 // favicons and home-screen PNGs (scripts/app-icons.mjs), which is why this
 // file holds no JSX.
 
 export type AppGlyphName = 'essentia' | 'folio' | 'acta' | 'virtus' | 'merces'
 
-type Solid = { fill?: 'currentColor' }
-export type GlyphPart =
-  | ['path', { d: string }]
-  | ['rect', { x: number; y: number; width: number; height: number; rx: number } & Solid]
-  | ['circle', { cx: number; cy: number; r: number } & Solid]
-
-const dot = (cx: number, cy: number, filled: boolean): GlyphPart =>
-  ['circle', filled ? { cx, cy, r: 1.8, fill: 'currentColor' } : { cx, cy, r: 1.8 }]
+/** `strokeWidth` is only set where a stroke differs from the icon's own. */
+export type GlyphPart = ['path', { d: string; strokeWidth?: number; fill?: 'currentColor' }]
 
 export const appGlyphs: Record<AppGlyphName, GlyphPart[]> = {
   // A classical column: abacus, capital, three flutes, base.
   essentia: [
-    ['path', { d: 'M5 5h14' }],
-    ['path', { d: 'M6 5c0 1.5 1 2 2 2h8c1 0 2-.5 2-2' }],
-    ['path', { d: 'M8.5 7v11M12 7v11M15.5 7v11' }],
-    ['path', { d: 'M6 18h12M5 20.5h14' }],
+    ['path', { d: 'M4.6 5.2C9 4.7 14.5 5.3 19.6 4.8' }],
+    ['path', { d: 'M6.1 5.3C6.2 6.7 7 7.3 8.3 7.2C11 7 13.6 7.4 16 7.1C17.3 7 17.9 6.3 18 5.1' }],
+    ['path', { d: 'M8.6 7.4C8.3 10.9 8.9 14.4 8.5 17.9M12.1 7.3C11.8 11 12.4 14.5 12 17.8M15.4 7.3C15.8 10.8 15.2 14.3 15.6 17.9' }],
+    ['path', { d: 'M6 18.3C9.9 17.8 14 18.4 18.1 17.9M4.6 20.8C9.6 20.3 14.6 21 19.5 20.4' }],
   ],
   // A ringed notepad with two lines of writing.
   folio: [
-    ['rect', { x: 5, y: 5, width: 14, height: 16, rx: 2 }],
-    ['path', { d: 'M9 3v4M12 3v4M15 3v4' }],
-    ['path', { d: 'M8.5 12h7M8.5 16h4.5' }],
+    ['path', { d: 'M4.6 5.4C9.3 4.8 14.5 5.4 19.5 4.9M19.3 4.6C19.7 10 19 15.6 19.4 21.2M19.7 20.9C14.6 21.4 9.7 20.6 4.5 21.1M4.8 21.4C4.5 16 5.2 10.6 4.9 5' }],
+    ['path', { d: 'M9 3C8.7 4.4 9.3 5.7 9 7.1M12.1 2.7C11.8 4.3 12.3 5.6 12 7M15 3.1C15.3 4.3 14.8 5.8 15.1 7' }],
+    ['path', { d: 'M8.3 12.2C10.7 11.6 13.2 12.5 15.8 11.9M8.4 16.2C9.9 15.7 11.3 16.5 13.2 15.9' }],
   ],
-  // Two task rows, the first one done.
+  // Two task rows, the first one ticked with a heavier pen.
   acta: [
-    ['rect', { x: 4, y: 5, width: 4.5, height: 4.5, rx: 1, fill: 'currentColor' }],
-    ['path', { d: 'M12 7.25h8' }],
-    ['rect', { x: 4, y: 14.5, width: 4.5, height: 4.5, rx: 1 }],
-    ['path', { d: 'M12 16.75h8' }],
+    ['path', { d: 'M3.4 6C5.2 5.7 7.2 6 9 5.7M8.8 5.5C9 7.4 8.7 9.2 8.9 11.1M9.1 10.9C7.3 11.2 5.4 10.8 3.4 11.1M3.6 11.3C3.4 9.5 3.8 7.6 3.6 5.8' }],
+    ['path', { d: 'M4.9 8.2C5.6 8.7 6.1 9.3 6.5 10.1C7.6 7.4 9.3 5 11.5 3.1', strokeWidth: 2.1 }],
+    ['path', { d: 'M3.4 15.5C5.2 15.2 7.2 15.5 9 15.2M8.8 15C9 16.9 8.7 18.7 8.9 20.6M9.1 20.4C7.3 20.7 5.4 20.3 3.4 20.6M3.6 20.8C3.4 19 3.8 17.1 3.6 15.3' }],
+    ['path', { d: 'M12.7 8.7C15.1 8.2 17.8 9 20.6 8.4M12.5 18.1C15.1 17.6 17.8 18.4 20.6 17.8' }],
   ],
   // A week of habit dots, most of them kept.
   virtus: [
-    dot(6, 6, true), dot(12, 6, true), dot(18, 6, true),
-    dot(6, 12, true), dot(12, 12, true), dot(18, 12, false),
-    dot(6, 18, true), dot(12, 18, false), dot(18, 18, false),
+    ['path', { d: 'M5.8 4.2Q7.1 4.7 7.4 5.3Q7.7 6.0 7.5 6.6Q7.3 7.3 6.7 7.6Q6.0 7.9 5.4 7.7Q4.8 7.6 4.3 7.0Q3.9 6.5 4.0 5.8Q4.2 5.1 4.8 4.7Q5.3 4.3 6.0 4.3', fill: 'currentColor' }],
+    ['path', { d: 'M12.4 3.8Q13.6 4.5 13.8 5.2Q13.9 5.9 13.7 6.5Q13.4 7.2 12.7 7.4Q12.0 7.7 11.4 7.4Q10.7 7.1 10.5 6.4Q10.3 5.8 10.5 5.1Q10.7 4.4 11.3 4.1Q11.9 3.9 12.6 4.0', fill: 'currentColor' }],
+    ['path', { d: 'M18.4 4.2Q19.7 4.9 19.8 5.6Q19.9 6.3 19.7 7.0Q19.4 7.6 18.8 7.9Q18.1 8.2 17.4 7.9Q16.8 7.6 16.5 7.0Q16.3 6.3 16.5 5.7Q16.7 5.1 17.3 4.7Q17.9 4.3 18.6 4.5', fill: 'currentColor' }],
+    ['path', { d: 'M6.6 10.2Q7.7 11.1 8.0 11.8Q8.2 12.4 7.8 13.0Q7.3 13.5 6.7 13.8Q6.0 14.0 5.4 13.7Q4.8 13.3 4.5 12.7Q4.2 12.0 4.6 11.4Q4.9 10.8 5.5 10.5Q6.1 10.1 6.8 10.4', fill: 'currentColor' }],
+    ['path', { d: 'M11.7 10.4Q13.0 10.7 13.4 11.3Q13.8 11.8 13.6 12.5Q13.4 13.2 12.9 13.6Q12.3 13.9 11.7 13.9Q11.0 13.8 10.5 13.3Q10.0 12.8 10.1 12.1Q10.3 11.4 10.7 10.9Q11.2 10.4 11.9 10.4', fill: 'currentColor' }],
+    ['path', { d: 'M18.6 10.0Q19.8 10.7 19.9 11.3Q20.0 12.0 19.7 12.7Q19.4 13.3 18.8 13.5Q18.1 13.7 17.4 13.4Q16.8 13.1 16.6 12.5Q16.4 11.8 16.6 11.2Q16.8 10.5 17.5 10.2Q18.1 10.0 18.7 10.2' }],
+    ['path', { d: 'M5.8 16.3Q7.0 16.9 7.3 17.5Q7.7 18.1 7.4 18.7Q7.2 19.4 6.6 19.7Q6.0 20.0 5.4 19.8Q4.7 19.7 4.4 19.1Q4.0 18.5 4.1 17.9Q4.2 17.2 4.8 16.7Q5.3 16.3 6.0 16.5', fill: 'currentColor' }],
+    ['path', { d: 'M12.8 16.2Q14.0 17.0 14.0 17.7Q14.0 18.5 13.6 19.0Q13.2 19.6 12.5 19.7Q11.8 19.7 11.1 19.4Q10.5 19.0 10.5 18.3Q10.4 17.6 10.7 16.9Q11.0 16.3 11.7 16.2Q12.4 16.0 13.0 16.4' }],
+    ['path', { d: 'M18.0 16.3Q19.4 16.8 19.6 17.5Q19.8 18.2 19.7 18.8Q19.6 19.5 18.9 19.9Q18.3 20.2 17.6 20.1Q16.9 19.9 16.6 19.3Q16.3 18.7 16.3 18.0Q16.3 17.3 16.9 16.9Q17.5 16.5 18.2 16.5' }],
   ],
-  // Three ridged coins side on, cut short a stroke's width from a face-on euro
-  // coin (drawn trimmed rather than masked, so tiles show no seam).
+  // Three coins side on, stopping short of a face-on euro coin (drawn trimmed
+  // rather than masked, so tiles show no seam).
   merces: [
-    ['path', { d: 'M10.64 21.5H3.75a2.25 2.25 0 0 1 0-4.5h4.23M4.5 18.4v1.7M7.5 18.4v1.7' }],
-    ['path', { d: 'M7.93 16.75H5.25a2.25 2.25 0 0 1 0-4.5h2.94M6 13.65v1.7' }],
-    ['path', { d: 'M8.28 12H4.25a2.25 2.25 0 0 1 0-4.5h7.74M5 8.9v1.7M8 8.9v1.7' }],
-    ['circle', { cx: 16.5, cy: 15, r: 6.25 }],
-    ['path', { d: 'M19.35 12.7a3.1 3.1 0 1 0 0 4.6' }],
-    ['path', { d: 'M13.07 14.15h4.6M13.07 15.85h4.6' }],
+    ['path', { d: 'M10.4 6.6C7.9 6.3 5.4 6.8 3.5 6.4C1.8 7.1 1.9 9.8 3.6 10.5C5.3 10.7 6.9 10.4 8.9 10.6' }],
+    ['path', { d: 'M4.2 10.8C2.7 11.6 2.8 14.3 4.4 14.9C5.8 15.1 7 14.8 8.4 15' }],
+    ['path', { d: 'M3.4 15.2C1.7 16 1.8 18.8 3.6 19.4C5.9 19.7 8.1 19.3 10.4 19.6' }],
+    ['path', { d: 'M15.9 7.4C19.6 7.3 22.3 10.3 22.1 14.1C21.9 17.8 19.1 20.7 15.3 20.5C11.6 20.3 8.8 17.5 9 13.8C9.2 10.2 11.9 7.6 16.8 7.7' }],
+    ['path', { d: 'M18.5 11.5C16.6 9.9 14 10.9 13.6 13.5C13.1 16.4 15.6 18.3 18.4 16.6M11.9 13.2C13.4 12.9 14.9 13.3 16.5 13M11.8 15.1C13.3 14.8 14.6 15.2 16.1 14.9' }],
   ],
 }

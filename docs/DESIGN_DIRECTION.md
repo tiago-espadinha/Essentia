@@ -31,7 +31,7 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 - Tone: calm, precise, compact, unhurried; a printed template you write on.
 - Typography:
   - IBM Plex Serif (400, 500): app names, view titles, section headings and printed figures (amounts in Stats, money). Figures use lining numerals.
-  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px; on phone the percentage is 25 px, and long amounts and counts are Plex), "1 of 3 this week" (20 px), an Acta row's "2 of 4 steps" (25 px), a Folio row's word count (21 px), and the all-done line (26 px; 25 px in Acta's Today). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
+  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px; on phone the percentage is 25 px, and long amounts and counts are Plex), "1 of 3 this week" (20 px), an Acta row's "2 of 4 steps" (25 px), a Folio row's word count (21 px), the day last edited above a note's title (23 px) and its word count (the number 23 px, the word 21 px in muted text), and the all-done line (26 px; 25 px in Acta's Today). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
   - IBM Plex Sans (400, 500, 600): everything else. 14 px for UI and body, 16 px in inputs (no zoom on phones), 13 px for field labels and secondary lines, 12 px for metadata and captions.
   - Fonts are self-hosted woff2 from the tokens package, not loaded from a font service. IBM Plex and Caveat are both under the SIL Open Font License; their notices go in `THIRD_PARTY_NOTICES.md`.
   - Labels are sentence case in Plex Sans 500. No uppercase tracked labels and no mono labels; JetBrains Mono is retired with the Instrument fonts. Times, dates and counts use tabular numerals in Plex Sans instead.
@@ -368,8 +368,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   FolderMenu) with Rename folder and Delete folder, without being picked first:
   rename edits the name in its row, delete asks before moving the notes to
   Unfiled, and the filter changes only if its own folder is deleted. All notes,
-  Unfiled and a read-only Folio have none. A note's folder is picked in the editor's
-  details row.
+  Unfiled and a read-only Folio have none. A note's folder is picked in the line under
+  its title.
   Below 1024 px (canvas boards Phone, PhoneFind) the header's Find button, with the
   number of filters on (the search counts), replaces Search and opens the shared
   sheet: search, the panel's folders and tags, Clear all (the search too) and Done.
@@ -385,12 +385,20 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   and the page; if copying fails the link appears there, selected. A note leaves the
   list only once the account has stopped its link. Until the account has answered,
   the view says it is checking or couldn't check, never that nothing is shared.
-  Convert, Versions and Delete always sit in an icon More menu. From 1024 px the
-  editor bar is one 48 px row of 32 px controls: the formatting toolbar, then Pin and
-  Share as text buttons and More; Pin and the Write/Preview switch show pressed as an
-  ink fill. Only a markdown note being written in a narrow editor keeps the formatting
-  toolbar on a second row. Below 1024 px the bar keeps to two rows: Pin and More (with
-  Share in it) on the first, the toolbar below, and on phones Pin shows only its icon.
+  The note page (canvas boards Main, Markdown, Dark) is one column, 760 px at most,
+  with its text at 640 px: the day last edited handwritten ("Sunday 13 December",
+  with the year once it is not this one), the title in 26 px Plex Serif, then one
+  wrapping line over a drawn rule with the folder (marker and picker), a chip for
+  each tag with its own remove button, "Add a tag", "Markdown" for a markdown note
+  and the word count. Tags take commas for several at once and are saved on Enter or
+  on leaving the field. A read-only note shows the folder and tags as text.
+  Above the column, the bar holds the formatting toolbar, then Pin, Share and More
+  as icons (Convert, Versions and Delete stay in More). Write and Preview are tabs
+  with the drawn underline; from 1280 px a markdown note shows both side by side and
+  the tabs go. Pin shows pressed as a filled pin, on an ink fill from 768 px. From
+  768 px the bar has no rule; controls are 44 px, 32 px from 1024 px. A column too
+  narrow for one row keeps the actions first and the formatting below. Below 768 px
+  Share is in More, and the toolbar takes its own row under Notes, Pin and More.
   Keep separate Dictum discoverable until safe.
 - Navigation: retain the header’s back-to-hub link at every width. Validate exact
   breakpoints, density, reading order and pane controls in the implementation’s

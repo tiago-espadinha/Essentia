@@ -31,12 +31,12 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 - Tone: calm, precise, compact, unhurried; a printed template you write on.
 - Typography:
   - IBM Plex Serif (400, 500): app names, view titles, section headings and printed figures (amounts in Stats, money). Figures use lining numerals.
-  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px; on phone the percentage is 25 px, and long amounts and counts are Plex), "1 of 3 this week" (20 px), an Acta row's "2 of 4 steps" (25 px), a Folio row's word count (21 px), the day last edited above a note's title (23 px) and its word count (the number 23 px, the word 21 px in muted text), the all-done line (26 px; 25 px in Acta's Today), and each app's tagline in its header and on its hub card (20 px). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
+  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px; on phone the percentage is 25 px, and long amounts and counts are Plex), "1 of 3 this week" (20 px), an Acta row's "2 of 4 steps" (25 px), a Folio row's word count (21 px), the day last edited above a note's title (23 px) and its word count (the number 23 px, the word 21 px in muted text), the all-done line (26 px; 25 px in Acta's Today), and each app's tagline in its header and on its hub card (20 px). The hub cards' samples write in only the values their app would (see Hub under Responsive behavior). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
   - IBM Plex Sans (400, 500, 600): everything else. 14 px for UI and body, 16 px in inputs (no zoom on phones), 13 px for field labels and secondary lines, 12 px for metadata and captions.
   - Fonts are self-hosted woff2 from the tokens package, not loaded from a font service. IBM Plex and Caveat are both under the SIL Open Font License; their notices go in `THIRD_PARTY_NOTICES.md`.
   - Labels are sentence case in Plex Sans 500. No uppercase tracked labels and no mono labels; JetBrains Mono is retired with the Instrument fonts. Times, dates and counts use tabular numerals in Plex Sans instead.
   - Lora: Folio's editor body only.
-  - Scale: 11 / 12 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 26 / 40 px. Nothing below 11 px (11 px only for the small "new" badge tag, week-chip captions and long amounts and counts in Week on phone). Caveat sets smaller than Plex at the same size, so it has its own steps: 20 / 21 / 23 / 25 / 26 / 28 / 56 px, never below 20 px.
+  - Scale: 11 / 12 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 26 / 40 px. Nothing below 11 px (11 px only for the small "new" badge tag, week-chip captions and long amounts and counts in Week on phone). Caveat sets smaller than Plex at the same size, so it has its own steps: 20 / 21 / 23 / 25 / 26 / 28 / 56 px, never below 20 px. The one figure outside them is a hub card's day count and what is left, 40 px from 768 px.
   - Instrument Serif, Instrument Sans, JetBrains Mono and Playfair Display are retired.
 - Color roles (light paper / warm charcoal). Ratios are the lower of the background and the sidebar surface, in light with the grain at its darkest:
   - Background `--color-bg` #FCFAF6 / #1A1917; sidebar surface `--color-side` #F5F1E9 / #201F1C; raised panel (sheet, dialog) #FFFFFF / #1C1C20, without grain.
@@ -409,6 +409,14 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 - Hub: app cards on the desk, two by two on phones, two columns from 768 px and
   four from 1280 px. Each card shows a small sample of its app, its name and
   handwritten catchphrase, and the whole card opens the app through one link named after it.
+  The sample is a printed template filled in by hand: names, labels and text in
+  Plex, values in Caveat, boxes from the shared `BoxDrawing`, strikes and rules
+  from the tokens. Folio: the day and word count around a note on drawn rules.
+  Acta: "2/4 done today" over four tasks, two ticked and struck. Virtus: three
+  habits with a week of ticks and crosses and their streaks, the 30 circled.
+  Merces: amounts in and out as in its list, spending in `--color-ink` without a
+  minus, and "Left" underlined twice. Samples are made up, `aria-hidden` and still; names wrap
+  rather than cut short, and phones drop the note's last line.
   Cards sit flat and slightly tilted; on hover or focus they straighten and lift
   with `--shadow-overlay`. The hub uses the shared header: Search and account.
 - Folio: Dictum-inspired writing/preview workspace beside the list of notes, with

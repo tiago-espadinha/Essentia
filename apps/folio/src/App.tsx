@@ -346,6 +346,7 @@ export default function App() {
       <AppHeader
         name="Folio"
         icon="folio"
+        tagline={t('Your notes')}
         viewMenu
         back={noteShown ? { label: t(inShared ? 'Back to Shared' : 'Back to Recent'), onClick: () => backToList(selected.id) } : undefined}
         views={{

@@ -144,6 +144,7 @@ export const messages = {
   "Write in markdown: # for a heading, ** for bold, - for a list": "Escreva em markdown: # para um título, ** para negrito, - para uma lista",
   "Write or preview": "Escrever ou pré-visualizar",
   "Your Notes": "As suas notas",
+  "Your notes": "As suas notas",
   "Your note opens here.": "A sua nota abre aqui.",
   "code": "código",
   "horizontal rules": "linhas horizontais",

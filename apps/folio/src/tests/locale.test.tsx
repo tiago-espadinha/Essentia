@@ -8,6 +8,13 @@ describe('Folio locale', () => {
   setupApp()
   afterEach(() => { document.documentElement.lang = 'en-GB' })
 
+  it('shows the tagline in the header in the current language', () => {
+    renderApp()
+    expect($('.ui-app-header__tagline').textContent).toBe('Your notes')
+    act(() => { setLocale('pt-PT') })
+    expect($('.ui-app-header__tagline').textContent).toBe('As suas notas')
+  })
+
   it('creates, edits, deletes and restores a note in Portuguese without translating its content', () => {
     setLocale('pt-PT')
     const app = renderApp()

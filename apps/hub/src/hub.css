@@ -148,9 +148,10 @@
 .hub-sample--receipt div { justify-content: space-between; gap: var(--space-1); }
 .hub-sample--receipt div:nth-last-child(2) { background: none; border-bottom: 9px solid transparent; border-image: var(--sketch-ink) 9 / 0 0 9px 0 stretch; }
 /* Left, underlined twice. */
-.hub-sample--receipt .hub-sample__total { min-height: 0; margin-top: var(--space-1); background: none; color: var(--color-ink); }
+.hub-sample--receipt .hub-sample__total { flex-wrap: wrap; min-height: 0; margin-top: var(--space-1); background: none; color: var(--color-ink); }
 .hub-sample__total .hub-sample__figure { font-size: var(--hand-lg); } /* fits a 320 px screen */
 .hub-sample__total dd {
+  margin-left: auto; /* still on the right when a longer label sends it to its own line */
   padding-bottom: 14px;
   background: var(--underline-accent) left bottom 6px / 100% 6px no-repeat, var(--underline-accent) right bottom / 96% 6px no-repeat;
 }

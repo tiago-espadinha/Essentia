@@ -29,7 +29,7 @@ export const messages = {
   "Rent": "Renda",
   "Groceries": "Compras",
   "Coffee": "Café",
-  "Left": "Sobra",
+  "Left": "Disponível",
   "The essentials of a working day.": "O essencial de um dia de trabalho.",
   "A little space to think, do, grow and plan.": "Um pequeno espaço para pensar, fazer, crescer e planear.",
   "Nothing here yet.": "Ainda não há nada aqui.",

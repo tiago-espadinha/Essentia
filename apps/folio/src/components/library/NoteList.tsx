@@ -1,9 +1,8 @@
 import { Fragment, useState, type ReactNode } from 'react'
-import { CategoryMarker, ChevronDownIcon, ChevronUpIcon, formatNumber } from '@essentia/ui'
+import { CategoryMarker, ChevronDownIcon, ChevronUpIcon, formatNumber, useToday } from '@essentia/ui'
 import { t } from '../../locale'
 import type { Note } from '../../domain/notes'
 import { groupNotes, rowStamp, wordCount, type GroupKey } from '../../domain/recency'
-import { useToday } from '../../hooks/useToday'
 import { ReadOnlyNotice } from './ReadOnlyNotice'
 import { UndoNotice } from '../common/UndoNotice'
 

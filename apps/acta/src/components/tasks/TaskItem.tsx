@@ -1,5 +1,5 @@
 import { t } from '../../locale'
-import { CategoryMarker, Checkbox } from '@essentia/ui'
+import { CategoryMarker, Checkbox, useInk } from '@essentia/ui'
 import { useEffect, useRef } from 'react'
 import { formatDue, isOverdue, PRIORITY_NAMES, stepProgress, type Task } from '../../domain/tasks'
 import type { ConflictKind } from '../../data/sync'
@@ -52,6 +52,8 @@ export function TaskItem({
   const progress = stepProgress(task)
   const stepsId = `${textId}-steps`
   const checkRef = useRef<HTMLInputElement>(null)
+  const rowRef = useRef<HTMLLIElement>(null)
+  useInk(rowRef, textId, task.completed ? 1 : 0)
 
   // Each request is used once, so a row scrolled back into view by a filter
   // does not take focus again.
@@ -66,12 +68,14 @@ export function TaskItem({
 
   return (
     <li
+      ref={rowRef}
       className={['task', task.completed && 'task--done', open && 'task--open'].filter(Boolean).join(' ')}
       data-motion-item={task.id}
       onClick={(event) => openFromRow(event, () => onEdit(task.id), '.task__conflict')}
     >
       <Checkbox
         ref={checkRef}
+        inkKey={task.id}
         className="task__check"
         checked={task.completed}
         progress={progress ? progress.done / progress.total : 0}

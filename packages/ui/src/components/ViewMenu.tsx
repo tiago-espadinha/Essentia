@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { HeaderViews } from './AppHeader'
+import { useInk } from '../hooks/useInk'
 import { ChevronDownIcon } from './icons'
 import '../ui.css'
 
@@ -20,6 +21,9 @@ export function ViewMenu({ label, items, current, onSelect, action, menuId }: He
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const currentLabel = items.find(item => item.id === current)?.label
+  // Any change of view draws the line again.
+  const underlined = useRef<HTMLSpanElement>(null)
+  useInk(underlined, id, items.findIndex(item => item.id === current))
 
   useEffect(() => {
     if (!open) return
@@ -69,7 +73,7 @@ export function ViewMenu({ label, items, current, onSelect, action, menuId }: He
     <div className="ui-view-menu" ref={wrapper}>
       <button ref={button} id={menuId} type="button" className="ui-view-menu__button" aria-haspopup="menu" aria-expanded={open}
         aria-controls={open ? `${id}-menu` : undefined} onClick={() => (open ? setOpen(false) : show('current'))} onKeyDown={onButtonKey}>
-        <span className="ui-view-menu__current">{currentLabel}</span>
+        <span ref={underlined} className="ui-view-menu__current">{currentLabel}</span>
         <span className="visually-hidden">, {label}</span>
         <ChevronDownIcon />
       </button>

@@ -167,6 +167,20 @@
 }
 .ui-checkbox__tick { visibility: hidden; }
 :is(.ui-checkbox__input:checked, .ui-checkbox--checked > .ui-checkbox__input) ~ .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
+
+/* Ink: useInk marks an element with data-ink while its stroke plays, only after a change.
+   Strokes have pathLength 1; the shading rises or falls from --ink-from, the share before. */
+@keyframes ink-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes ink-erase { from { visibility: visible; stroke-dasharray: 1 1; stroke-dashoffset: 0; } to { visibility: visible; stroke-dasharray: 1 1; stroke-dashoffset: 1; } }
+@keyframes ink-underline { from { background-size: 0 6px; } }
+@keyframes ink-shade { from { background-size: 100% calc(var(--ink-from) * 100%); } }
+@keyframes ink-shade-box { from { height: calc(var(--checkbox-size) * 2 / 3 * var(--ink-from)); } }
+.ui-checkbox[data-ink='draw'] .ui-checkbox__tick { animation: ink-draw var(--duration-normal) var(--ease-pen); }
+.ui-checkbox[data-ink='erase'] .ui-checkbox__tick { color: var(--color-accent); animation: ink-erase var(--duration-fast) var(--ease-pen); }
+.ui-checkbox[data-ink] .ui-checkbox__fill { animation: ink-shade-box var(--duration-normal) var(--ease-pen); }
+.ui-view-tab[data-ink='draw'],
+.ui-view-menu__current[data-ink] { animation: ink-underline var(--duration-normal) var(--ease-pen); }
+
 @media (max-width: 767px) {
   .ui-checkbox:not(.ui-checkbox--inline) { padding: 10px; margin: -10px; } /* 44 px hit area */
   /* A span cannot pass a tap on its padding to the button, so the button reaches over it. */
@@ -220,6 +234,15 @@
   box-shadow: var(--shadow-overlay);
 }
 
+/* Laid down like a sheet of paper: a slight tilt that straightens. Edge-to-edge sheets only move. */
+@keyframes ui-paper-in { from { translate: 0 var(--space-2); rotate: -0.6deg; } }
+@keyframes ui-sheet-in { from { translate: var(--space-8) 0; } }
+@keyframes ui-sheet-up { from { translate: 0 var(--space-4); } }
+.ui-dialog[open] { animation: ui-paper-in var(--duration-normal) var(--ease-pen); }
+.ui-dialog--sheet[open] { animation-name: ui-sheet-in; }
+@media (max-width: 767px) {
+  .ui-dialog[open]:not(.ui-dialog--sheet, .ui-dialog--centred) { animation-name: ui-sheet-up; }
+}
 .ui-dialog::backdrop { background: var(--color-scrim); }
 
 .ui-dialog__panel { padding: var(--dialog-padding); }
@@ -605,7 +628,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   border-radius: var(--radius-full);
   background: var(--color-faint);
 }
-.ui-overview__meter > span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
+.ui-overview__meter > span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transition: width var(--duration-normal) var(--ease-pen); }
 
 /* Four figures across a wide view; two by two on phone. */
 .ui-stat-strip {
@@ -731,7 +754,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   cursor: pointer;
 }
 .ui-view-tab:hover { color: var(--color-ink); }
-.ui-view-tab[aria-current='true'] { color: var(--color-ink); font-weight: 500; background: var(--underline-accent) bottom 2px center / calc(100% - 2 * var(--space-3)) 6px no-repeat; }
+.ui-view-tab[aria-current='true'] { color: var(--color-ink); font-weight: 500; background: var(--underline-accent) left var(--space-3) bottom 2px / calc(100% - 2 * var(--space-3)) 6px no-repeat; }
 .ui-view-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
 
 /* The one shadow outside overlays: the pill floats over scrolling content (owner decision). */
@@ -834,7 +857,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   /* 44 px tabs centred in the bar, so the underline sits under the word, not on the header's rule. */
   .ui-app-header--menu .ui-app-header__views { display: flex; align-items: center; gap: var(--space-3); margin: 0; background: none; }
   .ui-app-header--menu .ui-view-tab { flex: none; min-height: var(--control-height); padding: 0 var(--space-1); font-size: var(--text-base); }
-  .ui-app-header--menu .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-1)) 6px; }
+  .ui-app-header--menu .ui-view-tab[aria-current='true'] { background-position: left var(--space-1) bottom 2px; background-size: calc(100% - 2 * var(--space-1)) 6px; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .ui-app-header--menu .ui-view-tab { min-width: 44px; }

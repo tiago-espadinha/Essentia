@@ -544,7 +544,14 @@
 
 /* Rows: done tasks read as done; the time or day sits on the right. */
 .task__check { flex: none; }
-.task--done .task__name { color: var(--color-mid); text-decoration: line-through; }
+.task--done .task__name { color: var(--color-mid); }
+/* Crossed out in pen; a wrapped name is one stroke, line after line. */
+.task--done .task__text,
+.task[data-ink='erase'] .task__text { background: var(--strike-mid) left 60% / 100% 8px no-repeat; }
+.task[data-ink='draw'] .task__text { animation: task-strike var(--duration-normal) var(--ease-pen); }
+.task[data-ink='erase'] .task__text { animation: task-strike var(--duration-fast) var(--ease-pen) reverse forwards; }
+@keyframes task-strike { from { background-size: 0 8px; } to { background-size: 100% 8px; } }
+@media (forced-colors: active) { .task--done .task__name { text-decoration: line-through; } }
 
 .task__due {
   flex: none;

@@ -1,5 +1,6 @@
 export { THEME_KEY, applyStoredTheme, currentTheme, currentThemeChoice, setTheme, type Theme, type ThemeChoice } from './domain/theme'
 export { useTheme } from './hooks/useTheme'
+export { useInk } from './hooks/useInk'
 export { useRecordMotion } from './hooks/useRecordMotion'
 export { useToday } from './hooks/useToday'
 export { AccentSelect } from './components/AccentSelect'

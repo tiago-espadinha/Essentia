@@ -1,5 +1,5 @@
-import { formatNumber } from '@essentia/ui'
-import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { formatNumber, useInk } from '@essentia/ui'
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { dailyTarget, formatAmountShort, MAX_AMOUNT, parseDayAmount, typedAmount, type Habit } from '../../domain/habits'
 import type { WeekCell } from '../../domain/week'
 import { useNarrow } from '../../hooks/useNarrow'
@@ -13,8 +13,8 @@ import { UnitText } from './UnitText'
 /** The hand-drawn tick of a done yes/no day. */
 function Tick() {
   return (
-    <svg width={20} height={20} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="week-cell__tick" width={20} height={20} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2" pathLength={1} stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -23,7 +23,9 @@ function Tick() {
 function Cross() {
   return (
     <svg className="week-cell__cross" width={16} height={16} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path d="M5.2 4.8C8.4 8.2 11.6 11.4 15.2 15.4M15 4.6C11.8 8.4 8.8 11.6 4.8 15.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      {/* Two strokes, one after the other. */}
+      <path d="M5.2 4.8C8.4 8.2 11.6 11.4 15.2 15.4" pathLength={1} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M15 4.6C11.8 8.4 8.8 11.6 4.8 15.2" pathLength={1} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   )
 }
@@ -31,12 +33,16 @@ function Cross() {
 /** A due day up to today with nothing logged: it reads as a cross or a 0, never as blank. */
 const isEmpty = (cell: WeekCell) => !cell.off && !cell.later && cell.progress === 'none'
 
-/** How far the day got to its goal, for the hatching of a partly done cell. */
-function shareStyle(habit: Habit, cell: WeekCell): CSSProperties | undefined {
-  if (cell.progress !== 'partial') return undefined
+/** How far the day got to its goal, 0 to 1. */
+function shareOf(habit: Habit, cell: WeekCell): number {
+  if (cell.progress !== 'partial') return cell.progress === 'done' ? 1 : 0
   const target = dailyTarget(habit)
-  return { '--week-share': target === null ? 0 : Math.min((habit.log[cell.day] ?? 0) / target, 1) } as CSSProperties
+  return target === null ? 0 : Math.min((habit.log[cell.day] ?? 0) / target, 1)
 }
+
+/** The hatching of a partly done cell. */
+const shareStyle = (habit: Habit, cell: WeekCell) =>
+  cell.progress === 'partial' ? ({ '--week-share': shareOf(habit, cell) } as CSSProperties) : undefined
 
 /** An amount as its cell shows it: from 1,000 it is shortened. */
 const cellAmount = (value: number) => (value < 1000 ? typedAmount(value) : formatAmountShort(value))
@@ -78,10 +84,12 @@ export function AmountCell(props: AmountCellProps) {
 function TapCell({ habit, cell, label, onLog, open, onOpen }: TapCellProps) {
   const saved = habit.log[cell.day] ?? 0
   const id = useId()
+  const box = useRef<HTMLSpanElement>(null)
+  useInk(box, label, shareOf(habit, cell))
   const shown = saved > 0 ? cellAmount(saved) : null
   return (
     <>
-      <span className={stateClass(cell)} style={shareStyle(habit, cell)}>
+      <span ref={box} className={stateClass(cell)} style={shareStyle(habit, cell)}>
         <button id={id} type="button" className="week-cell__input" data-long={isLong(shown) || undefined} aria-haspopup="dialog"
           aria-label={cell.off && !shown ? label : `${label}, ${typedAmount(saved)}`} onClick={() => onOpen(true)}>
           {shown ?? <span className="week-cell__hint">{cell.off ? '–' : formatNumber(0)}</span>}
@@ -101,6 +109,8 @@ function TypedCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: A
   const [draft, setDraft] = useState<string | null>(null)
   const [focused, setFocused] = useState(false)
   const emptyId = useId()
+  const box = useRef<HTMLSpanElement>(null)
+  useInk(box, label, shareOf(habit, cell))
   const empty = isEmpty(cell)
   const shown = saved <= 0 ? '' : focused ? typedAmount(saved) : cellAmount(saved)
 
@@ -122,7 +132,7 @@ function TypedCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: A
   }
 
   return (
-    <span className={stateClass(cell)} style={shareStyle(habit, cell)}>
+    <span ref={box} className={stateClass(cell)} style={shareStyle(habit, cell)}>
       <input
         className="week-cell__input"
         value={draft ?? shown}
@@ -151,9 +161,11 @@ function TypedCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: A
 export function CheckCell({ cell, label, onToggle }: { cell: WeekCell; label: string; onToggle: () => void }) {
   const done = cell.progress === 'done'
   const emptyId = useId()
+  const box = useRef<HTMLButtonElement>(null)
+  useInk(box, label, done ? 1 : 0)
   const empty = isEmpty(cell)
   return (
-    <button type="button" className={stateClass(cell)} aria-label={label} aria-describedby={empty ? emptyId : undefined} aria-pressed={done} onClick={onToggle}>
+    <button ref={box} type="button" className={stateClass(cell)} aria-label={label} aria-describedby={empty ? emptyId : undefined} aria-pressed={done} onClick={onToggle}>
       {done ? <Tick /> : cell.off ? <span aria-hidden="true">–</span> : empty && <Cross />}
       {empty && <span id={emptyId} hidden>{t('not done')}</span>}
     </button>

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import type { AppGlyphName } from '../domain/appGlyphs'
+import { useInk } from '../hooks/useInk'
 import { AppIcon } from './AppIcon'
 import { HubLink } from './HubLink'
 import { PlusIcon } from './icons'
@@ -83,13 +84,21 @@ function ViewTabs({ label, items, current, onSelect }: HeaderViews) {
   return (
     <nav className="ui-app-header__views" aria-label={label}>
       {items.map(item => (
-        <button key={item.id} type="button" className="ui-view-tab" aria-current={item.id === current ? 'true' : undefined}
-          title={item.title} aria-keyshortcuts={item['aria-keyshortcuts']}
-          onClick={() => onSelect(item.id)}>
-          {item.label}
-        </button>
+        <ViewTab key={item.id} item={item} current={item.id === current} onSelect={onSelect} />
       ))}
     </nav>
+  )
+}
+
+function ViewTab({ item, current, onSelect }: { item: HeaderViews['items'][number]; current: boolean; onSelect: (id: string) => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  useInk(ref, useId(), current ? 1 : 0)
+  return (
+    <button ref={ref} type="button" className="ui-view-tab" aria-current={current ? 'true' : undefined}
+      title={item.title} aria-keyshortcuts={item['aria-keyshortcuts']}
+      onClick={() => onSelect(item.id)}>
+      {item.label}
+    </button>
   )
 }
 

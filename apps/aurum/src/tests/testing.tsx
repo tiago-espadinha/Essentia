@@ -34,6 +34,7 @@ export function setupApp() {
     unmount()
     vi.useRealTimers()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 }
 

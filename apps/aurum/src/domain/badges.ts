@@ -42,7 +42,7 @@ const RULES: Rule[] = [
   { id: '3-month-run', name: 'Three months running', description: 'Record something in 3 months in a row', icon: 'run', goal: 3, unit: 'months', value: (f) => f.longestRun },
   { id: '12-month-run', name: 'A year on the books', description: 'Record something in 12 months in a row', icon: 'run', goal: 12, unit: 'months', value: (f) => f.longestRun },
   { id: 'first-budget', name: 'First budget', description: 'Set a monthly budget', icon: 'plan', earned: (f) => f.budgets >= 1 },
-  { id: 'first-recurring', name: 'On autopilot', description: 'Add a recurring item', icon: 'plan', earned: (f) => f.recurring >= 1 },
+  { id: 'first-recurring', name: 'On autopilot', description: 'Add your first recurring item', icon: 'plan', earned: (f) => f.recurring >= 1 },
   { id: 'in-the-black', name: 'In the black', description: 'End a month with more coming in than going out', icon: 'black', earned: (f) => f.inTheBlack },
 ]
 

@@ -9,6 +9,8 @@ export type Frequency = 'weekly' | 'monthly' | 'yearly'
 
 export const FREQUENCIES: Frequency[] = ['weekly', 'monthly', 'yearly']
 
+export const FREQUENCY_LABELS: Record<Frequency, string> = { weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }
+
 export interface RecurringItem {
   id: string
   description: string

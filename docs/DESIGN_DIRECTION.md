@@ -354,7 +354,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   buttons), a strip of the last ten months, each with what it spent on a meter against the
   dearest of them (the shown one pressed, those before the first transaction
   disabled; on phones it scrolls inside itself), the
-  quick add (plus icon, Enter adds), then the month's transactions by when they
+  quick add from 768 px (plus icon, Enter adds; phones add from the pill), then the month's transactions by when they
   happened: in the current month Coming later, Today, Yesterday, Earlier this week,
   Last week and Earlier in {month}; in any other month its weeks, headed by their
   dates. Weeks start on Monday, empty groups are left out, and each heading carries

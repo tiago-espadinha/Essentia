@@ -1000,6 +1000,8 @@
   .ui-desk .aurum--month { padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px)); }
   .month-strip__wide { display: none; }
   .month-strip__narrow { display: inline; }
+  /* New transaction is the pill or the view menu's item here. */
+  .add { display: none; }
   .transactions { margin-top: var(--space-6); }
   .row__action { min-height: var(--control-height); }
 }

@@ -64,6 +64,12 @@ function monthName(month: string, today: string): string {
   return formatDate(new Date(year, number - 1, 1), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' })
 }
 
+/** Below 768 px the add field is hidden and does not take focus; the New transaction pill stands in. */
+function focusAdd(field: HTMLInputElement | null) {
+  field?.focus()
+  if (document.activeElement !== field) document.getElementById(NEW_PILL_ID)?.focus()
+}
+
 export default function App({ client }: { client: SupabaseClient | null }) {
   const online = useSyncExternalStore(subscribeConnection, () => navigator.onLine)
   const locale = useLocale()
@@ -133,7 +139,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     if (id === null) return
     focusAfter.current = null
     const t = visible.find((item) => item.id === id)
-    ;(t ? document.getElementById(editId(t)) : addRef.current)?.focus()
+    if (t) document.getElementById(editId(t))?.focus()
+    else focusAdd(addRef.current)
   })
 
   const editing = transactions.find((t) => t.id === editingId) ?? null
@@ -262,7 +269,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
               <p className="empty__text">{t("Nothing was recorded this month.")}</p>
             </div>
           ) : visible.length === 0 ? (
-            <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { clearFilters(); addRef.current?.focus() }} />
+            <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { clearFilters(); focusAdd(addRef.current) }} />
           ) : (
             <TransactionList
               transactions={visible}

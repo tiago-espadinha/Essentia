@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fakeServer } from './fakeServer'
-import { $, buttonNamed, click, picker, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, picker, renderApp, setBudget, setupApp, text, type } from './testing'
 
 setupApp()
 
@@ -30,51 +30,61 @@ async function openPlan({ budgets = true } = {}) {
   return server
 }
 
-const strip = () => [...document.querySelectorAll('.ui-stat-strip__figure')].map((figure) => figure.textContent)
-const byCategory = () => [...document.querySelectorAll('.by-category__table tbody tr')].map((row) => row.textContent)
+const strip = () => [...document.querySelectorAll('.ui-stat-strip__figure')].map((figure) => [...figure.children].map((part) => part.textContent).join(' | '))
+const rows = () =>
+  [...document.querySelectorAll('.budget')].map((row) => ['.budget__name', '.budget__spent', '.budget__left'].map((cell) => row.querySelector(cell)!.textContent).join(' '))
 
 describe('Plan', () => {
   it('names the month and sets everything it spent against the plan', async () => {
     await openPlan()
     expect($('h1').textContent).toBe('November plan')
     expect($('main [role="group"]').getAttribute('aria-label')).toBe('November against the plan')
-    expect(strip()).toEqual(['Planned€1,400.00', 'Spent€1,440.00', 'Over plan€40.00', 'Categories over1'])
-    expect(byCategory()).toEqual(['eating out€150.00€180.00 · over', 'food€350.00€310.00', 'home€900.00€860.00'])
-    expect(document.querySelector('.by-category__row--over th')?.textContent).toBe('eating out')
+    expect(strip()).toEqual([
+      'Planned | €1,400.00 | 3 budgets',
+      'Spent | €1,440.00 | €90.00 without a budget',
+      'Over plan | €40.00 | everything counted',
+      'Categories over | 1 | eating out',
+    ])
+    expect(rows()).toEqual(['eating out €180.00 €30.00 over', 'food €310.00 €40.00 left', 'home €860.00 €40.00 left'])
+    expect(document.querySelector('.budget--over .budget__name')?.textContent).toBe('eating out')
   })
 
-  it('follows the month arrows, with the budget list beneath', async () => {
+  it('follows the month arrows', async () => {
     await openPlan()
     click(buttonNamed('Previous month'))
     expect($('h1').textContent).toBe('October plan')
-    expect(strip()).toEqual(['Planned€1,400.00', 'Spent€950.00', 'Under plan€450.00', 'Categories over1'])
-    expect($('.insight .section-row').textContent).toContain('October 2022')
+    expect(strip()).toEqual([
+      'Planned | €1,400.00 | 3 budgets',
+      'Spent | €950.00 | all of it budgeted',
+      'Under plan | €450.00 | everything counted',
+      'Categories over | 1 | home',
+    ])
+    expect(rows()).toContain('home €950.00 €50.00 over')
     expect(buttonNamed('Previous month').disabled).toBe(true)
   })
 
-  it('shows dashes and points to the budget form until a budget is set', async () => {
+  it('shows dashes and points to the budgets until a budget is set', async () => {
     await openPlan({ budgets: false })
-    expect(strip()).toEqual(['Planned—', 'Spent€1,440.00', 'Under plan—', 'Categories over—'])
+    expect(strip()).toEqual(['Planned | —', 'Spent | €1,440.00', 'Under plan | —', 'Categories over | —'])
     expect(text()).toContain('Set a monthly budget below, and the month shows against it here.')
-    expect(document.querySelector('.by-category')).toBeNull()
+    expect(document.querySelector('.budgets__table')).toBeNull()
   })
 
   it('narrows the budget rows by category and search, and leaves the figures whole', async () => {
     await openPlan()
     const whole = strip()
     click(picker('food'))
-    expect(byCategory()).toEqual(['food€350.00€310.00'])
-    expect([...document.querySelectorAll('.budget__name')].map((name) => name.textContent)).toEqual(['food'])
+    expect(rows()).toEqual(['food €310.00 €40.00 left'])
     expect($('.title-note').textContent).toBe('1 of 5 shown · €310.00 out')
     expect(strip()).toEqual(whole)
     click(picker('food'))
     click(picker('All categories'))
     type($<HTMLInputElement>('#search'), 'eat')
-    expect(byCategory()).toEqual(['eating out€150.00€180.00 · over'])
+    expect(rows()).toEqual(['eating out €180.00 €30.00 over'])
     // A budget has no type, so the type leaves it.
     type($<HTMLInputElement>('#search'), '')
     click(picker('Income'))
-    expect(byCategory()).toHaveLength(3)
+    expect(rows()).toHaveLength(3)
   })
 
   it('narrows the recurring rows by type too, and offers to clear the filters when nothing matches', async () => {
@@ -91,22 +101,21 @@ describe('Plan', () => {
     expect(recurring()).toContain('Gym')
     expect(document.activeElement).toBe($('#recurring-description'))
     type($<HTMLInputElement>('#search'), 'holiday')
-    expect(document.querySelector('.by-category')).toBeNull()
+    expect(document.querySelector('.budgets__table')).toBeNull()
     expect(text()).toContain('No budget fits these filters.')
   })
 
   it('clears the filters when a budget or a recurring item is added, so it shows', async () => {
     await openPlan()
     click(picker('food'))
-    type($<HTMLInputElement>('#budget-category'), 'transport')
-    type($<HTMLInputElement>('#budget-amount'), '100')
-    act(() => $<HTMLFormElement>('.budget-form').requestSubmit())
-    expect(byCategory()).toHaveLength(4)
+    setBudget('transport', '100')
+    expect(rows()).toHaveLength(4)
     click(picker('food'))
-    type($<HTMLInputElement>('#budget-category'), 'food')
-    type($<HTMLInputElement>('#budget-amount'), '400')
-    act(() => $<HTMLFormElement>('.budget-form').requestSubmit())
-    expect(byCategory()).toEqual(['food€400.00€310.00'])
+    const food = $<HTMLInputElement>('#limit-food')
+    act(() => food.focus())
+    type(food, '400')
+    act(() => food.blur())
+    expect(rows()).toEqual(['food €310.00 €90.00 left'])
     type($<HTMLInputElement>('#recurring-description'), 'Gym')
     type($<HTMLInputElement>('#recurring-amount'), '30')
     type($<HTMLInputElement>('#recurring-category'), 'health')

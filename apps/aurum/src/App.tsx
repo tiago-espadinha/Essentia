@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Account } from './components/common/Account'
 import { Budgets } from './components/plan/Budgets'
+import { focusBudget } from './components/plan/budgetIds'
 import { Categories } from './components/plan/Categories'
 import { DataTools } from './components/transactions/DataTools'
 import { Gate } from './components/common/Gate'
@@ -20,6 +21,7 @@ import { Recurring } from './components/plan/Recurring'
 import { MonthStrip } from './components/overview/MonthStrip'
 import { TransactionDialog } from './components/transactions/TransactionDialog'
 import { TransactionList } from './components/transactions/TransactionList'
+import type { Budget } from './domain/budgets'
 import { categoryUses } from './domain/categories'
 import { monthRange } from './domain/month'
 import { formOf } from './domain/transactionForm'
@@ -28,6 +30,7 @@ import {
   dayKey,
   editId,
   filterTransactions,
+  matchesCategory,
   monthOf,
   NO_FILTER,
   type Transaction,
@@ -102,6 +105,10 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   // The id of whichever control opened New transaction, which gets focus back; null while closed.
   const [creating, setCreating] = useState<string | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null)
+  // A removed budget, offered back by a toast.
+  const [removed, setRemoved] = useState<Budget | null>(null)
+  // The restored budget's category, whose limit takes focus once the table has rendered.
+  const focusRestored = useRef<string | null>(null)
   const [filter, setFilter] = useState<TransactionFilter>(NO_FILTER)
   // The Find sheet, which holds the sidebar's filters below 1024 px.
   const [finding, setFinding] = useState(false)
@@ -135,6 +142,13 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const clearFilters = () => setFilter(NO_FILTER)
 
   useEffect(() => {
+    const category = focusRestored.current
+    if (category === null) return
+    focusRestored.current = null
+    focusBudget(category)
+  })
+
+  useEffect(() => {
     const id = focusAfter.current
     if (id === null) return
     focusAfter.current = null
@@ -151,10 +165,24 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   if (undoOwner !== owner) {
     setUndoOwner(owner)
     setDeleted(null)
+    setRemoved(null)
     // So do the month and the filters.
     setMonth(monthOf(today))
     setFilter(NO_FILTER)
     setFinding(false)
+  }
+
+  // Set again here, or brought back by a sync: the old limit is no longer offered.
+  if (removed && budgets.some((budget) => budget.category === removed.category)) setRemoved(null)
+
+  function undoRemoveBudget() {
+    if (!removed) return
+    setBudget(removed.category, removed.amount)
+    setView('plan')
+    // Filters picked since the removal would hide the row.
+    if (!matchesCategory(removed.category, activeFilter)) clearFilters()
+    focusRestored.current = removed.category
+    setRemoved(null)
   }
 
   /** Shows a transaction's month with nothing filtering it out, then focuses its row. */
@@ -306,19 +334,23 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           {view === 'plan' ? (
             <>
               <TitleRow title={t('{month} plan', { month: name })}>{note(inMonth)}{arrows}</TitleRow>
-              <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} filter={activeFilter} />
+              <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} />
               <div className="plan-layout">
                 <Budgets
                   budgets={budgets}
                   ready={planReady}
                   transactions={transactions}
                   month={month}
+                  toneOf={toneOf}
                   onSet={(category, amount) => {
                     setBudget(category, amount)
                     // A new budget clears the filters so its row shows; a new limit on a listed one keeps them.
                     if (!budgets.some((budget) => budget.category === category)) clearFilters()
                   }}
-                  onRemove={removeBudget}
+                  onRemove={(category) => {
+                    setRemoved(budgets.find((budget) => budget.category === category) ?? null)
+                    removeBudget(category)
+                  }}
                   filter={activeFilter}
                   onClearFilters={clearFilters}
                 />
@@ -340,6 +372,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
                   ready={planReady}
                   onMove={(from, to) => {
                     moveCategory(from, to)
+                    setRemoved((current) => (current?.category === from ? null : current))
                     // A filter on the old name follows it, rather than lapsing to every category.
                     setFilter((current) => (current.category === from ? { ...current, category: to } : current))
                   }}
@@ -389,6 +422,9 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           {deleted && (
             // Keyed by transaction, so two deletes of same-named ones are both announced.
             <Toast key={deleted.id} text={t('Deleted “{description}”.', { description: deleted.description })} actionLabel={t('Undo')} onAction={undoDelete} onClose={() => setDeleted(null)} />
+          )}
+          {removed && (
+            <Toast key={`${removed.category} ${removed.updatedAt}`} text={t('Budget for {category} removed.', { category: removed.category })} actionLabel={t('Undo')} onAction={undoRemoveBudget} onClose={() => setRemoved(null)} />
           )}
         </Toasts>
       )}

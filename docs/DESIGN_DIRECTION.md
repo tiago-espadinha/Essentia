@@ -342,7 +342,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   change, stay set across views and reset with the account. The title row of every
   view says "All transactions" or "7 of 20 shown · +€180.00 in · €74.10 out" (only
   the directions present); on Insights it counts the whole account. Plan narrows the
-  budget and By category rows by category and search, and the recurring rows by type
+  budget rows by category and search, and the recurring rows by type
   too; the four figures stay for the whole month. Insights narrows the totals, chart
   and tables; the month list, badges and CSV export use everything. A list the
   filters empty says "Nothing matches." with Clear filters. Adding anything, or
@@ -363,8 +363,17 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   dot, name and day (no day under Today and Yesterday), and the amount handwritten
   on the right, spending in ink without a sign, income in the accent with "+". It
   opens Edit transaction; rows have no other buttons.
-  Plan has "{month} plan" with the same arrows, the stat strip and By category, then
-  budgets, recurring items and categories in two columns. "New transaction" and
+  Plan is one column of at most 780 px: "{month} plan" with the same arrows, the stat
+  strip with a caption under each figure (how many budgets, what was spent without
+  one, "everything counted", the categories over), then the Budgets table, recurring
+  items and categories. The table gives each budget its category's dot and name, a
+  meter, what was spent, the limit in a field and what is left or over, in words and
+  in the danger colour once over. Enter or leaving the field saves, Escape restores,
+  and emptying it removes the budget with an Undo toast. "Set a budget" opens a small
+  dialog for a category without one. Below 768 px a row is one button (name, spent,
+  "of" the limit and the meter, with "over" spelled out), which opens that dialog to
+  change or remove the limit. A line under the heading says a limit applies to every
+  month, past ones too. "New transaction" and
   Edit transaction are one dialog, 440 px at most and a bottom sheet on phones:
   Expense and Income as underlined tabs, a large handwritten amount on a rule, the
   description, chips for the type's categories over the category field and the day,

@@ -83,6 +83,14 @@ export function type(field: HTMLInputElement, value: string) {
   })
 }
 
+/** Sets a new budget through the dialog. */
+export function setBudget(category: string, amount: string) {
+  click(buttonNamed('Set a budget'))
+  type($<HTMLInputElement>('#budget-category'), category)
+  type($<HTMLInputElement>('#budget-amount'), amount)
+  act(() => $<HTMLFormElement>('#budget-form').requestSubmit())
+}
+
 export function click(element: HTMLElement) {
   act(() => element.click())
 }

@@ -40,15 +40,19 @@ export interface PlanSummary {
   spent: number
   /** Planned less spent; negative when the month went over. */
   difference: number
-  /** Budgets the month went past. */
-  over: number
+  /** Spent in categories that have no budget. */
+  unbudgeted: number
+  /** The categories the month took past their budget, by name. */
+  over: string[]
 }
 
 export function planSummary(budgets: Budget[], transactions: Transaction[], month: string): PlanSummary {
   const planned = budgets.reduce((sum, budget) => sum + budget.amount, 0)
   const { expenses: spent } = monthOverview(transactions, month)
-  const over = budgetStatus(budgets, transactions, month).filter((status) => status.left < 0).length
-  return { planned, spent, difference: planned - spent, over }
+  const statuses = budgetStatus(budgets, transactions, month)
+  const unbudgeted = spent - statuses.reduce((sum, status) => sum + status.spent, 0)
+  const over = statuses.filter((status) => status.left < 0).map((status) => status.category)
+  return { planned, spent, difference: planned - spent, unbudgeted, over }
 }
 
 /**

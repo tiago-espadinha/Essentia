@@ -90,6 +90,7 @@ describe('Merces locale compatibility', () => {
     expect($('[role="alert"]').textContent).toContain('Escreva uma descrição')
     expect($<HTMLInputElement>('#add-transaction').value).toBe('Café')
     click(buttonNamed('Planeamento'))
+    click(buttonNamed('Definir um orçamento'))
     click(buttonNamed('Definir orçamento'))
     expect($('#budget-category-error').textContent).toBe('Indique a categoria deste limite.')
     type($<HTMLInputElement>('#budget-category'), 'food')

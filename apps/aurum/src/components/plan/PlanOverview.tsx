@@ -1,10 +1,9 @@
 import { t } from '../../locale'
 import { formatNumber, StatStrip } from '@essentia/ui'
-import type { CSSProperties } from 'react'
-import { budgetStatus, type Budget } from '../../domain/budgets'
+import type { Budget } from '../../domain/budgets'
 import { formatMoney } from '../../domain/money'
 import { planSummary } from '../../domain/month'
-import { matchesCategory, type Transaction, type TransactionFilter } from '../../domain/transactions'
+import type { Transaction } from '../../domain/transactions'
 
 interface PlanOverviewProps {
   budgets: Budget[]
@@ -14,60 +13,42 @@ interface PlanOverviewProps {
   month: string
   /** The month's name, for the strip's label. */
   name: string
-  /** Narrows the table's rows; the four figures stay for the whole month. */
-  filter: TransactionFilter
 }
 
-/** The month against its plan: four figures, then each budget's planned and spent. */
-export function PlanOverview({ budgets, ready, transactions, month, name, filter }: PlanOverviewProps) {
+/** The month against its plan, in four figures for the whole month, whatever is filtered. */
+export function PlanOverview({ budgets, ready, transactions, month, name }: PlanOverviewProps) {
   const planned = ready && budgets.length > 0
   const summary = planSummary(budgets, transactions, month)
   const none = '—'
-  const rows = budgetStatus(budgets, transactions, month).filter((status) => matchesCategory(status.category, filter))
+  const over = planned && summary.difference < 0
   const figures = [
-    { label: t('Planned'), value: planned ? formatMoney(summary.planned) : none },
-    { label: t('Spent'), value: formatMoney(summary.spent) },
     {
-      label: t(planned && summary.difference < 0 ? 'Over plan' : 'Under plan'),
-      value: planned ? formatMoney(Math.abs(summary.difference)) : none,
+      label: t('Planned'),
+      value: planned ? formatMoney(summary.planned) : none,
+      caption: planned ? (budgets.length === 1 ? t('1 budget') : t('{count} budgets', { count: budgets.length })) : undefined,
     },
-    { label: t('Categories over'), value: planned ? formatNumber(summary.over) : none },
+    {
+      label: t('Spent'),
+      value: formatMoney(summary.spent),
+      caption: !planned || summary.spent === 0 ? undefined : summary.unbudgeted > 0 ? t('{amount} without a budget', { amount: formatMoney(summary.unbudgeted) }) : t('all of it budgeted'),
+    },
+    {
+      label: t(over ? 'Over plan' : 'Under plan'),
+      value: planned ? formatMoney(Math.abs(summary.difference)) : none,
+      caption: planned ? t('everything counted') : undefined,
+    },
+    {
+      label: t('Categories over'),
+      value: planned ? formatNumber(summary.over.length) : none,
+      caption: planned && summary.over.length > 0 ? summary.over.join(', ') : undefined,
+    },
   ]
+  const classes = ['plan-overview', over && 'plan-overview--over-plan', planned && summary.over.length > 0 && 'plan-overview--over-categories']
 
   return (
-    <div className="plan-overview">
+    <div className={classes.filter(Boolean).join(' ')}>
       <StatStrip label={t('{month} against the plan', { month: name })} figures={figures} />
       {ready && !planned && <p className="plan-overview__none">{t('Set a monthly budget below, and the month shows against it here.')}</p>}
-      {planned && rows.length > 0 && (
-        <section className="by-category" aria-labelledby="by-category-title">
-          <h2 id="by-category-title" className="aurum-subtitle">{t('By category')}</h2>
-          <table className="by-category__table">
-            <thead>
-              <tr>
-                <th scope="col">{t('Category')}</th>
-                <th scope="col">{t('Planned')}</th>
-                <th scope="col">{t('Spent')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((status) => {
-                const over = status.left < 0
-                return (
-                  <tr key={status.category} style={{ '--spent': `${Math.min(status.spent / status.amount, 1) * 100}%` } as CSSProperties}
-                    className={over ? 'by-category__row by-category__row--over' : 'by-category__row'}>
-                    <th scope="row">{status.category}</th>
-                    <td className="amount">{formatMoney(status.amount)}</td>
-                    <td className="amount">
-                      {formatMoney(status.spent)}
-                      {over && <span className="by-category__over"> · {t('over')}</span>}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </section>
-      )}
     </div>
   )
 }

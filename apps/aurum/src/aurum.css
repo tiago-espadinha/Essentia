@@ -115,42 +115,9 @@
 
 .plan-overview__none { max-width: 65ch; color: var(--color-mid); }
 
-.by-category { max-width: 720px; }
-
-.by-category__table {
-  width: 100%;
-  margin-top: var(--space-3);
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.by-category__table th,
-.by-category__table td { padding: var(--space-3) 0; text-align: right; font-weight: 400; }
-
-.by-category__table :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
-.by-category__table :is(th, td) + :is(th, td) { padding-left: var(--space-4); }
-
-.by-category__table thead th {
-  padding-top: 0;
-  border-bottom: 1px solid var(--color-line-strong);
-  color: var(--color-mid);
-  font-size: var(--text-sm);
-}
-
-/* The spent share as a 3 px bar along the row's foot, over the hairline. */
-.by-category__row {
-  background:
-    linear-gradient(var(--color-mid), var(--color-mid)) left bottom / var(--spent, 0%) 3px no-repeat,
-    linear-gradient(var(--color-faint), var(--color-faint)) left bottom / 100% 1px no-repeat;
-}
-
-.by-category__row--over {
-  background:
-    linear-gradient(var(--color-danger), var(--color-danger)) left bottom / var(--spent, 0%) 3px no-repeat,
-    linear-gradient(var(--color-faint), var(--color-faint)) left bottom / 100% 1px no-repeat;
-}
-
-.by-category__over { color: var(--color-danger); }
+.plan-overview--over-plan .ui-stat-strip__figure:nth-child(3) .ui-stat-strip__value,
+.plan-overview--over-categories .ui-stat-strip__figure:nth-child(4) .ui-stat-strip__value { color: var(--color-danger); }
+.plan-overview .ui-overview__caption { overflow-wrap: anywhere; }
 
 .transactions { margin-top: var(--space-8); }
 
@@ -902,57 +869,74 @@
   color: var(--color-mid);
 }
 
-/* Budgets: a limit per category, this month's spending against it. */
-.budget-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: start;
-  gap: var(--space-3);
-}
+.budgets__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); }
 
-/* Lines up with the inputs under their labels. */
-.budget-form__button { margin-top: calc(var(--text-2xs) * 1.5 + var(--space-1)); }
-
-@media (max-width: 480px) {
-  .budget-form { grid-template-columns: 1fr 1fr; }
-  .budget-form__button { grid-column: 1 / -1; margin-top: 0; }
-}
-
-.budgets {
-  display: grid;
-  gap: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-faint);
-  list-style: none;
-}
-
-.budget {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-}
-
-.budget__name { overflow-wrap: anywhere; }
-
-.budget__of {
-  color: var(--color-mid);
-  font-size: var(--text-xs);
-}
-
-.budget__fill--over { background: var(--color-danger); }
-
-.budget__left {
+.budgets__set {
+  min-height: var(--control-height);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
   font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-.budget__left--over { color: var(--color-danger); }
+.budgets__note { margin-bottom: var(--space-3); color: var(--color-mid); font-size: var(--text-sm); }
 
-.budget__actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-right: calc(-1 * var(--space-2));
+.budgets__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.budgets__table th,
+.budgets__table td { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); font-weight: 400; text-align: right; vertical-align: middle; }
+.budgets__table :is(th, td) + :is(th, td) { padding-left: var(--space-3); }
+.budgets__table :is(thead th:nth-child(-n + 2), .budget__category) { text-align: left; }
+.budgets__table thead th { padding-top: 0; border-bottom-color: var(--color-line-strong); color: var(--color-mid); font-size: var(--text-sm); }
+
+.budget__name { overflow-wrap: break-word; }
+.budget__category { min-width: 9rem; }
+.budget__category .category-marker { margin-right: var(--space-2); }
+.budget__meter { width: 30%; }
+.budget__meter .spend__track { display: block; }
+.budget__spent,
+.budget__left { white-space: nowrap; }
+.budget__limit { width: 9rem; }
+.budget__box { display: flex; align-items: center; gap: var(--space-1); color: var(--color-mid); }
+.budget__box .input { min-width: 0; color: var(--color-ink); text-align: right; }
+.budget__field .field-error { display: block; text-align: left; }
+.budget__of,
+.budget__open { display: none; }
+.budget--over :is(.budget__spent, .budget__left) { color: var(--color-danger); }
+.budget--over .spend__fill { background: var(--color-danger); }
+
+/* Phone: name, spent and limit on a line over the meter; "over" in words below; the row is one button. */
+@media (max-width: 767px) {
+  .budgets__table,
+  .budgets__table tbody { display: block; }
+  .budgets__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .budget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name spent limit' 'meter meter meter' 'left left left';
+    align-items: baseline;
+    column-gap: var(--space-2);
+    position: relative;
+    min-height: var(--control-height);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-faint);
+  }
+  .budgets__table .budget > * { min-width: 0; width: auto; padding: 0; border: none; }
+  .budget__category { grid-area: name; }
+  .budget__spent { grid-area: spent; }
+  .budget__limit { grid-area: limit; color: var(--color-mid); font-size: var(--text-sm); }
+  .budget__of { display: inline; }
+  .budget__field { display: none; }
+  .budget__meter { grid-area: meter; padding-top: var(--space-2) !important; }
+  .budget__left { grid-area: left; text-align: left; font-size: var(--text-sm); }
+  /* Under the limit, the row already says enough; the button's name says what is left. */
+  .budget:not(.budget--over) .budget__left { font-size: 0; }
+  .budget__open { display: block; position: absolute; inset: 0; width: 100%; border: none; background: transparent; cursor: pointer; }
+  .budget__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 }
 
 /* Recurring items: the list, then the form that adds one. */
@@ -1012,7 +996,6 @@
 
 .workspace { container-type: inline-size; }
 .add,
-.budget-form,
 .recurring-form { max-width: var(--width-column); }
 .row__description { max-width: 65ch; }
 .row__meta { overflow-wrap: anywhere; }
@@ -1028,7 +1011,6 @@
 .hero__stats > div + div { border-left: 0; }
 
 @container (min-width: 56rem) {
-  .plan-layout,
   .insights-layout {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1040,8 +1022,10 @@
   .insights-layout > .badge-shelf { grid-column: 1 / -1; }
 }
 
-/* Categories: under both Plan columns, with what confirming a change will do said in the dialog. */
-.plan-layout > .categories { grid-column: 1 / -1; }
+/* Plan is one column: the budgets table, then recurring items and categories. */
+.plan-layout { max-width: 780px; }
+
+/* Categories: what confirming a change will do is said in the dialog. */
 
 .categories__intro {
   max-width: 65ch;

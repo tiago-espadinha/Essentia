@@ -6,13 +6,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Account } from './components/common/Account'
 import { Budgets } from './components/plan/Budgets'
 import { focusBudget } from './components/plan/budgetIds'
-import { Categories } from './components/plan/Categories'
+import { CategoryManager } from './components/overview/CategoryManager'
 import { DataTools } from './components/transactions/DataTools'
 import { Gate } from './components/common/Gate'
 import { InsightsView } from './components/insights/InsightsView'
 import { MonthArrows } from './components/common/MonthArrows'
 import { MercesSidebar } from './components/overview/MercesSidebar'
-import { FIND_BUTTON_ID, MercesFindSheet, SidebarFind } from './components/overview/FindControls'
+import { FIND_BUTTON_ID, MANAGE_BUTTON_ID, MercesFindSheet, SidebarFind } from './components/overview/FindControls'
 import { FilterNote } from './components/overview/FilterNote'
 import { NothingMatches } from './components/common/NothingMatches'
 import { useCategoryTones } from './hooks/useCategoryTones'
@@ -112,6 +112,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const [filter, setFilter] = useState<TransactionFilter>(NO_FILTER)
   // The Find sheet, which holds the sidebar's filters below 1024 px.
   const [finding, setFinding] = useState(false)
+  // The control that gets focus back from the categories dialog; null while closed.
+  const [managing, setManaging] = useState<string | null>(null)
   const [view, setView] = useState<View>('month')
   // Renders again at midnight, when rows move between the day groups.
   const today = dayKey(useToday())
@@ -139,6 +141,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     month: null,
   }
   const visible = filterTransactions(inMonth, activeFilter)
+  // A budget or recurring item names a category before any transaction does, and it can be managed from then.
+  const filterable = ownCategories.length > 0
   const clearFilters = () => setFilter(NO_FILTER)
 
   useEffect(() => {
@@ -170,6 +174,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     setMonth(monthOf(today))
     setFilter(NO_FILTER)
     setFinding(false)
+    setManaging(null)
   }
 
   // Set again here, or brought back by a sync: the old limit is no longer offered.
@@ -239,7 +244,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
       } : undefined}
       create={working && ready && <Button id={NEW_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(NEW_ID)}>{t('New transaction')}</Button>}
       actions={<>
-        {working && ready && transactions.length > 0 && <FindButton id={FIND_BUTTON_ID} count={activeFilters(activeFilter)} onClick={() => setFinding(true)} />}
+        {working && ready && filterable && <FindButton id={FIND_BUTTON_ID} count={activeFilters(activeFilter)} onClick={() => setFinding(true)} />}
         {search}
       </>}
       account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
@@ -312,7 +317,14 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     )
   }
 
-  const find = { inMonth, filter: activeFilter, toneOf, onChange: setFilter }
+  const find = { inMonth, filter: activeFilter, toneOf, onChange: setFilter, searchable: transactions.length > 0 }
+
+  function move(from: string, to: string) {
+    moveCategory(from, to)
+    setRemoved((current) => (current?.category === from ? null : current))
+    // A filter on the old name follows it, rather than lapsing to every category.
+    setFilter((current) => (current.category === from ? { ...current, category: to } : current))
+  }
 
   const page = (
     <main className={`aurum aurum--${signedIn && ready ? view : 'gate'}`} ref={mainRef}>
@@ -368,16 +380,6 @@ export default function App({ client }: { client: SupabaseClient | null }) {
                   filter={activeFilter}
                   onClearFilters={clearFilters}
                 />
-                <Categories
-                  uses={uses}
-                  ready={planReady}
-                  onMove={(from, to) => {
-                    moveCategory(from, to)
-                    setRemoved((current) => (current?.category === from ? null : current))
-                    // A filter on the old name follows it, rather than lapsing to every category.
-                    setFilter((current) => (current.category === from ? { ...current, category: to } : current))
-                  }}
-                />
               </div>
             </>
           ) : view === 'insights' ? (
@@ -413,7 +415,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
       {header}
       {signedIn && ready ? (
         <DeskLayout sidebar={<MercesSidebar transactions={transactions} recurring={recurring} planReady={planReady} month={month} name={name} today={today}
-          filters={transactions.length > 0 && <SidebarFind {...find} />} />}>
+          filters={filterable && <SidebarFind {...find} onManage={() => setManaging(MANAGE_BUTTON_ID)} />} />}>
           {page}
         </DeskLayout>
       ) : page}
@@ -429,7 +431,20 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           )}
         </Toasts>
       )}
-      {working && ready && finding && <MercesFindSheet {...find} onClose={() => setFinding(false)} />}
+      {working && ready && filterable && finding && (
+        <MercesFindSheet
+          {...find}
+          // The sheet gives way to the dialog, which hands focus back to Find.
+          onManage={() => {
+            setFinding(false)
+            setManaging(FIND_BUTTON_ID)
+          }}
+          onClose={() => setFinding(false)}
+        />
+      )}
+      {working && ready && managing && (
+        <CategoryManager uses={uses} ready={planReady} toneOf={toneOf} returnFocusId={managing} onMove={move} onClose={() => setManaging(null)} />
+      )}
       {working && ready && creating && (
         <TransactionDialog
           mode="new"

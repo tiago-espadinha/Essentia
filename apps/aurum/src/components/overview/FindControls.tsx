@@ -5,6 +5,8 @@ import { NO_FILTER, type Transaction, type TransactionFilter, type TransactionTy
 import { t } from '../../locale'
 
 export const FIND_BUTTON_ID = 'find-button'
+/** The sidebar's Manage; the sheet's hands focus back to Find instead. */
+export const MANAGE_BUTTON_ID = 'manage-categories'
 
 export interface FindProps {
   /** The shown month's transactions, unfiltered: what the categories and types count. */
@@ -12,6 +14,18 @@ export interface FindProps {
   filter: TransactionFilter
   toneOf: (category: string) => number
   onChange: (filter: TransactionFilter) => void
+  /** False with no transaction at all: only the categories' Manage has a use. */
+  searchable: boolean
+  onManage: () => void
+}
+
+function Manage({ id, onManage }: { id?: string; onManage: () => void }) {
+  return (
+    <button id={id} type="button" className="aurum-find__manage" onClick={onManage}>
+      {t('Manage')}
+      <span className="visually-hidden"> {t('categories')}</span>
+    </button>
+  )
 }
 
 const TYPES: { value: TransactionType; label: string }[] = [
@@ -86,11 +100,17 @@ function SearchField({ filter, onChange, idPrefix = '' }: FindProps & { idPrefix
 export function SidebarFind(props: FindProps) {
   return (
     <>
-      <DeskSection id="side-categories" title={t('Categories')}><Categories {...props} /></DeskSection>
-      <DeskSection id="side-type" title={t('Type')}><Types {...props} /></DeskSection>
-      <DeskSection id="side-search" title={t('Search')}>
-        <div role="search" aria-label={t('Find transactions')}><SearchField {...props} /></div>
+      <DeskSection id="side-categories" title={t('Categories')} action={<Manage id={MANAGE_BUTTON_ID} onManage={props.onManage} />}>
+        {props.searchable && <Categories {...props} />}
       </DeskSection>
+      {props.searchable && (
+        <>
+          <DeskSection id="side-type" title={t('Type')}><Types {...props} /></DeskSection>
+          <DeskSection id="side-search" title={t('Search')}>
+            <div role="search" aria-label={t('Find transactions')}><SearchField {...props} /></div>
+          </DeskSection>
+        </>
+      )}
     </>
   )
 }
@@ -99,23 +119,30 @@ export function SidebarFind(props: FindProps) {
 export function MercesFindSheet({ onClose, ...props }: FindProps & { onClose: () => void }) {
   return (
     <FindSheet returnFocusId={FIND_BUTTON_ID} onClear={() => props.onChange(NO_FILTER)} onClose={onClose}>
-      {/* Escape in a search field makes the browser erase it and keep the sheet open: close instead, keeping the text. */}
-      <div role="search" aria-label={t('Find transactions')} onKeyDown={(event) => {
-        if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
-        event.preventDefault()
-        onClose()
-      }}>
-        <SearchField {...props} idPrefix="sheet-" />
-      </div>
+      {props.searchable && (
+        // Escape in a search field makes the browser erase it and keep the sheet open: close instead, keeping the text.
+        <div role="search" aria-label={t('Find transactions')} onKeyDown={(event) => {
+          if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          onClose()
+        }}>
+          <SearchField {...props} idPrefix="sheet-" />
+        </div>
+      )}
       {/* Focus never starts in the search field: it would raise the phone keyboard over the filters. */}
       <section className="find-sheet__group" aria-labelledby="sheet-categories">
-        <h3 id="sheet-categories" className="find-sheet__title">{t('Categories')}</h3>
-        <Categories {...props} autoFocusPressed />
+        <div className="aurum-find__head">
+          <h3 id="sheet-categories" className="find-sheet__title">{t('Categories')}</h3>
+          <Manage onManage={props.onManage} />
+        </div>
+        {props.searchable && <Categories {...props} autoFocusPressed />}
       </section>
-      <section className="find-sheet__group" aria-labelledby="sheet-type">
-        <h3 id="sheet-type" className="find-sheet__title">{t('Type')}</h3>
-        <Types {...props} />
-      </section>
+      {props.searchable && (
+        <section className="find-sheet__group" aria-labelledby="sheet-type">
+          <h3 id="sheet-type" className="find-sheet__title">{t('Type')}</h3>
+          <Types {...props} />
+        </section>
+      )}
     </FindSheet>
   )
 }

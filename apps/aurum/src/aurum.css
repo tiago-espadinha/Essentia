@@ -508,13 +508,6 @@
   gap: var(--space-3);
 }
 
-.dialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
 /* The amount is the entry's point: large serif figures on a bottom rule, the euro sign muted before them. */
 .amount-field {
   display: flex;
@@ -1074,27 +1067,55 @@
   .insights-layout > .badge-shelf { grid-column: 1 / -1; }
 }
 
-/* Plan is one column: the budgets table, then recurring items and categories. */
+/* Plan is one column: the budgets table, then recurring items. */
 .plan-layout { max-width: 780px; }
 
-/* Categories: what confirming a change will do is said in the dialog. */
+/* Manage categories: one row each, which turns into its own editor. */
+.aurum-find__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
 
-.categories__intro {
-  max-width: 65ch;
-  margin-bottom: var(--space-3);
-  color: var(--color-mid);
+.aurum-find__manage {
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  margin-block: calc(-1 * var(--space-2));
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
   font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-/* A category row has no amount beside it: on narrow and touch screens its name takes the line and the actions go below. */
+.manage__intro { color: var(--color-mid); font-size: var(--text-sm); }
+.manage__list { margin-top: var(--space-3); list-style: none; }
+
+.manage__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 56px;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-faint);
+}
+
+.manage__text { flex: 1 1 8rem; min-width: 0; }
+.manage__name { font-weight: 500; overflow-wrap: anywhere; }
+/* Categories are stored in lowercase. */
+.manage__name::first-letter { text-transform: uppercase; }
+.manage__uses { color: var(--color-mid); font-size: var(--text-xs); }
+.manage__actions { display: flex; margin-left: auto; }
+.manage__editor { display: grid; flex: 1; gap: var(--space-2); min-width: 0; }
+/* Beside an editor the dot stays at the top, by its label. */
+.manage__row:has(.manage__editor) > :first-child { align-self: flex-start; margin-top: var(--space-1); }
+.manage__outcome { color: var(--color-mid); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.manage__outcome:empty { display: none; }
+.manage__confirm { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
 @media (hover: none), (max-width: 480px) {
-  .categories .row__body { flex-basis: 100%; }
-}
-
-.categories__outcome {
-  min-height: calc(var(--text-sm) * 1.5);
-  color: var(--color-mid);
-  font-size: var(--text-sm);
+  .aurum-find__manage, .manage__actions .row__action { min-height: 44px; }
 }
 
 /* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */

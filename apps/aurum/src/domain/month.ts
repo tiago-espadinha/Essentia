@@ -1,5 +1,6 @@
 // One month at a time: what is left of its income, the months it can move between,
 // what recent ones spent, and how it stands against the plan.
+import { formatDate } from '@essentia/ui'
 import { budgetStatus, type Budget } from './budgets'
 import { addMonths } from './insights'
 import { monthOf, totals, type Totals, type Transaction, type TransactionFields } from './transactions'
@@ -66,4 +67,11 @@ export function overPlanBy(budgets: Budget[], transactions: Transaction[], draft
   const status = budgetStatus(budgets, others, monthOf(draft.date)).find((s) => s.category === draft.category)!
   const left = status.left - draft.amount
   return left < 0 ? -left : null
+}
+
+/** 'November', or 'November 2022' for a month outside the current year. */
+export function monthName(month: string, today: string): string {
+  const [year, number] = month.split('-').map(Number)
+  const sameYear = month.slice(0, 4) === today.slice(0, 4)
+  return formatDate(new Date(year, number - 1, 1), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' })
 }

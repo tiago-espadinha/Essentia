@@ -15,11 +15,10 @@ function quickAdd(line: string) {
   act(() => field.form!.requestSubmit())
 }
 
-function choose(select: HTMLSelectElement, value: string) {
-  act(() => {
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+/** Picks a range from the drawn select by its option's text. */
+function choose(label: string) {
+  click($('#insights-range'))
+  click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((option) => option.textContent === label)!)
 }
 
 /** A transaction as the account holds it, 3.50 euros of food on the test day. */
@@ -53,6 +52,7 @@ function spyDownload() {
 const exportCsv = () => settle(() => click(buttonNamed('Export CSV')))
 
 const spend = () => [...document.querySelectorAll('.spend__item')].map((item) => item.textContent)
+const figures = () => [...document.querySelectorAll('.ui-stat-strip__figure')].map((figure) => figure.textContent)
 const monthRows = () => [...document.querySelectorAll('.months tbody tr')].map((row) => row.textContent)
 
 describe('insights', () => {
@@ -79,101 +79,91 @@ describe('insights', () => {
     expect(document.activeElement).toBe($('#new-transaction-pill'))
   })
 
-  it('sums this month and splits its spending by category', async () => {
-    await signedIn()
-    quickAdd('+Salary €2100')
-    quickAdd('Rent €900 housing')
-    quickAdd('Groceries €60 food')
-    quickAdd('Lunch €40 food')
-    click(buttonNamed('Insights'))
-    expect($('#insight-month').textContent).toContain('November 2022')
-    expect($('.insight .hero__stats').textContent).toBe('Income€2,100.00Expenses€1,000.00Net€1,100.00')
-    expect(spend()).toEqual(['housing€900.0090%', 'food€100.0010%'])
-    expect(monthRows()[0]).toBe('November 2022€2,100.00€1,000.00€1,100.00')
-    expect(monthRows()).toHaveLength(6)
-    expect($('.months caption').textContent).toBe('Income, expenses and net for each of the last six months')
-    expect(monthRows()[5]).toBe('June 2022€0.00€0.00€0.00')
-  })
-
-  it('shows another month on request, and says when it had no expenses', async () => {
+  it('counts six months in every figure, the categories and the table', async () => {
     const server = fakeServer()
-    server.transactions.push({
-      id: '6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b',
-      user_id: 'ana',
-      description: 'Bus pass',
-      amount: 35,
-      type: 'expense',
-      category: 'transport',
-      occurred_on: '2022-10-03',
-      created_at: '2022-10-03T08:00:00.000Z',
-      updated_at: '2022-10-03T08:00:00.000Z',
-      deleted_at: null,
-    })
+    server.transactions.push(
+      row(1, 'Salary', { type: 'income', category: 'salary', amount: 2100, occurred_on: '2022-11-01' }),
+      row(2, 'Rent', { category: 'housing', amount: 900, occurred_on: '2022-10-01' }),
+      row(3, 'Groceries', { amount: 60.25, occurred_on: '2022-11-02' }),
+      row(4, 'Lunch', { amount: 39.75, occurred_on: '2022-06-01' }),
+      row(5, 'Too old', { amount: 500, occurred_on: '2022-05-31' }),
+    )
     await renderApp(server.client({ user: { id: 'ana' } }).client)
     click(buttonNamed('Insights'))
-    expect(text()).toContain('No expenses in November 2022.')
-    choose($('#insight-month'), '2022-10')
-    expect(spend()).toEqual(['transport€35.00100%'])
-    expect($('.insight .hero__stats').textContent).toContain('Net−€35.00')
+    expect($('#insights-range').textContent).toBe('Last 6 months')
+    expect(figures()).toEqual([
+      'In€2,100.00last 6 months',
+      'Out€1,000.00last 6 months',
+      'Net+€1,100.0052% of what came in',
+      'Biggest month out€900.00October',
+    ])
+    expect(spend()).toEqual(['housing€900.00', 'food€100.00'])
+    expect([...document.querySelectorAll<HTMLElement>('.spend__fill')].map((fill) => fill.style.width)).toEqual(['100%', `${(100 / 900) * 100}%`])
+    expect(monthRows()).toHaveLength(6)
+    expect(monthRows()[0]).toBe('November 2022€2,100.00€60.25€2,039.75')
+    expect(monthRows()[5]).toBe('June 2022€0.00€39.75−€39.75')
+    expect($('.months caption').textContent).toBe('Income, expenses and net for each of the last 6 months')
+  })
+
+  it('shows an empty range with its messages, and leaves net without a share', async () => {
+    const server = fakeServer()
+    server.transactions.push(row(1, 'Old rent', { category: 'housing', amount: 800, occurred_on: '2021-12-01' }))
+    await renderApp(server.client({ user: { id: 'ana' } }).client)
+    click(buttonNamed('Insights'))
+    expect(text()).toContain('No expenses in the last 6 months.')
+    expect(text()).toContain('Nothing recorded in the last 6 months.')
+    expect(document.querySelector('.month-chart')).toBeNull()
+    expect(figures()).toEqual(['In€0.00last 6 months', 'Out€0.00last 6 months', 'Net€0.00', 'Biggest month out—'])
+    expect(monthRows()).toHaveLength(6)
   })
 })
 
-describe('insights over an interval', () => {
-  const interval = (name: string) =>
-    [...document.querySelectorAll<HTMLInputElement>('input[name="insight-interval"]')].find(
-      (input) => input.parentElement!.textContent === name,
-    )!
-  const heading = () => $('#periods-title').textContent
-  const region = () => $('.months-scroll').getAttribute('aria-label')
+describe('insights over another range', () => {
+  const titles = () => [...document.querySelectorAll('.insights-layout h2')].map((heading) => heading.textContent)
   /** The chart's bucket labels, once its lazy module has loaded. */
   const chartTicks = async () => {
     await act(() => vi.advanceTimersByTimeAsync(0))
     return [...document.querySelectorAll('.month-chart .recharts-cartesian-axis-tick-value')].map((tick) => tick.textContent)
   }
 
-  it('starts on six months and switches the heading, table and chart together', async () => {
+  it('switches every part together, naming weeks by their Monday', async () => {
     await signedIn()
     quickAdd('Rent €900 housing')
     click(buttonNamed('Insights'))
-    expect(interval('6 months').checked).toBe(true)
-    expect(heading()).toBe('Last six months')
+    expect(titles().slice(0, 3)).toEqual(['By category, last 6 months', 'Month by month', 'Month by month, in figures'])
     expect(await chartTicks()).toEqual(['Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov'])
 
-    click(interval('12 weeks'))
-    expect(interval('12 weeks').checked).toBe(true)
-    expect(heading()).toBe('Last 12 weeks')
-    expect($('.months caption').textContent).toBe('Income, expenses and net for each of the last 12 weeks')
-    expect(region()).toBe('Weekly totals')
+    choose('Last 12 weeks')
+    expect(titles().slice(0, 3)).toEqual(['By category, last 12 weeks', 'Week by week', 'Week by week, in figures'])
+    expect(figures()[3]).toBe('Biggest week out€900.00Week of 7 Nov')
+    expect($('.months-scroll').getAttribute('aria-label')).toBe('Weekly totals')
     expect($('.months thead th').textContent).toBe('Week')
     expect(monthRows()).toHaveLength(12)
     expect(monthRows()[0]).toBe('Week of 7 Nov 2022€0.00€900.00−€900.00')
-    expect(monthRows()[11]).toBe('Week of 22 Aug 2022€0.00€0.00€0.00')
     const weeks = await chartTicks()
-    expect(weeks).toHaveLength(12)
-    expect([weeks[0], weeks[11]]).toEqual(['22 Aug', '7 Nov'])
+    expect([weeks.length, weeks[0], weeks[11]]).toEqual([12, '22 Aug', '7 Nov'])
 
-    click(interval('12 months'))
-    expect(heading()).toBe('Last 12 months')
-    expect(region()).toBe('Monthly totals')
-    expect(monthRows()).toHaveLength(12)
-    expect(monthRows()[0]).toBe('November 2022€0.00€900.00−€900.00')
+    choose('Last 12 months')
+    expect(figures()[0]).toBe('In€0.00last 12 months')
+    expect($('.months-scroll').getAttribute('aria-label')).toBe('Monthly totals')
     expect(monthRows()[11]).toBe('December 2021€0.00€0.00€0.00')
+
+    // The range outlives a visit to another view.
+    click(buttonNamed('Month'))
+    click(buttonNamed('Insights'))
+    expect($('#insights-range').textContent).toBe('Last 12 months')
   })
 
-  it('says when nothing falls in the interval instead of drawing an empty chart', async () => {
+  it('brings an older transaction into the figures once the range reaches it', async () => {
     const server = fakeServer()
     server.transactions.push(row(1, 'Old rent', { category: 'housing', amount: 800, occurred_on: '2021-12-01' }))
     await renderApp(server.client({ user: { id: 'ana' } }).client)
     click(buttonNamed('Insights'))
-    expect(text()).toContain('Nothing recorded in the last six months.')
-    expect(document.querySelector('.month-chart')).toBeNull()
-    expect(monthRows()).toHaveLength(6)
-    click(interval('12 months'))
+    choose('Last 12 months')
     expect(text()).not.toContain('Nothing recorded')
-    expect(monthRows()[11]).toBe('December 2021€0.00€800.00−€800.00')
+    expect(spend()).toEqual(['housing€800.00'])
+    expect(figures()[3]).toBe('Biggest month out€800.00December 2021')
     expect(await chartTicks()).toHaveLength(12)
-    click(interval('12 weeks'))
-    expect(text()).toContain('Nothing recorded in the last 12 weeks.')
   })
 })
 
@@ -238,32 +228,58 @@ describe('export', () => {
     expect($('.data__outcome').textContent).toBe('Exported 3 transactions, dated 31 Jan 2020 to 1 Nov 2022.')
   })
 
-  it('counts only what matches, keeping every month to choose and every badge', async () => {
+  it('counts only what matches, keeping every badge', async () => {
     const server = fakeServer()
     server.transactions.push(
       row(1, 'Salary', { type: 'income', category: 'salary', amount: 2100, occurred_on: '2022-11-01' }),
       row(2, 'Coffee', { occurred_on: '2022-11-02' }),
       row(3, 'Old rent', { category: 'housing', amount: 800, occurred_on: '2022-10-31' }),
+      row(4, 'Long ago', { occurred_on: '2020-01-01' }),
     )
     await renderApp(server.client({ user: { id: 'ana' } }).client)
     click(buttonNamed('Insights'))
-    const stats = () => $('.hero__stats').textContent
-    const months = () => $<HTMLSelectElement>('#insight-month').options.length
-    const badgeText = () => $('.badge-shelf').textContent
+    const badgeText = () => $('.badge-shelf ul').textContent
     const badges = badgeText()
     click(picker('food'))
-    expect(stats()).toBe('Income€0.00Expenses€3.50Net−€3.50')
+    expect(figures().slice(0, 3)).toEqual(['In€0.00last 6 months', 'Out€3.50last 6 months', 'Net−€3.50'])
+    // The note counts the range, not the whole account.
     expect($('.title-note').textContent).toBe('1 of 3 shown · €3.50 out')
     expect($('.months tbody tr').textContent).toBe('November 2022€0.00€3.50−€3.50')
-    expect(months()).toBe(2)
+    expect(spend()).toEqual(['food€3.50'])
     expect(badgeText()).toBe(badges)
     click(picker('food'))
     type($<HTMLInputElement>('#search'), 'holiday')
     expect(text()).toContain('No transaction fits these filters.')
     expect(text()).toContain('Nothing matches in this period.')
     click(buttonNamed('Clear filters'))
-    expect(stats()).toBe('Income€2,100.00Expenses€3.50Net€2,096.50')
-    expect(document.activeElement).toBe($('#insight-month'))
+    expect(figures()[2]).toBe('Net+€1,296.50' + '62% of what came in')
+    expect(document.activeElement).toBe($('#insights-range'))
+  })
+
+  it('does not blame the filters for an empty range', async () => {
+    const server = fakeServer()
+    server.transactions.push(row(1, 'Old rent', { category: 'housing', amount: 800, occurred_on: '2021-12-01' }))
+    await renderApp(server.client({ user: { id: 'ana' } }).client)
+    click(buttonNamed('Insights'))
+    type($<HTMLInputElement>('#search'), 'holiday')
+    expect(text()).toContain('No expenses in the last 6 months.')
+    expect(text()).toContain('Nothing recorded in the last 6 months.')
+    expect(text()).not.toContain('Nothing matches')
+  })
+
+  it('shows a few badges on phones until See all', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    await settle()
+    click(buttonNamed('Insights'))
+    const toggle = buttonNamed('See all')
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.querySelectorAll('.badges--short .badge--extra')).toHaveLength(4)
+    // The earned one is among the four.
+    expect($('.badges--short .badge:not(.badge--locked)').classList).not.toContain('badge--extra')
+    click(toggle)
+    expect(toggle.textContent).toBe('Show fewer')
+    expect(document.querySelector('.badges--short')).toBeNull()
   })
 
   it('saves no file when the account cannot be reached', async () => {

@@ -1,7 +1,7 @@
 // What the transactions add up to: week by week or month by month, and where the money went.
 import { monthOf, totals, type Totals, type Transaction } from './transactions'
 
-/** The ranges Insights compares, newest bucket last. */
+/** The ranges Insights counts, each cut into weeks or months, newest last. */
 export const INTERVALS = {
   weeks: { unit: 'week', count: 12 },
   months: { unit: 'month', count: 6 },
@@ -52,23 +52,39 @@ export function periodTotals(transactions: Transaction[], interval: Interval, to
   return periods.map((period) => ({ period, ...totals(inPeriod.get(period)!) }))
 }
 
+/**
+ * The transactions a range counts: those in the weeks or months that
+ * `periodTotals` gives it, so its totals and the chart add up to the same cents.
+ */
+export function inRange(transactions: Transaction[], interval: Interval, today: string): Transaction[] {
+  const bucketOf = INTERVALS[interval].unit === 'week' ? weekOf : monthOf
+  const periods = new Set(periodTotals([], interval, today).map(({ period }) => period))
+  return transactions.filter((t) => periods.has(bucketOf(t.date)))
+}
+
+/** The week or month with the most going out, the latest of equals; null when nothing went out. */
+export function biggestOut(periods: PeriodTotals[]): PeriodTotals | null {
+  const biggest = periods.reduce<PeriodTotals | null>(
+    (best, period) => (best === null || period.expenses >= best.expenses ? period : best),
+    null,
+  )
+  return biggest !== null && biggest.expenses > 0 ? biggest : null
+}
+
 export interface CategorySpend {
   category: string
   /** Cents. */
   amount: number
-  /** Of the month's expenses, 0 to 1. */
-  share: number
 }
 
-/** A month's expenses by category, largest first. */
-export function spendingByCategory(transactions: Transaction[], month: string): CategorySpend[] {
+/** The expenses among `transactions` by category, largest first. */
+export function spendingByCategory(transactions: Transaction[]): CategorySpend[] {
   const sums = new Map<string, number>()
   for (const t of transactions) {
-    if (t.type !== 'expense' || monthOf(t.date) !== month) continue
+    if (t.type !== 'expense') continue
     sums.set(t.category, (sums.get(t.category) ?? 0) + t.amount)
   }
-  const total = [...sums.values()].reduce((sum, amount) => sum + amount, 0)
   return [...sums]
-    .map(([category, amount]) => ({ category, amount, share: amount / total }))
+    .map(([category, amount]) => ({ category, amount }))
     .sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category))
 }

@@ -11,7 +11,6 @@ import {
   isFiltered,
   monthLabel,
   monthOf,
-  monthsOf,
   newId,
   NO_FILTER,
   shortDate,
@@ -138,8 +137,7 @@ describe('filterTransactions', () => {
     expect(names({ query: 'nothing' })).toEqual([])
   })
 
-  it('lists the categories and months in use', () => {
+  it('lists the categories in use', () => {
     expect(categoriesOf(list)).toEqual(['food', 'salary', 'transport'])
-    expect(monthsOf(list)).toEqual(['2022-11', '2022-10'])
   })
 })

@@ -13,7 +13,7 @@ const shortMonth = (month: string) => {
 /**
  * The bars themselves; recharts is large, so this module loads only with the chart.
  * No keyboard layer: the chart is hidden from screen readers, so it must not take focus.
- * Its 160 px height is the placeholder's in aurum.css, which holds the place while it loads.
+ * Its 196 px height is the placeholder's in aurum.css, which holds the place while it loads.
  * With twelve buckets on a narrow screen, recharts drops labels that would overlap.
  * The bars ease to new heights when the data changes, never on first draw; the
  * axis labels and the table switch at once, and each bar keeps to its own bucket.
@@ -29,8 +29,8 @@ export default function MonthBars({ periods, weekly }: { periods: PeriodTotals[]
     animationInterpolateFn: heightsOnly,
   }
   return (
-    <ResponsiveContainer width="100%" height={160} initialDimension={{ width: 480, height: 160 }}>
-      <BarChart data={periods} accessibilityLayer={false} barGap={2} margin={{ top: 4, right: 16, bottom: 0, left: 16 }}>
+    <ResponsiveContainer width="100%" height={196} initialDimension={{ width: 480, height: 196 }}>
+      <BarChart data={periods} accessibilityLayer={false} barGap={4} maxBarSize={20} margin={{ top: 4, right: 16, bottom: 0, left: 16 }}>
         <XAxis
           dataKey="period"
           tickFormatter={weekly ? shortDate : shortMonth}

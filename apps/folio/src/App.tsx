@@ -420,6 +420,7 @@ export default function App() {
               key={`${selected.id}:${selected.format}:${revision}`}
               note={selected}
               folders={folders}
+              tone={toneOf(selected.folder)}
               readOnly={readOnly}
               autoFocus={selected.id === titleFocusId}
               onFocused={clearTitleFocus}
@@ -430,6 +431,7 @@ export default function App() {
                 if ('title' in changes || 'body' in changes) autoVersion.schedule(selected.id)
               }}
               onMove={(folder) => moveOpenNote(selected, folder)}
+              onLeaveTags={(tags) => update(selected.id, { tags })}
               onBack={() => backToList(selected.id)}
               onVersions={(returnFocusId) => setDialog({ kind: 'versions', noteId: selected.id, returnFocusId })}
               onConvert={(returnFocusId) => setDialog({ kind: 'convert', noteId: selected.id, returnFocusId })}

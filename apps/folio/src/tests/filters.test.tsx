@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOTES_KEY } from '../data/storage'
-import { $, buttonNamed, click, newNote, press, renderApp, rowTitles, setupApp, type, openFind } from './testing'
+import { $, buttonNamed, click, newNote, press, renderApp, rowTitles, setupApp, type, openFind, tagField, noteTags } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -220,13 +220,14 @@ describe('the filter panel from 1024 px', () => {
     seed(library)
     const title = () => $<HTMLTextAreaElement>('#note-title')
     expect(title().value).toBe('Soup')
-    const field = $<HTMLInputElement>('.tags-field input')
+    const field = tagField()
     type(field, 'half typed')
     open()
     click(inPanel('Work, 1 note'))
     expect(rowTitles()).toEqual(['Plan'])
     expect(title().value).toBe('Soup')
-    expect(field.value).toBe('half typed')
+    // Leaving the field for the filters saves what was typed.
+    expect(noteTags()).toContain('half typed')
     type($<HTMLInputElement>('#search'), 'zzz')
     expect(title().value).toBe('Soup')
   })
@@ -236,9 +237,7 @@ describe('the filter panel from 1024 px', () => {
     open()
     click(tag('solo'))
     click(inPanel('Done'))
-    const field = $<HTMLInputElement>('.tags-field input')
-    type(field, '')
-    press(field, 'Enter')
+    click(buttonNamed('Remove tag solo'))
     expect(chips()).toEqual([])
     expect(rowTitles()).toEqual(['Only', 'Other'])
     expect(status()).toBe('2 notes, newest first')

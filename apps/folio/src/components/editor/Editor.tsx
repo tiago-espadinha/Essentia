@@ -1,8 +1,8 @@
-import { formatNumber, isSearchFocus } from '@essentia/ui'
+import { CategoryMarker, formatNumber } from '@essentia/ui'
 import { t } from '../../locale'
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { insertTransfer, placeCaretAt } from '../../domain/editing'
-import { countWords, formatDate, noteText, parseTags, type Note, type NoteChanges } from '../../domain/notes'
+import { countWords, formatDate, formatPageDate, noteText, type Note, type NoteChanges } from '../../domain/notes'
 import { sanitizeHtml } from '../../domain/sanitize'
 import { useMarkdownFormat } from '../../hooks/useMarkdownFormat'
 import { useMedia } from '../../hooks/useMedia'
@@ -10,12 +10,15 @@ import { MarkdownBody, ModeSwitch, type Mode } from './MarkdownBody'
 import { MarkdownToolbar } from './MarkdownToolbar'
 import { FolderField } from './FolderField'
 import { MORE_BUTTON_ID, MoreMenu } from './MoreMenu'
+import { TagsField } from './TagsField'
 import { Toolbar } from './Toolbar'
 
 interface EditorProps {
   note: Note
   /** Every folder, for the folder picker. */
   folders: string[]
+  /** The colour of the note's folder, as in the list. */
+  tone: number
   /** Shown for reading only: no formatting, pinning or deleting, and every field is read-only. */
   readOnly: boolean
   /** Focus the title (a note just created, or opened on a phone). */
@@ -23,6 +26,8 @@ interface EditorProps {
   onFocused: () => void
   onChange: (changes: NoteChanges) => void
   onMove: (folder: string) => void
+  /** Saves a tag still being typed as the page goes, without reopening the note. */
+  onLeaveTags: (tags: string[]) => void
   /** Back to the note list, shown below 768 px. */
   onBack: () => void
   /** Opens Versions; its dialog returns focus to the control with this id. */
@@ -44,7 +49,7 @@ const SHARE_BUTTON_ID = 'share-button'
  * A markdown note is edited as its source text, with a preview beside it: the
  * rich editor would turn it into HTML.
  */
-export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange, onMove, onBack, onVersions, onConvert, onShare, onDelete, banner }: EditorProps) {
+export function Editor({ note, folders, tone, readOnly, autoFocus, onFocused, onChange, onMove, onLeaveTags, onBack, onVersions, onConvert, onShare, onDelete, banner }: EditorProps) {
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const sourceRef = useRef<HTMLTextAreaElement>(null)
@@ -52,8 +57,8 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
   // Text dragged within the body moves natively; anything from outside is cleaned first.
   const draggingInside = useRef(false)
   const [mode, setMode] = useState<Mode>('write')
-  // From 1024 px Share has its own bar button; below that it waits in More.
-  const wide = useMedia('(width >= 1024px)')
+  // From 768 px Share has its own bar button; on phones it waits in More.
+  const wide = useMedia('(width >= 768px)')
   const markdownFormat = useMarkdownFormat(sourceRef, (body) => onChange({ body }))
 
   // Before paint, so switching notes never shows an empty body.
@@ -88,7 +93,7 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
     ;(bodyRef.current ?? sourceRef.current)?.focus()
   }
 
-  const text = noteText(note)
+  const words = countWords(noteText(note))
   const convertLabel = t(markdown ? 'Convert to rich text' : 'Convert to markdown')
 
   return (
@@ -99,53 +104,64 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
             <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>{t("Notes")}</button>
         {readOnly ? (
-          <span className="editor__format">
-            {[markdown && t('Markdown'), t('Read-only')].filter(Boolean).join(' · ')}
-          </span>
+          <span className="editor__format">{t('Read-only')}</span>
         ) : markdown ? (
           <MarkdownToolbar onFormat={markdownFormat.applyFormat} />
         ) : (
           <Toolbar bodyRef={bodyRef} onFormat={saveBody} />
         )}
-        {markdown && <ModeSwitch mode={mode} onChange={setMode} />}
-        {!readOnly && (
-          <>
-            <button
-              type="button"
-              className="button-ghost pin-button"
-              aria-pressed={note.pinned}
-              onClick={() => onChange({ pinned: !note.pinned })}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M6 2.5h4M7 2.5v4L4.5 9.5h7L9 6.5v-4M8 9.5v4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className="pin-button__label">{t("Pin")}</span>
-            </button>
-            {onShare && wide && (
-              <button type="button" id={SHARE_BUTTON_ID} className="button-ghost share-button" onClick={() => onShare(SHARE_BUTTON_ID)}>{t("Share")}</button>
-            )}
-            <MoreMenu
-              items={[
-                { label: convertLabel, onSelect: () => onConvert(MORE_BUTTON_ID) },
-                { label: t('Versions'), onSelect: () => onVersions(MORE_BUTTON_ID) },
-                ...(onShare && !wide ? [{ label: t('Share'), onSelect: () => onShare(MORE_BUTTON_ID) }] : []),
-                { label: t('Delete'), onSelect: () => onDelete(MORE_BUTTON_ID), danger: true },
-              ]}
-            />
-          </>
-        )}
+        <div className="editor__actions">
+          {markdown && <ModeSwitch mode={mode} onChange={setMode} />}
+          {!readOnly && (
+            <>
+              <button
+                type="button"
+                className="button-ghost pin-button"
+                aria-pressed={note.pinned}
+                title={t('Pin')}
+                onClick={() => onChange({ pinned: !note.pinned })}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M6 2.5h4M7 2.5v4L4.5 9.5h7L9 6.5v-4M8 9.5v4"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="visually-hidden">{t('Pin')}</span>
+              </button>
+              {onShare && wide && (
+                <button type="button" id={SHARE_BUTTON_ID} className="button-ghost share-button" title={t('Share')} onClick={() => onShare(SHARE_BUTTON_ID)}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 4h6v6M12 4l-8 8" />
+                  </svg>
+                  <span className="visually-hidden">{t('Share')}</span>
+                </button>
+              )}
+              <MoreMenu
+                items={[
+                  { label: convertLabel, onSelect: () => onConvert(MORE_BUTTON_ID) },
+                  { label: t('Versions'), onSelect: () => onVersions(MORE_BUTTON_ID) },
+                  ...(onShare && !wide ? [{ label: t('Share'), onSelect: () => onShare(MORE_BUTTON_ID) }] : []),
+                  { label: t('Delete'), onSelect: () => onDelete(MORE_BUTTON_ID), danger: true },
+                ]}
+              />
+            </>
+          )}
+        </div>
       </div>
 
       {banner}
 
       <div className="pane__body">
         <article className={markdown ? 'editor editor--markdown' : 'editor'}>
+          <p className="editor__date" title={t('Updated {date}', { date: formatDate(note.updatedAt) })}>
+            <span className="visually-hidden">{t('Updated {date}', { date: formatDate(note.updatedAt) })}</span>
+            <time dateTime={note.updatedAt} aria-hidden="true">{formatPageDate(note.updatedAt)}</time>
+          </p>
+
           <label htmlFor="note-title" className="visually-hidden">{t("Title")}</label>
           <textarea
             id="note-title"
@@ -160,12 +176,17 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
           />
 
           <div className="editor__meta">
-            <span className="label">{t('Updated {date}', { date: formatDate(note.updatedAt) })}</span>
-            <span className="label">
-              {t(countWords(text) === 1 ? '{count} word' : '{count} words', { count: formatNumber(countWords(text)) })} · {t(text.length === 1 ? '{count} character' : '{count} characters', { count: formatNumber(text.length) })}
-            </span>
-            <FolderField folder={note.folder} folders={folders} readOnly={readOnly} onMove={onMove} />
-            <TagsField tags={note.tags} readOnly={readOnly} onChange={(tags) => onChange({ tags })} />
+            <div className="editor__folder">
+              <CategoryMarker tone={tone} />
+              <FolderField folder={note.folder} folders={folders} readOnly={readOnly} onMove={onMove} />
+            </div>
+            <TagsField tags={note.tags} readOnly={readOnly} onChange={(tags) => onChange({ tags })} onLeave={onLeaveTags} />
+            <p className="editor__count">
+              {markdown && <span className="editor__kind">{t('Markdown')}</span>}
+              <span>
+                <span className="editor__words">{formatNumber(words)}</span> {t(words === 1 ? 'word' : 'words')}
+              </span>
+            </p>
           </div>
 
           {markdown ? (
@@ -202,36 +223,5 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
         </article>
       </div>
     </>
-  )
-}
-
-/**
- * Comma-separated tags, saved when the field is left or Enter is pressed. The
- * draft never re-syncs from props: the editor remounts per note.
- */
-function TagsField({ tags, readOnly, onChange }: { tags: string[]; readOnly: boolean; onChange: (tags: string[]) => void }) {
-  const [draft, setDraft] = useState(tags.join(', '))
-
-  function commit() {
-    const next = parseTags(draft)
-    setDraft(next.join(', '))
-    if (next.join() !== tags.join()) onChange(next)
-  }
-
-  return (
-    <label className="tags-field">
-      <span className="label">{t("Tags")}</span>
-      <input
-        className="tags-field__input"
-        value={draft}
-        readOnly={readOnly}
-        placeholder={t("work, ideas")}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={(event) => { if (!isSearchFocus(event.relatedTarget)) commit() }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') commit()
-        }}
-      />
-    </label>
   )
 }

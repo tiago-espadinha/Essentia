@@ -50,16 +50,22 @@ export function FolderField({ folder, folders, readOnly, onMove }: FolderFieldPr
     )
   }
 
+  const name = folder || t('Unfiled')
+  const tooltip = `${t('Folder')}: ${name}`
+  if (readOnly) {
+    return <span className="folder-field__name" title={tooltip}><span className="visually-hidden">{t('Folder')}: </span>{name}</span>
+  }
+
   return (
     <div className="folder-field">
-      <label className="label" htmlFor={id}>{t('Folder')}</label>
+      <label className="visually-hidden" htmlFor={id}>{t('Folder')}</label>
       <SelectBox>
         <select
           id={id}
           ref={selectRef}
           className="folder-field__select"
           value={folder}
-          disabled={readOnly}
+          title={tooltip}
           onChange={(event) => {
             if (event.target.value === NEW) setNaming(true)
             else onMove(event.target.value)

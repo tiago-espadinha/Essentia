@@ -1,21 +1,6 @@
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  $,
-  blur,
-  buttonNamed,
-  click,
-  newNote,
-  renderApp,
-  rowTitles,
-  savedNotes,
-  setupApp,
-  openFind,
-  type,
-  unmount,
-  writeBody,
-  noteAction,
-} from './testing'
+import { $, buttonNamed, click, newNote, renderApp, rowTitles, savedNotes, setupApp, openFind, type, unmount, writeBody, noteAction, addTags, noteTags, tagField } from './testing'
 
 setupApp()
 
@@ -53,17 +38,15 @@ describe('editing notes', () => {
     renderApp()
     newNote('Roadmap')
     writeBody('<h2>Phase one</h2><p>Keep it calm.</p>')
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'Work, #planning, work')
-    blur(tags)
-    expect(tags.value).toBe('work, planning')
+    addTags('Work, #planning, work')
+    expect(noteTags()).toEqual(['work', 'planning'])
 
     unmount()
     renderApp()
     expect(rowTitles()).toEqual(['Roadmap'])
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('Roadmap')
     expect($('.editor__body').innerHTML).toBe('<h2>Phase one</h2><p>Keep it calm.</p>')
-    expect($<HTMLInputElement>('.tags-field__input').value).toBe('work, planning')
+    expect(noteTags()).toEqual(['work', 'planning'])
     expect($('.note-row__words').textContent).toBe('5')
   })
 
@@ -73,9 +56,7 @@ describe('editing notes', () => {
     const title = $<HTMLTextAreaElement>('#note-title')
     act(() => title.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
     expect(document.activeElement).toBe($('.editor__body'))
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'Work')
-    act(() => tags.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    addTags('Work')
     expect(savedNotes()[0].tags).toEqual(['work'])
   })
 
@@ -92,11 +73,11 @@ describe('editing notes', () => {
     expect(savedNotes()[0].body).toBe('<p>Hi</p>')
   })
 
-  it('counts words and characters as you write', () => {
+  it('counts words as you write', () => {
     renderApp()
     newNote('x')
     writeBody('<p>three small words</p>')
-    expect($('.editor__meta').textContent).toContain('3 words · 17 characters')
+    expect($('.editor__meta').textContent).toContain('3 words')
   })
 
   it('opens another note from the list', () => {
@@ -153,9 +134,7 @@ describe('undoing a delete', () => {
     newNote('Other')
     newNote('Sourdough')
     writeBody('<p>Feed it daily.</p>')
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'baking, home')
-    blur(tags)
+    addTags('baking, home')
     click(buttonNamed('Pin'))
     const before = savedNotes().find((note: { title: string }) => note.title === 'Sourdough')
     expect(before).toMatchObject({ body: '<p>Feed it daily.</p>', tags: ['baking', 'home'], pinned: true })
@@ -206,9 +185,7 @@ describe('undoing a delete', () => {
     renderApp()
     newNote('Other')
     newNote('Chores')
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'home')
-    blur(tags)
+    addTags('home')
     openFind()
     click(buttonNamed(/^#home,/))
     noteAction('Delete')
@@ -311,9 +288,7 @@ describe('finding notes', () => {
     writeBody('<p>Phase one</p>')
     newNote('Recipes')
     writeBody('<p>Sourdough starter</p>')
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'home')
-    blur(tags)
+    addTags('home')
   }
 
   const search = (query: string) => type($<HTMLInputElement>('#sheet-search'), query)
@@ -368,9 +343,7 @@ describe('finding notes', () => {
     seed()
     openFind()
     click(buttonNamed(/^#home,/))
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, '')
-    blur(tags)
+    click(buttonNamed('Remove tag home'))
     expect(rowTitles()).toEqual(['Recipes', 'Roadmap'])
     expect(document.getElementById('tags-title')).toBeNull()
   })
@@ -416,7 +389,7 @@ describe('editing while the list changes', () => {
     Object.assign(document, { execCommand: vi.fn(() => true) })
     renderApp()
     newNote('x')
-    const tags = $<HTMLInputElement>('.tags-field__input')
+    const tags = tagField()
     act(() => tags.focus())
     type(tags, 'work')
     click(buttonNamed('Bold'))

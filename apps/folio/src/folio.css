@@ -320,9 +320,22 @@
 }
 
 .editor {
-  max-width: 680px;
+  max-width: 824px; /* a 760 px column inside the side padding */
   margin: 0 auto;
   padding: var(--space-12) var(--space-8) var(--space-16);
+}
+
+/* Lines of text stay a readable length inside the wider column. */
+.editor :is(.editor__body, .md-preview .prose) { max-width: 640px; }
+
+/* The day last edited, handwritten above the title. */
+.editor__date {
+  margin-bottom: var(--space-2);
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-md);
+  font-weight: 600;
+  line-height: var(--leading-hand);
 }
 
 .editor__title {
@@ -333,7 +346,8 @@
   background: transparent;
   resize: none;
   font-family: var(--font-serif);
-  font-size: var(--text-4xl);
+  font-size: var(--text-3xl);
+  font-weight: 500;
   line-height: var(--leading-tight);
 }
 
@@ -352,27 +366,116 @@
   outline-offset: var(--space-2);
 }
 
+/* Folder, tags and the word count in one line, over a drawn rule. */
 .editor__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-6);
-  margin-top: var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-faint);
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  background: var(--rule-image) bottom / 100% 4px no-repeat;
+  font-size: var(--text-label);
 }
 
-.tags-field {
+.editor__folder {
   display: flex;
-  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.editor__folder:has(.folder-field--naming) { flex-basis: 100%; }
+.editor__folder:has(.folder-field--naming) .category-marker { display: none; }
+.folder-field { display: flex; min-width: 0; }
+.folder-field--naming { flex: 1; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); }
+.folder-field--naming > .label { padding-top: var(--space-3); }
+.folder-field--naming .folder-form { flex: 1; margin-top: 0; }
+
+.folder-field__select,
+.folder-field__name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-field__select {
+  field-sizing: content; /* as wide as the folder it shows, not the longest one */
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.folder-field__select:hover { border-image: var(--sketch-line) 9 / 9px stretch; }
+
+.note-tags,
+.note-tags__list {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-width: 200px;
+  min-width: 0;
+  max-width: 100%;
 }
 
+.note-tags__list { list-style: none; }
+
+.note-tags__tag {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+
+.note-tags__tag:has(button) { padding-right: var(--space-0-5); }
+.note-tags__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.note-tags__remove {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-mid);
+  cursor: pointer;
+}
+
+.note-tags__remove:hover { color: var(--color-ink); }
+
+.note-tags__add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-mid);
+  cursor: pointer;
+}
+
+.note-tags__add:hover { color: var(--color-ink); }
+
 .tags-field__input {
-  flex: 1;
-  min-height: 36px;
+  width: 160px;
+  max-width: 100%;
+  min-height: 32px;
   padding: 0 var(--space-2);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
@@ -382,26 +485,24 @@
 
 .tags-field__input::placeholder { color: var(--color-mid); }
 
-.folder-field {
+.editor__count {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-left: auto;
+  color: var(--color-mid);
+  white-space: nowrap;
 }
 
-.folder-field--naming { align-items: flex-start; flex-basis: 100%; }
-.folder-field--naming > .label { padding-top: var(--space-3); }
-.folder-field--naming .folder-form { flex: 1; margin-top: 0; }
-
-.folder-field__select {
-  max-width: 220px;
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  border: 1px solid transparent;
-  border-image: var(--sketch-line) 9 / 9px stretch;
-  border-radius: var(--radius);
-  background: var(--color-bg);
-  color: var(--color-ink);
+.editor__count > span:last-child {
+  font-family: var(--font-hand);
+  font-size: var(--hand-sm);
+  font-weight: 600;
+  line-height: var(--leading-hand);
 }
+
+.editor__words { color: var(--color-accent); font-size: var(--hand-md); }
+.editor__kind { font-size: var(--text-xs); }
 
 /* The reading face: Lora, Folio's editor body only, self-hosted. */
 @font-face {
@@ -513,10 +614,26 @@
 
 .button-ghost--outlined { border-image: var(--sketch-line) 9 / 9px stretch; }
 
+.editor__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+:is(.pin-button, .share-button) {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0;
+}
+
 .pin-button[aria-pressed='true'] {
   background: var(--color-side);
   color: var(--color-accent);
 }
+
+/* A filled pin, so it shows as pressed without colour. */
+.pin-button[aria-pressed='true'] path { fill: currentColor; }
 
 /* Folders and tags, in the filter panel and the Find sheet */
 .tag-list {
@@ -816,16 +933,15 @@
   }
 
   .tags-field__input,
-  .folder-field__select { min-height: 44px; }
+  .folder-field__select,
+  .note-tags__add { min-height: 44px; }
 
-  /* Pin and More on the first row, the toolbar on its own row below. */
+  /* A 30 px chip with a 44 px remove button, its rows far enough apart. */
+  .note-tags__list { row-gap: var(--space-4); }
+  .note-tags__remove::before { content: ''; position: absolute; inset: -8px; }
+
+  /* Formatting and the note's actions share one row, and wrap when they don't fit. */
   .editor__bar { flex-wrap: wrap; }
-
-  .editor__bar .toolbar {
-    order: 1;
-    flex-basis: 100%;
-    margin-right: 0;
-  }
 
   .editor { padding: var(--space-8) var(--space-6) var(--space-12); }
 }
@@ -842,11 +958,21 @@
     margin-right: auto;
   }
 
+  /* Back and the actions on the first row, the toolbar on its own row below. */
+  .editor__bar .toolbar {
+    order: 1;
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+
   /* Room under the last row for the create pill. */
   .list-pane .pane__body { padding-bottom: calc(48px + 2 * var(--space-4)); }
 
   .editor__bar { padding: var(--space-2) var(--space-1); }
   .editor { padding: var(--space-6) var(--space-4) var(--space-12); }
+
+  /* 16 px keeps a phone from zooming in on the field. */
+  .editor__meta :is(input, select) { font-size: var(--text-md); }
 
   /* One row of 44 px buttons spread across the width; narrower phones scroll it.
      The padding keeps the focus ring inside the scroll box. */
@@ -863,7 +989,7 @@
   }
 }
 
-/* More holds Convert, Versions and Delete, and Share below 1024 px. */
+/* More holds Convert, Versions and Delete, and Share on phones. */
 .more-menu { position: relative; }
 
 .more-menu__trigger {
@@ -915,65 +1041,44 @@
 
 .more-menu__item--danger { color: var(--color-danger); }
 
-/* Phones: Pin shows only its icon when the bar is short of room; its name stays. */
-@media (width < 768px) {
-  @container editor-bar (width < 760px) {
-    .pin-button {
-      justify-content: center;
-      min-width: 44px;
-      padding: 0;
-    }
-
-    .pin-button__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-}
-
-/* Desk bar from 1024 px: one 48 px row of 32 px controls; Pin and Share as text,
-   then the icon More. */
-@media (width >= 1024px) {
-  .pane__head { min-height: 48px; padding-block: var(--space-1); }
-
+/* From 768 px the bar has no rule and lines up with the column under it. */
+@media (width >= 768px) {
   .editor__bar {
-    gap: var(--space-2);
-    min-height: 48px;
-    padding: var(--space-2) var(--space-4);
+    min-height: 0;
+    padding: var(--space-2) max(var(--space-6), (100% - 760px) / 2 - var(--space-2)) 0;
+    border-bottom: none;
   }
 
-  .editor__bar .toolbar__group + .toolbar__group { margin-left: var(--space-1); padding-left: var(--space-1); }
-  .editor__bar :is(.pin-button, .share-button) { padding: 0 var(--space-2); }
-
-  .editor__bar :is(.toolbar__button, .pin-button, .share-button, .more-menu__trigger) {
-    min-height: 32px;
-    font-size: var(--text-sm);
-  }
-
-  /* Inside its 1 px border the switch is 32 px too. */
-  .editor__bar .mode-switch__button { min-height: 30px; font-size: var(--text-sm); }
-
-  .toolbar__button,
-  .more-menu__trigger { min-width: 32px; }
-
-  .pin-button,
-  .share-button,
-  .more-menu__trigger { border-image: var(--sketch-line) 9 / 9px stretch; }
-
-  .pin-button > svg { display: none; }
-  .pin-button[aria-pressed='true'] { border-image-source: var(--sketch-ink); }
+  .editor { padding-top: var(--space-4); }
 
   .pin-button[aria-pressed='true'],
-  .editor__bar .mode-switch__button[aria-pressed='true'] {
-    border-color: var(--color-ink);
+  .pin-button[aria-pressed='true']:hover {
+    border-image: var(--sketch-ink) 9 / 9px stretch;
     background: var(--color-ink);
     color: var(--color-bg);
   }
+}
 
+/* A narrow note column: the actions keep the first row, formatting goes below. */
+@container editor-bar (width < 540px) {
+  .editor__bar .toolbar {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* Desk bar from 1024 px: 32 px controls. */
+@media (width >= 1024px) {
+  .pane__head { min-height: 48px; padding-block: var(--space-1); }
+
+  .editor__bar .toolbar__group + .toolbar__group { margin-left: var(--space-1); padding-left: var(--space-1); }
+
+  .editor__bar :is(.toolbar__button, .pin-button, .share-button, .more-menu__trigger) {
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .editor__bar .mode-switch__button { min-height: 32px; }
 }
 
 /* A markdown note: its source in the code face, as in Dictum, and the preview in
@@ -999,16 +1104,16 @@
 
 .editor__source::placeholder { color: var(--color-mid); }
 
+/* Write and Preview as tabs, the current one with the drawn underline. */
 .mode-switch {
   display: flex;
-  border: 1px solid transparent;
-  border-image: var(--sketch-line) 9 / 9px stretch;
-  border-radius: var(--radius);
+  gap: var(--space-2);
+  margin-right: var(--space-2);
 }
 
 .mode-switch__button {
   min-height: var(--control-height);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-1);
   border: none;
   background: transparent;
   color: var(--color-mid);
@@ -1016,16 +1121,16 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.mode-switch__button + .mode-switch__button { border-left: 1px solid var(--color-line-strong); }
-/* The pressed fill keeps to the switch's rounded ends. */
-.mode-switch__button:first-child { border-radius: var(--radius-start); }
-.mode-switch__button:last-child { border-radius: var(--radius-end); }
 .mode-switch__button:hover { color: var(--color-ink); }
 
 .mode-switch__button[aria-pressed='true'] {
-  background: var(--color-side);
-  color: var(--color-accent);
+  background: var(--underline-accent) bottom 2px center / 100% 6px no-repeat;
+  color: var(--color-ink);
   font-weight: 500;
+}
+
+@media (forced-colors: active) {
+  .mode-switch__button[aria-pressed='true'] { text-decoration: underline; }
 }
 
 /* A markdown note's toolbar is long: below 1024 px, and in a desktop bar too
@@ -1041,13 +1146,11 @@
   overflow-x: auto;
 }
 
-.editor__bar[data-mode] .mode-switch { margin-right: auto; }
-
 /* The formatting buttons act on the source, so they leave with it. */
 .editor__bar[data-mode='preview'] .toolbar { display: none; }
 
 @media (width >= 1024px) {
-  @container editor-bar (width >= 688px) {
+  @container editor-bar (width >= 640px) {
     .editor__bar[data-mode] .toolbar {
       order: 0;
       flex-basis: auto;
@@ -1066,6 +1169,7 @@
 
 @media (width >= 1280px) {
   .editor--markdown { max-width: 1200px; }
+  .editor__bar[data-mode] { padding-inline: max(var(--space-6), (100% - 1136px) / 2 - var(--space-2)); }
   .mode-switch { display: none; }
   /* With the switch gone, the toolbar holds the actions to the right. */
   .editor__bar[data-mode] .toolbar { margin-right: auto; }
@@ -1221,13 +1325,6 @@
 
 .read-only .button-ghost { min-height: var(--control-height); }
 
-/* Read-only fields read as text, not as inputs. */
-.tags-field__input[readonly] {
-  padding: 0;
-  border-color: transparent;
-  border-image-source: none;
-  background: transparent;
-}
 
 /* Dialogs: the versions list wants a wider panel than the shared default. */
 .ui-dialog { width: min(100% - 2 * var(--space-4), 520px); }
@@ -1338,8 +1435,8 @@
 
 /* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */
 @media (forced-colors: active) {
-  .button-primary, .button-ghost, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .toolbar__button, .mode-switch { border-image-source: none !important; }
-  .button-primary, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .mode-switch, .button-ghost--outlined { border-color: CanvasText; }
+  .button-primary, .button-ghost, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .note-tags__tag, .toolbar__button { border-image-source: none !important; }
+  .button-primary, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .note-tags__tag, .button-ghost--outlined { border-color: CanvasText; }
   /* The selected row's bar is a shadow, which forced colours drop. */
   .note-row[aria-current='true'] { border-left: 2px solid Highlight; padding-left: calc(var(--space-4) - 2px); }
 }

@@ -150,9 +150,9 @@ describe('sharing while signed out', () => {
   })
 })
 
-describe('sharing from a wide editor bar', () => {
+describe('sharing from the editor bar, 768 px and up', () => {
   beforeEach(() => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width >= 1024px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width >= 768px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     return start('ana')
   })
 

@@ -334,17 +334,27 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   the handwritten figure ("Left in {month}" or "Over in {month}" with "of {income}
   in" and a meter of what is left), In and Out as handwritten hairline rows, Coming
   up (the next three recurring items that are not paused, by next date, counted from
-  today) and "Where it went" as category bars. It follows the month chosen with the
-  arrows on Month and Plan, and Insights keeps that month. Below 1024 px the sidebar
-  sits above the pane ("Where it went" under the other blocks); below 768 px it is
-  one line, "{amount} left" or "{amount} over", with the meter, in every view. Month
+  today), then the filters. It follows the month chosen with the arrows on Month and
+  Plan, and Insights keeps that month. The filters are Categories ("All categories"
+  with the month's count, then each with its dot and what it came to, spending first
+  and largest first, income with "+"), Type (Income and Expenses chips with counts;
+  pressing the chosen one shows both) and a search field. They combine, apply as they
+  change, stay set across views and reset with the account. The title row of every
+  view says "All transactions" or "7 of 20 shown · +€180.00 in · €74.10 out" (only
+  the directions present); on Insights it counts the whole account. Plan narrows the
+  budget and By category rows by category and search, and the recurring rows by type
+  too; the four figures stay for the whole month. Insights narrows the totals, chart
+  and tables; the month list, badges and CSV export use everything. A list the
+  filters empty says "Nothing matches." with Clear filters. Adding anything, or
+  picking a header search result, clears the filters. Below 1024 px the sidebar
+  sits above the pane without its filters, which move to the Find sheet behind a
+  Find button with a count badge; the header Search gives way to it. Below 768 px it
+  is one line, "{amount} left" or "{amount} over", with the meter, in every view. Month
   has the title row (the month, previous and next month arrows as bordered icon
   buttons), six months of spending as bars with the chosen month in the accent, the
-  quick add (plus icon, Enter adds), then Transactions with a search field and a
-  Filter toggle, as a table of date (12 px mono), description, category and amount.
+  quick add (plus icon, Enter adds), then Transactions as a table of date (12 px mono), description, category and amount.
   Plan has "{month} plan" with the same arrows, the stat strip and By category, then
-  budgets, recurring items and categories in two columns. Until Merces has a Find
-  button, Search stays in its header at every width. "New transaction" opens a dialog: Expense or
+  budgets, recurring items and categories in two columns. "New transaction" opens a dialog: Expense or
   Income, a large serif amount on a rule, description, category and day, a budget
   hint in the danger colour, Cancel and Add. Below 768 px rows read description over
   "category · date", and "New transaction" is the create pill, on Month only. Wide finance tables

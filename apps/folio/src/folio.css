@@ -328,6 +328,21 @@
 /* Lines of text stay a readable length inside the wider column. */
 .editor :is(.editor__body, .md-preview .prose) { max-width: 640px; }
 
+/* On phones the word count shares the date's line. */
+.editor__dateline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* A long date wraps beside the count rather than pushing it down. */
+.editor__dateline .editor__date { min-width: 0; }
+
+/* The title, with More beside it on phones. */
+.editor__heading { display: flex; align-items: flex-start; }
+.editor__heading .editor__title { flex: 1; min-width: 0; }
+
 /* The day last edited, handwritten above the title. */
 .editor__date {
   margin-bottom: var(--space-2);
@@ -917,9 +932,6 @@
   .list-pane .note-row[aria-current='true'] { background: var(--color-bg); }
 }
 
-/* Back to the list exists for one-pane phones. */
-.back-button { display: none; }
-
 /* Below 1024 px: list + editor, the filters in the Find sheet, which stands in
    for the header's Search too (Ctrl+K stays); touch targets reach 44 px. */
 @media (max-width: 1023px) {
@@ -953,43 +965,59 @@
   .folio[data-view='list'] .editor-pane,
   .folio[data-view='editor'] .list-pane { display: none; }
 
-  .back-button {
-    display: inline-flex;
-    margin-right: auto;
-  }
-
-  /* Back and the actions on the first row, the toolbar on its own row below. */
-  .editor__bar .toolbar {
-    order: 1;
-    flex-basis: 100%;
-    margin-right: 0;
-  }
-
   /* Room under the last row for the create pill. */
   .list-pane .pane__body { padding-bottom: calc(48px + 2 * var(--space-4)); }
 
-  .editor__bar { padding: var(--space-2) var(--space-1); }
+  /* An open note fills the part of the screen in view, above any keyboard
+     (useKeyboardViewport): the header, the text scrolling, then formatting. */
+  #root:has(.folio[data-view='editor']) {
+    position: fixed;
+    inset: var(--view-top, 0px) 0 auto;
+    display: flex;
+    flex-direction: column;
+    height: var(--view-height, 100dvh);
+  }
+
+  .folio[data-view='editor'] { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .folio[data-view='editor'] .editor-pane { flex: 1; }
+  .editor-pane .pane__body { overscroll-behavior: contain; }
+
   .editor { padding: var(--space-6) var(--space-4) var(--space-12); }
+  .editor__heading { gap: var(--space-3); margin-top: var(--space-1); }
+  .editor__heading .editor__title { align-self: center; }
+  .editor__heading .more-menu__trigger { border-image: var(--sketch-line) 9 / 9px stretch; }
+  /* The tabs say it is markdown, and the date keeps the line. */
+  .editor__kind { display: none; }
+  .editor .mode-switch { margin-top: var(--space-3); }
+  .editor .mode-switch__button { min-width: 44px; }
+  .editor__body { margin-top: var(--space-4); }
 
   /* 16 px keeps a phone from zooming in on the field. */
-  .editor__meta :is(input, select) { font-size: var(--text-md); }
+  .editor__meta :is(input, select),
+  .editor .editor__source { font-size: var(--text-md); }
 
   /* One row of 44 px buttons spread across the width; narrower phones scroll it.
      The padding keeps the focus ring inside the scroll box. */
-  .editor__bar .toolbar {
+  .editor__dock {
+    flex: none;
+    padding: var(--space-0-5);
+    border-top: 1px solid var(--color-faint);
+    background: var(--color-side);
+  }
+
+  .editor__dock .toolbar {
     flex-wrap: nowrap;
     justify-content: space-between;
     overflow-x: auto;
-    padding: var(--space-1);
+    padding: var(--space-0-5);
   }
 
-  .toolbar__group + .toolbar__group {
-    margin-left: 0;
-    padding-left: 0;
-  }
+  .editor__dock .toolbar__group { display: contents; }
+  .editor__dock .toolbar__button { flex: none; }
+  .editor__dock .toolbar__button[aria-pressed='true'] { background: var(--color-bg); }
 }
 
-/* More holds Convert, Versions and Delete, and Share on phones. */
+/* More holds Convert, Versions and Delete, with Pin and Share on phones. */
 .more-menu { position: relative; }
 
 .more-menu__trigger {
@@ -1040,6 +1068,13 @@
 }
 
 .more-menu__item--danger { color: var(--color-danger); }
+
+.more-menu__item[aria-checked] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
 
 /* From 768 px the bar has no rule and lines up with the column under it. */
 @media (width >= 768px) {

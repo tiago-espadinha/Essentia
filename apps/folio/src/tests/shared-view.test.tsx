@@ -185,7 +185,7 @@ describe('the Shared view', () => {
 
   it('moves on when sharing is stopped from the Share dialog', async () => {
     await openShared()
-    noteAction('Share')
+    click(buttonNamed('Share'))
     await settle()
     const dialog = () => document.querySelector<HTMLDialogElement>('dialog[open]')!
     click([...dialog().querySelectorAll('button')].find((button) => button.textContent === 'Stop sharing')!)

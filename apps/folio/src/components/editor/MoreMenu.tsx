@@ -7,6 +7,8 @@ export interface MoreMenuItem {
   label: string
   onSelect: () => void
   danger?: boolean
+  /** Makes the item a switch, ticked while on. */
+  checked?: boolean
 }
 
 interface MoreMenuProps {
@@ -32,7 +34,7 @@ export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions')
   const [open, setOpen] = useState<'first' | 'last' | null>(null)
   const wrapper = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const entries = () => [...(wrapper.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])]
+  const entries = () => [...(wrapper.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? [])]
 
   useEffect(() => {
     if (!open) return
@@ -133,16 +135,23 @@ export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions')
             <button
               key={item.label}
               type="button"
-              role="menuitem"
+              role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+              aria-checked={item.checked}
               tabIndex={-1}
               className={item.danger ? 'more-menu__item more-menu__item--danger' : 'more-menu__item'}
               onClick={() => {
                 // The action decides where focus goes next: a dialog, or the list after a delete.
-                setOpen(null)
+                if (item.checked === undefined) setOpen(null)
+                else close()
                 item.onSelect()
               }}
             >
               {item.label}
+              {item.checked && (
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 8.5 6.5 12 13 4.5" />
+                </svg>
+              )}
             </button>
           ))}
         </div>

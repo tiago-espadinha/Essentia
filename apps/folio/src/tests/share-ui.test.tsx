@@ -33,7 +33,7 @@ const readLink = async (linkId: string) =>
 const closeDialog = () => act(() => dialog()!.dispatchEvent(new Event('close')))
 
 async function share() {
-  noteAction('Share')
+  click(buttonNamed('Share'))
   await settle()
   click(buttonNamed('Create link'))
   await settle()
@@ -119,7 +119,7 @@ describe('sharing a note', () => {
     click(buttonNamed('Undo'))
     await settle()
     expect(document.querySelector('.link-notice')).not.toBeNull()
-    noteAction('Share')
+    click(buttonNamed('Share'))
     await settle()
     click(dialog()!.querySelector<HTMLButtonElement>('.button-ghost--danger')!)
     await settle()
@@ -129,7 +129,7 @@ describe('sharing a note', () => {
 
   it('says so when the account cannot be reached, and tries again', async () => {
     server.fail(true)
-    noteAction('Share')
+    click(buttonNamed('Share'))
     await settle()
     expect(dialog()?.textContent).toContain('Couldn’t reach your account, so this note can’t be shared yet.')
     server.fail(false)
@@ -143,7 +143,7 @@ describe('sharing while signed out', () => {
   beforeEach(() => start(null))
 
   it('asks to sign in first, and makes no link', async () => {
-    noteAction('Share')
+    click(buttonNamed('Share'))
     await settle()
     expect(dialog()?.textContent).toContain('Sign in to share. A shared note is read from your account.')
     expect(server.calls.rpcs).toEqual([])
@@ -151,10 +151,7 @@ describe('sharing while signed out', () => {
 })
 
 describe('sharing from the editor bar, 768 px and up', () => {
-  beforeEach(() => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width >= 768px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
-    return start('ana')
-  })
+  beforeEach(() => start('ana'))
 
   it('shows Share in the bar and leaves it out of More', async () => {
     click(buttonNamed('Share'))
@@ -163,5 +160,21 @@ describe('sharing from the editor bar, 768 px and up', () => {
     closeDialog()
     click(buttonNamed('More actions'))
     expect([...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(['Convert to markdown', 'Versions', 'Delete'])
+  })
+})
+
+describe('sharing from a phone', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width < 768px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    return start('ana')
+  })
+
+  it('has Pin and Share in More, and opens the share dialog', async () => {
+    click(buttonNamed('More actions'))
+    expect([...document.querySelectorAll('[role^="menuitem"]')].map((item) => item.textContent)).toEqual(['Pin', 'Share', 'Convert to markdown', 'Versions', 'Delete'])
+    click(buttonNamed('Share'))
+    await settle()
+    expect(dialog()?.textContent).toContain('Create link')
+    closeDialog()
   })
 })

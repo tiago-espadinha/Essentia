@@ -120,7 +120,7 @@ describe('the Pinned group on a phone', () => {
     click($('.ui-search-trigger'))
     type($<HTMLInputElement>('dialog input'), 'Trip')
     click($('dialog button[role="option"]'))
-    click(buttonNamed('Notes'))
+    click(buttonNamed('Back to Recent'))
     expect(rowNamed('Trip').closest('[hidden]')).not.toBeNull()
     expect(document.activeElement).toBe(fold())
   })

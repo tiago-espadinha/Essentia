@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react'
+import '../ui.css'
 
 export const TOAST_MS = 5000
 

@@ -11,7 +11,7 @@ import '../ui.css'
  */
 const itemsIn = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')]
 
-export function ViewMenu({ label, items, current, onSelect, action }: HeaderViews) {
+export function ViewMenu({ label, items, current, onSelect, action, menuId }: HeaderViews) {
   const id = useId()
   const [open, setOpen] = useState(false)
   // Which item takes focus when the menu opens: the current view, or the last one from ArrowUp.
@@ -67,7 +67,7 @@ export function ViewMenu({ label, items, current, onSelect, action }: HeaderView
 
   return (
     <div className="ui-view-menu" ref={wrapper}>
-      <button ref={button} type="button" className="ui-view-menu__button" aria-haspopup="menu" aria-expanded={open}
+      <button ref={button} id={menuId} type="button" className="ui-view-menu__button" aria-haspopup="menu" aria-expanded={open}
         aria-controls={open ? `${id}-menu` : undefined} onClick={() => (open ? setOpen(false) : show('current'))} onKeyDown={onButtonKey}>
         <span className="ui-view-menu__current">{currentLabel}</span>
         <span className="visually-hidden">, {label}</span>

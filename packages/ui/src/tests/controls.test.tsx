@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from '../components/Button'
 import { Field } from '../components/Field'
 import { Chip } from '../components/Chip'
-import { CheckButton, Checkbox } from '../components/Checkbox'
+import { BoxDrawing, CheckButton, Checkbox } from '../components/Checkbox'
 import { PlusIcon, SearchIcon } from '../components/icons'
 
 declare global {
@@ -197,5 +197,25 @@ describe('CheckButton', () => {
     render(<CheckButton aria-label="Read" checked={false} progress={0} />)
     expect(container.querySelector('.ui-checkbox')!.className).toBe('ui-checkbox')
     expect(container.querySelector('.ui-checkbox__fill')).toBeNull()
+  })
+})
+
+describe('BoxDrawing', () => {
+  const strokes = () => [...container.querySelectorAll('path')].map((path) => path.getAttribute('d'))
+
+  it('draws the same box and tick as a Checkbox with that id, with nothing to focus or name', () => {
+    render(<Checkbox aria-label="Read" id="read" checked readOnly />)
+    const drawn = strokes()
+    render(<BoxDrawing mark="tick" name="read" />)
+    expect(strokes()).toEqual(drawn)
+    expect(container.querySelector('input, button')).toBeNull()
+    expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('is empty without a mark, and crossed on a missed day', () => {
+    render(<BoxDrawing />)
+    expect(strokes()).toHaveLength(1)
+    render(<BoxDrawing mark="cross" />)
+    expect(container.querySelector('.ui-box-drawing__cross')).not.toBeNull()
   })
 })

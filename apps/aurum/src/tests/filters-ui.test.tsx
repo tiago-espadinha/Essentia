@@ -1,5 +1,5 @@
 import { act } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fakeServer } from './fakeServer'
 import { $, buttonNamed, click, deleteRow, picker, renderApp, rowButton, setupApp, text, type } from './testing'
 
@@ -154,5 +154,41 @@ describe('filtering transactions', () => {
     click(buttonNamed('Done'))
     expect(document.querySelector('.ui-find-sheet')).toBeNull()
     expect(document.activeElement).toBe(find())
+  })
+})
+
+describe('where the add field is hidden', () => {
+  /** jsdom applies no CSS, so stand in for the phone rule: the hidden field takes no focus. */
+  async function onPhone() {
+    await withTransactions()
+    const focus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options) {
+      if (this.id !== 'add-transaction') focus.call(this, options)
+    })
+    // The loop above left the field focused, as a phone never would.
+    $<HTMLInputElement>('#add-transaction').blur()
+  }
+  const pill = () => $('#new-transaction-pill')
+
+  it('gives the pill focus after clearing filters that left nothing', async () => {
+    await onPhone()
+    type(search(), 'holiday')
+    click(buttonNamed('Clear filters'))
+    expect(document.activeElement).toBe(pill())
+  })
+
+  it('gives the pill focus when an edit takes the row out of the filter', async () => {
+    await onPhone()
+    click(picker('Expenses'))
+    click(rowButton('Coffee'))
+    click($('input[name="edit-type"][value="income"]'))
+    click(buttonNamed('Save'))
+    expect(document.activeElement).toBe(pill())
+  })
+
+  it('gives the pill focus when the last row is deleted', async () => {
+    await onPhone()
+    for (const line of ['Salary', 'Rent', 'Coffee', 'Groceries']) deleteRow(line)
+    expect(document.activeElement).toBe(pill())
   })
 })

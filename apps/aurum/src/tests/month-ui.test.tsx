@@ -114,22 +114,44 @@ describe('the month', () => {
     expect(next().disabled).toBe(true)
   })
 
-  it('shows no chart for six months without spending', async () => {
+  const chips = () => [...document.querySelectorAll<HTMLButtonElement>('.month-strip__chip')]
+  const chip = (name: string) => buttonNamed(new RegExp(`^${name}, `))
+  const pressed = () => chips().filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.getAttribute('aria-label'))
+
+  it('shows ten months by full name and spending, those before the first transaction disabled', async () => {
     await withMonths()
-    expect(document.querySelector('.six-months')).not.toBeNull()
-    // July's six months (February to July) hold only the refund, which is income.
-    for (let i = 0; i < 4; i++) click(previous())
-    expect(document.querySelector('.six-months')).toBeNull()
-    expect(previous().disabled).toBe(true)
+    expect(chips().map((c) => c.getAttribute('aria-label')!.split(',')[0])).toEqual([
+      'February 2022', 'March 2022', 'April 2022', 'May 2022', 'June 2022', 'July 2022', 'August 2022', 'September 2022', 'October 2022', 'November 2022',
+    ])
+    expect(chips().map((c) => c.disabled)).toEqual([true, true, true, true, true, false, false, false, false, false])
+    // The current month's name holds its visible "This month".
+    expect(pressed()).toEqual(['November 2022, this month, €1,660.00 out'])
   })
 
-  it('marks the chosen month among the six on the chart, with its spending', async () => {
+  it('picks a month for the list and the sidebar, in step with the arrows', async () => {
     await withMonths()
-    click(previous())
-    const months = [...document.querySelectorAll('.six-months__month')]
-    expect(months.map((m) => m.querySelector('.six-months__label')!.textContent)).toEqual(['May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct'])
-    expect(months.map((m) => m.getAttribute('aria-current'))).toEqual([null, null, null, null, null, 'true'])
-    expect(months[5].textContent).toContain('€400.00 out')
+    click(chip('September 2022'))
+    expect($('h1').textContent).toBe('September')
+    expect(rows()).toEqual(['Books'])
+    expect(figure().label).toBe('Over in September')
+    click(next())
+    expect(pressed()).toEqual(['October 2022, €400.00 out'])
+  })
+
+  it('presses none of the ten for a later month, reached by the arrow', async () => {
+    const server = fakeServer()
+    server.transactions.push(row(1, 'Concert', { occurred_on: '2023-01-20' }))
+    await renderApp(server.client({ user: { id: 'ana' } }).client)
+    click(next())
+    click(next())
+    expect($('h1').textContent).toBe('January 2023')
+    expect(chips()).toHaveLength(10)
+    expect(pressed()).toEqual([])
+  })
+
+  it('has no strip before the first transaction', async () => {
+    await renderApp(fakeServer().client({ user: { id: 'ana' } }).client)
+    expect(document.querySelector('.month-strip')).toBeNull()
   })
 
   it('opens the month of a transaction found with Search', async () => {

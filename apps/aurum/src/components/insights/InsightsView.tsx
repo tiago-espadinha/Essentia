@@ -16,7 +16,7 @@ interface InsightsViewProps {
   recurring: RecurringItem[]
   /** False until budgets and recurring items are read, when badges could still change. */
   planReady: boolean
-  /** Leads to the add field, the empty view's one action. */
+  /** The empty view's one action: leads to Month, at the add field or, on phones, the New transaction pill. */
   onAdd: () => void
   /** Narrows the totals, chart and tables; the month list and badges use everything. */
   filter: TransactionFilter

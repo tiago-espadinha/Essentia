@@ -17,7 +17,7 @@ import { NothingMatches } from './components/common/NothingMatches'
 import { useCategoryTones } from './hooks/useCategoryTones'
 import { QuickAdd } from './components/transactions/QuickAdd'
 import { Recurring } from './components/plan/Recurring'
-import { SixMonths } from './components/overview/SixMonths'
+import { MonthStrip } from './components/overview/MonthStrip'
 import { TransactionDialog } from './components/transactions/TransactionDialog'
 import { TransactionList } from './components/transactions/TransactionList'
 import { categoryUses } from './domain/categories'
@@ -62,6 +62,12 @@ function monthName(month: string, today: string): string {
   const [year, number] = month.split('-').map(Number)
   const sameYear = month.slice(0, 4) === today.slice(0, 4)
   return formatDate(new Date(year, number - 1, 1), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' })
+}
+
+/** Below 768 px the add field is hidden and does not take focus; the New transaction pill stands in. */
+function focusAdd(field: HTMLInputElement | null) {
+  field?.focus()
+  if (document.activeElement !== field) document.getElementById(NEW_PILL_ID)?.focus()
 }
 
 export default function App({ client }: { client: SupabaseClient | null }) {
@@ -133,7 +139,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     if (id === null) return
     focusAfter.current = null
     const t = visible.find((item) => item.id === id)
-    ;(t ? document.getElementById(editId(t)) : addRef.current)?.focus()
+    if (t) document.getElementById(editId(t))?.focus()
+    else focusAdd(addRef.current)
   })
 
   const editing = transactions.find((t) => t.id === editingId) ?? null
@@ -236,7 +243,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     return (
       <>
         <TitleRow title={name.charAt(0).toLocaleUpperCase() + name.slice(1)}>{note(inMonth)}{arrows}</TitleRow>
-        <SixMonths transactions={transactions} month={month} />
+        {/* Ten empty meters say nothing the empty list does not. */}
+        {transactions.length > 0 && <MonthStrip transactions={transactions} today={today} shown={month} first={range.first} onPick={setMonth} />}
         <QuickAdd
           inputRef={addRef}
           categories={ownCategories}
@@ -261,7 +269,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
               <p className="empty__text">{t("Nothing was recorded this month.")}</p>
             </div>
           ) : visible.length === 0 ? (
-            <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { clearFilters(); addRef.current?.focus() }} />
+            <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { clearFilters(); focusAdd(addRef.current) }} />
           ) : (
             <TransactionList
               transactions={visible}

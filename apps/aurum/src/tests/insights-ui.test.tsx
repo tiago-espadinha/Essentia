@@ -67,6 +67,18 @@ describe('insights', () => {
     expect(document.activeElement).toBe($('#add-transaction'))
   })
 
+  it('leads to the New transaction pill where the add field is hidden', async () => {
+    await signedIn()
+    click(buttonNamed('Insights'))
+    // jsdom applies no CSS, so stand in for the phone rule: the hidden field takes no focus.
+    const focus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options) {
+      if (this.id !== 'add-transaction') focus.call(this, options)
+    })
+    click(buttonNamed('Add a transaction'))
+    expect(document.activeElement).toBe($('#new-transaction-pill'))
+  })
+
   it('sums this month and splits its spending by category', async () => {
     await signedIn()
     quickAdd('+Salary €2100')

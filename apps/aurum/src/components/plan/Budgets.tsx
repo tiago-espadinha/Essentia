@@ -4,7 +4,8 @@ import { budgetStatus, type Budget, type BudgetStatus } from '../../domain/budge
 import { Field } from '../common/Field'
 import { invalid } from '../../domain/forms'
 import { amountText, formatMoney, parseAmount } from '../../domain/money'
-import { categoriesOf, CATEGORIES, cleanCategory, LIMITS, monthLabel, monthOf, todayKey, type Transaction } from '../../domain/transactions'
+import { categoriesOf, CATEGORIES, cleanCategory, LIMITS, matchesCategory, monthLabel, monthOf, todayKey, type Transaction, type TransactionFilter } from '../../domain/transactions'
+import { NothingMatches } from '../common/NothingMatches'
 
 interface BudgetsProps {
   budgets: Budget[]
@@ -15,6 +16,9 @@ interface BudgetsProps {
   month?: string
   onSet: (category: string, amount: number) => void
   onRemove: (category: string) => void
+  /** Narrows the list by category and search. */
+  filter: TransactionFilter
+  onClearFilters: () => void
 }
 
 interface Errors {
@@ -23,7 +27,7 @@ interface Errors {
 }
 
 /** A monthly limit per category, set above the list of the month's spending against each. */
-export function Budgets({ budgets, ready, transactions, month = monthOf(todayKey()), onSet, onRemove }: BudgetsProps) {
+export function Budgets({ budgets, ready, transactions, month = monthOf(todayKey()), onSet, onRemove, filter, onClearFilters }: BudgetsProps) {
   const [form, setForm] = useState({ category: '', amount: '' })
   const [errors, setErrors] = useState<Errors>({})
   // The budget Edit filled the form with; renaming its category moves the limit rather than adding one.
@@ -34,6 +38,8 @@ export function Budgets({ budgets, ready, transactions, month = monthOf(todayKey
   const amountRef = useRef<HTMLInputElement>(null)
   const expenses = transactions.filter((t) => t.type === 'expense')
   const suggestions = [...new Set([...CATEGORIES.expense, ...categoriesOf(expenses)])]
+
+  const rows = budgetStatus(budgets, transactions, month).filter((status) => matchesCategory(status.category, filter))
 
   function change(changes: Partial<typeof form>) {
     setForm({ ...form, ...changes })
@@ -130,9 +136,11 @@ export function Budgets({ budgets, ready, transactions, month = monthOf(todayKey
           <p className="empty__title">{t("No budgets yet.")}</p>
           <p className="empty__text">{t("Set a monthly limit for a category, and this month’s spending shows against it.")}</p>
         </div>
+      ) : rows.length === 0 ? (
+        <NothingMatches text={t('No budget fits these filters.')} onClear={() => { onClearFilters(); categoryRef.current?.focus() }} />
       ) : (
         <ul className="budgets">
-          {budgetStatus(budgets, transactions, month).map((status) => (
+          {rows.map((status) => (
             <BudgetItem key={status.category} status={status} onEdit={edit} onRemove={remove} />
           ))}
         </ul>

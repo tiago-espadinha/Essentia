@@ -155,16 +155,22 @@ export const isFiltered = (filter: TransactionFilter) =>
 export const activeFilters = ({ query, type, category }: TransactionFilter) =>
   Number(query.trim() !== '') + Number(type !== null) + Number(category !== null)
 
-/** The transactions of the type, category and month whose description or category holds the search. */
-export function filterTransactions(transactions: Transaction[], { type, query, category, month }: TransactionFilter): Transaction[] {
+/** Whether the type and category are the filter's and the description or category holds the search; the month is not asked. */
+export function matchesFilter(entry: Pick<Transaction, 'description' | 'type' | 'category'>, { type, query, category }: TransactionFilter): boolean {
   const needle = query.trim().toLowerCase()
-  return transactions.filter(
-    (t) =>
-      (type === null || t.type === type) &&
-      (category === null || t.category === category) &&
-      (month === null || monthOf(t.date) === month) &&
-      (!needle || t.description.toLowerCase().includes(needle) || t.category.includes(needle)),
+  return (
+    (type === null || entry.type === type) &&
+    (category === null || entry.category === category) &&
+    (!needle || entry.description.toLowerCase().includes(needle) || entry.category.includes(needle))
   )
+}
+
+/** A budget is only a category: the category and the search narrow it, the type does not. */
+export const matchesCategory = (category: string, filter: TransactionFilter) =>
+  matchesFilter({ description: '', category, type: 'expense' }, { ...filter, type: null })
+
+export function filterTransactions(transactions: Transaction[], filter: TransactionFilter): Transaction[] {
+  return transactions.filter((t) => (filter.month === null || monthOf(t.date) === filter.month) && matchesFilter(t, filter))
 }
 
 export function categoriesOf(transactions: Transaction[]): string[] {

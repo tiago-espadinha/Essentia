@@ -45,9 +45,10 @@ describe('filtering transactions', () => {
     await withTransactions()
     expect(pressed()).toEqual(['All categories, 4'])
     expect(picker('Expenses').textContent).toBe('Expenses, 3')
+    expect($('.title-note').textContent).toBe('All transactions')
     click(picker('Expenses'))
     expect(rows()).toEqual(['Groceries', 'Coffee', 'Rent'])
-    expect($('.filtered').textContent).toBe('3 of 4 shown · net −€943.50')
+    expect($('.title-note').textContent).toBe('3 of 4 shown · €943.50 out')
     click(picker('Income'))
     expect(rows()).toEqual(['Salary'])
     // Pressing the chosen type again shows both.
@@ -55,6 +56,16 @@ describe('filtering transactions', () => {
     expect(rows()).toHaveLength(4)
     // The overview keeps the whole month.
     expect($('.ui-overview__value').textContent).toBe('€1,156.50')
+  })
+
+  it('gives both directions when what is shown holds both', async () => {
+    await withTransactions()
+    type($<HTMLInputElement>('#add-transaction'), '+Refund €5 food')
+    act(() => $<HTMLFormElement>('form.add').requestSubmit())
+    click(picker('food'))
+    expect($('.title-note').textContent).toBe('2 of 5 shown · +€5.00 in · €40.00 out')
+    type(search(), 'holiday')
+    expect($('.title-note').textContent).toBe('0 of 5 shown')
   })
 
   it('combines search, category and type', async () => {
@@ -75,6 +86,7 @@ describe('filtering transactions', () => {
     click(buttonNamed('Clear filters'))
     expect(rows()).toHaveLength(4)
     expect(search().value).toBe('')
+    expect(document.activeElement).toBe($('#add-transaction'))
   })
 
   it('clears the filters when a new transaction is added, so it shows', async () => {

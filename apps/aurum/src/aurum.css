@@ -664,11 +664,8 @@
   cursor: pointer;
 }
 
-.filtered {
-  margin-bottom: var(--space-2);
-  color: var(--color-mid);
-  font-size: var(--text-xs);
-}
+/* The filter note sits with the period arrows and takes its own line when they do not both fit. */
+.aurum .ui-title-row__controls { flex-wrap: wrap; justify-content: flex-end; }
 
 .empty__action { margin-top: var(--space-6); }
 .button-ghost.empty__action { border-image: var(--sketch-line) 9 / 9px stretch; }

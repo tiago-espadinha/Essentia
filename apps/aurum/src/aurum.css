@@ -955,6 +955,7 @@
 .recurring-row__description { max-width: 65ch; font-weight: 500; overflow-wrap: anywhere; }
 .recurring-row__meta { color: var(--color-mid); font-size: var(--text-xs); overflow-wrap: anywhere; }
 .recurring-row__meta .category-marker { margin-right: var(--space-1); }
+.recurring-row__next { white-space: nowrap; }
 
 .recurring-row__amount {
   font-family: var(--font-hand);

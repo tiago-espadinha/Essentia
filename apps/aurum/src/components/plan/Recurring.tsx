@@ -108,7 +108,8 @@ export function Recurring({ items, ready, categories, toneOf, onAdd, onPause, on
                   <p className="recurring-row__meta">
                     <CategoryMarker tone={toneOf(item.category)} />
                     <span className="row__category">{item.category}</span>
-                    <span> · {frequency} · {next ? t('next {date}', { date: weekdayDate(next) }) : t('paused')}</span>
+                    <span> · {frequency} · </span>
+                    <span className="recurring-row__next">{next ? t('next {date}', { date: weekdayDate(next) }) : t('paused')}</span>
                   </p>
                 </div>
                 <p className={`recurring-row__amount amount${income ? ' amount--income' : ''}`}>

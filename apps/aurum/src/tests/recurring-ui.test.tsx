@@ -134,7 +134,6 @@ describe('recurring items', () => {
     expect(document.activeElement).toBe(buttonNamed('More for Rent'))
     await menu('Rent', 'Resume')
     expect(rows()[0]).toContain('next Thu 1 Dec')
-    vi.unstubAllGlobals()
   })
 
   it('refuses a first day more than a year back', async () => {

@@ -333,39 +333,6 @@
 
 .add__hint--income { color: var(--color-success); }
 
-/* Undo */
-.undo:not(:empty) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding-left: var(--space-4);
-  border: 1px solid var(--color-faint);
-  border-radius: var(--radius);
-  background: var(--color-side);
-  color: var(--color-mid);
-}
-
-.undo__text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.undo__button {
-  flex: none;
-  min-height: var(--control-height);
-  padding: 0 var(--space-4);
-  border: none;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: var(--text-label);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.undo__button:hover { color: var(--color-ink); }
-
 /* List */
 .section-row {
   display: flex;

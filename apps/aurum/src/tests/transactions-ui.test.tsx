@@ -1,5 +1,6 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { TOAST_MS } from '@essentia/ui'
 import { fakeServer, settle } from './fakeServer'
 import { $, buttonNamed, click, deleteRow, renderApp, rowButton, setupApp, text, type, picker } from './testing'
 
@@ -186,12 +187,12 @@ describe('deleting a transaction', () => {
     quickAdd('Lunch €12')
     deleteRow('Lunch')
     expect(rows()).toEqual(['Coffee'])
-    expect($('.undo').textContent).toContain('Deleted “Lunch”.')
+    expect($('.toasts').textContent).toContain('Deleted “Lunch”.')
     expect(document.activeElement).toBe(rowButton('Coffee'))
 
     click(buttonNamed('Undo'))
     expect(rows()).toEqual(['Lunch', 'Coffee'])
-    expect($('.undo').textContent).toBe('')
+    expect($('.toasts').textContent).toBe('')
     expect(document.activeElement).toBe(rowButton('Lunch'))
   })
 
@@ -208,7 +209,65 @@ describe('deleting a transaction', () => {
     quickAdd('Coffee €3.50')
     deleteRow('Coffee')
     quickAdd('Tea €2')
-    expect($('.undo').textContent).toBe('')
+    expect($('.toasts').textContent).toBe('')
+  })
+
+  const wait = (ms: number) => act(async () => { vi.advanceTimersByTime(ms) })
+
+  it('closes the dialog and keeps the undo for five seconds', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    deleteRow('Coffee')
+    expect(document.querySelector('dialog')).toBeNull()
+    await wait(TOAST_MS - 1)
+    expect($('.toasts').textContent).toContain('Deleted “Coffee”.')
+    await wait(1)
+    expect($('.toasts').textContent).toBe('')
+  })
+
+  it('keeps the undo on another view, and Undo returns to the month and the row', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    deleteRow('Coffee')
+    await wait(TOAST_MS - 1000)
+    click(buttonNamed('Plan'))
+    await wait(999)
+    click(buttonNamed('Undo'))
+    expect(rows()).toEqual(['Coffee'])
+    expect(document.activeElement).toBe(rowButton('Coffee'))
+  })
+
+  it('stays on an emptied month after the undo has gone', async () => {
+    await signedIn()
+    addOn('2022-10-05', 'Books')
+    deleteRow('Books')
+    await wait(TOAST_MS)
+    expect($('.ui-title-row').textContent).toContain('October')
+    click(buttonNamed('Next month'))
+    expect(buttonNamed('Previous month').disabled).toBe(true)
+  })
+
+  it('drops a filter picked since the deletion that would hide what comes back', async () => {
+    await signedIn()
+    quickAdd('Coffee €3.50')
+    quickAdd('+Salary €2100')
+    deleteRow('Coffee')
+    click(picker('Income'))
+    click(buttonNamed('Undo'))
+    expect(rows()).toContain('Coffee')
+    expect(document.activeElement).toBe(rowButton('Coffee'))
+  })
+
+  it('brings back a deletion the account has already received', async () => {
+    const { server } = await signedIn()
+    quickAdd('Coffee €3.50')
+    await settle()
+    deleteRow('Coffee')
+    await settle()
+    click(buttonNamed('Undo'))
+    await settle()
+    expect(rows()).toEqual(['Coffee'])
+    expect(server.transactions[0].deleted_at).toBeNull()
   })
 
   it('sends the deletion to the account', async () => {
@@ -224,7 +283,7 @@ describe('deleting a transaction', () => {
     quickAdd('Coffee €3.50')
     deleteRow('Coffee')
     await device.signInAs('ben')
-    expect($('.undo').textContent).toBe('')
+    expect($('.toasts').textContent).toBe('')
   })
 })
 

@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion, useToday } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, Toast, Toasts, useLocale, useRecordMotion, useToday } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -21,7 +21,7 @@ import { SixMonths } from './components/overview/SixMonths'
 import { TransactionDialog } from './components/transactions/TransactionDialog'
 import { TransactionList } from './components/transactions/TransactionList'
 import { categoryUses } from './domain/categories'
-import { clampMonth, monthRange } from './domain/month'
+import { monthRange } from './domain/month'
 import { formOf } from './domain/transactionForm'
 import {
   activeFilters,
@@ -33,7 +33,6 @@ import {
   type Transaction,
   type TransactionFilter,
 } from './domain/transactions'
-import { UndoNotice } from './components/common/UndoNotice'
 import { SYNC_FAILED, useTransactions } from './hooks/useTransactions'
 import { OfflineNotice } from './components/common/OfflineNotice'
 import { PlanOverview } from './components/plan/PlanOverview'
@@ -103,7 +102,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const [view, setView] = useState<View>('month')
   // Renders again at midnight, when rows move between the day groups.
   const today = dayKey(useToday())
-  const [chosenMonth, setMonth] = useState(() => monthOf(today))
+  const [month, setMonth] = useState(() => monthOf(today))
   const addRef = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
@@ -111,10 +110,9 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const focusAfter = useRef<string | null>(null)
   const signedIn = auth.status === 'signed-in'
 
-  // The arrows reach from the first month with a transaction to this one (or a later one with a transaction);
-  // a deletion that can still be undone keeps its month in reach, so the view does not jump.
-  const range = monthRange(deleted ? [...transactions, deleted] : transactions, today)
-  const month = clampMonth(chosenMonth, range)
+  // The arrows reach from the first month with a transaction to this one (or a later one with a transaction).
+  // The month on screen stays in reach once emptied, so the view never changes on its own.
+  const range = monthRange([...transactions, { date: `${month}-01` }], today)
   const name = monthName(month, today)
   const inMonth = transactions.filter((item) => monthOf(item.date) === month)
   // Every name in use, recurring items and budgets included: suggested and recognised wherever a category is typed.
@@ -146,7 +144,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   if (undoOwner !== owner) {
     setUndoOwner(owner)
     setDeleted(null)
-    // So do the filters.
+    // So do the month and the filters.
+    setMonth(monthOf(today))
     setFilter(NO_FILTER)
     setFinding(false)
   }
@@ -170,6 +169,10 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   function undoDelete() {
     if (!deleted) return
     motion(() => putBack(deleted))
+    // The toast follows the reader from view to view; the row it brings back is in the month.
+    setView('month')
+    // Filters picked since the deletion would hide what comes back.
+    if (filterTransactions([deleted], filter).length === 0) clearFilters()
     setMonth(monthOf(deleted.date))
     focusAfter.current = deleted.id
     setDeleted(null)
@@ -244,7 +247,6 @@ export default function App({ client }: { client: SupabaseClient | null }) {
             setMonth(monthOf(fields.date))
           }}
         />
-        <UndoNotice deleted={deleted} onUndo={undoDelete} />
         <section className="transactions" aria-labelledby="list-title">
           <h2 id="list-title" className="visually-hidden">
             {t("Transactions")}</h2>
@@ -374,6 +376,14 @@ export default function App({ client }: { client: SupabaseClient | null }) {
         </DeskLayout>
       ) : page}
       {working && ready && view === 'month' && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
+      {working && ready && (
+        <Toasts>
+          {deleted && (
+            // Keyed by transaction, so two deletes of same-named ones are both announced.
+            <Toast key={deleted.id} text={t('Deleted “{description}”.', { description: deleted.description })} actionLabel={t('Undo')} onAction={undoDelete} onClose={() => setDeleted(null)} />
+          )}
+        </Toasts>
+      )}
       {working && ready && finding && <MercesFindSheet {...find} onClose={() => setFinding(false)} />}
       {working && ready && creating && (
         <TransactionDialog

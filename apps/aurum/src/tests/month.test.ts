@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { newBudget } from '../domain/budgets'
-import { clampMonth, monthOverview, monthRange, overPlanBy, planSummary, sixMonths } from '../domain/month'
+import { monthOverview, monthRange, overPlanBy, planSummary, sixMonths } from '../domain/month'
 import { createTransaction, type Transaction, type TransactionFields } from '../domain/transactions'
 
 const tx = (fields: Partial<TransactionFields>): Transaction =>
@@ -30,7 +30,7 @@ describe('monthOverview', () => {
   })
 })
 
-describe('monthRange and clampMonth', () => {
+describe('monthRange', () => {
   it('runs from the earliest month with a transaction to the current month', () => {
     const list = [tx({ date: '2022-08-14' }), tx({ date: '2021-12-31' }), tx({ date: '2022-11-01' })]
     expect(monthRange(list, '2022-11-08')).toEqual({ first: '2021-12', last: '2022-11' })
@@ -39,13 +39,6 @@ describe('monthRange and clampMonth', () => {
   it('is just the current month with nothing recorded, and reaches a future month that has a transaction', () => {
     expect(monthRange([], '2022-11-08')).toEqual({ first: '2022-11', last: '2022-11' })
     expect(monthRange([tx({ date: '2023-02-01' })], '2022-11-08')).toEqual({ first: '2022-11', last: '2023-02' })
-  })
-
-  it('keeps a month inside the range', () => {
-    const range = { first: '2022-03', last: '2022-11' }
-    expect(clampMonth('2022-01', range)).toBe('2022-03')
-    expect(clampMonth('2023-01', range)).toBe('2022-11')
-    expect(clampMonth('2022-07', range)).toBe('2022-07')
   })
 })
 

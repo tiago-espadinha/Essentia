@@ -100,7 +100,7 @@ describe('Merces locale compatibility', () => {
     switchTo('en-GB')
     expect(text()).toContain('Budget for food set to €150.50 a month.')
     switchTo('pt-PT')
-    click(buttonNamed('Adicione um movimento recorrente'))
+    click(buttonNamed('Adicionar um movimento recorrente'))
     type($<HTMLInputElement>('#recurring-description'), 'Renda')
     type($<HTMLInputElement>('#recurring-amount'), '900')
     click(buttonNamed('Adicionar movimento recorrente'))

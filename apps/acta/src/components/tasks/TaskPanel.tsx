@@ -154,6 +154,7 @@ export function TaskPanel({
     >
       <div className="panel__head">
         <Checkbox
+          inkKey={task.id}
           className="panel__check"
           checked={task.completed}
           progress={progress ? progress.done / progress.total : 0}

@@ -352,12 +352,25 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   is one line, "{amount} left" or "{amount} over", with the meter, in every view. Month
   has the title row (the month, previous and next month arrows as bordered icon
   buttons), six months of spending as bars with the chosen month in the accent, the
-  quick add (plus icon, Enter adds), then Transactions as a table of date (12 px mono), description, category and amount.
+  quick add (plus icon, Enter adds), then the month's transactions by when they
+  happened: in the current month Coming later, Today, Yesterday, Earlier this week,
+  Last week and Earlier in {month}; in any other month its weeks, headed by their
+  dates. Weeks start on Monday, empty groups are left out, and each heading carries
+  what its rows add up to ("+€180.00 in · €74.10 out", only the directions
+  present). A row is one button at every width: the description over the category's
+  dot, name and day (no day under Today and Yesterday), and the amount handwritten
+  on the right, spending in ink without a sign, income in the accent with "+". It
+  opens Edit transaction; rows have no other buttons.
   Plan has "{month} plan" with the same arrows, the stat strip and By category, then
-  budgets, recurring items and categories in two columns. "New transaction" opens a dialog: Expense or
-  Income, a large serif amount on a rule, description, category and day, a budget
-  hint in the danger colour, Cancel and Add. Below 768 px rows read description over
-  "category · date", and "New transaction" is the create pill, on Month only. Wide finance tables
+  budgets, recurring items and categories in two columns. "New transaction" and
+  Edit transaction are one dialog, 440 px at most and a bottom sheet on phones:
+  Expense and Income as underlined tabs, a large handwritten amount on a rule, the
+  description, chips for the type's categories over the category field and the day,
+  a budget hint in the danger colour (which says first how far over an already
+  overspent category is), Cancel and "Add transaction" or Save, with Delete on the
+  left when editing. Deleting closes it, moves to the next row and offers Undo in a
+  bottom toast for 5 s. Below 768 px "New transaction" is the create pill, on Month
+  only. Wide finance tables
   scroll inside labeled, keyboard-focusable regions; prose stays at most 65
   characters per line. Signed-out finance retains a readable form width.
 - Hub: app cards on the desk, two by two on phones, two columns from 768 px and

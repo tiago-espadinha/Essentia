@@ -81,3 +81,27 @@ describe('tags on the note page', () => {
     expect(noteTags()).toEqual(['one'])
   })
 })
+
+describe('pin and the page head', () => {
+  it('announces Pin as pressed and keeps its name and tooltip', () => {
+    renderApp()
+    newNote('x')
+    const pin = () => buttonNamed('Pin')
+    expect([pin().title, pin().getAttribute('aria-pressed')]).toEqual(['Pin', 'false'])
+    click(pin())
+    expect(pin().getAttribute('aria-pressed')).toBe('true')
+    expect(savedNotes()[0].pinned).toBe(true)
+  })
+
+  it('writes the day last edited above the title and names the folder', () => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify([
+      { id: 'a', format: 'rich', title: 'Old', body: '', folder: 'Travel', tags: [], pinned: false, createdAt: '2020-12-01T12:00:00.000Z', updatedAt: '2020-12-13T12:00:00.000Z' },
+    ]))
+    renderApp()
+    const date = $('.editor__date time')
+    expect(date.getAttribute('dateTime')).toBe('2020-12-13T12:00:00.000Z')
+    expect(date.textContent).toMatch(/Sunday.*13 December.*2020/)
+    expect($('.editor__date').title).toMatch(/^Updated /)
+    expect($<HTMLSelectElement>('.editor__meta select').title).toBe('Folder: Travel')
+  })
+})

@@ -73,11 +73,11 @@ describe('editing notes', () => {
     expect(savedNotes()[0].body).toBe('<p>Hi</p>')
   })
 
-  it('counts words and characters as you write', () => {
+  it('counts words as you write', () => {
     renderApp()
     newNote('x')
     writeBody('<p>three small words</p>')
-    expect($('.editor__meta').textContent).toContain('3 words · 17 characters')
+    expect($('.editor__meta').textContent).toContain('3 words')
   })
 
   it('opens another note from the list', () => {

@@ -192,6 +192,15 @@ export function filterNotes(notes: Note[], query: string, tags: string[], folder
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt))
 }
 
+/** The day written at the head of a note: weekday, day and month, with the year once it is not this one. */
+export function formatPageDate(iso: string, now = new Date()): string {
+  const date = new Date(iso)
+  return date.toLocaleDateString(currentLocale(), {
+    weekday: 'long', day: 'numeric', month: 'long',
+    ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
+  })
+}
+
 /** The selected locale's short date, in the user's own time zone. */
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(currentLocale(), { month: 'short', day: 'numeric', year: 'numeric' })

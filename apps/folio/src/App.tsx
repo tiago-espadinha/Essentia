@@ -420,6 +420,7 @@ export default function App() {
               key={`${selected.id}:${selected.format}:${revision}`}
               note={selected}
               folders={folders}
+              tone={toneOf(selected.folder)}
               readOnly={readOnly}
               autoFocus={selected.id === titleFocusId}
               onFocused={clearTitleFocus}

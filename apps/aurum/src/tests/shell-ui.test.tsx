@@ -97,6 +97,30 @@ describe('the shell', () => {
   })
 })
 
+describe('the sidebar month', () => {
+  it('follows the arrows, keeps that month on Insights and says when it is over', async () => {
+    const server = fakeServer()
+    server.transactions.push({
+      id: 'dddddddd-dddd-4ddd-8ddd-000000000002',
+      user_id: 'ana',
+      description: 'Rent',
+      amount: 60,
+      type: 'expense',
+      category: 'home',
+      occurred_on: '2022-10-02',
+      created_at: '2022-10-02T08:00:00Z',
+      updated_at: '2022-10-02T08:00:00Z',
+      deleted_at: null,
+    })
+    await renderApp(server.client({ user: { id: 'ana' } }).client)
+    click(buttonNamed('Plan'))
+    click($('.month-arrows button'))
+    click(buttonNamed('Insights'))
+    expect($('.ui-overview__label').textContent).toBe('Over in October')
+    expect(line()).toBe('€60.00 over')
+  })
+})
+
 describe('the sidebar figures', () => {
   const figure = () => $('.aurum-side__figure').classList
 

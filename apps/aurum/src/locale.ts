@@ -177,7 +177,7 @@ export const messages = {
   "Enter a monthly limit, like 200 or 150.50.": "Introduza um limite mensal, como 200 ou 150.50.",
   "Budget for {category} set to {amount} a month.": "Orçamento de {category} definido para {amount} por mês.",
   "Budget for {category} removed.": "Orçamento de {category} removido.",
-  "{amount} over": "{amount} acima do limite",
+  "{amount} over": "{amount} em excesso",
   "{amount} left": "{amount} disponíveis",
   "Choose a day from {date}, {year} on.": "Escolha uma data a partir de {date} de {year}.",
   "{description} added. What has fallen due posts with the next sync.": "{description} adicionado. Os movimentos vencidos serão registados na próxima sincronização.",

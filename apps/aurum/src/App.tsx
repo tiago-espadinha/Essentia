@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -11,7 +11,7 @@ import { Filters } from './components/transactions/Filters'
 import { Gate } from './components/common/Gate'
 import { InsightsView } from './components/insights/InsightsView'
 import { MonthArrows } from './components/common/MonthArrows'
-import { MonthOverview } from './components/overview/MonthOverview'
+import { MercesSidebar } from './components/overview/MercesSidebar'
 import { QuickAdd } from './components/transactions/QuickAdd'
 import { Recurring } from './components/plan/Recurring'
 import { SixMonths } from './components/overview/SixMonths'
@@ -41,10 +41,13 @@ import { PlanOverview } from './components/plan/PlanOverview'
 type View = 'month' | 'plan' | 'insights'
 
 const VIEW_LABELS: Record<View, string> = { month: 'Month', plan: 'Plan', insights: 'Insights' }
+// The phone view menu's line under each name.
+const VIEW_HINTS: Record<View, string> = { month: 'What came in and went out', plan: 'Budgets and recurring items', insights: 'Totals over time' }
 
-// The two openers of the New transaction dialog: the header button from 768 px, the pill below.
+// The openers of the New transaction dialog: the header button from 768 px; below, the pill on Month and the view menu.
 const NEW_ID = 'new-transaction'
 const NEW_PILL_ID = 'new-transaction-pill'
+const VIEW_MENU_ID = 'view-menu'
 
 function subscribeConnection(notify: () => void) {
   window.addEventListener('online', notify)
@@ -180,11 +183,15 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     <AppHeader
       name={t('Merces')}
       icon="merces"
+      tagline={t('Your money')}
+      viewMenu
       views={working ? {
         label: t('Views'),
-        items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) })),
+        items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]), hint: t(VIEW_HINTS[id]) })),
         current: view,
         onSelect: (id) => setView(id as View),
+        menuId: VIEW_MENU_ID,
+        action: ready ? { label: t('New transaction'), onSelect: () => setCreating(VIEW_MENU_ID) } : undefined,
       } : undefined}
       create={working && ready && <Button id={NEW_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(NEW_ID)}>{t('New transaction')}</Button>}
       actions={search}
@@ -284,89 +291,90 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     )
   }
 
+  const page = (
+    <main className={`aurum aurum--${signedIn && ready ? view : 'gate'}`} ref={mainRef}>
+      {!signedIn ? (
+        <Gate auth={auth} client={client} />
+      ) : !ready ? (
+        <div className="workspace">
+          {notices}
+          <h1 className="visually-hidden">{t("Your money")}</h1>
+          <div className="skeleton" role="status" aria-label={t("Loading your transactions")}>
+            <span className="skeleton__line" />
+            <span className="skeleton__line" />
+            <span className="skeleton__line" />
+          </div>
+        </div>
+      ) : (
+        <div className="workspace">
+          {notices}
+          {view === 'plan' ? (
+            <>
+              <TitleRow title={t('{month} plan', { month: name })}>{arrows}</TitleRow>
+              <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} />
+              <div className="plan-layout">
+                <Budgets
+                  budgets={budgets}
+                  ready={planReady}
+                  transactions={transactions}
+                  month={month}
+                  onSet={setBudget}
+                  onRemove={removeBudget}
+                />
+                <Recurring
+                  items={recurring}
+                  ready={planReady}
+                  categories={ownCategories}
+                  onAdd={addRecurring}
+                  onPause={setRecurringPaused}
+                  onRemove={removeRecurring}
+                />
+                <Categories
+                  uses={uses}
+                  ready={planReady}
+                  onMove={(from, to) => {
+                    moveCategory(from, to)
+                    // A filter on the old name follows it, rather than lapsing to every category.
+                    setFilter((current) => (current.category === from ? { ...current, category: to } : current))
+                  }}
+                />
+              </div>
+            </>
+          ) : view === 'insights' ? (
+            <>
+              <TitleRow title={t('Insights')} />
+              <div className="insights-layout">
+                <InsightsView
+                  transactions={transactions}
+                  budgets={budgets}
+                  recurring={recurring}
+                  planReady={planReady}
+                  onAdd={() => {
+                    focusAfter.current = ''
+                    setMonth(monthOf(today))
+                    setView('month')
+                  }}
+                />
+                <DataTools transactions={transactions} onExport={backup} onImport={addAll} />
+              </div>
+            </>
+          ) : (
+            monthView()
+          )}
+        </div>
+      )}
+    </main>
+  )
+
   return (
     <>
       {header}
-      <main className={`aurum aurum--${signedIn && ready ? view : 'gate'}`} ref={mainRef}>
-        {!signedIn ? (
-          <Gate auth={auth} client={client} />
-        ) : (
-          <>
-            {!ready ? (
-              <div className="workspace">
-                {notices}
-                <h1 className="visually-hidden">{t("Your money")}</h1>
-                <div className="skeleton" role="status" aria-label={t("Loading your transactions")}>
-                  <span className="skeleton__line" />
-                  <span className="skeleton__line" />
-                  <span className="skeleton__line" />
-                </div>
-              </div>
-            ) : (
-              <>
-                {view === 'month' && <MonthOverview transactions={transactions} month={month} name={name} arrows={arrows} />}
-                <div className="workspace">
-                  {notices}
-                  {view === 'plan' ? (
-                    <>
-                      <TitleRow title={t('{month} plan', { month: name })}>{arrows}</TitleRow>
-                      <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} />
-                      <div className="plan-layout">
-                        <Budgets
-                          budgets={budgets}
-                          ready={planReady}
-                          transactions={transactions}
-                          month={month}
-                          onSet={setBudget}
-                          onRemove={removeBudget}
-                        />
-                        <Recurring
-                          items={recurring}
-                          ready={planReady}
-                          categories={ownCategories}
-                          onAdd={addRecurring}
-                          onPause={setRecurringPaused}
-                          onRemove={removeRecurring}
-                        />
-                        <Categories
-                          uses={uses}
-                          ready={planReady}
-                          onMove={(from, to) => {
-                            moveCategory(from, to)
-                            // A filter on the old name follows it, rather than lapsing to every category.
-                            setFilter((current) => (current.category === from ? { ...current, category: to } : current))
-                          }}
-                        />
-                      </div>
-                    </>
-                  ) : view === 'insights' ? (
-                    <>
-                      <TitleRow title={t('Insights')} />
-                      <div className="insights-layout">
-                        <InsightsView
-                          transactions={transactions}
-                          budgets={budgets}
-                          recurring={recurring}
-                          planReady={planReady}
-                          onAdd={() => {
-                            focusAfter.current = ''
-                            setMonth(monthOf(today))
-                            setView('month')
-                          }}
-                        />
-                        <DataTools transactions={transactions} onExport={backup} onImport={addAll} />
-                      </div>
-                    </>
-                  ) : (
-                    monthView()
-                  )}
-                </div>
-              </>
-            )}
-          </>
-        )}
-      </main>
-      {working && ready && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
+      {signedIn && ready ? (
+        <DeskLayout sidebar={<MercesSidebar transactions={transactions} recurring={recurring} planReady={planReady} month={month} name={name} today={today} />}>
+          {page}
+        </DeskLayout>
+      ) : page}
+      {working && ready && view === 'month' && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
       {working && ready && creating && (
         <TransactionDialog
           mode="new"

@@ -103,6 +103,15 @@ export function nextAfter(item: Pick<RecurringItem, 'startOn' | 'frequency'>, to
   return occurrence(item.startOn, item.frequency, count)
 }
 
+/** The next `count` items still running, by the day each comes next after `today`. */
+export function comingUp(items: RecurringItem[], today: string, count = 3): { item: RecurringItem; date: string }[] {
+  return items
+    .filter((item) => !item.paused)
+    .map((item) => ({ item, date: nextAfter(item, today) }))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.item.createdAt.localeCompare(b.item.createdAt))
+    .slice(0, count)
+}
+
 export function createRecurring(fields: RecurringFields, now: Date = new Date(), id: string = newId()): RecurringItem {
   const stamp = now.toISOString()
   return { id, ...fields, paused: false, pausedOn: null, resumedOn: null, createdAt: stamp, updatedAt: stamp }

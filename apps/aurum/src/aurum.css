@@ -1,7 +1,6 @@
 /* Aurum: responsive working space on the shared tokens. */
 
-/* Merces on Desk: Month's 320 px overview column beside the workspace from 1024 px;
-   Plan and Insights take the full width. */
+/* Merces on the desk shell: the sidebar is shared; the header holds the views, the pane the current one. */
 .aurum {
   display: flex;
   flex-direction: column;
@@ -13,27 +12,49 @@
 
 .workspace { min-width: 0; }
 
-.aurum-side { display: grid; gap: var(--space-6); align-content: start; }
+.ui-desk .aurum { gap: var(--space-4); padding: var(--space-6) 0 0; }
 
-.aurum-side__figure { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.aurum-side__figure .ui-overview { flex: 1; min-width: 0; }
+/* The largest amounts wrap rather than widen the sidebar. */
 .aurum-side__figure .ui-overview__value { overflow-wrap: anywhere; }
-/* The title row holds the arrows above phone width. */
-.aurum-side__arrows { display: none; }
 
-.aurum-facts { margin: 0; }
+.aurum-facts { margin: 0; align-self: start; }
 
 .aurum-facts__row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-faint);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-faint);
 }
 
-.aurum-facts__row:last-child { border-bottom: 1px solid var(--color-faint); }
 .aurum-facts dt { color: var(--color-mid); }
-.aurum-facts dd { margin: 0; }
+.aurum-facts dd { margin: 0 0 0 auto; }
+
+.aurum-facts__value,
+.coming__amount {
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-xs);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+}
+
+.coming { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.coming__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 32px;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-faint);
+}
+
+.coming__date { min-width: 3.5em; color: var(--color-mid); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coming__name { overflow-wrap: anywhere; }
 
 .aurum-side__spend .ui-overview__label { margin: 0 0 var(--space-3); }
 
@@ -1001,17 +1022,12 @@
   border-image: var(--sketch-line) 9 / 9px stretch;
 }
 
-/* Align the header and working canvas at each viewport size. */
-/* Phone: 44 px controls, the figure on one line with its arrows and nothing else in
-   the column, no visible title (the tab row names the view), room for the create pill. */
+/* Phone: 44 px controls, the band's one line for the figure, room for the create pill on Month. */
 @media (max-width: 767px) {
-  .aurum { padding: var(--space-4) var(--space-4) var(--space-24); gap: var(--space-4); }
-  .aurum-facts, .aurum-side__spend, .six-months { display: none; }
-  .aurum-side__arrows { display: block; }
-  .aurum-side .ui-overview { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--space-2); }
-  .aurum-side .ui-overview > :not(.ui-overview__value, .ui-overview__caption) { grid-column: 1 / -1; }
-  .aurum--month .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .aurum--month .workspace > .ui-title-row .month-arrows { display: none; }
+  .aurum { padding: var(--space-4) var(--space-4) var(--space-12); gap: var(--space-4); }
+  .ui-desk .aurum { padding: var(--space-4) 0 0; }
+  .ui-desk .aurum--month { padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px)); }
+  .aurum-side__spend, .six-months { display: none; }
   .transactions { margin-top: var(--space-6); }
   .filters { flex-basis: 100%; }
   .row__action { min-height: var(--control-height); }
@@ -1037,29 +1053,18 @@
   .row--transaction .row__actions { grid-area: actions; }
 }
 
-/* Tablet: the figure beside In and Out, where it went under both. */
+/* Tablet: the figure, In and Out and what is coming up side by side, where it went under them. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .aurum-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
   .aurum-side__spend { grid-column: 1 / -1; }
+}
+
+/* Search stays in the header below 1024 px until Merces has its own Find button. */
+@media (max-width: 1023px) {
+  .ui-app-header.ui-app-header--menu .ui-search-trigger { display: inline-flex; }
 }
 
 @media (min-width: 1024px) {
   .aurum { padding: var(--space-8); }
-
-  .aurum--month {
-    display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: var(--space-12);
-    align-items: start;
-  }
-
-  .aurum--month .aurum-side {
-    gap: var(--space-8);
-    align-self: stretch;
-    margin-right: calc(-1 * var(--space-6));
-    padding-right: var(--space-6);
-    border-right: 1px solid var(--color-faint);
-  }
 }
 
 .workspace { container-type: inline-size; }

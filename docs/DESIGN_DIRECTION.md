@@ -351,7 +351,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   Find button with a count badge; the header Search gives way to it. Below 768 px it
   is one line, "{amount} left" or "{amount} over", with the meter, in every view. Month
   has the title row (the month, previous and next month arrows as bordered icon
-  buttons), six months of spending as bars with the chosen month in the accent, the
+  buttons), a strip of the last ten months, each with what it spent on a meter against the
+  dearest of them (the shown one pressed, those before the first transaction
+  disabled; on phones it scrolls inside itself), the
   quick add (plus icon, Enter adds), then the month's transactions by when they
   happened: in the current month Coming later, Today, Yesterday, Earlier this week,
   Last week and Earlier in {month}; in any other month its weeks, headed by their

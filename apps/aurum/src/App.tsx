@@ -17,7 +17,7 @@ import { NothingMatches } from './components/common/NothingMatches'
 import { useCategoryTones } from './hooks/useCategoryTones'
 import { QuickAdd } from './components/transactions/QuickAdd'
 import { Recurring } from './components/plan/Recurring'
-import { SixMonths } from './components/overview/SixMonths'
+import { MonthStrip } from './components/overview/MonthStrip'
 import { TransactionDialog } from './components/transactions/TransactionDialog'
 import { TransactionList } from './components/transactions/TransactionList'
 import { categoryUses } from './domain/categories'
@@ -236,7 +236,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     return (
       <>
         <TitleRow title={name.charAt(0).toLocaleUpperCase() + name.slice(1)}>{note(inMonth)}{arrows}</TitleRow>
-        <SixMonths transactions={transactions} month={month} />
+        {/* Ten empty meters say nothing the empty list does not. */}
+        {transactions.length > 0 && <MonthStrip transactions={transactions} today={today} shown={month} first={range.first} onPick={setMonth} />}
         <QuickAdd
           inputRef={addRef}
           categories={ownCategories}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { newBudget } from '../domain/budgets'
-import { monthOverview, monthRange, overPlanBy, planSummary, sixMonths } from '../domain/month'
+import { monthOverview, monthRange, overPlanBy, planSummary, stripMonths } from '../domain/month'
 import { createTransaction, type Transaction, type TransactionFields } from '../domain/transactions'
 
 const tx = (fields: Partial<TransactionFields>): Transaction =>
@@ -42,23 +42,18 @@ describe('monthRange', () => {
   })
 })
 
-describe('sixMonths', () => {
-  it('sums expenses for the six months ending with the chosen one, across a year end', () => {
+describe('stripMonths', () => {
+  it('sums expenses for the ten months ending with this one, across a year end', () => {
     const list = [
       tx({ amount: 500, date: '2023-02-10' }),
-      tx({ amount: 700, date: '2022-09-30' }),
-      tx({ amount: 900, date: '2022-08-31' }),
+      tx({ amount: 700, date: '2022-05-01' }),
+      tx({ amount: 900, date: '2022-04-30' }),
       tx({ amount: 9999, type: 'income', date: '2023-02-01' }),
       tx({ amount: 300, date: '2023-03-01' }),
     ]
-    expect(sixMonths(list, '2023-02')).toEqual([
-      { month: '2022-09', expenses: 700 },
-      { month: '2022-10', expenses: 0 },
-      { month: '2022-11', expenses: 0 },
-      { month: '2022-12', expenses: 0 },
-      { month: '2023-01', expenses: 0 },
-      { month: '2023-02', expenses: 500 },
-    ])
+    const months = stripMonths(list, '2023-02-14')
+    expect(months.map((m) => m.month)).toEqual(['2022-05', '2022-06', '2022-07', '2022-08', '2022-09', '2022-10', '2022-11', '2022-12', '2023-01', '2023-02'])
+    expect(months.map((m) => m.expenses)).toEqual([700, 0, 0, 0, 0, 0, 0, 0, 0, 500])
   })
 })
 

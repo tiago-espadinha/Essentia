@@ -1,5 +1,5 @@
 // One month at a time: what is left of its income, the months it can move between,
-// its spending beside the months before it, and how it stands against the plan.
+// what recent ones spent, and how it stands against the plan.
 import { budgetStatus, type Budget } from './budgets'
 import { addMonths } from './insights'
 import { monthOf, totals, type Totals, type Transaction, type TransactionFields } from './transactions'
@@ -22,9 +22,9 @@ export function monthRange(transactions: Pick<Transaction, 'date'>[], today: str
   return { first, last }
 }
 
-/** Expenses in the six months ending with `month`, oldest first. */
-export function sixMonths(transactions: Transaction[], month: string): { month: string; expenses: number }[] {
-  const months = Array.from({ length: 6 }, (_, index) => addMonths(month, index - 5))
+/** Expenses in the ten months ending with today's, oldest first. */
+export function stripMonths(transactions: Transaction[], today: string): { month: string; expenses: number }[] {
+  const months = Array.from({ length: 10 }, (_, index) => addMonths(monthOf(today), index - 9))
   const sums = new Map(months.map((m) => [m, 0]))
   for (const t of transactions) {
     const m = monthOf(t.date)

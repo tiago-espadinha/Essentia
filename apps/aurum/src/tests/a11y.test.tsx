@@ -2,7 +2,7 @@ import axe from 'axe-core'
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, deleteRow, picker, renderApp, rowButton, setupApp, type } from './testing'
+import { $, buttonNamed, click, deleteRow, picker, renderApp, rowButton, setupApp, type, setBudget } from './testing'
 
 setupApp()
 
@@ -156,8 +156,10 @@ describe('accessibility', () => {
     click(buttonNamed('Plan'))
     await settle()
     expect(await violations()).toEqual([])
-    act(() => $<HTMLFormElement>('.budget-form').requestSubmit())
     act(() => $<HTMLFormElement>('.recurring-form').requestSubmit())
+    expect(await violations()).toEqual([])
+    click(buttonNamed('Set a budget'))
+    act(() => $<HTMLFormElement>('#budget-form').requestSubmit())
     expect(await violations()).toEqual([])
   })
 
@@ -165,9 +167,7 @@ describe('accessibility', () => {
     await withTransactions()
     click(buttonNamed('Plan'))
     await settle()
-    type($<HTMLInputElement>('#budget-category'), 'food')
-    type($<HTMLInputElement>('#budget-amount'), '10')
-    act(() => $<HTMLFormElement>('.budget-form').requestSubmit())
+    setBudget('food', '10')
     type($<HTMLInputElement>('#recurring-description'), 'Rent')
     type($<HTMLInputElement>('#recurring-amount'), '900')
     type($<HTMLInputElement>('#recurring-category'), 'housing')

@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fakeServer } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type, picker } from './testing'
+import { $, buttonNamed, click, renderApp, setupApp, text, type, picker, setBudget } from './testing'
 
 setupApp()
 
@@ -13,9 +13,7 @@ async function withData() {
   }
   click(buttonNamed('Plan'))
   for (const [category, amount] of [['food', '200'], ['transport', '40']]) {
-    type($<HTMLInputElement>('#budget-category'), category)
-    type($<HTMLInputElement>('#budget-amount'), amount)
-    act(() => $<HTMLFormElement>('.budget-form').requestSubmit())
+    setBudget(category, amount)
   }
 }
 

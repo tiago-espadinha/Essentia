@@ -51,10 +51,7 @@ export const messages = {
   "Loading your budgets": "A carregar os seus orçamentos",
   "No budgets yet.": "Ainda não há orçamentos.",
   "Set a monthly limit for a category, and this month’s spending shows against it.": "Defina um limite mensal para uma categoria e compare-o com os gastos deste mês.",
-  "Edit": "Editar",
-  "budget": "orçamento",
   "Remove": "Remover",
-  "of": "de",
   "Your data": "Os seus dados",
   "Export saves every transaction on your account, from all dates and regardless of filters, as a CSV file that opens in any spreadsheet.": "A exportação guarda todas as transações da sua conta, de todas as datas e independentemente dos filtros, num ficheiro CSV que abre em qualquer folha de cálculo.",
   "Importing adds a file’s rows as new transactions, so the same file twice adds them twice.": "A importação adiciona as linhas como novas transações; importar o mesmo ficheiro duas vezes duplica-as.",
@@ -249,8 +246,6 @@ export const messages = {
   "Categories over": "Categorias acima",
   "{month} against the plan": "{month} face ao plano",
   "Set a monthly budget below, and the month shows against it here.": "Defina um orçamento mensal abaixo e o mês aparece aqui face a ele.",
-  "By category": "Por categoria",
-  "over": "acima",
   "Today": "Hoje",
   "Yesterday": "Ontem",
   "Earlier this week": "Antes, esta semana",
@@ -258,7 +253,22 @@ export const messages = {
   "Earlier in {month}": "Antes, em {month}",
   "Coming later": "Mais à frente",
   "Suggested categories": "Categorias sugeridas",
-  "{category} is already {already} over its {budget} budget. This makes it {amount} over.": "{category} já está {already} acima do orçamento de {budget}. Com isto fica {amount} acima."
+  "{category} is already {already} over its {budget} budget. This makes it {amount} over.": "{category} já está {already} acima do orçamento de {budget}. Com isto fica {amount} acima.",
+  "1 budget": "1 orçamento",
+  "{count} budgets": "{count} orçamentos",
+  "{amount} without a budget": "{amount} sem orçamento",
+  "all of it budgeted": "tudo com orçamento",
+  "everything counted": "tudo incluído",
+  "Set a budget": "Definir um orçamento",
+  "A limit applies to every month, past ones too.": "Um limite aplica-se a todos os meses, incluindo os passados.",
+  "Spent so far": "Gasto até agora",
+  "Limit": "Limite",
+  "Left": "Disponível",
+  "of {amount}": "de {amount}",
+  "{category}: {spent} of {limit}, {left}. Change the limit": "{category}: {spent} de {limit}, {left}. Alterar o limite",
+  "Monthly limit for {category} (€)": "Limite mensal de {category} (€)",
+  "Budget for {category}": "Orçamento de {category}",
+  "That category already has a budget.": "Essa categoria já tem orçamento."
 }
 
 export const t = createTranslator(messages)

@@ -68,13 +68,13 @@ describe('planSummary', () => {
     tx({ amount: 99000, category: 'home', date: '2022-10-03' }),
   ]
 
-  it('sets the budgets against everything the month spent and counts the categories over', () => {
-    expect(planSummary(budgets, list, '2022-11')).toEqual({ planned: 140000, spent: 144000, difference: -4000, over: 1 })
-    expect(planSummary(budgets, list, '2022-10')).toEqual({ planned: 140000, spent: 99000, difference: 41000, over: 1 })
+  it('sets the budgets against everything the month spent and names the categories over', () => {
+    expect(planSummary(budgets, list, '2022-11')).toEqual({ planned: 140000, spent: 144000, difference: -4000, unbudgeted: 9000, over: ['eating out'] })
+    expect(planSummary(budgets, list, '2022-10')).toEqual({ planned: 140000, spent: 99000, difference: 41000, unbudgeted: 0, over: ['home'] })
   })
 
   it('plans nothing without budgets', () => {
-    expect(planSummary([], list, '2022-11')).toEqual({ planned: 0, spent: 144000, difference: -144000, over: 0 })
+    expect(planSummary([], list, '2022-11')).toEqual({ planned: 0, spent: 144000, difference: -144000, unbudgeted: 144000, over: [] })
   })
 })
 

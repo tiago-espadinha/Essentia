@@ -362,17 +362,69 @@
   border-bottom: 1px solid var(--color-faint);
 }
 
-.tags-field {
+.note-tags,
+.note-tags__list {
   display: flex;
-  flex: 1;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-width: 200px;
+  min-width: 0;
+  max-width: 100%;
 }
 
+.note-tags__list { list-style: none; }
+
+.note-tags__tag {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  font-weight: 500;
+}
+
+.note-tags__tag:has(button) { padding-right: var(--space-0-5); }
+.note-tags__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.note-tags__remove {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-mid);
+  cursor: pointer;
+}
+
+.note-tags__remove:hover { color: var(--color-ink); }
+
+.note-tags__add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-mid);
+  cursor: pointer;
+}
+
+.note-tags__add:hover { color: var(--color-ink); }
+
 .tags-field__input {
-  flex: 1;
-  min-height: 36px;
+  width: 160px;
+  max-width: 100%;
+  min-height: 32px;
   padding: 0 var(--space-2);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
@@ -816,7 +868,12 @@
   }
 
   .tags-field__input,
-  .folder-field__select { min-height: 44px; }
+  .folder-field__select,
+  .note-tags__add { min-height: 44px; }
+
+  /* A 30 px chip with a 44 px remove button, its rows far enough apart. */
+  .note-tags__list { row-gap: var(--space-4); }
+  .note-tags__remove::before { content: ''; position: absolute; inset: -8px; }
 
   /* Pin and More on the first row, the toolbar on its own row below. */
   .editor__bar { flex-wrap: wrap; }
@@ -1221,13 +1278,6 @@
 
 .read-only .button-ghost { min-height: var(--control-height); }
 
-/* Read-only fields read as text, not as inputs. */
-.tags-field__input[readonly] {
-  padding: 0;
-  border-color: transparent;
-  border-image-source: none;
-  background: transparent;
-}
 
 /* Dialogs: the versions list wants a wider panel than the shared default. */
 .ui-dialog { width: min(100% - 2 * var(--space-4), 520px); }
@@ -1338,8 +1388,8 @@
 
 /* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */
 @media (forced-colors: active) {
-  .button-primary, .button-ghost, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .toolbar__button, .mode-switch { border-image-source: none !important; }
-  .button-primary, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .mode-switch, .button-ghost--outlined { border-color: CanvasText; }
+  .button-primary, .button-ghost, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .note-tags__tag, .toolbar__button, .mode-switch { border-image-source: none !important; }
+  .button-primary, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .note-tags__tag, .mode-switch, .button-ghost--outlined { border-color: CanvasText; }
   /* The selected row's bar is a shadow, which forced colours drop. */
   .note-row[aria-current='true'] { border-left: 2px solid Highlight; padding-left: calc(var(--space-4) - 2px); }
 }

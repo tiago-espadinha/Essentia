@@ -1,6 +1,6 @@
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
-import { $, blur, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody, noteAction, openFind } from './testing'
+import { $, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody, noteAction, openFind, addTags } from './testing'
 
 setupApp()
 // jsdom has no dialog closing.
@@ -40,9 +40,7 @@ describe('accessibility', () => {
   it('has no serious violations with the Find sheet open on a tag', async () => {
     const container = renderApp()
     newNote('Sourdough')
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'baking')
-    blur(tags)
+    addTags('baking')
     openFind()
     click(buttonNamed(/^#baking,/))
     expect(await seriousViolations(container)).toEqual([])
@@ -52,9 +50,7 @@ describe('accessibility', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width >= 1024px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     renderApp()
     newNote('Sourdough')
-    const tags = $<HTMLInputElement>('.tags-field__input')
-    type(tags, 'baking')
-    blur(tags)
+    addTags('baking')
     click($('.filter-button'))
     click($('.filter-panel .ui-chip'))
     expect(await seriousViolations(document.body)).toEqual([])

@@ -1,8 +1,8 @@
-import { formatNumber, isSearchFocus } from '@essentia/ui'
+import { formatNumber } from '@essentia/ui'
 import { t } from '../../locale'
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { insertTransfer, placeCaretAt } from '../../domain/editing'
-import { countWords, formatDate, noteText, parseTags, type Note, type NoteChanges } from '../../domain/notes'
+import { countWords, formatDate, noteText, type Note, type NoteChanges } from '../../domain/notes'
 import { sanitizeHtml } from '../../domain/sanitize'
 import { useMarkdownFormat } from '../../hooks/useMarkdownFormat'
 import { useMedia } from '../../hooks/useMedia'
@@ -10,6 +10,7 @@ import { MarkdownBody, ModeSwitch, type Mode } from './MarkdownBody'
 import { MarkdownToolbar } from './MarkdownToolbar'
 import { FolderField } from './FolderField'
 import { MORE_BUTTON_ID, MoreMenu } from './MoreMenu'
+import { TagsField } from './TagsField'
 import { Toolbar } from './Toolbar'
 
 interface EditorProps {
@@ -23,6 +24,8 @@ interface EditorProps {
   onFocused: () => void
   onChange: (changes: NoteChanges) => void
   onMove: (folder: string) => void
+  /** Saves a tag still being typed as the page goes, without reopening the note. */
+  onLeaveTags: (tags: string[]) => void
   /** Back to the note list, shown below 768 px. */
   onBack: () => void
   /** Opens Versions; its dialog returns focus to the control with this id. */
@@ -44,7 +47,7 @@ const SHARE_BUTTON_ID = 'share-button'
  * A markdown note is edited as its source text, with a preview beside it: the
  * rich editor would turn it into HTML.
  */
-export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange, onMove, onBack, onVersions, onConvert, onShare, onDelete, banner }: EditorProps) {
+export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange, onMove, onLeaveTags, onBack, onVersions, onConvert, onShare, onDelete, banner }: EditorProps) {
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const sourceRef = useRef<HTMLTextAreaElement>(null)
@@ -165,7 +168,7 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
               {t(countWords(text) === 1 ? '{count} word' : '{count} words', { count: formatNumber(countWords(text)) })} · {t(text.length === 1 ? '{count} character' : '{count} characters', { count: formatNumber(text.length) })}
             </span>
             <FolderField folder={note.folder} folders={folders} readOnly={readOnly} onMove={onMove} />
-            <TagsField tags={note.tags} readOnly={readOnly} onChange={(tags) => onChange({ tags })} />
+            <TagsField tags={note.tags} readOnly={readOnly} onChange={(tags) => onChange({ tags })} onLeave={onLeaveTags} />
           </div>
 
           {markdown ? (
@@ -202,36 +205,5 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
         </article>
       </div>
     </>
-  )
-}
-
-/**
- * Comma-separated tags, saved when the field is left or Enter is pressed. The
- * draft never re-syncs from props: the editor remounts per note.
- */
-function TagsField({ tags, readOnly, onChange }: { tags: string[]; readOnly: boolean; onChange: (tags: string[]) => void }) {
-  const [draft, setDraft] = useState(tags.join(', '))
-
-  function commit() {
-    const next = parseTags(draft)
-    setDraft(next.join(', '))
-    if (next.join() !== tags.join()) onChange(next)
-  }
-
-  return (
-    <label className="tags-field">
-      <span className="label">{t("Tags")}</span>
-      <input
-        className="tags-field__input"
-        value={draft}
-        readOnly={readOnly}
-        placeholder={t("work, ideas")}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={(event) => { if (!isSearchFocus(event.relatedTarget)) commit() }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') commit()
-        }}
-      />
-    </label>
   )
 }

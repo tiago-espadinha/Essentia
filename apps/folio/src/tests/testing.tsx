@@ -109,6 +109,23 @@ export function press(element: HTMLElement, key: string, modifiers: KeyboardEven
   act(() => element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers })))
 }
 
+/** The open note's "Add a tag" field, opened first if it is not. */
+export function tagField(): HTMLInputElement {
+  if (!document.querySelector('.tags-field__input')) click($('.note-tags__add'))
+  return $<HTMLInputElement>('.tags-field__input')
+}
+
+/** Adds tags to the open note, as typed and entered. */
+export function addTags(value: string) {
+  const field = tagField()
+  type(field, value)
+  press(field, 'Enter')
+}
+
+export function noteTags(): string[] {
+  return [...document.querySelectorAll('.note-tags__name')].map((tag) => tag.textContent!.slice(1))
+}
+
 export function blur(element: HTMLElement) {
   act(() => element.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
 }

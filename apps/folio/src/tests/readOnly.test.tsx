@@ -30,7 +30,7 @@ describe('notes that cannot be stored on this device', () => {
     expect($<HTMLTextAreaElement>('#note-title').readOnly).toBe(true)
     expect($('.editor__format').textContent).toBe('Read-only')
     expect($('.editor__body').getAttribute('contenteditable')).toBe('false')
-    expect($<HTMLInputElement>('.tags-field__input').readOnly).toBe(true)
+    expect(app.querySelector('.tags-field__input, .note-tags__add, .note-tags__remove')).toBeNull()
     expect(() => buttonNamed('New note')).toThrow()
     expect(app.querySelector('.pin-button')).toBeNull()
     expect(app.querySelector('.toolbar')).toBeNull()

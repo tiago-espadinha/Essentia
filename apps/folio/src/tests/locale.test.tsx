@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { formatDate } from '../domain/notes'
-import { $, buttonNamed, click, renderApp, rowTitles, savedNotes, setupApp, type, writeBody, noteAction } from './testing'
+import { $, buttonNamed, click, renderApp, rowTitles, savedNotes, setupApp, type, writeBody, noteAction, tagField } from './testing'
 
 describe('Folio locale', () => {
   setupApp()
@@ -30,7 +30,7 @@ describe('Folio locale', () => {
     click(buttonNamed('New note'))
     type($<HTMLTextAreaElement>('#note-title'), 'English title')
     writeBody('<p>Untouched body</p>')
-    const tags = $<HTMLInputElement>('.tags-field__input')
+    const tags = tagField()
     type(tags, 'unsaved, draft')
     tags.focus()
     tags.setSelectionRange(2, 5)

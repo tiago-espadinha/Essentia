@@ -430,6 +430,7 @@ export default function App() {
                 if ('title' in changes || 'body' in changes) autoVersion.schedule(selected.id)
               }}
               onMove={(folder) => moveOpenNote(selected, folder)}
+              onLeaveTags={(tags) => update(selected.id, { tags })}
               onBack={() => backToList(selected.id)}
               onVersions={(returnFocusId) => setDialog({ kind: 'versions', noteId: selected.id, returnFocusId })}
               onConvert={(returnFocusId) => setDialog({ kind: 'convert', noteId: selected.id, returnFocusId })}

@@ -2,7 +2,7 @@ import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { FOLIO_KEY } from '../data/sources'
 import { NOTES_KEY } from '../data/storage'
-import { $, buttonNamed, click, renderApp, rowTitles, setupApp, type, openFind } from './testing'
+import { $, buttonNamed, click, renderApp, rowTitles, setupApp, type, openFind, tagField, rowNamed } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -38,7 +38,7 @@ it('preserves an uncommitted tag draft while search takes focus', () => {
   const stamp = '2022-07-01T09:00:00.000Z'
   localStorage.setItem(FOLIO_KEY, JSON.stringify([{ id: 'one', title: 'Note', body: '', tags: ['saved'], pinned: false, createdAt: stamp, updatedAt: stamp }]))
   renderApp()
-  const field = $<HTMLInputElement>('.tags-field input')
+  const field = tagField()
   type(field, 'draft tag')
   field.focus()
   const before = localStorage.getItem(NOTES_KEY)
@@ -50,4 +50,20 @@ it('preserves an uncommitted tag draft while search takes focus', () => {
   act(() => $('.ui-search-trigger').focus())
   click($('.ui-search-trigger'))
   expect(localStorage.getItem(NOTES_KEY)).toBe(before)
+})
+
+it('saves a tag still being typed when the search opens another note', () => {
+  const stamp = '2022-07-01T09:00:00.000Z'
+  const note = (title: string) => ({ id: title, title, body: '', tags: [], pinned: false, createdAt: stamp, updatedAt: stamp })
+  localStorage.setItem(FOLIO_KEY, JSON.stringify([note('Draft'), note('Other')]))
+  renderApp()
+  click(rowNamed('Draft'))
+  const field = tagField()
+  type(field, 'ide')
+  act(() => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })))
+  type($<HTMLInputElement>('dialog input'), 'Other')
+  click($('dialog button[role="option"]'))
+  expect($<HTMLTextAreaElement>('#note-title').value).toBe('Other')
+  const saved: { title: string; tags: string[] }[] = JSON.parse(localStorage.getItem(NOTES_KEY)!)
+  expect(Object.fromEntries(saved.map((item) => [item.title, item.tags]))).toEqual({ Draft: ['ide'], Other: [] })
 })

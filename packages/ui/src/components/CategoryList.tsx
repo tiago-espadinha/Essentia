@@ -6,11 +6,14 @@ export interface CategoryRow {
   /** The category the row picks; null for the "All …" row. */
   name: string | null
   label: string
-  count: number
+  /** A number of items, or text such as an amount. */
+  count: number | string
+  /** Read in place of `count` when it says too little on its own, such as an amount's direction. */
+  countLabel?: string
   marker?: ReactNode
 }
 
-/** The desk sidebar's category rows, each with its count; the chosen one is pressed. */
+/** The desk sidebar's category rows, each with its count or amount; the chosen one is pressed. */
 export function CategoryList({ rows, selected, onChange, autoFocusPressed = false }: {
   rows: CategoryRow[]
   selected: string | null
@@ -27,7 +30,10 @@ export function CategoryList({ rows, selected, onChange, autoFocusPressed = fals
             {row.marker ?? <span className="category-list__spacer" />}
             <span className="category-list__name">{row.label}</span>
             <span className="visually-hidden">, </span>
-            <span className="category-list__count">{formatNumber(row.count)}</span>
+            <span className="category-list__count" aria-hidden={row.countLabel === undefined ? undefined : true}>
+              {typeof row.count === 'number' ? formatNumber(row.count) : row.count}
+            </span>
+            {row.countLabel !== undefined && <span className="visually-hidden">{row.countLabel}</span>}
           </button>
         </li>
       ))}

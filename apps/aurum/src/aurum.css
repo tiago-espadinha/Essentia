@@ -984,6 +984,12 @@
 /* In a row the ⋯ has no outline of its own, as the sheet's close has none. */
 .recurring-row .ui-more-menu > .ui-icon-button { border-image-source: none; color: var(--color-mid); }
 
+/* On the narrowest phones the longest amount does not fit beside its name. */
+@media (max-width: 359px) {
+  .recurring-row { flex-wrap: wrap; justify-content: flex-end; }
+  .recurring-row__body { flex-basis: 100%; }
+}
+
 /* Seven days in one line, the chosen one inked in. */
 .weekday-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); margin-top: var(--space-1); }
 

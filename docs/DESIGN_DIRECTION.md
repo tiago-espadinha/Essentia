@@ -398,7 +398,16 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   the tabs go. Pin shows pressed as a filled pin, on an ink fill from 768 px. From
   768 px the bar has no rule; controls are 44 px, 32 px from 1024 px. A column too
   narrow for one row keeps the actions first and the formatting below. Below 768 px
-  Share is in More, and the toolbar takes its own row under Notes, Pin and More.
+  (board PhoneNote) the bar goes. The note fills the part of the screen in view:
+  the header, whose arrow is "Back to Recent" or "Back to Shared", the text
+  scrolling, and the formatting toolbar at the bottom edge, above the on-screen
+  keyboard, in one row of 44 px buttons that scrolls sideways where they do not
+  fit (Preview has none). The day and word count share a line, the date wrapping
+  beside the count when long, and "More" sits beside the title holding Pin (a
+  ticked item while pinned), Share, Convert, Versions and Delete. A markdown
+  note's Write and Preview tabs sit under the folder and tags line. The
+  browser's own Back returns to the list too, and Forward reopens the note;
+  either way back, focus goes to the note's row.
   Keep separate Dictum discoverable until safe.
 - Navigation: retain the header’s back-to-hub link at every width. Validate exact
   breakpoints, density, reading order and pane controls in the implementation’s

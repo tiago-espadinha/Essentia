@@ -1,13 +1,14 @@
 import { t } from '../../locale'
 import { formatNumber, SelectBox } from '@essentia/ui'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { INTERVALS, periodTotals, spendingByCategory, type Interval } from '../../domain/insights'
 import { MonthChart } from './MonthChart'
 import { BadgeShelf } from './BadgeShelf'
 import type { Budget } from '../../domain/budgets'
 import type { RecurringItem } from '../../domain/recurring'
 import { formatMoney } from '../../domain/money'
-import { fullDate, monthLabel, monthOf, monthsOf, todayKey, totals, type Transaction } from '../../domain/transactions'
+import { filterTransactions, fullDate, isFiltered, monthLabel, monthOf, monthsOf, todayKey, totals, type Transaction, type TransactionFilter } from '../../domain/transactions'
+import { NothingMatches } from '../common/NothingMatches'
 
 interface InsightsViewProps {
   transactions: Transaction[]
@@ -17,12 +18,16 @@ interface InsightsViewProps {
   planReady: boolean
   /** Leads to the add field, the empty view's one action. */
   onAdd: () => void
+  /** Narrows the totals, chart and tables; the month list and badges use everything. */
+  filter: TransactionFilter
+  onClearFilters: () => void
 }
 
 /** One month's totals and spending by category, the weeks or months of an interval side by side, then the badges. */
-export function InsightsView({ transactions, budgets, recurring, planReady, onAdd }: InsightsViewProps) {
+export function InsightsView({ transactions, budgets, recurring, planReady, onAdd, filter, onClearFilters }: InsightsViewProps) {
   const current = monthOf(todayKey())
   const [month, setMonth] = useState(current)
+  const monthRef = useRef<HTMLSelectElement>(null)
 
   if (transactions.length === 0) {
     return (
@@ -36,8 +41,12 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
   }
 
   const months = [...new Set([current, ...monthsOf(transactions)])].sort().reverse()
-  const inMonth = totals(transactions.filter((t) => monthOf(t.date) === month))
-  const spending = spendingByCategory(transactions, month)
+  // An empty month says so itself; the filters are only blamed for one that has transactions.
+  const hiding = isFiltered(filter) && transactions.some((t) => monthOf(t.date) === month)
+  const matching = filterTransactions(transactions, filter)
+  const monthMatching = matching.filter((t) => monthOf(t.date) === month)
+  const inMonth = totals(monthMatching)
+  const spending = spendingByCategory(matching, month)
 
   return (
     <>
@@ -50,7 +59,7 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
         <label className="visually-hidden" htmlFor="insight-month">
           {t("Month to show")}</label>
         <SelectBox>
-          <select id="insight-month" className="input" value={month} onChange={(event) => setMonth(event.target.value)}>
+          <select ref={monthRef} id="insight-month" className="input" value={month} onChange={(event) => setMonth(event.target.value)}>
             {months.map((value) => (
               <option key={value} value={value}>
                 {monthLabel(value)}
@@ -73,8 +82,10 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
           </div>
         </dl>
         <h3 className="insight__subtitle">{t("Spending by category")}</h3>
-        {spending.length === 0 ? (
-          <p className="insight__none">{t("No expenses in {month}.", { month: monthLabel(month) })}</p>
+        {hiding && monthMatching.length === 0 ? (
+          <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { onClearFilters(); monthRef.current?.focus() }} />
+        ) : spending.length === 0 ? (
+          <p className="insight__none">{t(hiding ? 'No matching expenses in {month}.' : 'No expenses in {month}.', { month: monthLabel(month) })}</p>
         ) : (
           <ul className="spend">
             {spending.map(({ category, amount, share }) => (
@@ -90,7 +101,7 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
           </ul>
         )}
       </section>
-      <OverTime transactions={transactions} />
+      <OverTime transactions={matching} filtered={isFiltered(filter)} />
       {planReady && <BadgeShelf transactions={transactions} budgets={budgets} recurring={recurring} />}
     </>
   )
@@ -122,7 +133,7 @@ const periodName = (period: string, weekly: boolean) =>
   weekly ? t("Week of {day}", { day: fullDate(period) }) : monthLabel(period)
 
 /** The interval's totals as a chart and, holding the same numbers, a table; both follow the chosen interval. */
-function OverTime({ transactions }: { transactions: Transaction[] }) {
+function OverTime({ transactions, filtered }: { transactions: Transaction[]; filtered: boolean }) {
   const [interval, chooseInterval] = useState<Interval>('months')
   const today = todayKey()
   const periods = useMemo(() => periodTotals(transactions, interval, today), [transactions, interval, today])
@@ -153,7 +164,7 @@ function OverTime({ transactions }: { transactions: Transaction[] }) {
           ))}
         </div>
       </fieldset>
-      {empty ? <p className="insight__none">{t(text.empty)}</p> : <MonthChart periods={periods} weekly={weekly} />}
+      {empty ? <p className="insight__none">{t(filtered ? 'Nothing matches in this period.' : text.empty)}</p> : <MonthChart periods={periods} weekly={weekly} />}
       <div className="months-scroll" role="region" aria-label={t(weekly ? "Weekly totals" : "Monthly totals")} tabIndex={0}>
         <table className="months">
           <caption className="visually-hidden">{t(text.caption)}</caption>

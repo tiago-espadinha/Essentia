@@ -2,7 +2,7 @@ import axe from 'axe-core'
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, type } from './testing'
+import { $, buttonNamed, click, renderApp, setupApp, type, picker } from './testing'
 
 setupApp()
 
@@ -83,7 +83,7 @@ describe('accessibility', () => {
   it('has no violations in the list, filtered and matching nothing', async () => {
     await withTransactions()
     expect(await violations()).toEqual([])
-    choose('filter-category', 'housing')
+    click(picker('housing'))
     expect(await violations()).toEqual([])
     type($<HTMLInputElement>('#search'), 'swim')
     expect(await violations()).toEqual([])

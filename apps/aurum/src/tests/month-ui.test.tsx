@@ -53,7 +53,7 @@ describe('the month', () => {
     expect(figure()).toEqual({ label: 'Left in November', value: '€1,240.00', caption: 'of €2,900.00 in', meter: `${(1240 / 2900) * 100}%` })
     expect(facts()).toEqual(['In+€2,900.00', 'Out€1,660.00'])
     expect(rows()).toEqual(['Groceries', 'Salary', 'Rent'])
-    expect([...document.querySelectorAll('.went__item')].map((item) => item.textContent)).toEqual(['food€880.00', 'home€780.00'])
+    expect([...document.querySelectorAll('.ui-desk__filters .category-list__count')].map((cell) => cell.textContent)).toEqual(['3', '€880.00', '€780.00', '+€2,900.00'])
     expect(next().disabled).toBe(true)
   })
 
@@ -74,7 +74,6 @@ describe('the month', () => {
     expect($('h1').textContent).toBe('August')
     expect(figure()).toEqual({ label: 'Left in August', value: '€0.00', caption: 'Nothing in yet', meter: null })
     expect(text()).toContain('Nothing in August.')
-    expect(document.querySelector('[role="search"]')).toBeNull()
     click(previous())
     expect(figure()).toEqual({ label: 'Left in July', value: '€25.00', caption: 'of €25.00 in', meter: '100%' })
     expect(previous().disabled).toBe(true)

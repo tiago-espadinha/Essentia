@@ -45,7 +45,7 @@ describe('budgets', () => {
       'transport€2.00 of €40.50€38.50 leftEdit transport budgetRemove transport budget',
     ])
     expect($('.budget .spend__fill').className).toContain('budget__fill--over')
-    expect($('[role="status"]:not(.skeleton)').textContent).toBe('Budget for transport set to €40.50 a month.')
+    expect($('.insight [role="status"]:not(.skeleton)').textContent).toBe('Budget for transport set to €40.50 a month.')
     expect(document.activeElement).toBe($('#budget-category'))
   })
 

@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, renderApp, setupApp, text, type, picker } from './testing'
 
 setupApp()
 
@@ -210,7 +210,7 @@ describe('export', () => {
       row(4, 'Gone', { deleted_at: '2022-11-07T08:00:00Z' }),
     )
     await renderApp(server.client({ user: { id: 'ana' } }).client)
-    choose($<HTMLSelectElement>('#filter-category'), 'salary')
+    click(picker('salary'))
     type($<HTMLInputElement>('#search'), 'sal')
     expect([...document.querySelectorAll('.row__description')].map((cell) => cell.textContent)).toEqual(['Salary, Nov'])
     const { saved } = spyDownload()
@@ -224,6 +224,34 @@ describe('export', () => {
       '',
     ])
     expect($('.data__outcome').textContent).toBe('Exported 3 transactions, dated 31 Jan 2020 to 1 Nov 2022.')
+  })
+
+  it('counts only what matches, keeping every month to choose and every badge', async () => {
+    const server = fakeServer()
+    server.transactions.push(
+      row(1, 'Salary', { type: 'income', category: 'salary', amount: 2100, occurred_on: '2022-11-01' }),
+      row(2, 'Coffee', { occurred_on: '2022-11-02' }),
+      row(3, 'Old rent', { category: 'housing', amount: 800, occurred_on: '2022-10-31' }),
+    )
+    await renderApp(server.client({ user: { id: 'ana' } }).client)
+    click(buttonNamed('Insights'))
+    const stats = () => $('.hero__stats').textContent
+    const months = () => $<HTMLSelectElement>('#insight-month').options.length
+    const badgeText = () => $('.badge-shelf').textContent
+    const badges = badgeText()
+    click(picker('food'))
+    expect(stats()).toBe('Income€0.00Expenses€3.50Net−€3.50')
+    expect($('.title-note').textContent).toBe('1 of 3 shown · €3.50 out')
+    expect($('.months tbody tr').textContent).toBe('November 2022€0.00€3.50−€3.50')
+    expect(months()).toBe(2)
+    expect(badgeText()).toBe(badges)
+    click(picker('food'))
+    type($<HTMLInputElement>('#search'), 'holiday')
+    expect(text()).toContain('No transaction fits these filters.')
+    expect(text()).toContain('Nothing matches in this period.')
+    click(buttonNamed('Clear filters'))
+    expect(stats()).toBe('Income€2,100.00Expenses€3.50Net€2,096.50')
+    expect(document.activeElement).toBe($('#insight-month'))
   })
 
   it('saves no file when the account cannot be reached', async () => {

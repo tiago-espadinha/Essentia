@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, DeskLayout, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -7,29 +7,29 @@ import { Account } from './components/common/Account'
 import { Budgets } from './components/plan/Budgets'
 import { Categories } from './components/plan/Categories'
 import { DataTools } from './components/transactions/DataTools'
-import { Filters } from './components/transactions/Filters'
 import { Gate } from './components/common/Gate'
 import { InsightsView } from './components/insights/InsightsView'
 import { MonthArrows } from './components/common/MonthArrows'
 import { MercesSidebar } from './components/overview/MercesSidebar'
+import { FIND_BUTTON_ID, MercesFindSheet, SidebarFind } from './components/overview/FindControls'
+import { FilterNote } from './components/overview/FilterNote'
+import { NothingMatches } from './components/common/NothingMatches'
+import { useCategoryTones } from './hooks/useCategoryTones'
 import { QuickAdd } from './components/transactions/QuickAdd'
 import { Recurring } from './components/plan/Recurring'
 import { SixMonths } from './components/overview/SixMonths'
 import { TransactionDialog } from './components/transactions/TransactionDialog'
 import { TransactionRow } from './components/transactions/TransactionRow'
 import { categoryUses } from './domain/categories'
-import { formatMoney } from './domain/money'
 import { clampMonth, monthRange } from './domain/month'
 import { formOf } from './domain/transactionForm'
 import {
-  categoriesOf,
+  activeFilters,
   editId,
   filterTransactions,
-  isFiltered,
   monthOf,
   NO_FILTER,
   todayKey,
-  totals,
   type Transaction,
   type TransactionFilter,
 } from './domain/transactions'
@@ -98,7 +98,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const [creating, setCreating] = useState<string | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null)
   const [filter, setFilter] = useState<TransactionFilter>(NO_FILTER)
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  // The Find sheet, which holds the sidebar's filters below 1024 px.
+  const [finding, setFinding] = useState(false)
   const [view, setView] = useState<View>('month')
   const today = todayKey()
   const [chosenMonth, setMonth] = useState(() => monthOf(today))
@@ -115,18 +116,18 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const month = clampMonth(chosenMonth, range)
   const name = monthName(month, today)
   const inMonth = transactions.filter((item) => monthOf(item.date) === month)
-  const categories = categoriesOf(inMonth)
   // Every name in use, recurring items and budgets included: suggested and recognised wherever a category is typed.
   const uses = categoryUses({ transactions, recurring, budgets })
   const ownCategories = uses.map((use) => use.name)
-  // A category filter lapses once no transaction in the month carries it.
-  const activeFilter: TransactionFilter = {
+  const toneOf = useCategoryTones(transactions)
+  // A category filter lapses once nothing in use carries the name, and every filter with no transactions, which hides the controls.
+  const activeFilter: TransactionFilter = transactions.length === 0 ? NO_FILTER : {
     ...filter,
-    category: filter.category !== null && categories.includes(filter.category) ? filter.category : null,
+    category: filter.category !== null && ownCategories.includes(filter.category) ? filter.category : null,
     month: null,
   }
   const visible = filterTransactions(inMonth, activeFilter)
-  const filtered = isFiltered(activeFilter)
+  const clearFilters = () => setFilter(NO_FILTER)
 
   useEffect(() => {
     const id = focusAfter.current
@@ -144,6 +145,9 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   if (undoOwner !== owner) {
     setUndoOwner(owner)
     setDeleted(null)
+    // So do the filters.
+    setFilter(NO_FILTER)
+    setFinding(false)
   }
 
   /** Shows a transaction's month with nothing filtering it out, then focuses its row. */
@@ -194,7 +198,10 @@ export default function App({ client }: { client: SupabaseClient | null }) {
         action: ready ? { label: t('New transaction'), onSelect: () => setCreating(VIEW_MENU_ID) } : undefined,
       } : undefined}
       create={working && ready && <Button id={NEW_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(NEW_ID)}>{t('New transaction')}</Button>}
-      actions={search}
+      actions={<>
+        {working && ready && transactions.length > 0 && <FindButton id={FIND_BUTTON_ID} count={activeFilters(activeFilter)} onClick={() => setFinding(true)} />}
+        {search}
+      </>}
       account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
     />
   )
@@ -218,11 +225,12 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   )
 
   const arrows = <MonthArrows month={month} range={range} onChange={setMonth} />
+  const note = (counted: Transaction[]) => transactions.length > 0 && <FilterNote transactions={counted} filter={activeFilter} />
 
   function monthView() {
     return (
       <>
-        <TitleRow title={name.charAt(0).toLocaleUpperCase() + name.slice(1)}>{arrows}</TitleRow>
+        <TitleRow title={name.charAt(0).toLocaleUpperCase() + name.slice(1)}>{note(inMonth)}{arrows}</TitleRow>
         <SixMonths transactions={transactions} month={month} />
         <QuickAdd
           inputRef={addRef}
@@ -236,18 +244,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
         />
         <UndoNotice deleted={deleted} onUndo={undoDelete} />
         <section className="transactions" aria-labelledby="list-title">
-          <div className="transactions__head">
-            <h2 id="list-title" className="aurum-subtitle">
-              {t("Transactions")}</h2>
-            {inMonth.length > 0 && (
-              <Filters filter={activeFilter} categories={categories} open={filtersOpen} onOpenChange={setFiltersOpen} onChange={setFilter} />
-            )}
-          </div>
-          {filtered && (
-            <p className="filtered" role="status">
-              {t("{shown} of {total} shown · net {amount}", { shown: formatNumber(visible.length), total: formatNumber(inMonth.length), amount: formatMoney(totals(visible).balance) })}
-            </p>
-          )}
+          <h2 id="list-title" className="aurum-subtitle">
+            {t("Transactions")}</h2>
           {transactions.length === 0 ? (
             <div className="empty">
               <p className="empty__title">{t("Nothing recorded yet.")}</p>
@@ -259,12 +257,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
               <p className="empty__text">{t("Nothing was recorded this month.")}</p>
             </div>
           ) : visible.length === 0 ? (
-            <div className="empty">
-              <p className="empty__title">{t("Nothing matches.")}</p>
-              <p className="empty__text">{t("No transaction fits these filters.")}</p>
-              <button type="button" className="button-ghost empty__action" onClick={() => setFilter(NO_FILTER)}>
-                {t("Clear filters")}</button>
-            </div>
+            <NothingMatches text={t('No transaction fits these filters.')} onClear={() => { clearFilters(); addRef.current?.focus() }} />
           ) : (
             <>
             {/* The columns' names for the eye; each row says what it holds in its own words. */}
@@ -291,6 +284,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     )
   }
 
+  const find = { inMonth, filter: activeFilter, toneOf, onChange: setFilter }
+
   const page = (
     <main className={`aurum aurum--${signedIn && ready ? view : 'gate'}`} ref={mainRef}>
       {!signedIn ? (
@@ -310,24 +305,35 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           {notices}
           {view === 'plan' ? (
             <>
-              <TitleRow title={t('{month} plan', { month: name })}>{arrows}</TitleRow>
-              <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} />
+              <TitleRow title={t('{month} plan', { month: name })}>{note(inMonth)}{arrows}</TitleRow>
+              <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} filter={activeFilter} />
               <div className="plan-layout">
                 <Budgets
                   budgets={budgets}
                   ready={planReady}
                   transactions={transactions}
                   month={month}
-                  onSet={setBudget}
+                  onSet={(category, amount) => {
+                    setBudget(category, amount)
+                    // A new budget clears the filters so its row shows; a new limit on a listed one keeps them.
+                    if (!budgets.some((budget) => budget.category === category)) clearFilters()
+                  }}
                   onRemove={removeBudget}
+                  filter={activeFilter}
+                  onClearFilters={clearFilters}
                 />
                 <Recurring
                   items={recurring}
                   ready={planReady}
                   categories={ownCategories}
-                  onAdd={addRecurring}
+                  onAdd={(fields) => {
+                    addRecurring(fields)
+                    clearFilters()
+                  }}
                   onPause={setRecurringPaused}
                   onRemove={removeRecurring}
+                  filter={activeFilter}
+                  onClearFilters={clearFilters}
                 />
                 <Categories
                   uses={uses}
@@ -342,13 +348,15 @@ export default function App({ client }: { client: SupabaseClient | null }) {
             </>
           ) : view === 'insights' ? (
             <>
-              <TitleRow title={t('Insights')} />
+              <TitleRow title={t('Insights')}>{note(transactions)}</TitleRow>
               <div className="insights-layout">
                 <InsightsView
                   transactions={transactions}
                   budgets={budgets}
                   recurring={recurring}
                   planReady={planReady}
+                  filter={activeFilter}
+                  onClearFilters={clearFilters}
                   onAdd={() => {
                     focusAfter.current = ''
                     setMonth(monthOf(today))
@@ -370,11 +378,13 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     <>
       {header}
       {signedIn && ready ? (
-        <DeskLayout sidebar={<MercesSidebar transactions={transactions} recurring={recurring} planReady={planReady} month={month} name={name} today={today} />}>
+        <DeskLayout sidebar={<MercesSidebar transactions={transactions} recurring={recurring} planReady={planReady} month={month} name={name} today={today}
+          filters={transactions.length > 0 && <SidebarFind {...find} />} />}>
           {page}
         </DeskLayout>
       ) : page}
       {working && ready && view === 'month' && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
+      {working && ready && finding && <MercesFindSheet {...find} onClose={() => setFinding(false)} />}
       {working && ready && creating && (
         <TransactionDialog
           mode="new"

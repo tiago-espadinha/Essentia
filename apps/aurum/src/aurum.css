@@ -64,29 +64,6 @@
 .coming__name { flex: 1 1 5em; min-width: 0; overflow-wrap: anywhere; }
 .coming__amount { margin-left: auto; }
 
-.aurum-side__spend .ui-overview__label { margin: 0 0 var(--space-3); }
-
-.went { display: grid; gap: var(--space-3); }
-
-.went__item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: baseline;
-}
-
-.went__name { overflow-wrap: anywhere; }
-
-.went__track {
-  grid-column: 1 / -1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--color-faint);
-  overflow: hidden;
-}
-
-.went__fill { display: block; height: 100%; background: var(--color-mid); }
-
 .month-arrows { display: flex; gap: var(--space-2); }
 .month-arrows .ui-icon-button { border-image: var(--sketch-line) 9 / 9px stretch; }
 .month-arrows .ui-icon-button:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
@@ -177,19 +154,8 @@
 
 .by-category__over { color: var(--color-danger); }
 
-/* The Transactions heading with the search on its right. */
 .transactions { margin-top: var(--space-8); }
-
-.transactions__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-  margin-bottom: var(--space-3);
-}
-
-.transactions__head .aurum-subtitle { padding-top: var(--space-1); }
+.transactions .aurum-subtitle { margin-bottom: var(--space-3); }
 
 /* Before sign-in */
 .gate {
@@ -684,51 +650,12 @@
   .field-row { grid-template-columns: 1fr; }
 }
 
-/* Filters */
-.filters {
-  display: grid;
-  /* An auto column grows to the search field's own width and pushes the bar off a phone. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  flex: 0 1 26rem;
-  min-width: 0;
-}
-
-.filters__bar { display: flex; gap: var(--space-2); align-items: center; }
-.filters__search { flex: 1; min-width: 0; }
-
-.filters__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-mid);
-  font: inherit;
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.filters__toggle:hover { color: var(--color-ink); background: var(--color-side); }
-.filters__toggle svg { transition: transform var(--duration-fast) var(--ease); }
-.filters__toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
-.filters__count { margin-left: var(--space-1); color: var(--color-accent); }
-
-.filters__panel { display: grid; gap: var(--space-3); }
-.filters__panel[hidden] { display: none; }
-
-.filters__types {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
+/* Categories, type and search, in the sidebar and the Find sheet. */
+.aurum-find__types { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-2); }
+.aurum-find__count { margin-left: var(--space-1); font-variant-numeric: tabular-nums; }
 
 /* The browser's own clear button is drawn in its colours; this one is the muted ink. */
-.filters input[type='search']::-webkit-search-cancel-button {
+.aurum-find__search::-webkit-search-cancel-button {
   appearance: none;
   width: 16px;
   height: 16px;
@@ -737,10 +664,13 @@
   cursor: pointer;
 }
 
-.filtered {
-  margin-bottom: var(--space-2);
-  color: var(--color-mid);
-  font-size: var(--text-xs);
+/* The filter note sits before the period arrows; on a phone it takes its own line under the title. */
+.aurum .ui-title-row__controls { display: contents; }
+.aurum .title-note, .aurum .month-arrows { margin-left: auto; }
+.aurum .title-note ~ .month-arrows { margin-left: 0; }
+@media (max-width: 767px) {
+  .aurum .title-note { order: 1; flex-basis: 100%; margin-left: 0; }
+  .aurum .title-note ~ .month-arrows { margin-left: auto; }
 }
 
 .empty__action { margin-top: var(--space-6); }
@@ -1037,9 +967,8 @@
   .aurum { padding: var(--space-4) var(--space-4) var(--space-12); gap: var(--space-4); }
   .ui-desk .aurum { padding: var(--space-4) 0 0; }
   .ui-desk .aurum--month { padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px)); }
-  .aurum-side__spend, .six-months { display: none; }
+  .six-months { display: none; }
   .transactions { margin-top: var(--space-6); }
-  .filters { flex-basis: 100%; }
   .row__action { min-height: var(--control-height); }
 
   /* Description and amount, then "category · date" under the description. */
@@ -1061,16 +990,6 @@
   .rows__head { display: none; }
   .row--transaction .row__date { font-family: var(--font-sans); font-size: inherit; }
   .row--transaction .row__actions { grid-area: actions; }
-}
-
-/* Tablet: the figure, In and Out and what is coming up side by side, where it went under them. */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .aurum-side__spend { grid-column: 1 / -1; }
-}
-
-/* Search stays in the header below 1024 px until Merces has its own Find button. */
-@media (max-width: 1023px) {
-  .ui-app-header.ui-app-header--menu .ui-search-trigger { display: inline-flex; }
 }
 
 @media (min-width: 1024px) {

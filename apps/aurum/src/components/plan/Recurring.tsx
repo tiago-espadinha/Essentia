@@ -19,7 +19,8 @@ import {
 } from '../../domain/recurring'
 import { readForm, type FormErrors, type TransactionForm } from '../../domain/transactionForm'
 import { suggestionsFor } from '../../domain/categories'
-import { isDay, LIMITS, longDate, shortDate, todayKey, weekdayName } from '../../domain/transactions'
+import { isDay, LIMITS, longDate, matchesFilter, shortDate, todayKey, weekdayName, type TransactionFilter } from '../../domain/transactions'
+import { NothingMatches } from '../common/NothingMatches'
 
 interface RecurringProps {
   items: RecurringItem[]
@@ -30,6 +31,9 @@ interface RecurringProps {
   onAdd: (fields: RecurringFields) => void
   onPause: (id: string, paused: boolean) => void
   onRemove: (id: string) => void
+  /** Narrows the list by category, search and type. */
+  filter: TransactionFilter
+  onClearFilters: () => void
 }
 
 const FREQUENCY_LABELS: Record<Frequency, string> = { weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }
@@ -52,11 +56,12 @@ const MISMATCH = '{date} is a {actual}, not a {weekday}.'
 const PREVIEW = 3
 
 /** Items that post themselves when due, each time the app syncs, and the form that adds one. */
-export function Recurring({ items, ready, categories, onAdd, onPause, onRemove }: RecurringProps) {
+export function Recurring({ items, ready, categories, onAdd, onPause, onRemove, filter, onClearFilters }: RecurringProps) {
   const [form, setForm] = useState(blank)
   const [errors, setErrors] = useState<FormErrors>({})
   const [announcement, setAnnouncement] = useState<{ key: string; description: string; date?: string } | null>(null)
   const descriptionRef = useRef<HTMLInputElement>(null)
+  const rows = items.filter((item) => matchesFilter(item, filter))
   const today = todayKey()
   const earliest = occurrence(today, 'yearly', -1)
   const weekly = form.frequency === 'weekly'
@@ -128,9 +133,11 @@ export function Recurring({ items, ready, categories, onAdd, onPause, onRemove }
           <p className="empty__title">{t("Nothing recurring yet.")}</p>
           <p className="empty__text">{t("Add rent, a salary or a subscription once, and it posts itself each time it falls due.")}</p>
         </div>
+      ) : rows.length === 0 ? (
+        <NothingMatches text={t('No recurring item fits these filters.')} onClear={() => { onClearFilters(); descriptionRef.current?.focus() }} />
       ) : (
         <ul className="rows">
-          {items.map((item) => (
+          {rows.map((item) => (
             <RecurringRow
               key={item.id}
               item={item}

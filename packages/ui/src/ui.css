@@ -168,6 +168,11 @@
 .ui-checkbox__tick { visibility: hidden; }
 :is(.ui-checkbox__input:checked, .ui-checkbox--checked > .ui-checkbox__input) ~ .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
 
+/* The box as a picture, not a control: 28 px drawn for a 24 px box, sized by its caller. */
+.ui-box-drawing { display: block; flex: none; width: 28px; height: auto; overflow: visible; color: var(--color-line-strong); }
+.ui-box-drawing--ticked { color: var(--color-accent); }
+.ui-box-drawing__cross { color: var(--color-mid); }
+
 /* Ink: useInk marks an element with data-ink while its stroke plays, only after a change.
    Strokes have pathLength 1; the shading rises or falls from --ink-from, the share before. */
 @keyframes ink-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
@@ -1025,6 +1030,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 @media (forced-colors: active) {
   /* !important outranks the hover, pressed and title-row rules that set their own image. */
   .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-listbox__button, .ui-accent-choice button, .ui-dialog__header, .ui-segmented, .ui-segmented__option { border-image-source: none !important; }
+  .ui-box-drawing, .ui-box-drawing__cross { color: CanvasText; }
   .ui-listbox__tray { border: 1px solid CanvasText; border-image-source: none; }
   .ui-listbox__option[aria-selected='true'] .ui-listbox__label { text-decoration: underline; }
   .ui-listbox__option.is-active { forced-color-adjust: none; background: Highlight; color: HighlightText; }

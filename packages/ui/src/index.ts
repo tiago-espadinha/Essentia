@@ -22,7 +22,7 @@ export { AccountIcon, ArrowDownIcon, ArrowUpIcon, BackIcon, ChevronDownIcon, Che
 export { AppIcon } from './components/AppIcon'
 export { appGlyphs, type AppGlyphName } from './domain/appGlyphs'
 export { Chip } from './components/Chip'
-export { CheckButton, Checkbox } from './components/Checkbox'
+export { BoxDrawing, CheckButton, Checkbox } from './components/Checkbox'
 export { OverviewFigure, StatStrip } from './components/Overview'
 export { TitleRow } from './components/TitleRow'
 export { PeriodNow } from './components/Period'

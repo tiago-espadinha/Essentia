@@ -24,6 +24,8 @@ const TICKS = [
   'M8.2 15.4C9.6 16.4 11.1 18.2 12.2 20.6C15.2 13.8 19.6 8 26.4 3.8',
 ]
 
+const CROSS = 'M9 9C12 12.4 15.4 15.6 19 19.4M18.8 8.8C15.6 12.4 12.4 15.6 8.8 19.2'
+
 /** Always the same tick for the same thing. */
 const tickFor = (key: string) => TICKS[[...key].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % TICKS.length]
 
@@ -85,5 +87,19 @@ function Drawing({ partial, progress, tick }: { partial: boolean; progress: numb
         <path className="ui-checkbox__tick" d={tick} pathLength={1} strokeWidth="2.4" />
       </svg>
     </>
+  )
+}
+
+/**
+ * The drawn box alone, for a picture of a list: it takes no input, has no name and
+ * never moves. `name` picks the tick's hand, as a Checkbox's id does.
+ */
+export function BoxDrawing({ mark, name = '' }: { mark?: 'tick' | 'cross'; name?: string }) {
+  return (
+    <svg className={mark === 'tick' ? 'ui-box-drawing ui-box-drawing--ticked' : 'ui-box-drawing'} viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={BOX} strokeWidth="1.5" />
+      {mark === 'tick' && <path d={tickFor(name)} strokeWidth="2.4" />}
+      {mark === 'cross' && <path className="ui-box-drawing__cross" d={CROSS} strokeWidth="1.7" />}
+    </svg>
   )
 }

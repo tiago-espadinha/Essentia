@@ -75,12 +75,9 @@
 
 .hub-card__sample {
   flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
   color: var(--color-mid);
-  font-size: var(--text-2xs);
-  line-height: 1.8;
+  font-size: var(--text-xs);
 }
 
 .hub-card__name { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-serif); font-size: var(--text-2xl); font-weight: 400; line-height: var(--leading-tight); }
@@ -101,41 +98,74 @@
   line-height: var(--leading-hand);
 }
 
-.hub-sample p,
-.hub-sample li,
-.hub-sample dt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Samples: a printed template with its values written in, on the drawn rules. */
+.hub-sample ul, ul.hub-sample { list-style: none; }
 
-.hub-sample--note p { border-bottom: 1px solid var(--color-faint); }
-.hub-sample__title { color: var(--color-ink); font-family: var(--font-serif); font-size: var(--text-sm); }
+.hub-sample__hand {
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-xs);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+}
+.hub-sample__hand--out { color: var(--color-ink); }
 
-.hub-sample--tasks { list-style: none; }
-.hub-sample--tasks li {
+.hub-sample__title { margin: var(--space-2) 0 var(--space-1); color: var(--color-ink); font-family: var(--font-serif); font-size: var(--text-lg); line-height: var(--leading-tight); }
+/* A drawn rule under each line, however the text wraps; those past the last line fall outside the box. */
+.hub-sample__ruled {
+  line-height: 2;
+  background-image: var(--rule-image), var(--rule-image), var(--rule-image), var(--rule-image), var(--rule-image), var(--rule-image);
+  background-position: 0 calc(1lh - 4px), 0 calc(2lh - 4px), 0 calc(3lh - 4px), 0 calc(4lh - 4px), 0 calc(5lh - 4px), 0 calc(6lh - 4px);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+}
+.hub-sample__more { display: none; }
+.hub-sample__words { margin-top: var(--space-2); }
+
+.hub-sample__figure { font-size: var(--hand-2xl); }
+.hub-sample--tasks .hub-sample__figure { margin-right: var(--space-0-5); }
+.hub-sample--tasks ul { margin-top: var(--space-1); }
+.hub-sample--tasks li,
+.hub-sample--receipt div {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  border-bottom: 1px dashed var(--color-line-strong);
+  min-height: 28px;
+  background: var(--rule-image) bottom / 100% 4px no-repeat;
 }
-.hub-sample--tasks .is-done { text-decoration: line-through; }
-.hub-sample__box { flex: none; width: 0.8em; height: 0.8em; border: 1px solid currentColor; border-radius: 2px; } /* a checkbox, not a dot: radius tokens are too round at 9-11 px */
-.is-done .hub-sample__box { background: currentColor; }
+.hub-sample--tasks li { color: var(--color-ink); }
+.hub-sample--tasks .ui-box-drawing { width: 22px; }
+.hub-sample__struck { color: var(--color-mid); background: var(--strike-mid) left 60% / 100% 8px no-repeat; }
 
-.hub-sample--habits {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-1);
-  max-width: 10rem;
+.hub-sample--habits { display: grid; gap: var(--space-3); color: var(--color-ink); }
+.hub-sample--habits li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; row-gap: var(--space-1); }
+.hub-sample__week { display: grid; grid-template-columns: repeat(7, minmax(0, 28px)); justify-content: space-between; width: 100%; }
+.hub-sample__week .ui-box-drawing { width: 100%; }
+/* Room on the right for the ring. */
+.hub-sample__streak { position: relative; white-space: nowrap; margin-right: var(--space-2); }
+.hub-sample__ring { position: absolute; inset: -5px -9px; width: calc(100% + 18px); height: calc(100% + 10px); overflow: visible; }
+
+.hub-sample--receipt div { justify-content: space-between; gap: var(--space-1); }
+.hub-sample--receipt div:nth-last-child(2) { background: none; border-bottom: 9px solid transparent; border-image: var(--sketch-ink) 9 / 0 0 9px 0 stretch; }
+/* Left, underlined twice. */
+.hub-sample--receipt .hub-sample__total { min-height: 0; margin-top: var(--space-1); background: none; color: var(--color-ink); }
+.hub-sample__total .hub-sample__figure { font-size: var(--hand-lg); } /* fits a 320 px screen */
+.hub-sample__total dd {
+  padding-bottom: 14px;
+  background: var(--underline-accent) left bottom 6px / 100% 6px no-repeat, var(--underline-accent) right bottom / 96% 6px no-repeat;
 }
-.hub-sample--habits span { aspect-ratio: 1; border: 1px solid var(--color-line-strong); border-radius: var(--radius-full); }
-.hub-sample--habits .is-done { background: var(--color-accent); border-color: var(--color-accent); }
-
-.hub-sample--receipt { font-variant-numeric: tabular-nums; }
-.hub-sample--receipt div { display: flex; justify-content: space-between; gap: var(--space-2); }
-.hub-sample__total { margin-top: var(--space-1); border-top: 1px solid var(--color-ink); color: var(--color-ink); }
 
 @media (forced-colors: active) {
   .hub-card:hover { outline: 2px solid CanvasText; outline-offset: 2px; }
-  .hub-sample--habits .is-done,
-  .is-done .hub-sample__box { background: CanvasText; }
+  /* The drawn images carry fixed colours, so lines fall back to system ones. */
+  .hub-sample__struck { background: none; text-decoration: line-through; }
+  .hub-sample__ruled { background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.4em; }
+  .hub-sample--tasks li,
+  .hub-sample--receipt div { background: none; border-bottom: 1px solid CanvasText; }
+  .hub-sample--receipt div:nth-last-child(2) { border-bottom: 2px solid CanvasText; border-image-source: none; }
+  /* Clear of the backing the browser paints behind text. */
+  .hub-sample--receipt .hub-sample__total { margin-top: var(--space-3); border: 0; }
+  .hub-sample__total dd { padding-bottom: var(--space-3); background: none; border-bottom: 3px double CanvasText; }
 }
 
 @media (min-width: 768px) {
@@ -143,9 +173,19 @@
   .hub__title { font-size: var(--text-4xl); }
   .hub__apps { gap: var(--space-8); }
   .hub-card { min-height: 17rem; padding: var(--space-6); }
-  .hub-card__sample { font-size: var(--text-sm); }
+  .hub-card__sample { margin-bottom: var(--space-6); font-size: var(--text-base); }
+  .hub-sample__hand { font-size: var(--hand-md); }
   .hub-sample__title { font-size: var(--text-2xl); }
-  .hub-sample--habits { gap: var(--space-2); max-width: 14rem; }
+  .hub-sample__more { display: block; }
+  .hub-sample__words { margin-top: var(--space-3); font-size: var(--hand-sm); }
+  .hub-sample__figure,
+  .hub-sample__total .hub-sample__figure { font-size: var(--text-4xl); }
+  .hub-sample--tasks li,
+  .hub-sample--receipt div { min-height: 36px; }
+  .hub-sample--tasks .ui-box-drawing { width: 28px; }
+  .hub-sample--habits { gap: var(--space-4); }
+  .hub-sample__week { column-gap: 3px; }
+  .hub-sample__streak { font-size: var(--hand-lg); }
   .hub-card__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
   .hub-card__name { font-size: var(--text-3xl); }
 }

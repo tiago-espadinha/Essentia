@@ -6,7 +6,7 @@ import { amountText, formatMoney, parseAmount } from '../domain/money'
 import { createTransaction, monthLabel, shortDate } from '../domain/transactions'
 import { messages } from '../locale'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, deleteRow, renderApp, rowButton, setupApp, text, type } from './testing'
 
 setupApp()
 afterEach(() => { act(() => { setLocale('en-GB') }) })
@@ -48,7 +48,7 @@ describe('Merces locale compatibility', () => {
   it('switches an open invalid edit form without losing its values or focus, then saves unchanged content', async () => {
     const server = await signedIn()
     add('Coffee €3.50')
-    click(buttonNamed('Edit “Coffee”'))
+    click(rowButton('Coffee'))
     const description = $<HTMLInputElement>('#edit-description')
     const amount = $<HTMLInputElement>('#edit-amount')
     type(description, 'Café da Ana')
@@ -69,10 +69,10 @@ describe('Merces locale compatibility', () => {
     expect(server.transactions).toMatchObject([{ description: 'Café da Ana', amount: 12.4, category: 'other', type: 'expense' }])
     expect($('.row__description').textContent).toBe('Café da Ana')
     expect($('.row__amount').textContent).toContain('12,40')
-    click(buttonNamed('Eliminar “Café da Ana”'))
-    expect($('.undo').textContent).toContain('“Café da Ana” eliminado.')
+    deleteRow('Café da Ana', 'Eliminar')
+    expect($('.toasts').textContent).toContain('“Café da Ana” eliminado.')
     switchTo('en-GB')
-    expect($('.undo').textContent).toContain('Deleted “Café da Ana”.')
+    expect($('.toasts').textContent).toContain('Deleted “Café da Ana”.')
     click(buttonNamed('Undo'))
     expect($('.row__description').textContent).toBe('Café da Ana')
   })

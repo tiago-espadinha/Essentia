@@ -247,7 +247,15 @@ export const messages = {
   "{month} against the plan": "{month} face ao plano",
   "Set a monthly budget below, and the month shows against it here.": "Defina um orçamento mensal abaixo e o mês aparece aqui face a ele.",
   "By category": "Por categoria",
-  "over": "acima"
+  "over": "acima",
+  "Today": "Hoje",
+  "Yesterday": "Ontem",
+  "Earlier this week": "Antes, esta semana",
+  "Last week": "Semana passada",
+  "Earlier in {month}": "Antes, em {month}",
+  "Coming later": "Mais à frente",
+  "Suggested categories": "Categorias sugeridas",
+  "{category} is already {already} over its {budget} budget. This makes it {amount} over.": "{category} já está {already} acima do orçamento de {budget}. Com isto fica {amount} acima."
 }
 
 export const t = createTranslator(messages)

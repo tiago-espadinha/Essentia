@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, text, type } from './testing'
+import { $, buttonNamed, click, renderApp, rowButton, setupApp, text, type } from './testing'
 
 setupApp()
 
@@ -43,7 +43,7 @@ describe('New transaction', () => {
     type(field('new-amount'), '18,40')
     type(field('new-description'), 'Café Império')
     type(field('new-category'), 'Eating out')
-    click(buttonNamed('Add'))
+    click($('dialog button[type="submit"]'))
     expect(document.querySelector('dialog')).toBeNull()
     expect(rows()).toEqual(['Café Império', 'Dinner'])
     expect(document.activeElement).toBe(buttonNamed('New transaction'))
@@ -61,7 +61,7 @@ describe('New transaction', () => {
     submit()
     expect($('h1').textContent).toBe('October')
     expect(rows()).toEqual(['Refund'])
-    expect($('.row__amount').textContent).toBe('Income +€300.00')
+    expect($('.row__amount').textContent).toBe('+€300.00')
   })
 
   it('says what to fix and moves to the first field in error, adding nothing', async () => {
@@ -98,10 +98,22 @@ describe('New transaction', () => {
 
   it('leaves the edited amount out of the hint when editing', async () => {
     await signedIn()
-    click(buttonNamed('Edit “Dinner”'))
+    click(rowButton('Dinner'))
     expect($('.dialog__hint').textContent).toBe('')
     type(field('edit-amount'), '160')
     expect($('.dialog__hint').textContent).toBe('This puts eating out €10.00 over plan.')
+  })
+
+  it('says first how far over the category already is', async () => {
+    await signedIn()
+    click(rowButton('Dinner'))
+    type(field('edit-amount'), '160')
+    click(buttonNamed('Save'))
+    click(buttonNamed('New transaction'))
+    type(field('new-description'), 'Café')
+    type(field('new-category'), 'eating out')
+    type(field('new-amount'), '5')
+    expect($('.dialog__hint').textContent).toBe('Eating out is already €10.00 over its €150.00 budget. This makes it €15.00 over.')
   })
 
   it('changes nothing on Cancel and opens from the phone pill too, giving focus back to it', async () => {

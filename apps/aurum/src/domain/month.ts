@@ -15,16 +15,11 @@ export function monthOverview(transactions: Transaction[], month: string): Month
 }
 
 /** The months the arrows reach: from the earliest one with a transaction to the current one, or a later one that has one. */
-export function monthRange(transactions: Transaction[], today: string): { first: string; last: string } {
+export function monthRange(transactions: Pick<Transaction, 'date'>[], today: string): { first: string; last: string } {
   const now = monthOf(today)
   const first = transactions.reduce((earliest, t) => (monthOf(t.date) < earliest ? monthOf(t.date) : earliest), now)
   const last = transactions.reduce((latest, t) => (monthOf(t.date) > latest ? monthOf(t.date) : latest), now)
   return { first, last }
-}
-
-/** A chosen month kept inside the range, so a deleted month or a new day never strands it. */
-export function clampMonth(month: string, { first, last }: { first: string; last: string }): string {
-  return month < first ? first : month > last ? last : month
 }
 
 /** Expenses in the six months ending with `month`, oldest first. */

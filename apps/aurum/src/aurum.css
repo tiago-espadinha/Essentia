@@ -155,7 +155,6 @@
 .by-category__over { color: var(--color-danger); }
 
 .transactions { margin-top: var(--space-8); }
-.transactions .aurum-subtitle { margin-bottom: var(--space-3); }
 
 /* Before sign-in */
 .gate {
@@ -334,39 +333,6 @@
 
 .add__hint--income { color: var(--color-success); }
 
-/* Undo */
-.undo:not(:empty) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding-left: var(--space-4);
-  border: 1px solid var(--color-faint);
-  border-radius: var(--radius);
-  background: var(--color-side);
-  color: var(--color-mid);
-}
-
-.undo__text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.undo__button {
-  flex: none;
-  min-height: var(--control-height);
-  padding: 0 var(--space-4);
-  border: none;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: var(--text-label);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.undo__button:hover { color: var(--color-ink); }
-
 /* List */
 .section-row {
   display: flex;
@@ -416,45 +382,73 @@
 
 .row__amount { font-size: var(--text-md); }
 
-/* On a pointer the actions cover the amount while the row is hovered or focused. */
-.row--transaction {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) 8.5rem;
-  grid-template-areas: 'date description category amount';
+.transaction-group { margin-top: var(--space-4); }
+.transaction-group:first-child { margin-top: 0; }
+
+.transaction-group__head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-}
-
-/* From 768 px the line's parts are the row's own columns; on phone it is one line. */
-.row--transaction .row__line { display: contents; }
-.row--transaction .row__description { grid-area: description; }
-.row--transaction .row__category { grid-area: category; }
-.row--transaction .row__date { grid-area: date; }
-.row--transaction .row__amount { grid-area: amount; }
-.row__separator { display: none; }
-
-.rows__head {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) 8.5rem;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-bottom: var(--space-1);
   border-bottom: 1px solid var(--color-line-strong);
-  color: var(--color-mid);
-  font-size: var(--text-sm);
 }
 
-.rows__head > :last-child { text-align: right; }
+.transaction-group__title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
+.transaction-group__totals { color: var(--color-mid); font-size: var(--text-sm); }
 
-.row__date {
-  color: var(--color-mid);
-  font-size: var(--text-2xs);
-  font-variant-numeric: tabular-nums;
+/* The row is its button, which fills it. */
+.row--transaction { padding: 0; }
+
+.row__open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: var(--space-2);
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row__open:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+.row--transaction .row__description {
+  overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.row--transaction .row__description { font-size: var(--text-base); }
-.row__category { color: var(--color-mid); overflow-wrap: anywhere; }
-.row--transaction .row__amount { font-size: var(--text-base); text-align: right; }
+.row__line { grid-column: 1; color: var(--color-mid); font-size: var(--text-xs); overflow-wrap: anywhere; }
+/* Categories are stored in lowercase. */
+.row__category, .category-chips__name { display: inline-block; }
+.row__category::first-letter, .category-chips__name::first-letter { text-transform: uppercase; }
+.row__date { font-variant-numeric: tabular-nums; white-space: pre; }
+
+/* On a row, money in takes the accent. */
+.row--transaction .row__amount.amount--income { color: var(--color-accent); }
+
+.row--transaction .row__amount {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--font-hand);
+  font-size: var(--hand-lg);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .row--transaction .row__amount { font-size: var(--hand-2xl); }
+}
 
 .row__actions {
   position: absolute;
@@ -500,8 +494,6 @@
 /* On touch and narrow screens the actions sit in the row, always visible. */
 @media (hover: none), (max-width: 480px) {
   .row { flex-wrap: wrap; }
-  /* The transaction grid has no actions column: they take a line of their own. */
-  .row--transaction .row__actions { grid-column: 1 / -1; }
 
   .row__actions {
     position: static;
@@ -566,27 +558,35 @@
   border-bottom: 1px solid var(--color-line-strong);
 }
 
-.amount-field:focus-within { border-bottom-color: var(--color-ink); }
+.amount-field:focus-within {
+  border-bottom-color: var(--color-accent);
+  box-shadow: 0 1px 0 var(--color-accent);
+}
 
 .amount-field__currency {
   color: var(--color-mid);
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
+  font-family: var(--font-hand);
+  font-size: var(--text-4xl);
+  font-weight: 600;
 }
-
 .amount-field__input {
   flex: 1;
+  /* At this size a field's natural width is wider than a phone's sheet. */
+  width: 0;
   min-width: 0;
   padding: var(--space-1) 0;
   border: none;
   background: transparent;
-  color: var(--color-ink);
-  font-family: var(--font-serif);
-  font-size: var(--text-4xl);
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-figure);
+  font-weight: 600;
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
-
+/* The thicker accent rule shows focus in place of a box; forced colours drop shadows, so they keep it. */
+.amount-field__input:focus-visible { outline: none; }
+@media (forced-colors: active) { .amount-field__input:focus-visible { outline: 2px solid Highlight; } }
 .amount-field__input::placeholder { color: var(--color-mid); }
 .amount-field:has([aria-invalid='true']) { border-bottom-color: var(--color-danger); }
 
@@ -623,6 +623,39 @@
   place-items: center;
   min-height: 44px;
   cursor: pointer;
+}
+
+.transaction-form { grid-template-columns: minmax(0, 1fr); }
+
+/* The dialog's Expense and Income read as tabs: the picked one is underlined, not filled. */
+.segmented--tabs {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-faint);
+  border-radius: 0;
+}
+.segmented--tabs .segmented__option { padding: 0 var(--space-1); color: var(--color-mid); }
+.segmented--tabs .segmented__option + .segmented__option { border-left: none; }
+.segmented--tabs .segmented__option:has(input:checked) {
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.category-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* A category can be 40 characters, wider than a phone's sheet. */
+.category-chips .ui-chip { max-width: 100%; }
+.category-chips__name { overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 767px) {
+  /* 30 px chips reach 44 px by their hit area; the rows must not overlap. */
+  .category-chips { row-gap: var(--space-4); }
+}
+@media (forced-colors: active) {
+  .segmented--tabs .segmented__option:has(input:checked) { text-decoration: underline; }
 }
 
 .segmented--three { grid-template-columns: repeat(3, 1fr); }
@@ -970,26 +1003,6 @@
   .six-months { display: none; }
   .transactions { margin-top: var(--space-6); }
   .row__action { min-height: var(--control-height); }
-
-  /* Description and amount, then "category · date" under the description. */
-  .row--transaction {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'description amount' 'meta amount' 'actions actions';
-    column-gap: var(--space-3);
-    row-gap: var(--space-1);
-  }
-  .row--transaction .row__amount { align-self: center; }
-  .row--transaction .row__line {
-    display: block;
-    grid-area: meta;
-    color: var(--color-mid);
-    font-size: var(--text-xs);
-    overflow-wrap: anywhere;
-  }
-  .row--transaction .row__separator { display: inline; margin-inline: 0.25em; }
-  .rows__head { display: none; }
-  .row--transaction .row__date { font-family: var(--font-sans); font-size: inherit; }
-  .row--transaction .row__actions { grid-area: actions; }
 }
 
 @media (min-width: 1024px) {

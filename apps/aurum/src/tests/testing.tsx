@@ -66,6 +66,15 @@ export function buttonNamed(name: string | RegExp): HTMLButtonElement {
   return match
 }
 
+/** A transaction's row, whose name starts with its description. */
+export const rowButton = (description: string) => buttonNamed(new RegExp(`^${description}, `))
+
+/** Deletes a transaction as a reader does: open its row, then press Delete. */
+export function deleteRow(description: string, label = 'Delete') {
+  click(rowButton(description))
+  click(buttonNamed(label))
+}
+
 export function type(field: HTMLInputElement, value: string) {
   const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
   act(() => {

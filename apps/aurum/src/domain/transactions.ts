@@ -88,6 +88,12 @@ export function fullDate(day: string): string {
   return formatDate(new Date(year, month - 1, date), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** '2022-11-08' -> 'Tue 8 Nov'. */
+export function weekdayDate(day: string): string {
+  const [year, month, date] = day.split('-').map(Number)
+  return formatDate(new Date(year, month - 1, date), { weekday: 'short', day: 'numeric', month: 'short' })
+}
+
 /** 1 -> 'Monday', counting as `Date.getUTCDay` does (0 is Sunday). 1 Jan 2023 was a Sunday. */
 export const weekdayName = (weekday: number) => formatDate(new Date(2023, 0, 1 + weekday), { weekday: 'long' })
 
@@ -97,7 +103,7 @@ export function longDate(day: string): string {
   return formatDate(new Date(year, month - 1, date), { weekday: 'long', month: 'short', day: 'numeric' })
 }
 
-/** The row's Edit button, which gets focus back when its dialog closes. */
+/** The row's button, which gets focus back when its dialog closes. */
 export const editId = (t: Pick<Transaction, 'id'>) => `transaction-${t.id}-edit`
 
 /** '  Food ' -> 'food'; nothing -> 'other'. */

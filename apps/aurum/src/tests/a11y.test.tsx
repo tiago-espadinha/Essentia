@@ -2,7 +2,7 @@ import axe from 'axe-core'
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fakeServer, settle } from './fakeServer'
-import { $, buttonNamed, click, renderApp, setupApp, type, picker } from './testing'
+import { $, buttonNamed, click, deleteRow, picker, renderApp, rowButton, setupApp, type } from './testing'
 
 setupApp()
 
@@ -91,7 +91,7 @@ describe('accessibility', () => {
 
   it('has no violations in the edit dialog, with and without errors', async () => {
     await withTransactions()
-    click(buttonNamed('Edit “Lunch”'))
+    click(rowButton('Lunch'))
     expect(await violations()).toEqual([])
     type($<HTMLInputElement>('#edit-description'), '')
     click(buttonNamed('Save'))
@@ -100,7 +100,7 @@ describe('accessibility', () => {
 
   it('has no violations with the undo notice', async () => {
     await withTransactions()
-    click(buttonNamed('Delete “Lunch”'))
+    deleteRow('Lunch')
     expect(await violations()).toEqual([])
   })
 

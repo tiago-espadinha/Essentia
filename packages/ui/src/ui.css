@@ -121,6 +121,20 @@
 }
 .ui-accent__error:not(:empty) { margin-top: var(--space-2); }
 
+/* Inside a dialog: a hairline above, then the two selects stacked. */
+.ui-preferences {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-faint);
+}
+.ui-preferences__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.ui-preferences__note { color: var(--color-mid); font-size: var(--text-sm); }
+
 .ui-search-trigger { display: inline-flex; gap: var(--space-2); padding: var(--space-2); font: inherit; }
 .ui-search-trigger__label { font-size: var(--text-sm); }
 .ui-dialog.ui-search { width: min(100% - 2 * var(--space-4), var(--width-hub)); }

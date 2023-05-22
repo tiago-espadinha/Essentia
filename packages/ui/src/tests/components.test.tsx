@@ -5,6 +5,7 @@ import { Dialog } from '../components/Dialog'
 import { HubLink } from '../components/HubLink'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { AccentSelect } from '../components/AccentSelect'
+import { Preferences } from '../components/Preferences'
 import { THEME_KEY } from '../domain/theme'
 
 declare global {
@@ -26,6 +27,7 @@ function render(element: ReactNode) {
 
 beforeEach(() => {
   localStorage.clear()
+  document.documentElement.lang = 'en-GB'
   delete document.documentElement.dataset.theme
   vi.stubGlobal('matchMedia', () => ({
     matches: false,
@@ -211,5 +213,38 @@ describe('Dialog', () => {
     dialog.open = false
     act(() => dialog.dispatchEvent(new Event('close')))
     expect(dialog.open).toBe(true)
+  })
+})
+
+describe('Preferences', () => {
+  it('groups Language and Accent under a heading and says they stay on this device', () => {
+    render(<Preferences />)
+    const section = container.querySelector('section')!
+    expect(section.getAttribute('aria-labelledby')).toBe(container.querySelector('h3')?.id)
+    expect(container.querySelector('h3')?.textContent).toBe('Preferences')
+    expect([...container.querySelectorAll('label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
+    expect(container.textContent).toContain('These choices stay on this device.')
+  })
+
+  it('keeps both choices for the page and shows each save failure', () => {
+    render(<Preferences />)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
+    const [language, accent] = container.querySelectorAll('select')
+    act(() => {
+      accent!.value = 'violet'
+      accent!.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    act(() => {
+      language!.value = 'pt-PT'
+      language!.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(accent!.value).toBe('violet')
+    expect(language!.value).toBe('pt-PT')
+    const messages = [...container.querySelectorAll('[role="status"]')].map((status) => status.textContent)
+    expect(messages).toEqual([
+      'Idioma alterado nesta página. O navegador não conseguiu guardá-lo.',
+      'Cor alterada nesta página. O navegador não conseguiu guardá-la.',
+    ])
+    expect(container.textContent).toContain('Estas escolhas ficam neste dispositivo.')
   })
 })

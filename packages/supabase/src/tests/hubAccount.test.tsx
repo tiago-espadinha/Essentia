@@ -2,7 +2,7 @@ import { AuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AccountMenu } from '../components/AccountMenu'
+import { SuiteAccountPanel } from '../components/SuiteAccountPanel'
 import { useAuth } from '../hooks/useAuth'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -37,9 +37,9 @@ function fakeClient() {
   return { client, signOut, emit }
 }
 
-function HubAccount({ client }: { client: SupabaseClient }) {
+function HubAccount({ client }: { client: SupabaseClient | null }) {
   const auth = useAuth(client)
-  return <AccountMenu scope="suite" client={client} auth={auth} text={{ intro: 'Choose whether to add local work in each app.' }} />
+  return <SuiteAccountPanel client={client} auth={auth} intro="Choose whether to add local work in each app." />
 }
 
 let root: Root
@@ -127,7 +127,7 @@ describe('hub suite account', () => {
     }
     expect(localStorage.getItem(SESSION_KEY)).toBeNull()
     expect(container.querySelector('dialog')).toBeNull()
-    expect(document.activeElement).toBe(button('Sign in'))
+    expect(document.activeElement).toBe(button('Account'))
   })
 
   it('preserves work with no account owner while clearing the other apps', async () => {
@@ -225,7 +225,7 @@ describe('hub suite account', () => {
     await click('Sign out')
     await click('Sign out and discard')
     expect(container.querySelector('dialog')).toBeNull()
-    expect(button('Sign in')).toBeDefined()
+    expect(button('Account')).toBeDefined()
     expect(localStorage.getItem('essentia-virtus-habits')).toBeNull()
     expect(localStorage.getItem('essentia-aurum-transactions')).toBeNull()
     // Unreadable ownership cannot establish that this copy belongs to an account.
@@ -240,8 +240,71 @@ describe('hub suite account', () => {
       throw new DOMException('Storage access blocked', 'SecurityError')
     })
     expect(() => act(() => server.emit('SIGNED_OUT', null))).not.toThrow()
-    expect(button('Sign in')).toBeDefined()
+    expect(button('Account')).toBeDefined()
     // The event completed, but blocked storage has not been cleaned successfully.
     expect(localStorage.getItem('essentia-dictum-versions')).not.toBeNull()
+  })
+})
+
+describe('hub account panel', () => {
+  function remount(client: SupabaseClient | null) {
+    act(() => root.unmount())
+    root = createRoot(container)
+    act(() => root.render(<HubAccount client={client} />))
+  }
+
+  const labels = () => [...container.querySelectorAll('dialog label')].map((label) => label.textContent)
+
+  it('opens Language and Accent with a sign-in route while signed out, and signing in closes it', async () => {
+    act(() => server.emit('SIGNED_OUT', null))
+    await click('Account')
+    expect(container.querySelector('dialog h2')?.textContent).toBe('Account')
+    expect(container.textContent).toContain('Not signed in.')
+    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(container.textContent).toContain('These choices stay on this device.')
+    expect(document.activeElement).toBe(button('Sign in'))
+    await click('Sign in')
+    expect(container.querySelector('dialog h2')?.textContent).toBe('Sign in')
+    expect(container.querySelector('input[type="email"]')).not.toBeNull()
+    expect(container.textContent).toContain('Choose whether to add local work in each app.')
+    act(() => server.emit('SIGNED_IN', 'ana'))
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(button('Account'))
+  })
+
+  it('shows the preferences above the sign-out answers while signed in, starting on the first account action', async () => {
+    await click('Account')
+    expect(container.textContent).toContain('ana@example.com')
+    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(document.activeElement).toBe(button('Change password'))
+    const section = container.querySelector('dialog section')!
+    expect(section.compareDocumentPosition(button('Sign out')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('works while the session loads and stays open for the session that arrives', async () => {
+    server = fakeClient()
+    remount(server.client)
+    await click('Account')
+    expect(container.querySelector('dialog [role="status"]')?.textContent).toBe('Loading account…')
+    expect(document.activeElement).toBe(container.querySelector('dialog select'))
+    act(() => server.emit('INITIAL_SESSION', null))
+    expect(container.querySelector('dialog')).not.toBeNull()
+    expect(container.textContent).toContain('Not signed in.')
+    expect(labels()).toEqual(['Language', 'Accent'])
+  })
+
+  it('works in a build without accounts and hands focus back on close', async () => {
+    remount(null)
+    await click('Account')
+    expect(container.textContent).toContain('Account unavailable in this build.')
+    const accent = container.querySelectorAll<HTMLSelectElement>('dialog select')[1]!
+    act(() => {
+      accent.value = 'blue'
+      accent.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(localStorage.getItem('essentia-accent')).toBe('blue')
+    await click('Close')
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(button('Account'))
   })
 })

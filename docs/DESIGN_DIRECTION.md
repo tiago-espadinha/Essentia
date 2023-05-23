@@ -15,7 +15,7 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 ## Choice and alternatives
 - Chosen: retain the existing editorial language while revising the hub, readability and wide layouts for Folio, Acta, Virtus and Merces. Dictum folds into Folio; Aurum becomes Merces through separately reviewed compatibility work.
 - Alternatives considered: a redesign (`create` mode); per-app accent colours.
-- Revised accent direction: terracotta remains the default; offer a curated set of suite-wide palettes after light/dark contrast verification. Approved palettes are Terracotta (default), Blue and Violet; a hub header selector stores the device-local preference under `essentia-accent`, shared across apps and open tabs on the same origin. Account sync is excluded. Arbitrary color selection is not included.
+- Revised accent direction: terracotta remains the default; offer a curated set of suite-wide palettes after light/dark contrast verification. Approved palettes are Terracotta (default), Blue and Violet; a selector in the hub account panel stores the device-local preference under `essentia-accent`, shared across apps and open tabs on the same origin. Account sync is excluded. Arbitrary color selection is not included.
 - Trade-offs: apps are told apart by name, serif title and icon, not colour.
 
 ## References
@@ -140,9 +140,20 @@ an outline in forced colors. Six marker tokens (`--color-category-1` to `-6`: oc
 assigned automatically, and the default category is a neutral ring. They remain distinct from success/danger and every accent. New palettes
 require verified text (4.5:1), control and focus (3:1) contrast in both themes.
 
+## Account panel
+
+The hub header holds the wordmark, the account button, Search and the theme toggle.
+The account button is an icon button present in every account state; it opens a
+modal Account panel. The panel shows the account state (loading, unavailable in
+this build, signed out with Sign in, or the signed-in account with its password
+and sign-out actions), then a Preferences group with Language and Accent and the
+note that these choices stay on this device. Focus starts on the first account
+action, or on Language when there is none, and returns to the account button on
+close. Sign in and Change password open their own dialogs from the panel.
+
 ## Accent preference
 
-Choose Accent in the hub header; native named options work with keyboard and touch.
+Choose Accent in the hub account panel; native named options work with keyboard and touch.
 The choice applies immediately and before rendering each app on reload. Invalid,
 missing or removed preferences fall back to Terracotta. Blocked reads use the
 default; a failed save keeps the current-page choice and shows unsaved feedback.
@@ -151,7 +162,7 @@ category colors retain their meaning. Palette switching has no color animation.
 
 ## Locale preference
 
-The hub header offers a native Language selector with English (UK) and Português
+The hub account panel offers a native Language selector with English (UK) and Português
 (Portugal), using their self-names. English is the default and fallback without
 browser-language detection. Selection updates all current apps and open tabs on
 the same origin; it stays on this browser rather than the account. Failed saves

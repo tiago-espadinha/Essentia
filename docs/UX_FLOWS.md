@@ -15,14 +15,15 @@ four-app destination is specified separately below; it is not yet delivered.
 
 ## Secondary journeys
 - Sign in from the hub or a synced app (Supabase) and stay signed in across
-  Folio, Acta, Virtus and Merces (shared session on one origin). The hub shows account
-  loading or unavailability explicitly. Its Account dialog links to each app to
+  Folio, Acta, Virtus and Merces (shared session on one origin). The hub's account button
+  opens an Account panel in every state, which shows account loading or
+  unavailability explicitly. Signed in, the panel links to each app to
   check sync before sign-out. Sign out opens a separate discard warning; Cancel
   or Escape keeps the session and work. Confirming clears account-owned device
   copies, including unsynced changes and Dictum versions, while preserving work
   made signed out and other devices’ sessions. Pending feedback prevents repeated
   requests; failure keeps the dialog open with retry.
-- Choose Accent in the hub header (Terracotta, Blue or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
+- Choose Accent in the hub account panel (Terracotta, Blue or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
 - Switch theme in any app; the choice applies to every app (`essentia-theme`).
 - Folio: share a note and open the link at `/folio/shared/<id>` while signed out; older `/dictum/shared/<id>` links open the same view.
 - Merces: recurring items post when the app syncs, catching up any missed periods.
@@ -87,7 +88,7 @@ four-app destination is specified separately below; it is not yet delivered.
 
 | Surface | Agreed direction | Remaining decision |
 | --- | --- | --- |
-| Hub | Four app cards with a sample, name and catchphrase, each opening its app; account/appearance/search in header | Account, accent select, theme toggle and search implemented. Dictum left the hub and `/dictum/` points to Folio; custom app creation excluded |
+| Hub | Four app cards with a sample, name and catchphrase, each opening its app; account button, search and theme toggle in header; Language and Accent in the account panel | Account panel, theme toggle and search implemented. Dictum left the hub and `/dictum/` points to Folio; custom app creation excluded |
 | Folio | Dictum writing/preview patterns; collapsible library aside with single-level folders above the tag filter; explicit rich-text/markdown control | Syncing folders and notes to the account |
 | Acta, Virtus, Merces | Use wide desktop space with comfortable reading regions, 24–32 px outer gutters and meaningful list/detail or summary areas; collapse on mobile | Exact density, pane arrangement and breakpoints require rendered review |
 | Virtus habit settings and list filters | The add options and edit dialog label recurrence "Repeats" (Every day / On chosen days) and check-ins "Log as" (Done or not / An amount); search, sort and category chips sit behind a "Search and filter" button above Today | Starts closed and stays as left across views; closing keeps values and the list filtered; while closed the button states how many filters are active (search text and category, not sort); Escape closes it back to the button |
@@ -98,7 +99,7 @@ four-app destination is specified separately below; it is not yet delivered.
 | Acta priority | A "Priority" select beside the due-date toggle offers None, Low, Medium and High and starts at None; the task editor has the same select, where None clears it. Rows show "Low priority", "Medium priority" or "High priority" in words (High in ink, apart from the accent category); the select is tinted while a level is chosen. None shows nothing. Tasks from before load as None | No sorting, filtering or scoring by priority |
 | Acta categories | Each task has one category. A "Category" field beside Priority in the add form (placeholder General) and in the task editor suggests the categories in use; names are trimmed with inner spaces collapsed, blank means General, and a name matching one in use ignoring case takes that category's spelling. Filter chips list each category once and match ignoring case. A "Categories" toggle under the filters lists every category with its task count: Rename changes it on all its tasks (renaming into an existing name says the two become one and how many tasks move, then shows Merge), Remove says how many tasks move to General first. General has no actions; a blank or unchanged name is refused under the field; a filter on a renamed category follows it | No tags, colours, sorting or grouping by category; the filter still resets on reload; stored spellings are not rewritten until a category is changed |
 | Acta/Virtus `#` categories | In the Acta add-task and Virtus add-habit fields, a whole word `#name` files the new item under that category: `#` at the start or after a space, then letters (accents included), digits, `-` or `_` up to the next space or the end; `_` reads as a space. The tag leaves the saved title, wins over the Category control and takes the spelling of a category in use that matches ignoring case. With several tags the last wins and the earlier ones stay in the title as typed; `\#` saves a literal `#`. `C#`, `a#b`, `#work,`, a lone `#` and a tag longer than the category limit (100 characters in Acta, 50 in Virtus) are plain text. A text that is only a tag is refused like an empty one. Examples: `Buy milk #errands` → "Buy milk" in errands; `Read #deep_work` → "Read" in Deep work when that is in use; `Fix C# bug #work` → "Fix C# bug" in work; `Pay \#3 invoice` → "Pay #3 invoice" in the Category control's choice; `A #x #y` → "A #x" in y. While a tag is typed, a list of categories in use that complete it opens under the field (the input is a combobox): Up and Down move, Enter or Tab picks, Escape closes, a tap picks (44 px rows); names a tag cannot spell (with `_` or symbols such as `&`) are not offered. A line under the field reads "Category: Work" while a tag is present and is announced politely | Only the category: priority, due dates and schedules keep their controls; edit dialogs do not read tags; nothing new is stored |
-| Locale selection | Hub Language selector: English (UK) default/fallback and Português (Portugal); device-local across all current apps and open tabs | Regional display only; EUR, Monday-first weeks, stored content and existing input/CSV rules retained |
+| Locale selection | Language selector in the hub account panel: English (UK) default/fallback and Português (Portugal); device-local across all current apps and open tabs | Regional display only; EUR, Monday-first weeks, stored content and existing input/CSV rules retained |
 
 ### Migration acceptance before retiring entry points
 

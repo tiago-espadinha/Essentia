@@ -7,7 +7,6 @@ import { signOut } from '../data/auth'
 import { AuthForm } from './AuthForm'
 import type { Auth } from '../hooks/useAuth'
 import '../account.css'
-import { SuiteAccountDialog } from './SuiteAccountDialog'
 import { PasswordDialog } from './PasswordDialog'
 
 export type SyncState = 'off' | 'syncing' | 'synced' | 'failed'
@@ -23,24 +22,16 @@ export interface AccountText {
   signOut: string
 }
 
-interface AccountMenuBase {
+interface AccountMenuProps {
   auth: Auth
   client: SupabaseClient | null
-}
-
-type AccountMenuProps = AccountMenuBase & ({
-  scope: 'suite'
-  text: Pick<AccountText, 'intro'>
-} | {
-  scope?: 'app'
   syncState: SyncState
   onSync: () => Promise<boolean>
   text: AccountText
-})
+}
 
 /** Sign in, or see the account and sign out; nothing without a Supabase project or while the session loads. */
-export function AccountMenu(props: AccountMenuProps) {
-  const { auth, client, text } = props
+export function AccountMenu({ auth, client, syncState, onSync, text }: AccountMenuProps) {
   useLocale()
   // The dialog belongs to the state it was opened in: signing in or out closes it.
   const identity = auth.status === 'signed-in' ? auth.userId : auth.status
@@ -79,9 +70,9 @@ export function AccountMenu(props: AccountMenuProps) {
         </svg>
         <span className="visually-hidden">{t("Account")}</span>
       </button>
-      {openFor && (password ? <PasswordDialog client={client} userId={auth.userId} onClose={close} /> : props.scope === 'suite'
-        ? <SuiteAccountDialog email={auth.email} client={client} onClose={close} onPassword={() => setPassword(true)} />
-        : <AccountDialog email={auth.email} client={client} syncState={props.syncState} onSync={props.onSync} text={props.text} onClose={close} onPassword={() => setPassword(true)} />)}
+      {openFor && (password
+        ? <PasswordDialog client={client} userId={auth.userId} onClose={close} />
+        : <AccountDialog email={auth.email} client={client} syncState={syncState} onSync={onSync} text={text} onClose={close} onPassword={() => setPassword(true)} />)}
     </>
   )
 }

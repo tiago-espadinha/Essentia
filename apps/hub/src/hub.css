@@ -10,7 +10,7 @@
 
 .hub__appearance {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3);
 }
@@ -18,22 +18,6 @@
 .hub__wordmark {
   font-family: var(--font-serif);
   font-size: var(--text-2xl);
-}
-
-.hub__account-status {
-  max-width: 24ch;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  color: var(--color-mid);
-  font-size: var(--text-sm);
-}
-
-.hub__appearance .account__sign-in {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  letter-spacing: normal;
-  text-transform: none;
 }
 
 .hub {

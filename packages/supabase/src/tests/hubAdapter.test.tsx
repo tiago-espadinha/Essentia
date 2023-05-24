@@ -32,11 +32,14 @@ afterEach(() => {
 })
 
 describe('actual hub account adapter', () => {
-  it('explains that accounts are unavailable when the build has no configured client', () => {
+  it('explains in the panel that accounts are unavailable when the build has no configured client', () => {
     vi.mocked(getSupabase).mockReturnValue(null)
     act(() => root.render(<Account />))
-    expect(container.querySelector('[role="status"]')?.textContent).toBe('Account unavailable in this build.')
-    expect(container.querySelector('button')).toBeNull()
+    const account = container.querySelector<HTMLButtonElement>('#account-button')!
+    expect(account.textContent).toBe('Account')
+    act(() => account.click())
+    expect(container.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
+    expect(container.querySelectorAll('dialog select')).toHaveLength(2)
     expect(container.querySelector('form')).toBeNull()
   })
 
@@ -52,27 +55,25 @@ describe('actual hub account adapter', () => {
     } } as unknown as SupabaseClient
     vi.mocked(getSupabase).mockReturnValue(client)
     act(() => root.render(<Account />))
-    expect(container.querySelector('[role="status"]')?.textContent).toBe('Loading account…')
-    expect(container.querySelector('button')).toBeNull()
+    const opener = () => container.querySelector<HTMLButtonElement>('#account-button')!
+    act(() => opener().click())
+    expect(container.querySelector('dialog [role="status"]')?.textContent).toBe('Loading account…')
 
     act(() => emit('INITIAL_SESSION', null))
-    expect(container.querySelector('[role="status"]')).toBeNull()
-    const signIn = container.querySelector<HTMLButtonElement>('#account-button')!
-    expect(signIn.textContent).toBe('Sign in')
-    act(() => signIn.click())
+    expect(container.querySelector('dialog')?.textContent).not.toContain('Loading account…')
+    const signIn = [...container.querySelectorAll('dialog button')].find((button) => button.textContent === 'Sign in')!
+    act(() => (signIn as HTMLButtonElement).click())
     expect(container.querySelector('#auth-email')).not.toBeNull()
     expect(container.textContent).toContain('Local work is added only when you choose in each app.')
 
     act(() => emit('SIGNED_IN', { user: { id: 'ana', email: 'ana@example.com' } }))
     expect(container.querySelector('dialog')).toBeNull()
-    const account = container.querySelector<HTMLButtonElement>('#account-button')!
-    expect(account.textContent).toBe('Account')
-    act(() => account.click())
+    act(() => opener().click())
     expect(container.textContent).toContain('ana@example.com')
     expect(container.textContent).toContain('One account connects Folio, Acta, Virtus and Merces.')
 
     act(() => emit('SIGNED_OUT', null))
     expect(container.querySelector('dialog')).toBeNull()
-    expect(container.querySelector('#account-button')?.textContent).toBe('Sign in')
+    expect(opener().textContent).toBe('Account')
   })
 })

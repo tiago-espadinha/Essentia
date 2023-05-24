@@ -13,7 +13,7 @@ piece. Live at https://essentia-beta.vercel.app/
 | Virtus | `/virtus/` | Habits with streaks, a heatmap, badges and each habit's full history; installs as an app and works offline | This device, synced when signed in |
 | Merces | `/merces/` | Income and expenses, budgets, recurring items, insights and badges | Your account (sign-in required) |
 
-Sign in or open Account from the hub header. Before signing out there, check each
+Open Account from the hub header to sign in or manage your account. Before signing out there, check each
 app’s sync: confirmation discards any unsynced account changes and device-only
 note versions from this browser. Work made while signed out stays.
 
@@ -25,7 +25,7 @@ recovery on the hub. Other sign-in providers manage their own passwords.
 One sign-in covers Folio, Acta, Virtus and Merces, and the light or dark theme you
 pick in one app applies to all of them.
 
-Choose English (UK) or Português (Portugal) with Language in the hub header.
+Choose English (UK) or Português (Portugal) with Language in the hub's Account panel.
 The choice stays on this browser and applies across the suite and open tabs.
 Dates and amounts follow that locale; money remains in euros. Your notes,
 categories and other content keep their original language. Input and CSV rules

@@ -21,6 +21,8 @@ export const messages = {
   "Blue": "Azul",
   "Violet": "Violeta",
   "Accent changed for this page. Your browser could not save it.": "Cor alterada nesta página. O navegador não conseguiu guardá-la.",
+  "Preferences": "Preferências",
+  "These choices stay on this device.": "Estas escolhas ficam neste dispositivo.",
   "Dark theme": "Tema escuro",
   "Back to ": "Voltar a ",
   "Close": "Fechar",

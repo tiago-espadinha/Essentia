@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccountMenu } from '../components/AccountMenu'
 import { PasswordDialog } from '../components/PasswordDialog'
 import { PasswordForm } from '../components/PasswordForm'
+import { SuiteAccountPanel } from '../components/SuiteAccountPanel'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 HTMLDialogElement.prototype.showModal = function () { this.open = true }
@@ -221,7 +222,7 @@ describe('shared password form', () => {
     const { client } = fakeClient()
     const common = { client, auth: { status: 'signed-in' as const, userId: 'ana', email: USER.email! } }
     await render(scope === 'suite'
-      ? <AccountMenu {...common} scope="suite" text={{ intro: '' }} />
+      ? <SuiteAccountPanel {...common} intro="" />
       : <AccountMenu {...common} syncState="synced" onSync={async () => true} text={{ intro: '', sync: { off: '', syncing: '', synced: '', failed: '' }, signOut: '' }} />)
     await click('Account'); await click('Change password')
     fill(); await click('Close')

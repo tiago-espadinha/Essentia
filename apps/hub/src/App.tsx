@@ -1,6 +1,6 @@
 import { useLocale } from '@essentia/ui'
 import { t } from './locale'
-import { AccentSelect, LocaleSelect, Search, ThemeToggle } from '@essentia/ui'
+import { Search, ThemeToggle } from '@essentia/ui'
 import { suiteApps, type SuiteApp } from './domain/apps'
 import { AppSample } from './AppSample'
 import { Account } from './Account'
@@ -30,8 +30,6 @@ export default function App({ apps = suiteApps }: { apps?: SuiteApp[] }) {
         <div className="hub__appearance">
           <Account />
           <Search />
-          <LocaleSelect />
-          <AccentSelect />
           <ThemeToggle />
         </div>
       </header>

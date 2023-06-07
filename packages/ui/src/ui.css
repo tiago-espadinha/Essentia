@@ -74,6 +74,62 @@
 .ui-field__input:focus { outline: none; }
 .ui-field:focus-within { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 
+/* Toggle filter: 32 px pill, ink fill when pressed; on phone a ::before widens the hit area to 44 px. */
+.ui-chip {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-chip:hover:not([aria-pressed='true']) { border-color: var(--color-ink); }
+.ui-chip[aria-pressed='true'] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-sand); }
+.ui-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+
+/* Checkbox: 18 px in rows, 16 px inline, 20 px on phone; done = accent fill with a tick. */
+.ui-checkbox {
+  --checkbox-size: 18px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.ui-checkbox--inline { --checkbox-size: 16px; }
+.ui-checkbox__input {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px; /* Desk checkbox radius: radius-sm (6 px) is too round at 16-20 px */
+  background: var(--color-sand);
+  appearance: none;
+  cursor: inherit;
+}
+.ui-checkbox__input:checked { border-color: var(--color-accent); background: var(--color-accent); }
+.ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+.ui-checkbox:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+.ui-checkbox > svg { grid-area: 1 / 1; color: var(--color-on-accent); pointer-events: none; visibility: hidden; }
+.ui-checkbox__input:checked + svg { visibility: visible; }
+@media (max-width: 767px) {
+  .ui-checkbox { --checkbox-size: 20px; padding: var(--space-3); margin: calc(-1 * var(--space-3)); }
+  .ui-chip::before { content: ''; position: absolute; inset: -6px 0; }
+}
+
 @media (min-width: 768px) {
   .ui-icon-button { min-width: 40px; min-height: 40px; }
   .ui-button, .ui-field { min-height: 40px; }

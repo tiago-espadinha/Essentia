@@ -3,6 +3,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from '../components/Button'
 import { Field } from '../components/Field'
+import { Chip } from '../components/Chip'
+import { Checkbox } from '../components/Checkbox'
 import { PlusIcon, SearchIcon } from '../components/icons'
 
 declare global {
@@ -99,5 +101,45 @@ describe('Field', () => {
     })
     expect(typed).toBe('milk')
     expect(onKeyDown.mock.calls[0]?.[0].key).toBe('Enter')
+  })
+})
+
+describe('Chip', () => {
+  it('is a toggle button that reports pressed and flips on click', () => {
+    let pressed = false
+    const draw = () => render(<Chip pressed={pressed} onClick={() => { pressed = !pressed; draw() }}>#work</Chip>)
+    draw()
+    const chip = container.querySelector('button')!
+    expect(chip.textContent).toBe('#work')
+    expect(chip.getAttribute('aria-pressed')).toBe('false')
+    act(() => chip.click())
+    expect(chip.getAttribute('aria-pressed')).toBe('true')
+  })
+})
+
+describe('Checkbox', () => {
+  it('is a native checkbox named by the caller, with a hidden tick', () => {
+    const onChange = vi.fn()
+    render(<Checkbox aria-label="Done: Buy milk" checked={false} onChange={onChange} />)
+    const box = container.querySelector('input')!
+    expect(box.type).toBe('checkbox')
+    expect(box.getAttribute('aria-label')).toBe('Done: Buy milk')
+    expect(box.labels?.[0]?.textContent).toBe('')
+    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    act(() => box.click())
+    expect(onChange).toHaveBeenCalledOnce()
+  })
+
+  it('toggles from its wider touch area and keeps the caller label', () => {
+    render(<><Checkbox id="done" defaultChecked={false} /><label htmlFor="done">Buy milk</label></>)
+    const box = container.querySelector('input')!
+    expect(box.labels?.[1]?.textContent).toBe('Buy milk')
+    act(() => box.closest('label')!.click())
+    expect(box.checked).toBe(true)
+  })
+
+  it('marks the inline size', () => {
+    render(<Checkbox aria-label="Done" inline />)
+    expect(container.querySelector('label')?.className).toBe('ui-checkbox ui-checkbox--inline')
   })
 })

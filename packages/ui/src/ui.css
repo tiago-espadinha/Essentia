@@ -11,7 +11,74 @@
   transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 }
 
-.ui-icon-button:hover { border-color: var(--color-line-strong); }
+.ui-icon-button:hover:not(:disabled) { border-color: var(--color-line-strong); }
+.ui-icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Controls are 44 px on phone and 40 px from 768 px (Desk). */
+.ui-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+}
+.ui-button--primary { background: var(--color-accent); color: var(--color-on-accent); }
+.ui-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
+.ui-button--secondary { border-color: var(--color-line-strong); }
+.ui-button--secondary:hover:not(:disabled) { border-color: var(--color-ink); }
+.ui-button--text { padding: 0 var(--space-3); }
+.ui-button--text:hover:not(:disabled) { background: var(--color-paper); }
+.ui-button--danger { padding: 0 var(--space-3); color: var(--color-danger); }
+.ui-button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+.ui-button:disabled { opacity: 0.5; cursor: not-allowed; }
+:is(.ui-button, .ui-icon-button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+
+/* One bordered box with a leading icon around the input. */
+.ui-field {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-sand);
+  color: var(--color-mid);
+}
+.ui-field > svg { flex: none; }
+.ui-field__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-md);
+}
+.ui-field__input:focus { outline: none; }
+.ui-field:focus-within { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+
+@media (min-width: 768px) {
+  .ui-icon-button { min-width: 40px; min-height: 40px; }
+  .ui-button, .ui-field { min-height: 40px; }
+  .ui-field__input { min-height: 38px; }
+}
 
 .ui-icon-button[aria-pressed='true'] { color: var(--color-accent-text); }
 
@@ -139,17 +206,6 @@
 .ui-search-trigger__label { font-size: var(--text-sm); }
 .ui-dialog.ui-search { width: min(100% - 2 * var(--space-4), var(--width-hub)); }
 .ui-search__label { display: block; margin-top: var(--space-4); margin-bottom: var(--space-2); font-size: var(--text-sm); }
-.ui-search__input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
-  color: var(--color-ink);
-  font: inherit;
-}
 .ui-search__status, .ui-search__hint { margin: var(--space-3) 0; color: var(--color-mid); font-size: var(--text-sm); line-height: var(--leading-normal); }
 .ui-search__results { max-height: 40vh; overflow-y: auto; }
 .ui-search__heading { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--color-mid); }
@@ -172,8 +228,9 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+.ui-search__result > svg { flex: none; align-self: center; color: var(--color-mid); }
 .ui-search__result[aria-selected='true'], .ui-search__result:hover { background: var(--color-sand); color: var(--color-accent-text); }
-.ui-search :is(input, button, a):focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+.ui-search :is(button, a):focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 @media (max-width: 767px) {
   .ui-search-trigger__label { display: none; }
   .ui-search .ui-dialog__panel { padding: var(--space-4); }

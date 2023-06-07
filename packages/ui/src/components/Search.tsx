@@ -1,6 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { formatNumber, useLocale } from '../domain/locale'
 import { t } from '../locale'
+import { Field } from './Field'
+import { IconButton } from './Button'
+import { CloseIcon, ExternalIcon, SearchIcon } from './icons'
 import '../ui.css'
 
 export interface SearchRecord {
@@ -61,10 +64,7 @@ export function Search({ sessionKey = 'local', ...props }: SearchProps) {
       onClick={() => {
         setOpener(document.activeElement instanceof HTMLElement ? document.activeElement : trigger.current)
       }}>
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-        <circle cx="7.5" cy="7.5" r="5" stroke="currentColor" strokeWidth="1.5" />
-        <path d="m11.5 11.5 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
+      <SearchIcon />
       <span className="ui-search-trigger__label">{t('Search')}</span>
     </button>
     {opener && <SearchDialog {...props} opener={opener} onClose={() => setOpener(null)} />}
@@ -140,10 +140,10 @@ function SearchDialog({ records = [], onSelect, sourceLabel, sourceState = 'read
     <div className="ui-dialog__panel">
       <div className="ui-dialog__header">
         <h2 id={`${id}-title`} className="ui-dialog__title">{t('Search')}</h2>
-        <button type="button" className="ui-icon-button" aria-label={t('Close')} onClick={onClose}>×</button>
+        <IconButton label={t('Close')} icon={<CloseIcon />} onClick={onClose} />
       </div>
       <label className="ui-search__label" htmlFor={`${id}-input`}>{t(sourceLabel ? 'Find an app or a record' : 'Find an app')}</label>
-      <input ref={input} id={`${id}-input`} className="ui-search__input" role="combobox" autoComplete="off"
+      <Field ref={input} id={`${id}-input`} icon={<SearchIcon />} role="combobox" autoComplete="off"
         aria-expanded="true" aria-autocomplete="list" aria-controls={`${id}-results`}
         aria-activedescendant={selected >= 0 ? `${id}-option-${selected}` : undefined}
         aria-describedby={`${id}-status`} value={query} onKeyDown={onInputKey}
@@ -161,7 +161,7 @@ function SearchDialog({ records = [], onSelect, sourceLabel, sourceState = 'read
           <p className="ui-search__heading" aria-hidden="true">{t('Apps')}</p>
           {links.map((item, index) => <a key={item.href} id={`${id}-option-${index}`} role="option" aria-selected={selected === index}
             className="ui-search__result" href={item.href} onFocus={() => setActive(`app:${item.href}`)}>
-            <span>{item.title}</span><span aria-hidden="true">↗</span>
+            <span>{item.title}</span><ExternalIcon />
           </a>)}
         </div>}
         {sourceLabel && shown.length > 0 && <div role="group" aria-label={sourceLabel}>

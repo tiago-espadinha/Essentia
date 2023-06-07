@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { DOCS_KEY } from '../data/storage'
-import { $, choose, click, fieldLabelled, renderApp, rowTitles, setupApp, titleField, type } from './testing'
+import { $, buttonNamed, choose, click, fieldLabelled, renderApp, rowTitles, setupApp, titleField, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -37,7 +37,7 @@ it.each(['Folder', 'Tags'])('preserves uncommitted %s while opening search', (la
   const before = localStorage.getItem(DOCS_KEY)
   act(() => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })))
   expect(localStorage.getItem(DOCS_KEY)).toBe(before)
-  click($('dialog button[aria-label="Close"]'))
+  click(buttonNamed('Close'))
   expect(field.value).toBe('draft metadata')
   expect(document.activeElement).toBe(field)
   act(() => $('.ui-search-trigger').focus())

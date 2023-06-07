@@ -41,7 +41,7 @@ describe('task search', () => {
     act(() => draft.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })))
     type($<HTMLInputElement>('dialog input'), 'Unsaved draft')
     expect(document.querySelector('dialog button[role="option"]')).toBeNull()
-    click($('dialog button[aria-label="Close"]'))
+    click(buttonNamed('Close'))
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
     expect(draft.value).toBe('Unsaved draft')
     expect(document.activeElement).toBe(draft)

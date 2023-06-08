@@ -327,3 +327,78 @@
 .ui-hashtag__option[aria-selected='true'], .ui-hashtag__option:hover { background: var(--color-sand); color: var(--color-accent-text); }
 .ui-hashtag-chip { margin: var(--space-1) 0 0; color: var(--color-mid); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .ui-hashtag-chip:empty { margin: 0; }
+
+/* Sidebar overview figure: mono label, serif number (48 px, 40 px on phone), caption, 6 px meter. */
+.ui-overview, .ui-stat-strip { --figure-number-small: 40px; /* Desk: between --text-3xl and --text-4xl */ }
+.ui-overview { display: grid; gap: var(--space-1); }
+.ui-overview__label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-mid);
+}
+.ui-overview__value {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-4xl);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ui-overview__caption { margin: 0; color: var(--color-mid); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.ui-overview__meter {
+  height: 6px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-faint);
+}
+.ui-overview__meter > span { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); }
+
+/* Four figures across a wide view; two by two on phone. */
+.ui-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--color-faint);
+}
+.ui-stat-strip__figure { display: grid; gap: var(--space-1); align-content: start; min-width: 0; }
+.ui-stat-strip dd { margin: 0; }
+.ui-stat-strip__value {
+  font-family: var(--font-serif);
+  font-size: var(--figure-number-small);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Page title row: 36 px serif view name, period control on the right. */
+.ui-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+.ui-title-row__title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+.ui-title-row__controls { display: flex; align-items: center; gap: var(--space-2); }
+
+@media (max-width: 767px) {
+  .ui-overview__value { font-size: var(--figure-number-small); }
+}
+@media (min-width: 768px) {
+  .ui-stat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -172,6 +172,34 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
+  it('names its close button, drawn as a line icon', () => {
+    const { dialog } = open()
+    const close = dialog.querySelector<HTMLButtonElement>('.ui-dialog__header button')!
+    expect(close.textContent).toBe('Close')
+    expect(close.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('puts the footer after the content, in source order, inside the tab cycle', () => {
+    render(<Dialog title="Edit" titleId="edit-title" returnFocusId="opener" onClose={vi.fn()}
+      footer={<><button type="button">Delete</button><button type="button">Cancel</button><button type="button">Save</button></>}>
+      <input aria-label="Amount" />
+    </Dialog>)
+    const footer = container.querySelector('.ui-dialog__footer')!
+    expect(footer.previousElementSibling?.tagName.toLowerCase()).toBe('input')
+    expect([...footer.querySelectorAll('button')].map(button => button.textContent)).toEqual(['Delete', 'Cancel', 'Save'])
+    const save = footer.lastElementChild as HTMLButtonElement
+    act(() => {
+      save.focus()
+      save.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }))
+    })
+    expect(document.activeElement?.textContent).toBe('Close')
+  })
+
+  it('has no footer box without a footer', () => {
+    open()
+    expect(container.querySelector('.ui-dialog__footer')).toBeNull()
+  })
+
   it('hands focus back to its opener when it goes', () => {
     const { opener } = open()
     render(null)
@@ -204,6 +232,7 @@ describe('Dialog', () => {
     )
     const dialog = container.querySelector('dialog')!
     expect([...dialog.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Keep'])
+    expect(dialog.classList).toContain('ui-dialog--question')
     const esc = new Event('cancel', { cancelable: true })
     act(() => dialog.dispatchEvent(esc))
     expect(esc.defaultPrevented).toBe(true)

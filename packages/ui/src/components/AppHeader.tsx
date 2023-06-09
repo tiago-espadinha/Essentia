@@ -1,0 +1,69 @@
+import type { ReactNode } from 'react'
+import { HubLink } from './HubLink'
+import { PlusIcon } from './icons'
+import { ThemeToggle } from './ThemeToggle'
+import '../ui.css'
+
+export interface HeaderViews {
+  /** Names the navigation landmark, e.g. "Views". */
+  label: string
+  items: { id: string; label: string }[]
+  current: string
+  onSelect: (id: string) => void
+}
+
+interface AppHeaderProps {
+  name: string
+  /** The hub is home, so it has no back link. */
+  backLink?: boolean
+  /** Header tabs from 1024 px; a full-width tab row under the bar below that. */
+  views?: HeaderViews
+  /** The one "New …" button; hidden on phone, where the create pill takes over. */
+  create?: ReactNode
+  /** Other controls before the theme toggle, shown at every width (the hub's Search). */
+  actions?: ReactNode
+  account?: ReactNode
+}
+
+/**
+ * Desk header, the same in every app: back link, serif name, views, then on the
+ * right the create button, other actions, theme and account, in that order.
+ */
+export function AppHeader({ name, backLink = true, views, create, actions, account }: AppHeaderProps) {
+  return (
+    <header className={['ui-app-header', !backLink && 'ui-app-header--home', views && 'ui-app-header--views'].filter(Boolean).join(' ')}>
+      {backLink && <HubLink />}
+      <span className="ui-app-header__name">{name}</span>
+      {views && <ViewTabs {...views} />}
+      <div className="ui-app-header__actions">
+        {create && <div className="ui-app-header__create">{create}</div>}
+        {actions}
+        <ThemeToggle />
+        {account}
+      </div>
+    </header>
+  )
+}
+
+function ViewTabs({ label, items, current, onSelect }: HeaderViews) {
+  return (
+    <nav className="ui-app-header__views" aria-label={label}>
+      {items.map(item => (
+        <button key={item.id} type="button" className="ui-view-tab" aria-current={item.id === current ? 'true' : undefined}
+          onClick={() => onSelect(item.id)}>
+          {item.label}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+/** Phone only (below 768 px): the list screen's create action, bottom right; the one shadow outside overlays. */
+export function CreatePill({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className="ui-button ui-button--primary ui-create-pill" onClick={onClick}>
+      <PlusIcon />
+      {label}
+    </button>
+  )
+}

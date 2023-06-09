@@ -46,8 +46,8 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
   - Category markers (decorative, beside the category name; light / dark): ochre #8A6412 / #D9A94A, teal #1F6F6B / #5BBDB5, rose #A63D6B / #E58AB0, olive #5E6B1E / #AEBB5E, slate #4F5D6E / #A3B1C2, umber #5E4330 / #9C7A66; neutral = muted. Each is 3:1 or better on sand and paper; the accent preference does not change them.
   - All text pairs are 4.5:1 or better; control borders 3:1 or better (ratios in the tokens file).
 - Spacing scale: 4 px base: 2, 4, 8, 12, 16, 24, 32, 48, 64, 96 (`--space-*`).
-- Borders, radius, elevation: 1 px hairlines in `--color-faint`; radius 6 / 10 / 14 / full; flat by default, `--shadow-overlay` only for popovers, menus and dialogs.
-- Iconography: simple line icons, 1.5 px stroke, `currentColor`, 16 and 20 px; always paired with a text label or an `aria-label`.
+- Borders, radius, elevation: 1 px hairlines in `--color-faint`; radius 6 / 10 / 14 / full (checkboxes use 4); flat by default, `--shadow-overlay` only for popovers, menus and dialogs, plus one exception: the phone create pill, which floats over scrolling content.
+- Iconography: simple line icons, 1.5 px stroke, `currentColor`, 16 and 20 px; always paired with a text label or an accessible name. The shared parts draw their own (back, close, plus, search, chevrons, tick, open-in); no text glyphs such as × or ↗ stand in for icons.
 - Motion: use existing `--duration-fast` 150 ms and `--duration-normal` 250 ms for brief theme and app-entry transitions. Theme palettes switch immediately to preserve contrast; the theme icon and paper grain provide continuity rather than interpolating text and background colors. Record-create/delete transitions are approved for tasks, notes, habits, documents and transactions: animate entering records and the resulting row reflow or empty/Undo feedback, with immediate state updates. Do not delay navigation, focus, feedback or undo; zero nonessential motion under `prefers-reduced-motion`. Finance chart bars ease to new values over `--duration-normal` with `--ease` when the interval changes, never on first draw; labels and the table switch at once, and the bars stay still under `prefers-reduced-motion`. Custom app-management motion and other decorative chart motion need separate decisions.
 - Imagery: none; data visualizations (heatmap, charts) use the accent, ink and mid tokens.
 - Content voice: short, plain, lowercase-friendly labels; no exclamation marks; errors say what happened and what to do.
@@ -56,25 +56,34 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacity` 0.04, `pointer-events: none`), off in dark mode. It makes the suite feel like paper without costing legibility.
 
 ## Rules
-- **Do:** use serif titles, readable sentence-case controls and restrained technical metadata to create hierarchy; separate with hairlines and whitespace; keep one primary action per view using the selected suite accent; use `--color-accent-text` for accent-coloured text; share the theme toggle and back-to-hub link.
-- **Avoid:** per-app colour schemes or new hex values in app CSS; cards and drop shadows on cards outside the hub; text below 11 px; muted text in `--color-faint`; `--color-faint` as an input border; Playfair Display; component-library default looks.
+- **Do:** use serif titles, readable sentence-case controls and restrained technical metadata to create hierarchy; separate with hairlines and whitespace; keep one primary action per view using the selected suite accent; use `--color-accent-text` for accent-coloured text; build every app and the hub from the shared parts in `@essentia/ui` (header, buttons, field, chip, checkbox, figures, dialog).
+- **Avoid:** per-app colour schemes or new hex values in app CSS; cards and drop shadows on cards outside the hub; shadows outside overlays other than the phone create pill; app-specific buttons, chips or checkboxes; text below 11 px; muted text in `--color-faint`; `--color-faint` as an input border; Playfair Display; component-library default looks.
 
 ## Components and patterns
 | Component | Purpose | Rules and states |
 |---|---|---|
-| App header | Serif app title, back-to-hub link, theme toggle (`@essentia/ui`: toggle button, moon in light mode and sun in dark mode, pressed = dark) | Same in every app; sticky in column apps |
-| Primary button | The one main action | Selected suite accent (terracotta by default), `--color-on-accent` text, radius-sm; hover, active, focus ring, disabled, loading |
-| Secondary / ghost button | Other actions | Transparent, ink text, `--color-line-strong` border on focus/hover |
+| App header | Back link, serif app name, the app's views, then on the right one "New …" button, the theme toggle (moon in light mode, sun in dark, pressed = dark) and the account button | Same parts in the same order in every app; 64 px from 768 px, 60 px on phone. Views are header tabs with a 2 px accent underline from 1024 px; below that they become a full-width tab row under the header, never wrapping inside it. On phone the back link shows only its icon and the "New …" button gives way to the create pill. The hub uses the same header with Search, theme and account, and no back link |
+| Buttons | Primary: the one main action. Secondary, text and danger-text: everything else | 40 px on desktop, 44 px on phone, radius-sm, 14 px Sans medium. Primary: selected accent fill with `--color-on-accent` text; secondary: 1 px `--color-line-strong` border; text: no border, paper tint on hover; danger: danger-coloured text. One filled accent button per screen. Focus ring, disabled at half opacity |
+| Icon button | Theme, account, close, period arrows | 40 px (44 px on phone), line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
+| Create action | "New note", "New task", "New habit", "New transaction" | The header's primary button on desktop; on phone list screens a bottom-right accent pill with a plus icon and the label |
+| Field with icon | Search, quick add | One bordered 40 px box (44 px on phone) with a leading 16 px icon; focus ring on the whole box. Acta's quick add: plus icon, Enter adds, no button |
+| Chip | Filters (Folio tags, categories) | 32 px, full radius, 14 px Sans; pressed = ink fill with sand text; a 44 px hit area on phone |
+| Checkbox | Done state | 18 px in rows, 16 px inline, 20 px on phone, radius 4; done = accent fill with a `--color-on-accent` tick, everywhere; a 44 px hit area on phone |
+| Overview figure | The top of Acta, Virtus and Aurum's 320 px sidebar | Mono 11 px label, 48 px serif number (40 px on phone), muted caption, 6 px accent meter that repeats the text |
+| Stat strip | Wide analytic views (Virtus Stats, Aurum Plan) that drop the sidebar | Four figures, 40 px serif numbers, two by two on phone |
+| Title row | The page heading | 36 px serif title naming the view, with its period control (month arrows, range) on the right |
 | Text input, select, textarea | Data entry | `--color-line-strong` border, radius-sm, label above, inline validation in danger colour |
 | Metadata label | Short technical metadata | Mono may be used at 11 px minimum; interactive labels use sentence-case Sans at 14 px minimum; `--color-mid` with verified contrast |
-| List row | Tasks, transactions, habits, notes | Hairline separators, no cards; hover tint `--color-paper`; selected state with accent bar |
-| Dialog / popover | Confirm, share, forms | `--color-paper`, radius-lg, `--shadow-overlay`, focus trapped, Esc closes |
-| Empty state | First use | Serif one-liner, one sentence in muted text, primary action (exceptions, user decisions 2026-10-16: the hub before any app exists has no action; when the view's own add field sits directly above the empty state, that field is the action and no button repeats it, as in Acta) |
+| List row | Tasks, transactions, habits, notes | Hairline separators, no cards; hover tint `--color-paper`; selected = paper background with a 3 px inset accent bar; metadata on a 13 px muted second line, times and dates on the right in 12 px mono |
+| Dialog / popover | Confirm, share, forms | Centred 96 px from the top, `--color-paper`, radius-lg, `--shadow-overlay`, 28 px padding, 28 px serif title, icon close button; footer with the danger action on the left and Cancel plus the primary on the right. On phone a bottom sheet with a grip. Focus trapped, Esc closes, focus returns to the opener |
+| Empty state | First use | Serif one-liner, one sentence in muted text, primary action (exceptions, user decisions 2026-10-16: the hub before any app exists has no action; when the view's own add field sits directly above the empty state, that field is the action and no button repeats it, as in Acta; that rule covers the list and its empty state only, so Acta's header "New task" still opens the full editor) |
 | Toast / inline error | Feedback | Plain text, status colour, retry action where it applies |
 
 ## Responsive behavior
 - 375px: full-width working views with 16 px gutters, no horizontal page overflow,
-  and touch targets at least 44 px. Folio uses one pane at a time with a back control.
+  and touch targets at least 44 px. Phone means below 768 px: 60 px header, 44 px controls,
+  bottom-sheet dialogs and the create pill. Header views sit in a tab row under the
+  header below 1024 px. Folio uses one pane at a time with a back control.
 - 768px: preserve clear task priority and readable text. Folio can show list/editor;
   exact pane breakpoints for the unified workspace remain TBD.
 - 1280px and wider: Acta, Virtus and Merces use available desktop width with
@@ -94,8 +103,7 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
   four from 1280 px. Each card shows a small sample of its app, its name and
   catchphrase, and the whole card opens the app through one link named after it.
   Cards sit flat and slightly tilted; on hover or focus they straighten and lift
-  with `--shadow-overlay`. Keep shared account, appearance and search controls in
-  the header.
+  with `--shadow-overlay`. The hub uses the shared header: Search, theme and account.
 - Folio: Dictum-inspired writing/preview workspace and collapsible library aside;
   rich-text/markdown mode control. The aside holds search, All notes, Unfiled and
   single-level folders with counts, then the tag filter; from 1024 px a list-header
@@ -142,7 +150,8 @@ require verified text (4.5:1), control and focus (3:1) contrast in both themes.
 
 ## Account panel
 
-The hub header holds the wordmark, the account button, Search and the theme toggle.
+The hub header is the shared app header: the wordmark, then Search, the theme toggle
+and the account button. Apps place the same panel in their header's account slot.
 The account button is an icon button present in every account state; it opens a
 modal Account panel. The panel shows the account state (loading, unavailable in
 this build, signed out with Sign in, or the signed-in account with its password

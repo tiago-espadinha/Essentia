@@ -42,7 +42,7 @@ it('preserves an uncommitted tag draft while search takes focus', () => {
   const before = localStorage.getItem(NOTES_KEY)
   act(() => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })))
   expect(localStorage.getItem(NOTES_KEY)).toBe(before)
-  click($('dialog button[aria-label="Close"]'))
+  click(buttonNamed('Close'))
   expect(field.value).toBe('draft tag')
   expect(document.activeElement).toBe(field)
   act(() => $('.ui-search-trigger').focus())

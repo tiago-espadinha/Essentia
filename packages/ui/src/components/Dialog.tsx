@@ -1,6 +1,8 @@
 import { t } from '../locale'
 import { useLocale } from '../domain/locale'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { IconButton } from './Button'
+import { CloseIcon } from './icons'
 import '../ui.css'
 
 interface DialogProps {
@@ -11,13 +13,15 @@ interface DialogProps {
   /** Without it the dialog asks a question that must be answered: no close button, Esc or backdrop. */
   onClose?: () => void
   children: ReactNode
+  /** The action row: a danger action first sits on the left, Cancel and the primary on the right. */
+  footer?: ReactNode
 }
 
 /**
  * A modal on the native <dialog>: the browser traps focus, makes the page inert
  * and closes on Esc. Opened on mount; focus goes back on unmount.
  */
-export function Dialog({ title, titleId, returnFocusId, onClose, children }: DialogProps) {
+export function Dialog({ title, titleId, returnFocusId, onClose, children, footer }: DialogProps) {
   useLocale()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -32,7 +36,8 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children }: Dia
   return (
     <dialog
       ref={ref}
-      className="ui-dialog"
+      // A question has no grip on phone: it cannot be dismissed.
+      className={onClose ? 'ui-dialog' : 'ui-dialog ui-dialog--question'}
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return
@@ -62,16 +67,10 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children }: Dia
           <h2 id={titleId} className="ui-dialog__title">
             {title}
           </h2>
-          {onClose && (
-            <button type="button" className="ui-icon-button" onClick={onClose}>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-              <span className="visually-hidden">{t('Close')}</span>
-            </button>
-          )}
+          {onClose && <IconButton label={t('Close')} icon={<CloseIcon />} onClick={onClose} />}
         </div>
         {children}
+        {footer && <div className="ui-dialog__footer">{footer}</div>}
       </div>
     </dialog>
   )

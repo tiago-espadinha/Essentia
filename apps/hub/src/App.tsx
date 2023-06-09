@@ -1,6 +1,6 @@
 import { useLocale } from '@essentia/ui'
 import { t } from './locale'
-import { Search, ThemeToggle } from '@essentia/ui'
+import { AppHeader, Search } from '@essentia/ui'
 import { suiteApps, type SuiteApp } from './domain/apps'
 import { AppSample } from './AppSample'
 import { Account } from './Account'
@@ -25,14 +25,7 @@ export default function App({ apps = suiteApps }: { apps?: SuiteApp[] }) {
 
   return (
     <>
-      <header className="hub__bar">
-        <span className="hub__wordmark">Essentia</span>
-        <div className="hub__appearance">
-          <Account />
-          <Search />
-          <ThemeToggle />
-        </div>
-      </header>
+      <AppHeader name="Essentia" backLink={false} actions={<Search />} account={<Account />} />
 
       <main className="hub">
         <h1 className="hub__title">{t("The essentials of a working day.")}</h1>

@@ -18,7 +18,7 @@ apps/
 packages/
   config/    shared TypeScript and ESLint configs
   tokens/    design tokens, fonts and base styles (one CSS import)
-  ui/        theme, accent and locale preferences/selectors, formatting, Dialog
+  ui/        app header, buttons, fields, chips, checkboxes, figures, Dialog; theme, accent and locale preferences, formatting
   supabase/  the one Supabase client, auth hooks, sign-in form, account menu
 scripts/
   assemble.mjs   copies each app's dist/ into one dist/ (hub at the root)

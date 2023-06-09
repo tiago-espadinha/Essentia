@@ -76,7 +76,11 @@ four-app destination is specified separately below; it is not yet delivered.
 2. Open the primary working view: unified Folio writing with an explicit mode
    control, tasks, habit check-ins or finance. Current account/local-use boundaries
    continue until separately reviewed sync work is delivered.
-3. Use the shared header for account access, appearance and search. Ctrl+K/Cmd+K
+3. Use the shared header for account access, appearance and search. It has the same
+   parts in the same order everywhere: back to the hub, the app name, the app's views,
+   one "New …" action, the theme toggle and the account button. On phone the views
+   become a tab row under the header and "New …" a pill at the bottom right of list
+   screens. Ctrl+K/Cmd+K
    is recommended for navigation/actions and active-app records. The visible
    search control must offer the same entry; results must respect account access.
    Cross-app private-content search is deferred.
@@ -88,7 +92,8 @@ four-app destination is specified separately below; it is not yet delivered.
 
 | Surface | Agreed direction | Remaining decision |
 | --- | --- | --- |
-| Hub | Four app cards with a sample, name and catchphrase, each opening its app; account button, search and theme toggle in header; Language and Accent in the account panel | Account panel, theme toggle and search implemented. Dictum left the hub and `/dictum/` points to Folio; custom app creation excluded |
+| Hub | Four app cards with a sample, name and catchphrase, each opening its app; the shared header with Search, the theme toggle and the account button; Language and Accent in the account panel | Implemented on the shared header. Dictum left the hub and `/dictum/` points to Folio; custom app creation excluded |
+| Shared header and controls | One header, button set, icon field, chip, checkbox, overview figure, stat strip, title row and dialog for every app; dialogs are bottom sheets on phone; Acta keeps quick add beside its header "New task", which opens the full editor | Each app adopts them with its own layout; until then app headers keep their current layout |
 | Folio | Dictum writing/preview patterns; collapsible library aside with single-level folders above the tag filter; explicit rich-text/markdown control | Syncing folders and notes to the account |
 | Acta, Virtus, Merces | Use wide desktop space with comfortable reading regions, 24–32 px outer gutters and meaningful list/detail or summary areas; collapse on mobile | Exact density, pane arrangement and breakpoints require rendered review |
 | Virtus habit settings and list filters | The add options and edit dialog label recurrence "Repeats" (Every day / On chosen days) and check-ins "Log as" (Done or not / An amount); search, sort and category chips sit behind a "Search and filter" button above Today | Starts closed and stays as left across views; closing keeps values and the list filtered; while closed the button states how many filters are active (search text and category, not sort); Escape closes it back to the button |

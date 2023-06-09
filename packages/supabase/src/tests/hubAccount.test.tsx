@@ -257,7 +257,9 @@ describe('hub account panel', () => {
 
   it('opens Language and Accent with a sign-in route while signed out, and signing in closes it', async () => {
     act(() => server.emit('SIGNED_OUT', null))
+    expect(button('Account').getAttribute('aria-expanded')).toBe('false')
     await click('Account')
+    expect(button('Account').getAttribute('aria-expanded')).toBe('true')
     expect(container.querySelector('dialog h2')?.textContent).toBe('Account')
     expect(container.textContent).toContain('Not signed in.')
     expect(labels()).toEqual(['Language', 'Accent'])
@@ -270,6 +272,7 @@ describe('hub account panel', () => {
     act(() => server.emit('SIGNED_IN', 'ana'))
     expect(container.querySelector('dialog')).toBeNull()
     expect(document.activeElement).toBe(button('Account'))
+    expect(button('Account').getAttribute('aria-expanded')).toBe('false')
   })
 
   it('shows the preferences above the sign-out answers while signed in, starting on the first account action', async () => {

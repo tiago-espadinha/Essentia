@@ -97,6 +97,16 @@ describe('one pane at a time on a phone', () => {
     expect(view()).toBe('list')
     expect(document.activeElement).toBe(rowNamed('A'))
   })
+  it('offers the create pill on the list only, and focuses it once the last note goes', () => {
+    const app = renderApp()
+    expect(app.querySelector('.ui-create-pill')).not.toBeNull()
+    newNote('A')
+    expect(app.querySelector('.ui-create-pill')).toBeNull()
+    click(buttonNamed('Delete'))
+    expect(view()).toBe('list')
+    expect(document.activeElement).toBe($('.ui-create-pill'))
+  })
+
   it('reopens a restored note in the editor with its title focused', () => {
     renderApp()
     newNote('A')

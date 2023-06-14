@@ -186,7 +186,9 @@
 
 .note-row {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
   width: 100%;
   padding: var(--space-3) var(--space-4);
   border: none;
@@ -201,7 +203,7 @@
 
 .note-row[aria-current='true'] {
   background: var(--color-paper);
-  box-shadow: inset 2px 0 0 var(--color-terracotta);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .note-row__title {
@@ -211,7 +213,15 @@
   white-space: nowrap;
 }
 
+.note-row__date {
+  color: var(--color-mid);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
 .note-row__preview {
+  grid-column: 1 / -1;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

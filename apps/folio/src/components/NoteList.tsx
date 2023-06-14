@@ -145,8 +145,8 @@ function NoteRow({ note, selected, onSelect }: { note: Note; selected: boolean; 
       onClick={() => onSelect(note.id)}
     >
       <span className="note-row__title">{note.title.trim() || t('Untitled')}</span>
+      <span className="note-row__date">{formatDate(note.updatedAt)}</span>
       {preview && <span className="note-row__preview">{preview}</span>}
-      <span className="label note-row__date">{formatDate(note.updatedAt)}</span>
     </button>
   )
 }

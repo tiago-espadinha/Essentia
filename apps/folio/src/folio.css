@@ -976,8 +976,15 @@
   color: var(--color-mid);
 }
 
-.prose input[type='checkbox'] { margin-right: var(--space-2); }
-.prose li:has(> input[type='checkbox']) { list-style: none; }
+/* The shared checkbox, shown for reading: no dimming for disabled and no phone hit area. */
+.prose .ui-checkbox {
+  margin: 0 var(--space-2) 0 0;
+  padding: 0;
+  vertical-align: -2px;
+}
+
+.prose .ui-checkbox:has(:disabled) { opacity: 1; cursor: default; }
+.prose li:has(> .ui-checkbox) { list-style: none; }
 
 /* Code highlighting from the tokens, not a highlight.js theme. */
 .hljs-comment,

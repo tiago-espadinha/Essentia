@@ -1,3 +1,4 @@
+import { Checkbox } from '@essentia/ui'
 import { t } from '../locale'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
@@ -21,7 +22,7 @@ const components: Components = {
   // Raw HTML is never parsed, so the only input is a task's box.
   input: ({ checked }) => (
     <>
-      <input type="checkbox" checked={checked} disabled aria-hidden="true" />
+      <Checkbox inline checked={checked} readOnly disabled aria-hidden="true" />
       <span className="visually-hidden">{t(checked ? 'Done:' : 'To do:')}</span>
     </>
   ),

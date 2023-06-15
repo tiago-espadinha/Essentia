@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { NOTES_KEY, VERSIONS_KEY } from '../data/storage'
-import { $, buttonNamed, click, newNote, renderApp, savedNotes, setupApp, type, writeBody } from './testing'
+import { $, buttonNamed, click, newNote, renderApp, savedNotes, setupApp, type, writeBody, noteAction } from './testing'
 
 const savedVersions = () => JSON.parse(localStorage.getItem(VERSIONS_KEY) ?? '[]')
 const dialogLines = () => [...document.querySelectorAll('dialog[open] .convert p')].map((p) => p.textContent)
@@ -14,7 +14,7 @@ describe('converting a note in Folio', () => {
     renderApp()
     newNote('Plan')
     writeBody(original)
-    click(buttonNamed('Convert to markdown'))
+    noteAction('Convert to markdown')
     expect(document.querySelector('#convert-title')?.textContent).toBe('Convert to markdown?')
     expect(dialogLines()).toEqual([
       'Folio saves this version first; restore it any time from Versions.',
@@ -31,13 +31,13 @@ describe('converting a note in Folio', () => {
     renderApp()
     newNote('Plan')
     writeBody(original)
-    click(buttonNamed('Convert to markdown'))
+    noteAction('Convert to markdown')
     click(buttonNamed('Convert'))
     expect(savedNotes()[0]).toMatchObject({ format: 'markdown', body: '# Plan\n\nan underlined **word**' })
     expect($<HTMLTextAreaElement>('#note-source').value).toBe('# Plan\n\nan underlined **word**')
     expect(savedVersions()).toMatchObject([{ format: 'rich', body: original, title: 'Plan' }])
 
-    click(buttonNamed('Versions'))
+    noteAction('Versions')
     click(buttonNamed(/^Restore the version from/))
     expect(savedNotes()[0]).toMatchObject({ format: 'rich', body: original, title: 'Plan' })
     expect($('.editor__body').innerHTML).toBe(original)
@@ -46,11 +46,11 @@ describe('converting a note in Folio', () => {
   it('names what stays as text going to rich text, or says nothing is lost', () => {
     renderApp()
     newNote('Notes')
-    click(buttonNamed('Convert to markdown'))
+    noteAction('Convert to markdown')
     expect(dialogLines().at(-1)).toBe('Nothing is lost.')
     click(buttonNamed('Convert'))
     type($<HTMLTextAreaElement>('#note-source'), '### Deep\n\nSee [docs](https://example.com) and `code`.')
-    click(buttonNamed('Convert to rich text'))
+    noteAction('Convert to rich text')
     expect(dialogLines().slice(2)).toEqual([
       'Code and links stay as text, with their markdown symbols.',
       'Headings below level 2 become level 2.',
@@ -73,7 +73,7 @@ describe('converting a note in Folio', () => {
     })
     // A second try must not take the refused version as saved.
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      click(buttonNamed('Convert to markdown'))
+      noteAction('Convert to markdown')
       click(buttonNamed('Convert'))
     }
     expect(savedNotes()[0]).toMatchObject({ format: 'rich', body: original })
@@ -84,7 +84,7 @@ describe('converting a note in Folio', () => {
   it('shows the converted body when another tab converts the open note', () => {
     renderApp()
     newNote('Plan')
-    click(buttonNamed('Convert to markdown'))
+    noteAction('Convert to markdown')
     click(buttonNamed('Convert'))
     type($<HTMLTextAreaElement>('#note-source'), '**bold**')
     act(() => {

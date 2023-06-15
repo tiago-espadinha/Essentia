@@ -5,6 +5,7 @@ import { insertTransfer, placeCaretAt } from '../domain/editing'
 import { countWords, formatDate, noteText, parseTags, type Note, type NoteChanges } from '../domain/notes'
 import { sanitizeHtml } from '../domain/sanitize'
 import { useMarkdownFormat } from '../hooks/useMarkdownFormat'
+import { useMedia } from '../hooks/useMedia'
 import { MarkdownBody, ModeSwitch, type Mode } from './MarkdownBody'
 import { MarkdownToolbar } from './MarkdownToolbar'
 import { FolderField } from './FolderField'
@@ -34,10 +35,7 @@ interface EditorProps {
   onDelete: (returnFocusId: string) => void
 }
 
-const CONVERT_BUTTON_ID = 'convert-button'
-const VERSIONS_BUTTON_ID = 'versions-button'
 const SHARE_BUTTON_ID = 'share-button'
-const DELETE_BUTTON_ID = 'delete-button'
 
 /**
  * One note. Remounted per note (keyed by id), so the body is written into the DOM once.
@@ -52,6 +50,8 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
   // Text dragged within the body moves natively; anything from outside is cleaned first.
   const draggingInside = useRef(false)
   const [mode, setMode] = useState<Mode>('write')
+  // From 1024 px Share has its own bar button; below that it waits in More.
+  const wide = useMedia('(width >= 1024px)')
   const markdownFormat = useMarkdownFormat(sourceRef, (body) => onChange({ body }))
 
   // Before paint, so switching notes never shows an empty body.
@@ -125,20 +125,14 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
               </svg>
               <span className="pin-button__label">{t("Pin")}</span>
             </button>
-            {/* The actions sit in a wide bar and fold into More otherwise; CSS shows one set. */}
-            <button type="button" id={CONVERT_BUTTON_ID} className="button-ghost note-action" onClick={() => onConvert(CONVERT_BUTTON_ID)}>
-              {convertLabel}
-            </button>
-            <button type="button" id={VERSIONS_BUTTON_ID} className="button-ghost note-action" onClick={() => onVersions(VERSIONS_BUTTON_ID)}>{t("Versions")}</button>
-            {onShare && (
-              <button type="button" id={SHARE_BUTTON_ID} className="button-ghost note-action" onClick={() => onShare(SHARE_BUTTON_ID)}>{t("Share")}</button>
+            {onShare && wide && (
+              <button type="button" id={SHARE_BUTTON_ID} className="button-ghost share-button" onClick={() => onShare(SHARE_BUTTON_ID)}>{t("Share")}</button>
             )}
-            <button type="button" id={DELETE_BUTTON_ID} className="button-ghost button-ghost--danger note-action" onClick={() => onDelete(DELETE_BUTTON_ID)}>{t("Delete")}</button>
             <MoreMenu
               items={[
                 { label: convertLabel, onSelect: () => onConvert(MORE_BUTTON_ID) },
                 { label: t('Versions'), onSelect: () => onVersions(MORE_BUTTON_ID) },
-                ...(onShare ? [{ label: t('Share'), onSelect: () => onShare(MORE_BUTTON_ID) }] : []),
+                ...(onShare && !wide ? [{ label: t('Share'), onSelect: () => onShare(MORE_BUTTON_ID) }] : []),
                 { label: t('Delete'), onSelect: () => onDelete(MORE_BUTTON_ID), danger: true },
               ]}
             />

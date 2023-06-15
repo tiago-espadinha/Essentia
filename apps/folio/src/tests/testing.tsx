@@ -92,6 +92,14 @@ export function click(element: HTMLElement) {
   act(() => element.click())
 }
 
+/** Runs a note action from the editor bar's More menu (Convert, Versions, Delete). */
+export function noteAction(name: string, more = 'More actions') {
+  click(buttonNamed(more))
+  const item = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((entry) => entry.textContent === name)
+  if (!item) throw new Error(`No note action named ${name}`)
+  click(item)
+}
+
 export function press(element: HTMLElement, key: string, modifiers: KeyboardEventInit = {}) {
   act(() => element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers })))
 }

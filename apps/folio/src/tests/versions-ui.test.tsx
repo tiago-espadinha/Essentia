@@ -1,6 +1,6 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { $, buttonNamed, click, newNote, renderApp, savedNotes, setupApp, type, writeBody } from './testing'
+import { $, buttonNamed, click, newNote, renderApp, savedNotes, setupApp, type, writeBody, noteAction } from './testing'
 
 const savedVersions = () => JSON.parse(localStorage.getItem('essentia-notes-versions') ?? '[]')
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
@@ -38,7 +38,7 @@ describe('versions in Folio', () => {
     renderApp()
     newNote('Plan')
     writeBody('<p>First draft</p>')
-    click(buttonNamed('Versions'))
+    noteAction('Versions')
     expect(document.querySelector('.versions__empty')?.textContent).toBe('No versions yet.')
     click(buttonNamed('Save this version'))
     expect(buttonNamed('This version is saved').disabled).toBe(true)
@@ -47,7 +47,7 @@ describe('versions in Folio', () => {
     vi.setSystemTime(new Date('2023-04-09T09:05:00'))
     writeBody('<p>Second draft</p>')
     type($<HTMLTextAreaElement>('#note-title'), 'Plan, revised')
-    click(buttonNamed('Versions'))
+    noteAction('Versions')
     expect(versionRows()).toEqual(['First draft'])
     click(buttonNamed(/^Restore the version from/))
 

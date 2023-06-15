@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { $, buttonNamed, click, newNote, renderApp, rowTitles, setupApp, type, unmount, rowNamed } from './testing'
+import { $, buttonNamed, click, newNote, renderApp, rowTitles, setupApp, type, unmount, rowNamed, noteAction } from './testing'
 
 setupApp()
 
@@ -93,7 +93,7 @@ describe('one pane at a time on a phone', () => {
     renderApp()
     newNote('A')
     newNote('B')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(view()).toBe('list')
     expect(document.activeElement).toBe(rowNamed('A'))
   })
@@ -102,7 +102,7 @@ describe('one pane at a time on a phone', () => {
     expect(app.querySelector('.ui-create-pill')).not.toBeNull()
     newNote('A')
     expect(app.querySelector('.ui-create-pill')).toBeNull()
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(view()).toBe('list')
     expect(document.activeElement).toBe($('.ui-create-pill'))
   })
@@ -110,7 +110,7 @@ describe('one pane at a time on a phone', () => {
   it('reopens a restored note in the editor with its title focused', () => {
     renderApp()
     newNote('A')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     click(buttonNamed('Undo'))
     expect(view()).toBe('editor')
     expect(document.activeElement).toBe($('#note-title'))

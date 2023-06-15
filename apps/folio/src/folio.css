@@ -666,14 +666,13 @@
   }
 }
 
-/* More: Convert, Versions, Share and Delete fold into a menu unless the bar has
-   room for them all, which only happens from 1024 px. */
+/* More holds Convert, Versions and Delete, and Share below 1024 px. */
 .more-menu { position: relative; }
-.note-action { display: none; }
 
-@container editor-bar (width >= 960px) {
-  .note-action { display: inline-flex; }
-  .more-menu { display: none; }
+.more-menu__trigger {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0;
 }
 
 .more-menu__trigger[aria-expanded='true'] {
@@ -717,19 +716,16 @@
 
 .more-menu__item--danger { color: var(--color-danger); }
 
-/* Phones, and narrow bars while Write/Preview still takes room (1024 to 1279 px):
-   Pin and More show only their icons; their accessible names stay. */
-@media (width < 768px), (1024px <= width < 1280px) {
+/* Phones: Pin shows only its icon when the bar is short of room; its name stays. */
+@media (width < 768px) {
   @container editor-bar (width < 760px) {
-    .pin-button,
-    .more-menu__trigger {
+    .pin-button {
       justify-content: center;
       min-width: 44px;
       padding: 0;
     }
 
-    .pin-button__label,
-    .more-menu__label {
+    .pin-button__label {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -738,6 +734,47 @@
       white-space: nowrap;
     }
   }
+}
+
+/* Desk bar from 1024 px: one 48 px row of 32 px controls; Pin and Share as text,
+   then the icon More. The list's head matches its height so the rules line up. */
+@media (width >= 1024px) {
+  .pane__head { min-height: 48px; padding-block: var(--space-1); }
+  .sidebar-toggle { min-height: 40px; }
+
+  .editor__bar {
+    gap: var(--space-2);
+    min-height: 48px;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .editor__bar .toolbar__group + .toolbar__group { margin-left: var(--space-1); padding-left: var(--space-1); }
+  .editor__bar :is(.pin-button, .share-button) { padding: 0 var(--space-2); }
+
+  .editor__bar :is(.toolbar__button, .pin-button, .share-button, .more-menu__trigger) {
+    min-height: 32px;
+    font-size: var(--text-sm);
+  }
+
+  /* Inside its 1 px border the switch is 32 px too. */
+  .editor__bar .mode-switch__button { min-height: 30px; font-size: var(--text-sm); }
+
+  .toolbar__button,
+  .more-menu__trigger { min-width: 32px; }
+
+  .pin-button,
+  .share-button,
+  .more-menu__trigger { border-color: var(--color-line-strong); }
+
+  .pin-button > svg { display: none; }
+
+  .pin-button[aria-pressed='true'],
+  .editor__bar .mode-switch__button[aria-pressed='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-sand);
+  }
+
 }
 
 /* A markdown note: its source in the mono face, as in Dictum, and the preview in
@@ -780,6 +817,9 @@
 }
 
 .mode-switch__button + .mode-switch__button { border-left: 1px solid var(--color-line-strong); }
+/* The pressed fill keeps to the switch's rounded ends. */
+.mode-switch__button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.mode-switch__button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .mode-switch__button:hover { color: var(--color-ink); }
 
 .mode-switch__button[aria-pressed='true'] {

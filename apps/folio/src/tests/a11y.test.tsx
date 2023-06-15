@@ -1,6 +1,6 @@
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
-import { $, blur, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody } from './testing'
+import { $, blur, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody, noteAction } from './testing'
 
 setupApp()
 
@@ -69,7 +69,7 @@ describe('accessibility', () => {
     const container = renderApp()
     newNote('Sourdough')
     newNote('Plan')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect($('.undo').textContent).toBe('Deleted “Plan”.Undo')
     expect(await seriousViolations(container)).toEqual([])
   })

@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { formatDate } from '../domain/notes'
-import { $, buttonNamed, click, renderApp, rowTitles, savedNotes, setupApp, type, writeBody } from './testing'
+import { $, buttonNamed, click, renderApp, rowTitles, savedNotes, setupApp, type, writeBody, noteAction } from './testing'
 
 describe('Folio locale', () => {
   setupApp()
@@ -18,7 +18,7 @@ describe('Folio locale', () => {
     type($<HTMLTextAreaElement>('#note-title'), 'My original title')
     writeBody('<p>My original words</p>')
     expect(app.textContent).toContain('3 palavras')
-    click(buttonNamed('Eliminar'))
+    noteAction('Eliminar', 'Mais ações')
     expect(app.textContent).toContain('“My original title” eliminada.')
     click(buttonNamed('Anular'))
     expect(rowTitles()).toEqual(['My original title'])
@@ -39,7 +39,7 @@ describe('Folio locale', () => {
 
     act(() => { setLocale('pt-PT') })
     expect(document.title).toBe('Folio · As suas notas · Essentia')
-    expect(buttonNamed('Eliminar')).toBeTruthy()
+    expect(buttonNamed('Mais ações')).toBeTruthy()
     expect(document.activeElement).toBe(tags)
     expect(tags.value).toBe('unsaved, draft')
     expect([tags.selectionStart, tags.selectionEnd]).toEqual([2, 5])
@@ -47,7 +47,7 @@ describe('Folio locale', () => {
     expect(body.innerHTML).toBe('<p>Untouched body</p>')
     expect(savedNotes()).toEqual(saved)
 
-    click(buttonNamed('Eliminar'))
+    noteAction('Eliminar', 'Mais ações')
     expect(app.textContent).toContain('“English title” eliminada.')
     act(() => { setLocale('en-GB') })
     expect(app.textContent).toContain('Deleted “English title”.')

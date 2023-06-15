@@ -13,6 +13,7 @@ import {
   type,
   unmount,
   writeBody,
+  noteAction,
 } from './testing'
 
 setupApp()
@@ -105,12 +106,12 @@ describe('deleting notes', () => {
     newNote('B')
     newNote('C')
     click(buttonNamed(/^B/))
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(rowTitles()).toEqual(['C', 'A'])
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('A')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('C')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect($('.empty__title').textContent).toBe('No notes yet.')
     expect(savedNotes()).toEqual([])
   })
@@ -125,7 +126,7 @@ describe('undoing a delete', () => {
     newNote('Groceries')
     const region = $('[role="status"]')
     expect(region.textContent).toBe('')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect($('[role="status"]')).toBe(region)
     expect(announced()).toBe('Deleted “Groceries”.')
     expect(strip()).toBe('Deleted “Groceries”.Undo')
@@ -134,7 +135,7 @@ describe('undoing a delete', () => {
   it('calls an untitled note Untitled', () => {
     renderApp()
     newNote()
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(announced()).toBe('Deleted “Untitled”.')
   })
 
@@ -150,7 +151,7 @@ describe('undoing a delete', () => {
     const before = savedNotes().find((note: { title: string }) => note.title === 'Sourdough')
     expect(before).toMatchObject({ body: '<p>Feed it daily.</p>', tags: ['baking', 'home'], pinned: true })
 
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(rowTitles()).toEqual(['Other'])
     click(buttonNamed('Undo'))
 
@@ -174,7 +175,7 @@ describe('undoing a delete', () => {
     localStorage.setItem('essentia-folio-notes', JSON.stringify([note('Newest', 3), note('Oldest', 1), note('Middle', 2)]))
     renderApp()
     click(buttonNamed(/^Middle/))
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     click(buttonNamed('Undo'))
     expect(rowTitles()).toEqual(['Newest', 'Middle', 'Oldest'])
   })
@@ -183,7 +184,7 @@ describe('undoing a delete', () => {
     renderApp()
     newNote('Apple')
     newNote('Banana')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     type($<HTMLInputElement>('#search'), 'apple')
     click(buttonNamed('Undo'))
     expect($<HTMLInputElement>('#search').value).toBe('')
@@ -200,7 +201,7 @@ describe('undoing a delete', () => {
     blur(tags)
     click(buttonNamed('Filter'))
     click(buttonNamed('#home'))
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(() => buttonNamed('#home')).toThrow()
 
     click(buttonNamed('Undo'))
@@ -212,8 +213,8 @@ describe('undoing a delete', () => {
     renderApp()
     newNote('One')
     newNote('Two')
-    click(buttonNamed('Delete'))
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
+    noteAction('Delete')
     expect(announced()).toBe('Deleted “One”.')
     click(buttonNamed('Undo'))
     expect(rowTitles()).toEqual(['One'])
@@ -222,7 +223,7 @@ describe('undoing a delete', () => {
   it('does not keep the undo after a reload', () => {
     renderApp()
     newNote('Gone')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     unmount()
     renderApp()
     expect(announced()).toBe('')

@@ -62,7 +62,7 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
 ## Components and patterns
 | Component | Purpose | Rules and states |
 |---|---|---|
-| App header | Back link, serif app name, the app's views, then on the right one "New …" button, the theme toggle (moon in light mode, sun in dark, pressed = dark) and the account button | Same parts in the same order in every app; 64 px from 768 px, 60 px on phone. Views are header tabs with a 2 px accent underline from 1024 px; below that they become a full-width tab row under the header, never wrapping inside it. On phone the back link shows only its icon and the "New …" button gives way to the create pill. The hub uses the same header with Search, theme and account, and no back link |
+| App header | Back link, serif app name, the app's views, then on the right one "New …" button, the theme toggle (moon in light mode, sun in dark, pressed = dark) and the account button | Same parts in the same order in every app; 64 px from 768 px, 60 px on phone. Views are header tabs with a 2 px accent underline from 1024 px; below that they become a full-width tab row under the header, never wrapping inside it. On phone the back link shows only its icon and the "New …" button gives way to the create pill. The hub uses the same header with Search, theme and account, and no back link; Folio keeps its note Search (Ctrl+K) before the theme toggle |
 | Buttons | Primary: the one main action. Secondary, text and danger-text: everything else | 40 px on desktop, 44 px on phone, radius-sm, 14 px Sans medium. Primary: selected accent fill with `--color-on-accent` text; secondary: 1 px `--color-line-strong` border; text: no border, paper tint on hover; danger: danger-coloured text. One filled accent button per screen. Focus ring, disabled at half opacity |
 | Icon button | Theme, account, close, period arrows | 40 px (44 px on phone), line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
 | Create action | "New note", "New task", "New habit", "New transaction" | The header's primary button on desktop; on phone list screens a bottom-right accent pill with a plus icon and the label |
@@ -76,7 +76,7 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
 | Metadata label | Short technical metadata | Mono may be used at 11 px minimum; interactive labels use sentence-case Sans at 14 px minimum; `--color-mid` with verified contrast |
 | List row | Tasks, transactions, habits, notes | Hairline separators, no cards; hover tint `--color-paper`; selected = paper background with a 3 px inset accent bar; metadata on a 13 px muted second line, times and dates on the right in 12 px mono |
 | Dialog / popover | Confirm, share, forms | Centred 96 px from the top, `--color-paper`, radius-lg, `--shadow-overlay`, 28 px padding, 28 px serif title, icon close button; footer with the danger action on the left and Cancel plus the primary on the right. On phone a bottom sheet with a grip. Focus trapped, Esc closes, focus returns to the opener |
-| Empty state | First use | Serif one-liner, one sentence in muted text, primary action (exceptions, user decisions 2026-10-16: the hub before any app exists has no action; when the view's own add field sits directly above the empty state, that field is the action and no button repeats it, as in Acta; that rule covers the list and its empty state only, so Acta's header "New task" still opens the full editor) |
+| Empty state | First use | Serif one-liner, one sentence in muted text, primary action (exceptions, user decisions 2026-10-16: the hub before any app exists has no action; when the view's own add field sits directly above the empty state, that field is the action and no button repeats it, as in Acta; that rule covers the list and its empty state only, so Acta's header "New task" still opens the full editor; in Folio the header "New note", or the pill on phone, is the action and the empty state does not repeat it) |
 | Toast / inline error | Feedback | Plain text, status colour, retry action where it applies |
 
 ## Responsive behavior
@@ -109,12 +109,12 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
   single-level folders with counts, then the tag filter; from 1024 px a list-header
   toggle hides it and the choice is remembered on the device. Below 1024 px it folds
   into the Filter bar. A note's folder is picked in the editor's details row.
-  Below 1024 px the editor bar keeps to two rows: Convert, Versions and Delete fold
-  into a More menu beside Pin, the formatting toolbar sits below, and on phones Pin
-  and More show only their icons. From 1024 px the bar takes one row: the actions stay
-  in it while the editor is wide, otherwise they fold together into More, and Pin and
-  More drop to icons when tighter still. Only a markdown note being written in a narrow
-  editor keeps the formatting toolbar on a second row.
+  Convert, Versions and Delete always sit in an icon More menu. From 1024 px the
+  editor bar is one 48 px row of 32 px controls: the formatting toolbar, then Pin and
+  Share as text buttons and More; Pin and the Write/Preview switch show pressed as an
+  ink fill. Only a markdown note being written in a narrow editor keeps the formatting
+  toolbar on a second row. Below 1024 px the bar keeps to two rows: Pin and More (with
+  Share in it) on the first, the toolbar below, and on phones Pin shows only its icon.
   Keep separate Dictum discoverable until safe.
 - Navigation: retain the header’s back-to-hub link at every width. Validate exact
   breakpoints, density, reading order and pane controls in the implementation’s

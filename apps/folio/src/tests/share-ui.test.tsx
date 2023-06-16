@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { account, fakeServer, settle } from './fakeServer'
-import { buttonNamed, click, newNote, renderApp, rowNamed, rowTitles, setupApp } from './testing'
+import { buttonNamed, click, newNote, renderApp, rowNamed, rowTitles, setupApp, noteAction } from './testing'
 
 const stored = vi.hoisted(() => ({ id: null as string | null }))
 vi.mock('@essentia/supabase', async (original) => {
@@ -33,7 +33,7 @@ const readLink = async (linkId: string) =>
 const closeDialog = () => act(() => dialog()!.dispatchEvent(new Event('close')))
 
 async function share() {
-  click(buttonNamed('Share'))
+  noteAction('Share')
   await settle()
   click(buttonNamed('Create link'))
   await settle()
@@ -57,7 +57,7 @@ describe('sharing a note', () => {
   })
 
   it('deletes a note that is not shared at once, without asking', async () => {
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(dialog()).toBeNull()
     expect(rowTitles()).toEqual([])
   })
@@ -65,7 +65,7 @@ describe('sharing a note', () => {
   it('asks before deleting a shared note, and keeps it on Cancel', async () => {
     await share()
     closeDialog()
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(dialog()?.querySelector('h2')?.textContent).toBe('Delete “Plan”?')
     expect(dialog()?.textContent).toContain('Anyone with the link will lose access.')
 
@@ -78,7 +78,7 @@ describe('sharing a note', () => {
     await share()
     const linkId = row().share_id as string
     closeDialog()
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     click(buttonNamed('Delete note'))
     await settle()
     expect(rowTitles()).toEqual([])
@@ -96,14 +96,14 @@ describe('sharing a note', () => {
     await settle()
     expect(row().share_id).toBeNull()
     expect(document.querySelector('.link-notice')?.textContent).toBe('Sharing stopped. The old link no longer works.')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(dialog()).toBeNull()
   })
 
   it('drops the link notice once another note opens, or sharing stops elsewhere', async () => {
     await share()
     closeDialog()
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     click(buttonNamed('Delete note'))
     await settle()
     click(buttonNamed('Undo'))
@@ -113,13 +113,13 @@ describe('sharing a note', () => {
     click(rowNamed('Plan'))
     expect(document.querySelector('.link-notice')).toBeNull()
 
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     click(buttonNamed('Delete note'))
     await settle()
     click(buttonNamed('Undo'))
     await settle()
     expect(document.querySelector('.link-notice')).not.toBeNull()
-    click(buttonNamed('Share'))
+    noteAction('Share')
     await settle()
     click(dialog()!.querySelector<HTMLButtonElement>('.button-ghost--danger')!)
     await settle()
@@ -129,7 +129,7 @@ describe('sharing a note', () => {
 
   it('says so when the account cannot be reached, and tries again', async () => {
     server.fail(true)
-    click(buttonNamed('Share'))
+    noteAction('Share')
     await settle()
     expect(dialog()?.textContent).toContain('Couldn’t reach your account, so this note can’t be shared yet.')
     server.fail(false)
@@ -143,9 +143,25 @@ describe('sharing while signed out', () => {
   beforeEach(() => start(null))
 
   it('asks to sign in first, and makes no link', async () => {
-    click(buttonNamed('Share'))
+    noteAction('Share')
     await settle()
     expect(dialog()?.textContent).toContain('Sign in to share. A shared note is read from your account.')
     expect(server.calls.rpcs).toEqual([])
+  })
+})
+
+describe('sharing from a wide editor bar', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width >= 1024px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    return start('ana')
+  })
+
+  it('shows Share in the bar and leaves it out of More', async () => {
+    click(buttonNamed('Share'))
+    await settle()
+    expect(dialog()?.textContent).toContain('Create link')
+    closeDialog()
+    click(buttonNamed('More actions'))
+    expect([...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)).toEqual(['Convert to markdown', 'Versions', 'Delete'])
   })
 })

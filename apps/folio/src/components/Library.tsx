@@ -1,4 +1,4 @@
-import { formatNumber } from '@essentia/ui'
+import { Chip, Field, formatNumber, SearchIcon } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../locale'
 import { FolderForm } from './FolderForm'
@@ -72,9 +72,9 @@ export function Library({
     <section id="library" className="pane library-pane" aria-label={t("Library")} data-open={open || undefined}>
       <div className="pane__head" role="search">
         <label htmlFor="search" className="visually-hidden">{t("Search notes")}</label>
-        <input
+        <Field
           id="search"
-          className="search"
+          icon={<SearchIcon />}
           type="search"
           placeholder={t("Search notes")}
           value={query}
@@ -147,25 +147,13 @@ export function Library({
         {tags.length > 0 && (
           <nav aria-labelledby="tags-title" className="library__section">
             <h2 id="tags-title" className="label">{t("Tags")}</h2>
-            <ul className="tag-list">
+            <ul className="chip-list">
               <li>
-                <button
-                  type="button"
-                  className="tag-button"
-                  aria-pressed={activeTag === null}
-                  onClick={() => onTagChange(null)}
-                >{t("Any tag")}</button>
+                <Chip pressed={activeTag === null} onClick={() => onTagChange(null)}>{t("Any tag")}</Chip>
               </li>
               {tags.map((tag) => (
                 <li key={tag}>
-                  <button
-                    type="button"
-                    className="tag-button"
-                    aria-pressed={activeTag === tag}
-                    onClick={() => onTagChange(activeTag === tag ? null : tag)}
-                  >
-                    #{tag}
-                  </button>
+                  <Chip pressed={activeTag === tag} onClick={() => onTagChange(activeTag === tag ? null : tag)}>#{tag}</Chip>
                 </li>
               ))}
             </ul>

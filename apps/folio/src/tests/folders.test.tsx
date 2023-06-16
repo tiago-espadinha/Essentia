@@ -2,7 +2,7 @@ import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { FOLDERS_KEY, NOTES_KEY } from '../data/storage'
 import { createNote, type Note } from '../domain/notes'
-import { $, buttonNamed, click, newNote, press, renderApp, rowTitles, savedNotes, setupApp, type } from './testing'
+import { $, buttonNamed, click, newNote, press, renderApp, rowTitles, savedNotes, setupApp, type, noteAction } from './testing'
 
 // jsdom has no dialog closing.
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -137,7 +137,7 @@ describe('the folder sidebar', () => {
     seed()
     renderApp()
     click(buttonNamed('Home, 1 note'))
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(pressed()).toBe('All notes, 2 notes')
     expect(rowTitles()).toEqual(['Plan', 'Loose'])
   })

@@ -11,7 +11,7 @@ export interface MoreMenuItem {
 }
 
 /**
- * The note actions that do not fit a narrow editor bar, as a menu
+ * The note actions that stay out of the editor bar, as a menu
  * button: it opens on the first item (the last with ArrowUp), arrows and
  * Home/End move, Escape closes back to the trigger, and Tab, a click outside or
  * focus leaving it closes it where focus goes.
@@ -72,6 +72,7 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
         type="button"
         className="button-ghost more-menu__trigger"
         aria-label={t('More actions')}
+        title={t('More actions')}
         aria-haspopup="menu"
         aria-expanded={open !== null}
         aria-controls={open ? MENU_ID : undefined}
@@ -83,7 +84,6 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
           <circle cx="8" cy="8" r="1.25" />
           <circle cx="12.5" cy="8" r="1.25" />
         </svg>
-        <span className="more-menu__label">{t('More')}</span>
       </button>
       {open && (
         <div

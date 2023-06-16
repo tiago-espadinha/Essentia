@@ -1,8 +1,7 @@
-import { useLocale } from '@essentia/ui'
+import { AppHeader, Search, useLocale } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { t } from '../locale'
-import { AppHeader } from './AppHeader'
 import { fetchShared } from '../data/remote'
 import { formatDate, type NoteFormat } from '../domain/notes'
 import { sanitizeHtml } from '../domain/sanitize'
@@ -82,7 +81,7 @@ export function SharedView({ linkId, client }: SharedViewProps) {
 
   return (
     <>
-      <AppHeader />
+      <AppHeader name="Folio" actions={<Search />} />
       <main className="shared" aria-busy={state.status === 'loading'}>
         {state.status === 'loading' && <p className="shared__note">{t('Loading the note…')}</p>}
         {state.status === 'missing' && (

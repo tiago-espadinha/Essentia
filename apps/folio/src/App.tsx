@@ -1,9 +1,8 @@
 import { t } from './locale'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
-import { Search, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, PlusIcon, Search, useLocale, useRecordMotion } from '@essentia/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AccountMenu } from './components/AccountMenu'
-import { AppHeader } from './components/AppHeader'
 import { Editor } from './components/Editor'
 import { Library } from './components/Library'
 import { NoteList } from './components/NoteList'
@@ -21,9 +20,13 @@ import { useAutoVersion } from './hooks/useAutoVersion'
 import { exportAll } from './data/export'
 import { SYNC_FAILED, useNotes } from './hooks/useNotes'
 import { useSidebar } from './hooks/useSidebar'
+import { useMedia } from './hooks/useMedia'
 
 /** Matches folio.css: one pane at a time below 768 px. */
 const PHONE = '(width < 768px)'
+
+/** The header's create button; below 768 px the create pill stands in for it. */
+const NEW_NOTE_ID = 'new-note'
 
 // Null without the suite's account settings: Folio then stays on this device.
 const client = getSupabase()
@@ -38,6 +41,7 @@ export default function App() {
   const auth = useAuth(client)
   const autoVersion = useAutoVersion(saveVersion)
   const sidebar = useSidebar()
+  const phone = useMedia(PHONE)
   // The open dialog, the note it is for and the control that opened it; it closes if the note goes.
   const [dialog, setDialog] = useState<{ kind: 'versions' | 'convert' | 'share' | 'delete'; noteId: string; returnFocusId: string } | null>(null)
   // Bumped when a restore or conversion replaces the open note's body, which the editor writes into the DOM only on mount.
@@ -76,7 +80,7 @@ export default function App() {
     rowToFocus.current = null
     const main = mainRef.current!
     const row = [...main.querySelectorAll<HTMLElement>('.note-row')].find((r) => r.dataset.noteId === target.id)
-    ;(row ?? main.querySelector<HTMLElement>('.list-pane .button-primary'))?.focus()
+    ;(row ?? document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
   })
 
   useEffect(() => {
@@ -177,7 +181,7 @@ export default function App() {
   function openNote(id: string) {
     setSelectedId(id)
     setView('editor')
-    if (window.matchMedia(PHONE).matches) setTitleFocusId(id)
+    if (phone) setTitleFocusId(id)
   }
 
   function backToList(id: string) {
@@ -213,13 +217,18 @@ export default function App() {
 
   return (
     <>
-      <AppHeader search={<Search sourceLabel={t('Your Notes')}
-        records={notes.map((note) => ({ id: note.id, title: note.title || t('Untitled'), text: `${noteText(note)} ${note.tags.join(' ')}` }))}
-        onSelect={(id) => {
-          clearFilters()
-          openNote(id)
-          setTitleFocusId(id)
-        }} />} account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />} />
+      <AppHeader
+        name="Folio"
+        create={!readOnly && <Button id={NEW_NOTE_ID} variant="primary" icon={<PlusIcon />} onClick={newNote}>{t('New note')}</Button>}
+        actions={<Search sourceLabel={t('Your Notes')}
+          records={notes.map((note) => ({ id: note.id, title: note.title || t('Untitled'), text: `${noteText(note)} ${note.tags.join(' ')}` }))}
+          onSelect={(id) => {
+            clearFilters()
+            openNote(id)
+            setTitleFocusId(id)
+          }} />}
+        account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+      />
       <main
         className="folio"
         ref={mainRef}
@@ -260,7 +269,6 @@ export default function App() {
           onSelect={openNote}
           onToggleFilters={toggleFilters}
           onToggleSidebar={sidebar.toggle}
-          onNew={newNote}
           onClearFilters={clearFilters}
           onUndo={undoDelete}
         />
@@ -314,6 +322,7 @@ export default function App() {
           )}
         </section>
       </main>
+      {phone && !(selected && view === 'editor') && !readOnly && <CreatePill label={t('New note')} onClick={newNote} />}
       {unclaimed > 0 && auth.status === 'signed-in' && (
         <ClaimDialog
           count={unclaimed}

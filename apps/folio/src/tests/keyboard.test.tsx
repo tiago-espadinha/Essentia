@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { $, buttonNamed, click, newNote, press, renderApp, setupApp, rowNamed } from './testing'
+import { $, buttonNamed, click, newNote, press, renderApp, setupApp, rowNamed, noteAction } from './testing'
 
 setupApp()
 
@@ -62,14 +62,14 @@ describe('focus after a delete', () => {
     newNote('A')
     newNote('B')
     click(rowNamed('B'))
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(document.activeElement).toBe(rowNamed('A'))
   })
 
   it('goes to New note once the last note is gone', () => {
     renderApp()
     newNote('A')
-    click(buttonNamed('Delete'))
+    noteAction('Delete')
     expect(document.activeElement).toBe(buttonNamed('New note'))
   })
 })

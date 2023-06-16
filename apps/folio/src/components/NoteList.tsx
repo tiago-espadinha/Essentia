@@ -26,7 +26,6 @@ interface NoteListProps {
   onSelect: (id: string) => void
   onToggleFilters: () => void
   onToggleSidebar: () => void
-  onNew: () => void
   onClearFilters: () => void
   onUndo: () => void
 }
@@ -45,7 +44,6 @@ export function NoteList({
   onSelect,
   onToggleFilters,
   onToggleSidebar,
-  onNew,
   onClearFilters,
   onUndo,
 }: NoteListProps) {
@@ -94,7 +92,6 @@ export function NoteList({
                 <path d="M2.5 4h11M4.5 8h7M6.5 12h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>{t("Filter")}</button>
           )}
-          {!readOnly && total > 0 && <NewNoteButton onClick={onNew} />}
         </div>
       </div>
 
@@ -105,17 +102,11 @@ export function NoteList({
         {total === 0 ? (
           <div className="empty">
             <h3 className="empty__title">{t("No notes yet.")}</h3>
-            {!readOnly && (
-              <>
-                <p className="empty__text">{t("Start one and it stays on this device.")}</p>
-                <NewNoteButton onClick={onNew} />
-              </>
-            )}
+            {!readOnly && <p className="empty__text">{t("Start one and it stays on this device.")}</p>}
           </div>
         ) : notes.length === 0 && emptyFolder ? (
           <div className="empty">
             <h3 className="empty__title">{t("No notes in this folder.")}</h3>
-            {!readOnly && <NewNoteButton onClick={onNew} />}
           </div>
         ) : notes.length === 0 ? (
           <div className="empty">
@@ -142,15 +133,6 @@ export function NoteList({
   )
 }
 
-function NewNoteButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="button-primary" onClick={onClick}>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>{t("New note")}</button>
-  )
-}
-
 function NoteRow({ note, selected, onSelect }: { note: Note; selected: boolean; onSelect: (id: string) => void }) {
   const preview = excerptText(note)
   return (
@@ -163,8 +145,8 @@ function NoteRow({ note, selected, onSelect }: { note: Note; selected: boolean; 
       onClick={() => onSelect(note.id)}
     >
       <span className="note-row__title">{note.title.trim() || t('Untitled')}</span>
+      <span className="note-row__date">{formatDate(note.updatedAt)}</span>
       {preview && <span className="note-row__preview">{preview}</span>}
-      <span className="label note-row__date">{formatDate(note.updatedAt)}</span>
     </button>
   )
 }

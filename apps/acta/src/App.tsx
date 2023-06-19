@@ -9,6 +9,8 @@ import { AppHeader } from './components/AppHeader'
 import { CategoryManager } from './components/CategoryManager'
 import { Filters } from './components/Filters'
 import { Hero } from './components/Hero'
+import { TaskDialog } from './components/TaskDialog'
+import { editButtonId } from './components/ids'
 import { TaskItem, type FocusRequest } from './components/TaskItem'
 import { UndoNotice } from './components/UndoNotice'
 import {
@@ -28,6 +30,7 @@ import {
 import { SYNC_FAILED, useTasks } from './hooks/useTasks'
 
 const client = getSupabase()
+const ADD_FIELD_ID = 'add-task'
 
 export default function App() {
   const locale = useLocale()
@@ -46,6 +49,13 @@ export default function App() {
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
   const clearFocusRequest = useCallback(() => setFocusRequest(undefined), [])
+  // Focus that waits for the render to settle: while a dialog is open the page is
+  // inert, so the add field can only take focus once the dialog has closed.
+  const [pendingFocus, setPendingFocus] = useState<{ id: string }>()
+  const focusLater = (id: string) => setPendingFocus({ id })
+  useEffect(() => {
+    if (pendingFocus) document.getElementById(pendingFocus.id)?.focus()
+  }, [pendingFocus])
   // Another account's list (or the signed-out one) starts clean: no open editor, undo or filter.
   const [shownOwner, setShownOwner] = useState(owner)
   if (shownOwner !== owner) {
@@ -68,17 +78,13 @@ export default function App() {
       : null
   if (category === null && selectedCategory !== null) setSelectedCategory(null)
   const visible = filterTasks(tasks, status, category)
+  const editing = tasks.find((task) => task.id === editingId)
   const done = tasks.filter((task) => task.completed).length
 
-  // Closing the editor hands focus back to the row's Edit button, or to the add
-  // field when the saved task no longer fits the filter.
+  // The dialog hands focus back to the row's Edit button, or, when the saved task
+  // no longer fits the filter, focus goes to the add field.
   function closeEditor(edited?: Task) {
-    if (editingId === null) return
-    if (!edited || filterTasks([edited], status, category).length > 0) {
-      setFocusRequest({ id: editingId, target: 'edit' })
-    } else {
-      addInput.current?.focus()
-    }
+    if (edited && filterTasks([edited], status, category).length === 0) focusLater(ADD_FIELD_ID)
     setEditingId(null)
   }
 
@@ -96,7 +102,7 @@ export default function App() {
     motion(() => remove(id))
     setDeleted({ task, beforeId: tasks[tasks.indexOf(task) + 1]?.id ?? null })
     if (neighbour) setFocusRequest({ id: neighbour.id, target: 'check' })
-    else addInput.current?.focus()
+    else focusLater(ADD_FIELD_ID)
   }
 
   function undoDelete() {
@@ -127,7 +133,8 @@ export default function App() {
         onSelect={(id) => {
           showAll()
           setEditingId(id)
-          setFocusRequest({ id, target: 'editor' })
+          // The dialog takes focus as it opens; one already open for this task gets it back.
+          focusLater(`edit-${id}-text`)
         }} />} />
       <main className="acta ui-workspace-layout" ref={mainRef}>
         <Hero total={tasks.length} done={done} progress={progressOf(tasks)} />
@@ -192,8 +199,6 @@ export default function App() {
                         key={task.id}
                         task={task}
                         today={today}
-                        categories={categories}
-                        editing={task.id === editingId}
                         focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
                         conflict={conflictOf(task.id)}
                         onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
@@ -201,8 +206,6 @@ export default function App() {
                         onDelete={deleteTask}
                         onFocused={clearFocusRequest}
                         onEdit={setEditingId}
-                        onCloseEditor={closeEditor}
-                        onSave={save}
                       />
                     ))}
                   </ul>
@@ -213,6 +216,20 @@ export default function App() {
 
         </div>
       </main>
+      {editing && (
+        <TaskDialog
+          key={editing.id}
+          task={editing}
+          categories={categories}
+          returnFocusId={editButtonId(editing.id)}
+          onSave={(draft) => save(editing.id, draft)}
+          onDelete={() => {
+            setEditingId(null)
+            deleteTask(editing.id)
+          }}
+          onClose={() => closeEditor()}
+        />
+      )}
       {unclaimed > 0 && auth.status === 'signed-in' && (
         <ClaimDialog count={unclaimed} noun={[t('task'), t('tasks')]} email={auth.email} decline="keep" onAnswer={answer} />
       )}

@@ -9,7 +9,7 @@ HTMLDialogElement.prototype.showModal = function () { this.open = true }
 
 function openSearch(query: string) {
   click($('.ui-search-trigger'))
-  type($<HTMLInputElement>('dialog input'), query)
+  type($<HTMLInputElement>('dialog.ui-search input'), query)
 }
 
 describe('task search', () => {
@@ -24,13 +24,13 @@ describe('task search', () => {
     expect(taskTexts()).toEqual(['Visible task'])
     openSearch(query)
     click($('dialog button[role="option"]'))
-    expect(document.querySelector('dialog')).toBeNull()
+    expect(document.querySelector('dialog [role="option"]')).toBeNull()
     expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('true')
     expect($<HTMLInputElement>('#edit-hidden-text').value).toBe('Hidden task')
-    expect(document.activeElement?.closest('.task')).toBe($<HTMLInputElement>('#edit-hidden-text').closest('.task'))
+    expect(document.activeElement).toBe($<HTMLInputElement>('#edit-hidden-text'))
   })
 
-  it('does not save an editor draft when opening or dismissing search', () => {
+  it('leaves an open editor and its draft alone on Ctrl+K', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'one', text: 'Saved text', category: 'Work', completed: false, due: '' }]))
     renderApp()
     click(buttonNamed('Edit “Saved text”'))
@@ -39,16 +39,9 @@ describe('task search', () => {
     draft.focus()
     const before = localStorage.getItem(STORAGE_KEY)
     act(() => draft.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })))
-    type($<HTMLInputElement>('dialog input'), 'Unsaved draft')
-    expect(document.querySelector('dialog button[role="option"]')).toBeNull()
-    click(buttonNamed('Close'))
+    expect(document.querySelector('dialog.ui-search')).toBeNull()
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
     expect(draft.value).toBe('Unsaved draft')
     expect(document.activeElement).toBe(draft)
-    openSearch('Saved text')
-    click($('dialog button[role="option"]'))
-    expect(document.activeElement).toBe(draft)
-    expect(draft.value).toBe('Unsaved draft')
-    expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
   })
 })

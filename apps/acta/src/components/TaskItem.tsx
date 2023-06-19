@@ -1,8 +1,8 @@
 import { t } from '../locale'
 import { useEffect, useRef } from 'react'
-import { TaskEditor } from './TaskEditor'
-import { formatDue, isOverdue, type Priority, type Task, type TaskDraft } from '../domain/tasks'
+import { formatDue, isOverdue, type Priority, type Task } from '../domain/tasks'
 import type { ConflictKind } from '../data/sync'
+import { editButtonId } from './ids'
 
 const CONFLICT_TEXT: Record<ConflictKind, string> = {
   changed: 'Changed on another device.',
@@ -19,14 +19,12 @@ const PRIORITY_TEXT: Record<Exclude<Priority, 'none'>, string> = {
 /** Asks a row to focus one of its controls; a new object asks again. */
 export interface FocusRequest {
   id: string
-  target: 'check' | 'edit' | 'editor'
+  target: 'check' | 'edit'
 }
 
 interface TaskItemProps {
   task: Task
   today: string
-  categories: string[]
-  editing: boolean
   focusRequest?: FocusRequest
   /** Set while this task waits for Keep mine or Use theirs. */
   conflict?: ConflictKind | null
@@ -35,15 +33,11 @@ interface TaskItemProps {
   onToggle: (id: string) => void
   onDelete: (id: string) => void
   onEdit: (id: string) => void
-  onCloseEditor: () => void
-  onSave: (id: string, draft: TaskDraft) => void
 }
 
 export function TaskItem({
   task,
   today,
-  categories,
-  editing,
   focusRequest,
   conflict = null,
   onResolve = () => {},
@@ -51,8 +45,6 @@ export function TaskItem({
   onToggle,
   onDelete,
   onEdit,
-  onCloseEditor,
-  onSave,
 }: TaskItemProps) {
   const textId = `task-${task.id}`
   const overdue = isOverdue(task, today)
@@ -63,23 +55,10 @@ export function TaskItem({
   // does not take focus again.
   useEffect(() => {
     if (!focusRequest) return
-    if (focusRequest.target === 'editor') document.getElementById(`edit-${task.id}-text`)?.focus()
-    else (focusRequest.target === 'check' ? checkRef : editRef).current?.focus()
+    const target = focusRequest.target === 'check' ? checkRef : editRef
+    target.current?.focus()
     onFocused()
-  }, [focusRequest, onFocused, task.id])
-
-  if (editing) {
-    return (
-      <li className="task task--editing" data-motion-item={task.id}>
-        <TaskEditor
-          task={task}
-          categories={categories}
-          onSave={(draft) => onSave(task.id, draft)}
-          onCancel={onCloseEditor}
-        />
-      </li>
-    )
-  }
+  }, [focusRequest, onFocused])
 
   return (
     <li className="task" data-motion-item={task.id}>
@@ -123,7 +102,7 @@ export function TaskItem({
           </div>
         )}
         <div className="task__actions">
-          <button ref={editRef} type="button" className="task__action" onClick={() => onEdit(task.id)}>
+          <button ref={editRef} id={editButtonId(task.id)} type="button" className="task__action" onClick={() => onEdit(task.id)}>
             {t('Edit')}<span className="visually-hidden"> “{task.text}”</span>
           </button>
           <button type="button" className="task__action" onClick={() => onDelete(task.id)}>

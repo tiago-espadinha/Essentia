@@ -229,6 +229,20 @@ describe('editing a task', () => {
     expect(document.activeElement).toBe(buttonNamed('Edit “Original”'))
   })
 
+  it('edits in a dialog whose Delete removes the task with Undo', () => {
+    renderApp()
+    addTask('First')
+    addTask('Second')
+    click(buttonNamed('Edit “First”'))
+    expect($('dialog .ui-dialog__title').textContent).toBe('Edit task')
+
+    click(buttonNamed('Delete'))
+    expect(document.querySelector('form.editor')).toBeNull()
+    expect(taskTexts()).toEqual(['Second'])
+    expect(document.activeElement).toBe($('.task__check'))
+    expect($('.undo__text').textContent).toBe('Deleted “First”.')
+  })
+
   it('does not pull focus back to the row when a filter shows it again', () => {
     renderApp()
     addTask('Open')

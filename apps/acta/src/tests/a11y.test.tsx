@@ -34,7 +34,8 @@ describe('accessibility', () => {
   it('has no serious violations in the filtered empty state', async () => {
     const container = renderApp()
     addTask('Open')
-    click(buttonNamed('Done'))
+    click(buttonNamed('High priority'))
+    expect($('.empty__title').textContent).toBe('Nothing matches.')
     expect(await seriousViolations(container)).toEqual([])
   })
 
@@ -55,7 +56,7 @@ describe('accessibility', () => {
   it('has no serious violations with the category manager open, and labels the add form category field', async () => {
     const container = renderApp()
     addTask('Plan')
-    click(buttonNamed('Categories'))
+    click(buttonNamed('Manage categories'))
     expect(await seriousViolations(container)).toEqual([])
     addTask('Pack')
     const input = $<HTMLInputElement>('#add-category')
@@ -65,7 +66,7 @@ describe('accessibility', () => {
   it('has no serious violations in the rename dialog with an error', async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: '1', text: 'Ship', completed: false, category: 'Work', due: '' }]))
     const container = renderApp()
-    click(buttonNamed('Categories'))
+    click(buttonNamed('Manage categories'))
     click(buttonNamed('Rename “Work”'))
     submit($<HTMLFormElement>('dialog form'))
     expect($('#category-error').textContent).toBe('That is already its name.')

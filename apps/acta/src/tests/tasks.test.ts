@@ -6,7 +6,6 @@ import {
   checkRename,
   createTask,
   DEFAULT_CATEGORY,
-  filterTasks,
   formatDue,
   isIsoDay,
   isOverdue,
@@ -14,7 +13,7 @@ import {
   newId,
   normalizeCategory,
   resolveCategory,
-  progressOf,
+  tasksInView,
   todayIso,
   type Task,
 } from '../domain/tasks'
@@ -94,38 +93,10 @@ describe('applyDraft', () => {
   })
 })
 
-describe('filterTasks', () => {
-  const tasks = [
-    task({ id: '1', category: 'Work' }),
-    task({ id: '2', category: 'Home', completed: true }),
-    task({ id: '3', category: 'Work', completed: true }),
-  ]
-  const ids = (list: Task[]) => list.map((t) => t.id)
-
-  it('filters by status', () => {
-    expect(ids(filterTasks(tasks, 'all', null))).toEqual(['1', '2', '3'])
-    expect(ids(filterTasks(tasks, 'active', null))).toEqual(['1'])
-    expect(ids(filterTasks(tasks, 'done', null))).toEqual(['2', '3'])
-  })
-
-  it('combines status with a category', () => {
-    expect(ids(filterTasks(tasks, 'all', 'Work'))).toEqual(['1', '3'])
-    expect(ids(filterTasks(tasks, 'done', 'Work'))).toEqual(['3'])
-    expect(filterTasks(tasks, 'active', 'Home')).toEqual([])
-  })
-})
-
 describe('categoriesOf', () => {
   it('lists each category once, sorted', () => {
     const tasks = [task({ category: 'Work' }), task({ category: 'Home' }), task({ category: 'Work' })]
     expect(categoriesOf(tasks)).toEqual(['Home', 'Work'])
-  })
-})
-
-describe('progressOf', () => {
-  it('is 0 for no tasks and a rounded percentage otherwise', () => {
-    expect(progressOf([])).toBe(0)
-    expect(progressOf([task({ completed: true }), task({}), task({})])).toBe(33)
   })
 })
 
@@ -182,7 +153,7 @@ describe('category names', () => {
 
   it('filters on a category ignoring case', () => {
     const tasks = [task({ id: '1', category: 'Work' }), task({ id: '2', category: 'WORK' }), task({ id: '3', category: 'Home' })]
-    expect(filterTasks(tasks, 'all', 'work').map((t) => t.id)).toEqual(['1', '2'])
+    expect(tasksInView(tasks, { list: 'someday', filter: 'all', category: 'work' }, '2026-11-29').map((t) => t.id)).toEqual(['1', '2'])
   })
 })
 

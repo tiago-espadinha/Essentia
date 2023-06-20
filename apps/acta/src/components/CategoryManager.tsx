@@ -52,7 +52,8 @@ export function CategoryManager({ uses, onMove }: CategoryManagerProps) {
         aria-controls={open ? 'categories-panel' : undefined}
         onClick={() => setOpen(!open)}
       >
-        {t('Categories')}
+        {t('Manage')}
+        <span className="visually-hidden"> {t('categories')}</span>
       </button>
       <p className="visually-hidden categories__status" role="status">{announcement}</p>
       {open && (

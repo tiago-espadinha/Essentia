@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, buttonNamed, click, renderApp, setupApp, taskTexts, type } from './testing'
+import { $, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, taskTexts, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -19,13 +19,15 @@ describe('task search', () => {
       { id: 'shown', text: 'Visible task', category: 'Work', completed: false, due: '' },
     ]))
     renderApp()
-    click(buttonNamed('Active'))
-    click(buttonNamed('Work'))
+    click(listNamed('Someday'))
+    click(categoryNamed('Work'))
     expect(taskTexts()).toEqual(['Visible task'])
     openSearch(query)
     click($('dialog button[role="option"]'))
     expect(document.querySelector('dialog [role="option"]')).toBeNull()
     expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('true')
+    expect(listNamed('Done').getAttribute('aria-current')).toBe('true')
+    expect(categoryNamed('Work').getAttribute('aria-pressed')).toBe('false')
     expect($<HTMLInputElement>('#edit-hidden-text').value).toBe('Hidden task')
     expect(document.activeElement).toBe($<HTMLInputElement>('#edit-hidden-text'))
   })
@@ -33,6 +35,7 @@ describe('task search', () => {
   it('leaves an open editor and its draft alone on Ctrl+K', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'one', text: 'Saved text', category: 'Work', completed: false, due: '' }]))
     renderApp()
+    click(listNamed('Someday'))
     click(buttonNamed('Edit “Saved text”'))
     const draft = $<HTMLInputElement>('#edit-one-text')
     type(draft, 'Unsaved draft')

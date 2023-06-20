@@ -1,4 +1,5 @@
 import { t } from '../locale'
+import { Checkbox } from '@essentia/ui'
 import { useEffect, useRef } from 'react'
 import { formatDue, isOverdue, type Priority, type Task } from '../domain/tasks'
 import type { ConflictKind } from '../data/sync'
@@ -61,10 +62,9 @@ export function TaskItem({
   }, [focusRequest, onFocused])
 
   return (
-    <li className="task" data-motion-item={task.id}>
-      <input
+    <li className={task.completed ? 'task task--done' : 'task'} data-motion-item={task.id}>
+      <Checkbox
         ref={checkRef}
-        type="checkbox"
         className="task__check"
         checked={task.completed}
         onChange={() => onToggle(task.id)}
@@ -75,18 +75,12 @@ export function TaskItem({
           {task.text}
         </p>
         <p className="task__meta">
-          <span className="label task__tag">{task.category}</span>
           {task.priority !== 'none' && (
-            <span className={`label task__priority task__priority--${task.priority}`}>
+            <span className={`task__priority task__priority--${task.priority}`}>
               {t(PRIORITY_TEXT[task.priority])}
             </span>
           )}
-          {task.due && (
-            <span className={`label${overdue ? ' task__due--over' : ''}`}>
-              {overdue ? t('Overdue · ') : t('Due ')}
-              <time dateTime={task.due}>{formatDue(task.due)}</time>
-            </span>
-          )}
+          <span className="task__tag">{task.category}</span>
         </p>
         {conflict && (
           <div className="task__conflict" role="group" aria-label={t('Sync conflict')}>
@@ -110,6 +104,12 @@ export function TaskItem({
           </button>
         </div>
       </div>
+      {task.due && (
+        <span className={overdue ? 'task__due task__due--over' : 'task__due'}>
+          {overdue ? t('Overdue · ') : <span className="visually-hidden">{t('Due ')}</span>}
+          <time dateTime={task.due}>{formatDue(task.due)}</time>
+        </span>
+      )}
     </li>
   )
 }

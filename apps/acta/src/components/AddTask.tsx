@@ -1,7 +1,7 @@
 import { t } from '../locale'
 import { useRef, useState, type FormEvent, type RefObject } from 'react'
-import { HashtagChip, HashtagInput, parseHashtag } from '@essentia/ui'
-import { DEFAULT_CATEGORY, formatDue, LIMITS, resolveCategory, type Priority } from '../domain/tasks'
+import { ChevronRightIcon, HashtagChip, HashtagInput, parseHashtag, PlusIcon } from '@essentia/ui'
+import { DEFAULT_CATEGORY, formatDue, LIMITS, PRIORITY_LABELS, resolveCategory, type Priority } from '../domain/tasks'
 import { DueDateField } from './DueDateField'
 import { PrioritySelect } from './PrioritySelect'
 
@@ -9,13 +9,17 @@ interface AddTaskProps {
   inputRef: RefObject<HTMLInputElement | null>
   /** Categories in use, offered as suggestions. */
   categories: string[]
+  /** The due day a task gets when none is chosen: today in the Today list. */
+  defaultDue: string
+  placeholder: string
   onAdd: (text: string, due: string, priority: Priority, category: string) => void
 }
 
-export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
+export function AddTask({ inputRef, categories, defaultDue, placeholder, onAdd }: AddTaskProps) {
   const [text, setText] = useState('')
   const [due, setDue] = useState('')
   const [dueOpen, setDueOpen] = useState(false)
+  const [optionsOpen, setOptionsOpen] = useState(false)
   const [priority, setPriority] = useState<Priority>('none')
   const [category, setCategory] = useState('')
   const [dueInvalid, setDueInvalid] = useState(false)
@@ -25,6 +29,13 @@ export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
   const invalid = refusals > 0
   // A '#name' word files the task under that category, over the Category field.
   const parsed = parseHashtag(text, LIMITS.category)
+
+  // What the closed options hold, so a chosen option is not forgotten.
+  const summary = [
+    due && t('Due {date}', { date: formatDue(due) }),
+    priority !== 'none' && t(PRIORITY_LABELS[priority]),
+    category.trim(),
+  ].filter(Boolean).join(' · ')
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -40,13 +51,14 @@ export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
       dueInput.focus()
       return
     }
-    onAdd(parsed.text, due, priority, parsed.tag ?? category)
+    onAdd(parsed.text, due || defaultDue, priority, parsed.tag ?? category)
     setText('')
     setDue('')
     setPriority('none')
     setCategory('')
     setDueOpen(false)
     setDueInvalid(false)
+    setOptionsOpen(false)
     setRefusals(0)
     inputRef.current?.focus()
   }
@@ -56,11 +68,12 @@ export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
       <label className="visually-hidden" htmlFor="add-task">
         {t("New task")}
       </label>
-      <div className="add__row">
+      <div className="ui-field add__field">
+        <PlusIcon />
         <HashtagInput
           inputRef={inputRef}
           id="add-task"
-          className="add__input"
+          className="ui-field__input add__input"
           value={text}
           maxLength={LIMITS.text}
           categories={categories}
@@ -69,16 +82,15 @@ export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
             setText(value)
             setRefusals(0)
           }}
-          placeholder={t("Add something to do…")}
+          placeholder={placeholder}
           autoComplete="off"
           aria-invalid={invalid}
           aria-describedby={invalid ? 'add-task-error' : undefined}
         />
-        <button type="submit" className="button-primary add__button">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <span className="visually-hidden">{t("Add task")}</span>
+        <kbd className="add__key" aria-hidden="true">Enter</kbd>
+        {/* Enter adds; with more than one field in the form it needs a submit button to do so. */}
+        <button type="submit" hidden>
+          {t('Add task')}
         </button>
       </div>
       <HashtagChip category={parsed.tag === null ? null : resolveCategory(parsed.tag, categories)} />
@@ -87,7 +99,19 @@ export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
           {t("Write something first.")}
         </p>
       )}
-      <div className="add__options">
+      <button
+        type="button"
+        className="add__options-toggle"
+        aria-expanded={optionsOpen}
+        aria-controls="add-options"
+        onClick={() => setOptionsOpen(!optionsOpen)}
+      >
+        <ChevronRightIcon />
+        {t('Options')}
+        {summary && <span className="add__summary">{summary}</span>}
+      </button>
+      {/* Hidden, not unmounted, so a chosen option stays while the panel is closed. */}
+      <div id="add-options" className="add__options" hidden={!optionsOpen}>
         <button
           type="button"
           className="add__due-toggle"
@@ -134,21 +158,21 @@ export function AddTask({ inputRef, categories, onAdd }: AddTaskProps) {
             ))}
           </datalist>
         </div>
+        {dueOpen && (
+          <div id="add-due" className="add__due">
+            <DueDateField
+              id="add-due-date"
+              inputRef={dueRef}
+              value={due}
+              invalid={dueInvalid}
+              onChange={(value) => {
+                setDue(value)
+                setDueInvalid(false)
+              }}
+            />
+          </div>
+        )}
       </div>
-      {dueOpen && (
-        <div id="add-due" className="add__due">
-          <DueDateField
-            id="add-due-date"
-            inputRef={dueRef}
-            value={due}
-            invalid={dueInvalid}
-            onChange={(value) => {
-              setDue(value)
-              setDueInvalid(false)
-            }}
-          />
-        </div>
-      )}
     </form>
   )
 }

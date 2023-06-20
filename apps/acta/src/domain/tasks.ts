@@ -22,10 +22,6 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 
 export const isPriority = (value: unknown): value is Priority => PRIORITIES.includes(value as Priority)
 
-export type StatusFilter = 'all' | 'active' | 'done'
-
-export const STATUS_LABELS: Record<StatusFilter, string> = { all: 'All', active: 'Active', done: 'Done' }
-
 export interface TaskDraft {
   text: string
   category: string
@@ -105,13 +101,6 @@ export function applyDraft(task: Task, draft: TaskDraft): Task | null {
     due: isIsoDay(draft.due) ? draft.due : '',
     priority: isPriority(draft.priority) ? draft.priority : 'none',
   }
-}
-
-export function filterTasks(tasks: Task[], status: StatusFilter, category: string | null): Task[] {
-  return tasks.filter((task) => {
-    const matchesStatus = status === 'all' || (status === 'done') === task.completed
-    return matchesStatus && (category === null || sameCategory(task.category, category))
-  })
 }
 
 /** The sidebar's lists, all read from the due day and the done state; nothing is stored. */
@@ -237,12 +226,6 @@ export function checkRename(from: string, input: string, categories: string[]): 
   if (name === from) return { error: 'That is already its name.' }
   const target = categories.find((category) => !sameCategory(category, from) && sameCategory(category, name))
   return target === undefined ? { name, merge: null } : { name: target, merge: target }
-}
-
-/** Share of tasks completed, as a whole percentage. */
-export function progressOf(tasks: Task[]): number {
-  if (!tasks.length) return 0
-  return Math.round((tasks.filter((task) => task.completed).length / tasks.length) * 100)
 }
 
 /** Today as an ISO day in the user's own time zone. */

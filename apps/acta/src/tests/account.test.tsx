@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
+import { todayIso } from '../domain/tasks'
 import { FakeAccount, fakeClient } from './fakeAccount'
 import { $, addTask, buttonNamed, click, renderApp, setupApp, taskTexts } from './testing'
 
@@ -66,13 +67,13 @@ describe('Acta signed in', () => {
     const [row] = server.read(ANA) as { id: string }[]
     server.write(ANA, ANA, {
       operationId: 'cccccccc-0000-4000-8000-000000000001', taskId: row.id, expectedVersion: 1,
-      content: { text: 'Plan the trip', completed: false, category: 'General', due: '' },
+      content: { text: 'Plan the trip', completed: false, category: 'General', due: todayIso() },
     })
-    click($('.task__check'))
+    click($('.task__check input'))
     await settle()
 
     expect($('.task__conflict-text').textContent).toBe('Changed on another device.')
-    expect($<HTMLInputElement>('.task__check').checked).toBe(true)
+    expect($<HTMLInputElement>('.task__check input').checked).toBe(true)
     click(buttonNamed('Use theirs “Plan”'))
     await settle()
     expect(taskTexts()).toEqual(['Plan the trip'])

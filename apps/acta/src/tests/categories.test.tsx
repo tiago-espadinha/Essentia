@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type } from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true }
@@ -15,6 +15,8 @@ function seed(tasks: { text: string; category: string; completed?: boolean }[]) 
     JSON.stringify(tasks.map((task, index) => ({ id: String(index + 1), completed: false, due: '', ...task }))),
   )
   renderApp()
+  // The seeded tasks are undated.
+  click(listNamed('Someday'))
 }
 
 describe('choosing a category while adding', () => {
@@ -48,8 +50,8 @@ describe('filtering by category', () => {
       { text: 'Two', category: 'WORK' },
       { text: 'Three', category: 'Home' },
     ])
-    expect([...document.querySelectorAll('.chip')].map((chip) => chip.textContent)).toEqual(['Any', 'Home', 'work'])
-    click(buttonNamed('work'))
+    expect([...document.querySelectorAll('.acta-categories__item .acta-row__name')].map((row) => row.textContent)).toEqual(['Home', 'work'])
+    click(categoryNamed('work'))
     expect(taskTexts()).toEqual(['One', 'Two'])
   })
 
@@ -59,7 +61,7 @@ describe('filtering by category', () => {
       { text: 'Two', category: 'Work' },
       { text: 'Three', category: 'Home' },
     ])
-    click(buttonNamed('Work'))
+    click(categoryNamed('Work'))
     click(buttonNamed('Edit “One”'))
     type(document.querySelector<HTMLInputElement>('.editor input[list]')!, 'WORK')
     submit($<HTMLFormElement>('form.editor'))
@@ -76,15 +78,15 @@ describe('managing categories', () => {
       { text: 'Cook', category: 'Home' },
       { text: 'Misc', category: 'General' },
     ])
-  const openManager = () => click(buttonNamed('Categories'))
+  const openManager = () => click(buttonNamed('Manage categories'))
   const rows = () => [...document.querySelectorAll('.categories__row')].map((row) => row.textContent)
   const nameInput = () => $<HTMLInputElement>('#category-name')
 
   it('lists every category with its task count; General has no actions', () => {
     seedThree()
-    expect(buttonNamed('Categories').getAttribute('aria-expanded')).toBe('false')
+    expect(buttonNamed('Manage categories').getAttribute('aria-expanded')).toBe('false')
     openManager()
-    expect(buttonNamed('Categories').getAttribute('aria-expanded')).toBe('true')
+    expect(buttonNamed('Manage categories').getAttribute('aria-expanded')).toBe('true')
     expect(rows()).toEqual([
       'General1 task',
       'Home1 taskRename “Home”Remove “Home”',
@@ -94,7 +96,7 @@ describe('managing categories', () => {
 
   it('renames a category on all its tasks and the filter follows', () => {
     seedThree()
-    click(buttonNamed('Work'))
+    click(categoryNamed('Work'))
     openManager()
     click(buttonNamed('Rename “Work”'))
     expect($('#category-title').textContent).toBe('Rename “Work”')
@@ -104,11 +106,12 @@ describe('managing categories', () => {
 
     expect(document.querySelector('dialog')).toBeNull()
     expect(categoryOf('Write')).toBe('Office hours')
-    expect(categoryOf('Ship')).toBe('Office hours')
-    expect($('#list-title').textContent).toBe('All · Office hours')
-    expect(taskTexts()).toEqual(['Write', 'Ship'])
+    expect($('#list-title').textContent).toBe('Someday · Office hours')
+    expect(taskTexts()).toEqual(['Write'])
     expect(document.activeElement).toBe(buttonNamed('Rename “Office hours”'))
     expect($('.categories__status').textContent).toBe('Tasks filed under “Work” are now under “Office hours”.')
+    click(listNamed('Done'))
+    expect(categoryOf('Ship')).toBe('Office hours')
   })
 
   it('says a rename into an existing category merges, and changes nothing on cancel', () => {
@@ -144,7 +147,7 @@ describe('managing categories', () => {
 
   it('removes a category by moving its tasks to General, after saying so', () => {
     seedThree()
-    click(buttonNamed('Home'))
+    click(categoryNamed('Home'))
     openManager()
     click(buttonNamed('Remove “Home”'))
     expect($('#category-outcome').textContent).toBe('1 task moves to General.')
@@ -153,8 +156,8 @@ describe('managing categories', () => {
 
     expect(categoryOf('Cook')).toBe('General')
     expect(rows()).toEqual(['General2 tasks', 'Work2 tasksRename “Work”Remove “Work”'])
-    expect($('#list-title').textContent).toBe('All')
-    expect(document.activeElement).toBe(buttonNamed('Categories'))
+    expect($('#list-title').textContent).toBe('Someday')
+    expect(document.activeElement).toBe(buttonNamed('Manage categories'))
   })
 
   it('keeps the moves after a reload', () => {

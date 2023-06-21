@@ -1,6 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
+import { todayIso } from '../domain/tasks'
 import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, undoText, unmount } from './testing'
 
 setupApp()
@@ -276,6 +277,44 @@ describe('editing a task', () => {
     expect(taskTexts()).toEqual(['Stay'])
     expect(document.activeElement).toBe($('#add-task'))
   })
+
+  it('returns focus to Edit after saving a task that stays in view', () => {
+    renderApp()
+    addTask('Keep')
+    click(buttonNamed('Edit “Keep”'))
+    type(field('Task'), 'Kept')
+    submit($<HTMLFormElement>('form.editor'))
+
+    expect(taskTexts()).toEqual(['Kept'])
+    expect(document.activeElement).toBe(buttonNamed('Edit “Kept”'))
+  })
+
+  it('creates a task from the header New task, due today in Today, and returns focus', () => {
+    renderApp()
+    addTask('Existing')
+    click($('#new-task'))
+    expect($('dialog .ui-dialog__title').textContent).toBe('New task')
+    expect(() => buttonNamed('Delete')).toThrow()
+    expect(field('Due date').value).toBe(todayIso())
+
+    type(field('Task'), 'From the dialog')
+    submit($<HTMLFormElement>('form.editor'))
+    expect(document.querySelector('form.editor')).toBeNull()
+    expect(taskTexts()).toEqual(['From the dialog', 'Existing'])
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)[0]).toMatchObject({ text: 'From the dialog', due: todayIso() })
+    expect(document.activeElement).toBe($('#new-task'))
+  })
+
+  it('opens New task undated outside Today, and Cancel returns focus to it', () => {
+    renderApp()
+    click(listNamed('Someday'))
+    click($('#new-task'))
+    expect(field('Due date').value).toBe('')
+
+    click(buttonNamed('Cancel'))
+    expect(document.querySelector('form.editor')).toBeNull()
+    expect(document.activeElement).toBe($('#new-task'))
+  })
 })
 
 describe('lists and filters', () => {
@@ -389,5 +428,45 @@ describe('lists and filters', () => {
     click(buttonNamed('Delete “Sketch”'))
     expect($('#list-title').textContent).toBe('Someday')
     expect(taskTexts()).toEqual(['Review'])
+  })
+
+  it('says nothing about moving when the Open chip hides a task ticked in Today', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: '1', text: 'Post the letter', completed: false, category: 'Home', due: todayIso() },
+        { id: '2', text: 'Call home', completed: false, category: 'Home', due: todayIso() },
+      ]),
+    )
+    renderApp()
+    click(buttonNamed('Open'))
+    click(checkboxOf('Post the letter'))
+
+    expect(taskTexts()).toEqual(['Call home'])
+    expect($('.acta-added').textContent).toBe('')
+    expect(document.activeElement).toBe(checkboxOf('Call home'))
+  })
+
+  it('says where a quick-added task went when a chip hides it', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(buttonNamed('High priority'))
+    addTask('Plain')
+
+    expect(taskTexts()).toEqual(['Review'])
+    expect($('.acta-added').textContent).toBe('Added to Someday.')
+  })
+
+  it('deletes from the dialog with Undo after the task has left the view', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(buttonNamed('Edit “Sketch”'))
+    click(buttonNamed('High priority'))
+    click(buttonNamed('Delete'))
+
+    expect(undoText()).toContain('Deleted “Sketch”.')
+    click(buttonNamed(/^Undo/))
+    click(buttonNamed('All'))
+    expect(taskTexts()).toEqual(['Sketch', 'Review'])
   })
 })

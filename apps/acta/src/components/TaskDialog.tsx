@@ -65,7 +65,7 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
               {t('Delete')}
             </Button>
           )}
-          <Button className="editor__cancel" onClick={onClose}>
+          <Button onClick={onClose}>
             {t('Cancel')}
           </Button>
           <Button variant="primary" type="submit" form={id('form')}>

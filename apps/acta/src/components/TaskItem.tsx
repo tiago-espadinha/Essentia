@@ -17,10 +17,9 @@ const PRIORITY_TEXT: Record<Exclude<Priority, 'none'>, string> = {
   high: 'High priority',
 }
 
-/** Asks a row to focus one of its controls; a new object asks again. */
+/** Asks a row to focus its checkbox; a new object asks again. */
 export interface FocusRequest {
   id: string
-  target: 'check' | 'edit'
 }
 
 interface TaskItemProps {
@@ -50,14 +49,12 @@ export function TaskItem({
   const textId = `task-${task.id}`
   const overdue = isOverdue(task, today)
   const checkRef = useRef<HTMLInputElement>(null)
-  const editRef = useRef<HTMLButtonElement>(null)
 
   // Each request is used once, so a row scrolled back into view by a filter
   // does not take focus again.
   useEffect(() => {
     if (!focusRequest) return
-    const target = focusRequest.target === 'check' ? checkRef : editRef
-    target.current?.focus()
+    checkRef.current?.focus()
     onFocused()
   }, [focusRequest, onFocused])
 
@@ -96,7 +93,7 @@ export function TaskItem({
           </div>
         )}
         <div className="task__actions">
-          <button ref={editRef} id={editButtonId(task.id)} type="button" className="task__action" onClick={() => onEdit(task.id)}>
+          <button id={editButtonId(task.id)} type="button" className="task__action" onClick={() => onEdit(task.id)}>
             {t('Edit')}<span className="visually-hidden"> “{task.text}”</span>
           </button>
           <button type="button" className="task__action" onClick={() => onDelete(task.id)}>

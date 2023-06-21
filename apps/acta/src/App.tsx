@@ -34,7 +34,6 @@ import {
 import { SYNC_FAILED, useTasks } from './hooks/useTasks'
 
 const client = getSupabase()
-const ADD_FIELD_ID = 'add-task'
 const NEW_TASK_ID = 'new-task'
 
 /** The visible create action: the header button from 768 px, the pill below. */
@@ -70,11 +69,13 @@ export default function App() {
   const [pendingFocus, setPendingFocus] = useState<{ run: () => void }>()
   const focusLater = (run: () => void) => setPendingFocus({ run })
   const focusIdLater = (id: string) => focusLater(() => document.getElementById(id)?.focus())
-  useEffect(() => pendingFocus?.run(), [pendingFocus])
-  // Another account's list (or the signed-out one) starts clean: no open editor, undo or filter.
+  const focusAddLater = () => focusLater(() => addInput.current?.focus())
+  useEffect(() => { pendingFocus?.run() }, [pendingFocus])
+  // Another account's list (or the signed-out one) starts clean: Today, no open editor, undo or filter.
   const [shownOwner, setShownOwner] = useState(owner)
   if (shownOwner !== owner) {
     setShownOwner(owner)
+    setList('today')
     setEditingId(null)
     setCreating(false)
     setDeleted(null)
@@ -86,6 +87,7 @@ export default function App() {
 
   const today = todayIso()
   const categories = categoriesOf(tasks)
+  const uses = categoryCounts(tasks)
   // A category filter lapses once its row is gone: its last task was removed or
   // recategorized, or only one category is left and the rows are hidden.
   // It matches ignoring case, and reads as the row spells it.
@@ -102,7 +104,7 @@ export default function App() {
   // The dialog hands focus back to the row's Edit button, or, when the saved task
   // no longer fits the view, focus goes to the add field.
   function closeEditor(edited?: Task) {
-    if (edited && !shown(edited)) focusIdLater(ADD_FIELD_ID)
+    if (edited && !shown(edited)) focusAddLater()
     setEditingId(null)
   }
 
@@ -112,21 +114,23 @@ export default function App() {
     closeEditor(applyDraft(task, draft) ?? task)
   }
 
-  // A task that lands outside the open list says where it went.
+  // A task that lands outside the view (another list, or hidden by a chip or category) says where it went.
   function addTask(text: string, due: string, priority: Priority, category: string) {
     motion(() => add(text, due, priority, category))
-    const landed = listOf(createTask(text, 'new', due), today)
-    setMoved(landed === list ? null : { kind: 'added', list: landed })
+    const added = createTask(text, 'new', due, priority, category)
+    setMoved(shown(added) ? null : { kind: 'added', list: listOf(added, today) })
   }
 
-  // Ticking a task in Upcoming or Someday sends it to Done (and back): its row goes,
-  // so focus moves on as it does after a delete.
+  // Ticking a task in Upcoming or Someday sends it to Done (and back), and the Open chip
+  // hides a ticked row: its row goes, so focus moves on as it does after a delete. Only a
+  // move to another list is announced.
   function toggleTask(id: string) {
     const task = visible.find((candidate) => candidate.id === id)!
     const toggled = { ...task, completed: !task.completed }
     toggle(id)
     if (shown(toggled)) return
-    setMoved({ kind: 'moved', list: listOf(toggled, today) })
+    const landed = listOf(toggled, today)
+    setMoved(landed === list ? null : { kind: 'moved', list: landed })
     focusAfterLeaving(id)
   }
 
@@ -139,12 +143,14 @@ export default function App() {
   function focusAfterLeaving(id: string) {
     const position = visible.findIndex((task) => task.id === id)
     const neighbour = visible[position + 1] ?? visible[position - 1]
-    if (neighbour) setFocusRequest({ id: neighbour.id, target: 'check' })
-    else focusIdLater(ADD_FIELD_ID)
+    if (neighbour) setFocusRequest({ id: neighbour.id })
+    else focusAddLater()
   }
 
+  // From a row or from its dialog, where the task may have left the view meanwhile
+  // (midnight, or a sync from another device).
   function deleteTask(id: string) {
-    const task = visible.find((candidate) => candidate.id === id)!
+    const task = tasks.find((candidate) => candidate.id === id)!
     motion(() => remove(id))
     setDeleted({ task, beforeId: tasks[tasks.indexOf(task) + 1]?.id ?? null })
     focusAfterLeaving(id)
@@ -154,7 +160,7 @@ export default function App() {
     if (!deleted) return
     motion(() => restore(deleted.task, deleted.beforeId))
     setDeleted(null)
-    if (shown(deleted.task)) setFocusRequest({ id: deleted.task.id, target: 'check' })
+    if (shown(deleted.task)) setFocusRequest({ id: deleted.task.id })
     else addInput.current?.focus()
   }
 
@@ -196,10 +202,10 @@ export default function App() {
           counts={listCounts(tasks, today)}
           list={list}
           onList={chooseList}
-          categories={categoryCounts(tasks)}
+          categories={uses}
           category={category}
           onCategory={setSelectedCategory}
-          manager={<CategoryManager uses={categoryCounts(tasks)} onMove={moveTasks} />}
+          manager={<CategoryManager uses={uses} onMove={moveTasks} />}
         />
         <div className="acta-main">
           <TitleRow title={<span id="list-title">{t(LIST_LABELS[list])}{category && ` · ${category}`}</span>} />

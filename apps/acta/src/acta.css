@@ -247,9 +247,6 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.categories__toggle:hover,
-.categories__toggle[aria-expanded='true'] { color: var(--color-accent-text); }
-
 .categories__panel {
   flex-basis: 100%;
   margin-top: var(--space-2);
@@ -342,11 +339,12 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   margin-top: var(--space-1);
+  color: var(--color-mid);
+  /* 13 px per the List row spec; the type scale has no 13 px step. */
+  font-size: 13px;
 }
 
 .task__tag { color: inherit; }
-
-.task__due--over { color: var(--color-danger); }
 
 /* The words carry the level; High is set in ink, apart from the accent category and the danger overdue. */
 .task__priority--high { color: var(--color-ink); }
@@ -499,10 +497,7 @@
   padding-top: var(--space-6);
 }
 
-.empty--filtered .button-ghost {
-  margin-top: var(--space-6);
-  border-color: var(--color-line-strong);
-}
+.empty--filtered .ui-button { margin-top: var(--space-6); }
 
 .empty__title {
   font-family: var(--font-serif);
@@ -520,8 +515,6 @@
 .task__check { flex: none; margin-top: var(--space-0-5); }
 .task--done .task__text { color: var(--color-mid); text-decoration: line-through; }
 
-.task__meta { color: var(--color-mid); font-size: var(--text-xs); }
-
 .task__due {
   flex: none;
   margin-top: var(--space-0-5);
@@ -529,6 +522,9 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+/* After .task__due, so an overdue day keeps its danger colour. */
+.task__due--over { color: var(--color-danger); }
 
 /* Upcoming: one heading per day. */
 .day + .day { margin-top: var(--space-6); }
@@ -657,7 +653,7 @@
 @media (max-width: 767px) {
   .acta { padding-inline: var(--space-4); padding-bottom: var(--space-24); }
   .acta-lists { margin-inline: calc(-1 * var(--space-4)); }
-  .acta-row, .categories__toggle, .add__options-toggle, .input { min-height: 44px; }
+  .acta-row, .categories__toggle, .add__options-toggle, .input, .editor .due-field__clear { min-height: 44px; }
   .add__key { display: none; }
   .editor__row { grid-template-columns: 1fr; }
 

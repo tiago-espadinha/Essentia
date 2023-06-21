@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
 
 setupApp()
 
@@ -45,17 +45,29 @@ describe('a due date while adding a task', () => {
     expect(toggle().textContent).toBe('Due 1 Jun')
     addTask('Pay rent')
 
-    expect(taskTexts()).toEqual(['Pay rent'])
-    expect($('.task time').getAttribute('datetime')).toBe('2023-06-01')
     expect(stored()).toMatchObject([{ text: 'Pay rent', due: '2023-06-01' }])
     // The form starts over: no date carries into the next task.
     expect(toggle().textContent).toBe('Add due date')
     expect(toggle().getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe($('#add-task'))
+    // Due later, it lands outside Today and says so.
+    expect($('.acta-added').textContent).toBe('Added to Upcoming.')
+    click(listNamed('Upcoming'))
+    expect(taskTexts()).toEqual(['Pay rent'])
+    expect($('.task time').getAttribute('datetime')).toBe('2023-06-01')
   })
 
-  it('adds an undated task when no date is chosen, as before', () => {
+  it('files a task under today in the Today list when no date is chosen', () => {
     renderApp()
+    addTask('Now')
+    expect(stored()).toMatchObject([{ due: '2023-05-12' }])
+    expect(taskTexts()).toEqual(['Now'])
+    expect($('.acta-added').textContent).toBe('')
+  })
+
+  it('adds an undated task outside Today when no date is chosen, as before', () => {
+    renderApp()
+    click(listNamed('Someday'))
     addTask('Someday')
     click(buttonNamed('Add due date'))
     addTask('Still someday')
@@ -65,6 +77,7 @@ describe('a due date while adding a task', () => {
 
   it('keeps a chosen date when the toggle closes, and clears it on request', () => {
     renderApp()
+    click(listNamed('Someday'))
     click(buttonNamed('Add due date'))
     type(addDue(), '2023-06-01')
     click(toggle())
@@ -81,6 +94,7 @@ describe('a due date while adding a task', () => {
 
   it('refuses a partly typed date with a message tied to the field', () => {
     renderApp()
+    click(listNamed('Someday'))
     click(buttonNamed('Add due date'))
     makePartial(addDue())
     addTask('Half a date')
@@ -133,7 +147,7 @@ describe('a due date while adding a task', () => {
     addTask('Today')
     reload()
     expect(document.querySelector('.task__due--over')).toBeNull()
-    expect($('.task__meta time').textContent).toBe('12 May')
+    expect($('.task__due time').textContent).toBe('12 May')
   })
 })
 
@@ -142,6 +156,7 @@ describe('changing a due date later', () => {
 
   it('changes and clears the date in the editor, and the change survives reload', () => {
     renderApp()
+    click(listNamed('Upcoming'))
     click(buttonNamed('Add due date'))
     type(addDue(), '2023-06-01')
     addTask('Pay rent')
@@ -150,6 +165,7 @@ describe('changing a due date later', () => {
     type(editorDue(), '2023-06-05')
     submit($<HTMLFormElement>('form.editor'))
     reload()
+    click(listNamed('Upcoming'))
     expect($('.task time').getAttribute('datetime')).toBe('2023-06-05')
 
     click(buttonNamed('Edit “Pay rent”'))
@@ -157,12 +173,15 @@ describe('changing a due date later', () => {
     expect(editorDue().value).toBe('')
     submit($<HTMLFormElement>('form.editor'))
     reload()
+    click(listNamed('Someday'))
+    expect(taskTexts()).toEqual(['Pay rent'])
     expect(document.querySelector('.task time')).toBeNull()
     expect(stored()).toMatchObject([{ text: 'Pay rent', due: '' }])
   })
 
   it('offers Clear date only once there is a date to clear', () => {
     renderApp()
+    click(listNamed('Someday'))
     addTask('Undated')
     click(buttonNamed('Edit “Undated”'))
     expect(() => buttonNamed('Clear date')).toThrow()
@@ -190,6 +209,7 @@ describe('changing a due date later', () => {
       JSON.stringify([{ id: 'a', text: 'Old task', completed: false, category: 'General', due: '' }]),
     )
     renderApp()
+    click(listNamed('Someday'))
     expect(taskTexts()).toEqual(['Old task'])
     expect(document.querySelector('.task time')).toBeNull()
   })

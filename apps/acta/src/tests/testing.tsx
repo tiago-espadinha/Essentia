@@ -9,6 +9,11 @@ declare global {
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
+// jsdom has no modal dialogs.
+HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+  this.open = true
+}
+
 let container: HTMLElement
 let root: Root | null = null
 
@@ -76,3 +81,20 @@ export function addTask(text: string) {
   type($<HTMLInputElement>('#add-task'), text)
   submit($<HTMLFormElement>('form.add'))
 }
+
+function rowNamed(selector: string, name: string): HTMLButtonElement {
+  const match = [...container.querySelectorAll<HTMLButtonElement>(selector)].find(
+    (row) => row.querySelector('.acta-row__name')?.textContent === name,
+  )
+  if (!match) throw new Error(`No row named ${name}`)
+  return match
+}
+
+/** A sidebar list (Today, Upcoming, Someday, Done); its count is part of its text. */
+export const listNamed = (name: string) => rowNamed('.acta-lists__item', name)
+
+/** A sidebar category row, which filters the list. */
+export const categoryNamed = (name: string) => rowNamed('.acta-categories__item', name)
+
+/** The undo notice; other status regions (added to, category moves) sit beside it. */
+export const undoText = () => $('.undo').textContent

@@ -1,33 +1,47 @@
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
-import { Search, formatNumber, useLocale } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { t } from './locale'
-import { useRecordMotion } from '@essentia/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AccountMenu } from './components/AccountMenu'
 import { AddTask } from './components/AddTask'
-import { AppHeader } from './components/AppHeader'
 import { CategoryManager } from './components/CategoryManager'
 import { Filters } from './components/Filters'
-import { Hero } from './components/Hero'
+import { Sidebar } from './components/Sidebar'
+import { TaskDialog } from './components/TaskDialog'
+import { editButtonId } from './components/ids'
 import { TaskItem, type FocusRequest } from './components/TaskItem'
+import { TaskList } from './components/TaskList'
 import { UndoNotice } from './components/UndoNotice'
 import {
   applyDraft,
   categoriesOf,
   categoryCounts,
+  createTask,
   DEFAULT_CATEGORY,
-  filterTasks,
-  progressOf,
+  LIST_LABELS,
+  listCounts,
+  listOf,
   sameCategory,
-  STATUS_LABELS,
+  tasksInView,
+  todayFigure,
   todayIso,
-  type StatusFilter,
+  type Priority,
   type Task,
   type TaskDraft,
+  type TaskFilter,
+  type TaskList as List,
 } from './domain/tasks'
 import { SYNC_FAILED, useTasks } from './hooks/useTasks'
 
 const client = getSupabase()
+const NEW_TASK_ID = 'new-task'
+
+/** The visible create action: the header button from 768 px, the pill below. */
+function focusCreate() {
+  const header = document.getElementById(NEW_TASK_ID)
+  header?.focus()
+  if (document.activeElement !== header) document.querySelector<HTMLElement>('.ui-create-pill')?.focus()
+}
 
 export default function App() {
   const locale = useLocale()
@@ -37,48 +51,60 @@ export default function App() {
     tasks, owner, saveFailed, syncState, sync, unclaimed, answer, conflictOf, keepMine, takeTheirs,
     add, toggle, remove, restore, update, moveCategory,
   } = useTasks(client)
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const [list, setList] = useState<List>('today')
+  const [filter, setFilter] = useState<TaskFilter>('all')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  // Where a task went when it left the open list: added elsewhere, or ticked into Done and back.
+  const [moved, setMoved] = useState<{ kind: 'added' | 'moved'; list: List } | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusRequest>()
   const [deleted, setDeleted] = useState<{ task: Task; beforeId: string | null } | null>(null)
   const addInput = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
   const clearFocusRequest = useCallback(() => setFocusRequest(undefined), [])
-  // Another account's list (or the signed-out one) starts clean: no open editor, undo or filter.
+  // Focus that waits for the render to settle: while a dialog is open the page is
+  // inert, so the add field can only take focus once the dialog has closed.
+  const [pendingFocus, setPendingFocus] = useState<{ run: () => void }>()
+  const focusLater = (run: () => void) => setPendingFocus({ run })
+  const focusIdLater = (id: string) => focusLater(() => document.getElementById(id)?.focus())
+  const focusAddLater = () => focusLater(() => addInput.current?.focus())
+  useEffect(() => { pendingFocus?.run() }, [pendingFocus])
+  // Another account's list (or the signed-out one) starts clean: Today, no open editor, undo or filter.
   const [shownOwner, setShownOwner] = useState(owner)
   if (shownOwner !== owner) {
     setShownOwner(owner)
+    setList('today')
     setEditingId(null)
+    setCreating(false)
     setDeleted(null)
+    setMoved(null)
     setFocusRequest(undefined)
-    setStatus('all')
+    setFilter('all')
     setSelectedCategory(null)
   }
 
   const today = todayIso()
   const categories = categoriesOf(tasks)
-  // A category filter lapses once its chip is gone: its last task was removed or
-  // recategorized, or only one category is left and the chips are hidden.
-  // It matches ignoring case, and reads as the chip spells it.
+  const uses = categoryCounts(tasks)
+  // A category filter lapses once its row is gone: its last task was removed or
+  // recategorized, or only one category is left and the rows are hidden.
+  // It matches ignoring case, and reads as the row spells it.
   const category =
     categories.length > 1 && selectedCategory !== null
       ? (categories.find((candidate) => sameCategory(candidate, selectedCategory)) ?? null)
       : null
   if (category === null && selectedCategory !== null) setSelectedCategory(null)
-  const visible = filterTasks(tasks, status, category)
-  const done = tasks.filter((task) => task.completed).length
+  const view = { list, filter, category }
+  const visible = tasksInView(tasks, view, today)
+  const shown = (task: Task) => tasksInView([task], view, today).length > 0
+  const editing = tasks.find((task) => task.id === editingId)
 
-  // Closing the editor hands focus back to the row's Edit button, or to the add
-  // field when the saved task no longer fits the filter.
+  // The dialog hands focus back to the row's Edit button, or, when the saved task
+  // no longer fits the view, focus goes to the add field.
   function closeEditor(edited?: Task) {
-    if (editingId === null) return
-    if (!edited || filterTasks([edited], status, category).length > 0) {
-      setFocusRequest({ id: editingId, target: 'edit' })
-    } else {
-      addInput.current?.focus()
-    }
+    if (edited && !shown(edited)) focusAddLater()
     setEditingId(null)
   }
 
@@ -88,23 +114,53 @@ export default function App() {
     closeEditor(applyDraft(task, draft) ?? task)
   }
 
+  // A task that lands outside the view (another list, or hidden by a chip or category) says where it went.
+  function addTask(text: string, due: string, priority: Priority, category: string) {
+    motion(() => add(text, due, priority, category))
+    const added = createTask(text, 'new', due, priority, category)
+    setMoved(shown(added) ? null : { kind: 'added', list: listOf(added, today) })
+  }
+
+  // Ticking a task in Upcoming or Someday sends it to Done (and back), and the Open chip
+  // hides a ticked row: its row goes, so focus moves on as it does after a delete. Only a
+  // move to another list is announced.
+  function toggleTask(id: string) {
+    const task = visible.find((candidate) => candidate.id === id)!
+    const toggled = { ...task, completed: !task.completed }
+    toggle(id)
+    if (shown(toggled)) return
+    const landed = listOf(toggled, today)
+    setMoved(landed === list ? null : { kind: 'moved', list: landed })
+    focusAfterLeaving(id)
+  }
+
+  function closeNew() {
+    setCreating(false)
+    focusLater(focusCreate)
+  }
+
   // Focus moves to the next row (or the previous one at the end), else to the add field.
-  function deleteTask(id: string) {
+  function focusAfterLeaving(id: string) {
     const position = visible.findIndex((task) => task.id === id)
     const neighbour = visible[position + 1] ?? visible[position - 1]
-    const task = visible[position]
+    if (neighbour) setFocusRequest({ id: neighbour.id })
+    else focusAddLater()
+  }
+
+  // From a row or from its dialog, where the task may have left the view meanwhile
+  // (midnight, or a sync from another device).
+  function deleteTask(id: string) {
+    const task = tasks.find((candidate) => candidate.id === id)!
     motion(() => remove(id))
     setDeleted({ task, beforeId: tasks[tasks.indexOf(task) + 1]?.id ?? null })
-    if (neighbour) setFocusRequest({ id: neighbour.id, target: 'check' })
-    else addInput.current?.focus()
+    focusAfterLeaving(id)
   }
 
   function undoDelete() {
     if (!deleted) return
     motion(() => restore(deleted.task, deleted.beforeId))
     setDeleted(null)
-    const shown = filterTasks([deleted.task], status, category).length > 0
-    if (shown) setFocusRequest({ id: deleted.task.id, target: 'check' })
+    if (shown(deleted.task)) setFocusRequest({ id: deleted.task.id })
     else addInput.current?.focus()
   }
 
@@ -115,28 +171,54 @@ export default function App() {
   }
 
   function showAll() {
-    setStatus('all')
+    setFilter('all')
     setSelectedCategory(null)
+  }
+
+  function chooseList(next: List) {
+    setList(next)
+    setMoved(null)
   }
 
   return (
     <>
-      <AppHeader account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
-        search={<Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
-        records={tasks.map((task) => ({ id: task.id, title: task.text, text: task.category }))}
-        onSelect={(id) => {
-          showAll()
-          setEditingId(id)
-          setFocusRequest({ id, target: 'editor' })
-        }} />} />
-      <main className="acta ui-workspace-layout" ref={mainRef}>
-        <Hero total={tasks.length} done={done} progress={progressOf(tasks)} />
-        <div className="workspace">
+      <AppHeader
+        name="Acta"
+        create={<Button id={NEW_TASK_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New task')}</Button>}
+        actions={<Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
+          records={tasks.map((task) => ({ id: task.id, title: task.text, text: task.category }))}
+          onSelect={(id) => {
+            showAll()
+            chooseList(listOf(tasks.find((task) => task.id === id)!, today))
+            setEditingId(id)
+            // The dialog takes focus as it opens; one already open for this task gets it back.
+            focusIdLater(`edit-${id}-text`)
+          }} />}
+        account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+      />
+      <main className="acta" ref={mainRef}>
+        <Sidebar
+          figure={todayFigure(tasks, today)}
+          counts={listCounts(tasks, today)}
+          list={list}
+          onList={chooseList}
+          categories={uses}
+          category={category}
+          onCategory={setSelectedCategory}
+          manager={<CategoryManager uses={uses} onMove={moveTasks} />}
+        />
+        <div className="acta-main">
+          <TitleRow title={<span id="list-title">{t(LIST_LABELS[list])}{category && ` · ${category}`}</span>} />
           <AddTask
             inputRef={addInput}
             categories={categories}
-            onAdd={(value, due, priority, category) => motion(() => add(value, due, priority, category))}
+            defaultDue={list === 'today' ? today : ''}
+            placeholder={list === 'today' ? t('Add a task for today') : t('Add a task')}
+            onAdd={addTask}
           />
+          <p className="acta-added" role="status">
+            {moved && t(moved.kind === 'added' ? 'Added to {list}.' : 'Moved to {list}.', { list: t(LIST_LABELS[moved.list]) })}
+          </p>
           <UndoNotice deleted={deleted?.task ?? null} onUndo={undoDelete} />
           {syncState === 'failed' && (
             <div className="sync-notice" role="status">
@@ -160,59 +242,59 @@ export default function App() {
             </section>
           ) : (
             <>
-              <Filters
-                status={status}
-                category={category}
-                categories={categories}
-                onStatusChange={setStatus}
-                onCategoryChange={setSelectedCategory}
-              />
-              <CategoryManager uses={categoryCounts(tasks)} onMove={moveTasks} />
-              <section aria-labelledby="list-title">
-                <div className="section-row">
-                  <h2 id="list-title" className="label">
-                    {t(STATUS_LABELS[status])}
-                    {category && ` · ${category}`}
-                  </h2>
-                  <span className="section-row__rule" />
-                  <span className="label">{formatNumber(visible.length)}</span>
-                </div>
-                {visible.length === 0 ? (
-                  <div className="empty empty--filtered">
-                    <h3 className="empty__title">{t("Nothing matches.")}</h3>
-                    <p className="empty__text">{t("No tasks fit this filter.")}</p>
-                    <button type="button" className="button-ghost" onClick={showAll}>
-                      {t("Show all tasks")}
-                    </button>
-                  </div>
-                ) : (
-                  <ul className="tasks">
-                    {visible.map((task) => (
-                      <TaskItem
-                        key={task.id}
-                        task={task}
-                        today={today}
-                        categories={categories}
-                        editing={task.id === editingId}
-                        focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
-                        conflict={conflictOf(task.id)}
-                        onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
-                        onToggle={toggle}
-                        onDelete={deleteTask}
-                        onFocused={clearFocusRequest}
-                        onEdit={setEditingId}
-                        onCloseEditor={closeEditor}
-                        onSave={save}
-                      />
-                    ))}
-                  </ul>
+              <Filters filter={filter} onChange={setFilter} />
+              <TaskList
+                list={list}
+                tasks={visible}
+                today={today}
+                narrowed={filter !== 'all' || category !== null}
+                onShowAll={showAll}
+                renderTask={(task) => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    today={today}
+                    focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
+                    conflict={conflictOf(task.id)}
+                    onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
+                    onToggle={toggleTask}
+                    onDelete={deleteTask}
+                    onFocused={clearFocusRequest}
+                    onEdit={setEditingId}
+                  />
                 )}
-              </section>
+              />
             </>
           )}
-
         </div>
       </main>
+      <CreatePill label={t('New task')} onClick={() => setCreating(true)} />
+      {creating && (
+        <TaskDialog
+          initialDue={list === 'today' ? today : ''}
+          categories={categories}
+          returnFocusId={NEW_TASK_ID}
+          onSave={(draft) => {
+            addTask(draft.text, draft.due, draft.priority, draft.category)
+            closeNew()
+          }}
+          onClose={closeNew}
+        />
+      )}
+      {editing && (
+        <TaskDialog
+          key={editing.id}
+          task={editing}
+          categories={categories}
+          returnFocusId={editButtonId(editing.id)}
+          onSave={(draft) => save(editing.id, draft)}
+          onDelete={() => {
+            setEditingId(null)
+            deleteTask(editing.id)
+          }}
+          onClose={() => closeEditor()}
+        />
+      )}
       {unclaimed > 0 && auth.status === 'signed-in' && (
         <ClaimDialog count={unclaimed} noun={[t('task'), t('tasks')]} email={auth.email} decline="keep" onAnswer={answer} />
       )}

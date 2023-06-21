@@ -1,7 +1,8 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
+import { todayIso } from '../domain/tasks'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, undoText, unmount } from './testing'
 
 setupApp()
 
@@ -21,7 +22,7 @@ describe('Acta', () => {
     expect(taskTexts()).toEqual(['Second', 'First'])
     expect($<HTMLInputElement>('#add-task').value).toBe('')
     expect(document.activeElement).toBe($('#add-task'))
-    expect($('.progress__count').textContent).toBe('0 of 2 done')
+    expect($('.ui-overview__value').textContent).toBe('0 of 2')
   })
 
   it('refuses an empty task with an inline error', () => {
@@ -47,14 +48,13 @@ describe('Acta', () => {
   it('completes and reopens a task', () => {
     renderApp()
     addTask('Write tests')
-    const check = $<HTMLInputElement>('.task__check')
+    const check = $<HTMLInputElement>('.task__check input')
     expect(document.getElementById(check.getAttribute('aria-labelledby')!)?.textContent).toBe('Write tests')
 
     click(check)
     expect(check.checked).toBe(true)
-    expect($('.progress__count').textContent).toBe('1 of 1 done')
-    expect($('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('100')
-    expect($('[role="progressbar"]').getAttribute('aria-valuetext')).toBe('1 of 1 done')
+    expect($('.ui-overview__value').textContent).toBe('1 of 1')
+    expect($('.ui-overview__caption').textContent).toBe('done today')
 
     click(check)
     expect(check.checked).toBe(false)
@@ -73,13 +73,13 @@ describe('Acta', () => {
   it('keeps tasks after a reload', () => {
     renderApp()
     addTask('Persist me')
-    click($('.task__check'))
+    click($('.task__check input'))
     unmount()
 
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toHaveLength(1)
     renderApp()
     expect(taskTexts()).toEqual(['Persist me'])
-    expect($<HTMLInputElement>('.task__check').checked).toBe(true)
+    expect($<HTMLInputElement>('.task__check input').checked).toBe(true)
   })
 
   it('warns when the list cannot be saved', () => {
@@ -106,12 +106,12 @@ describe('undoing a delete', () => {
     addTask('Second')
     addTask('First')
     click(buttonNamed('Delete “Second”'))
-    expect($('[role="status"]').textContent).toBe('Deleted “Second”.Undo')
+    expect(undoText()).toBe('Deleted “Second”.Undo')
 
     click(buttonNamed('Undo'))
     expect(taskTexts()).toEqual(['First', 'Second', 'Third'])
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toHaveLength(3)
-    expect($('[role="status"]').textContent).toBe('')
+    expect(undoText()).toBe('')
     expect(document.activeElement).toBe(checkOf('Second'))
   })
 
@@ -133,7 +133,7 @@ describe('undoing a delete', () => {
     addTask('Two')
     click(buttonNamed('Delete “Two”'))
     click(buttonNamed('Delete “One”'))
-    expect($('[role="status"]').textContent).toBe('Deleted “One”.Undo')
+    expect(undoText()).toBe('Deleted “One”.Undo')
 
     click(buttonNamed('Undo'))
     expect(taskTexts()).toEqual(['One'])
@@ -146,7 +146,7 @@ describe('undoing a delete', () => {
     unmount()
 
     renderApp()
-    expect($('[role="status"]').textContent).toBe('')
+    expect(undoText()).toBe('')
   })
 
   it('moves focus to the next task, the previous one at the end, then the add field', () => {
@@ -182,8 +182,11 @@ describe('editing a task', () => {
     type(field('Due date'), '2999-05-28')
     submit($<HTMLFormElement>('form.editor'))
 
+    // Due in the future, it leaves Today for Upcoming, so focus goes to the add field.
+    expect(taskTexts()).toEqual([])
+    expect(document.activeElement).toBe($('#add-task'))
+    click(listNamed('Upcoming'))
     expect(taskTexts()).toEqual(['Final'])
-    expect(document.activeElement).toBe(buttonNamed('Edit “Final”'))
     expect($('.task__tag').textContent).toBe('Design')
     expect($('time').getAttribute('datetime')).toBe('2999-05-28')
     expect($('time').textContent).toBe('28 May')
@@ -229,12 +232,26 @@ describe('editing a task', () => {
     expect(document.activeElement).toBe(buttonNamed('Edit “Original”'))
   })
 
+  it('edits in a dialog whose Delete removes the task with Undo', () => {
+    renderApp()
+    addTask('First')
+    addTask('Second')
+    click(buttonNamed('Edit “First”'))
+    expect($('dialog .ui-dialog__title').textContent).toBe('Edit task')
+
+    click(buttonNamed('Delete'))
+    expect(document.querySelector('form.editor')).toBeNull()
+    expect(taskTexts()).toEqual(['Second'])
+    expect(document.activeElement).toBe($('.task__check input'))
+    expect($('.undo__text').textContent).toBe('Deleted “First”.')
+  })
+
   it('does not pull focus back to the row when a filter shows it again', () => {
     renderApp()
     addTask('Open')
     click(buttonNamed('Edit “Open”'))
     click(buttonNamed('Cancel'))
-    click(buttonNamed('Done'))
+    click(buttonNamed('High priority'))
     act(() => buttonNamed('All').focus())
     click(buttonNamed('All'))
 
@@ -251,7 +268,8 @@ describe('editing a task', () => {
       ]),
     )
     renderApp()
-    click(buttonNamed('Work'))
+    click(listNamed('Someday'))
+    click(categoryNamed('Work'))
     click(buttonNamed('Edit “Move me”'))
     type(field('Category'), 'Design')
     submit($<HTMLFormElement>('form.editor'))
@@ -259,86 +277,196 @@ describe('editing a task', () => {
     expect(taskTexts()).toEqual(['Stay'])
     expect(document.activeElement).toBe($('#add-task'))
   })
+
+  it('returns focus to Edit after saving a task that stays in view', () => {
+    renderApp()
+    addTask('Keep')
+    click(buttonNamed('Edit “Keep”'))
+    type(field('Task'), 'Kept')
+    submit($<HTMLFormElement>('form.editor'))
+
+    expect(taskTexts()).toEqual(['Kept'])
+    expect(document.activeElement).toBe(buttonNamed('Edit “Kept”'))
+  })
+
+  it('creates a task from the header New task, due today in Today, and returns focus', () => {
+    renderApp()
+    addTask('Existing')
+    click($('#new-task'))
+    expect($('dialog .ui-dialog__title').textContent).toBe('New task')
+    expect(() => buttonNamed('Delete')).toThrow()
+    expect(field('Due date').value).toBe(todayIso())
+
+    type(field('Task'), 'From the dialog')
+    submit($<HTMLFormElement>('form.editor'))
+    expect(document.querySelector('form.editor')).toBeNull()
+    expect(taskTexts()).toEqual(['From the dialog', 'Existing'])
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)[0]).toMatchObject({ text: 'From the dialog', due: todayIso() })
+    expect(document.activeElement).toBe($('#new-task'))
+  })
+
+  it('opens New task undated outside Today, and Cancel returns focus to it', () => {
+    renderApp()
+    click(listNamed('Someday'))
+    click($('#new-task'))
+    expect(field('Due date').value).toBe('')
+
+    click(buttonNamed('Cancel'))
+    expect(document.querySelector('form.editor')).toBeNull()
+    expect(document.activeElement).toBe($('#new-task'))
+  })
 })
 
-describe('filtering tasks', () => {
+describe('lists and filters', () => {
+  function checkboxOf(text: string): HTMLInputElement {
+    const label = [...document.querySelectorAll('.task__text')].find((element) => element.textContent === text)!
+    return document.querySelector(`[aria-labelledby="${label.id}"]`)!
+  }
+
   function seed() {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify([
         { id: '1', text: 'Sketch', completed: false, category: 'Design', due: '' },
         { id: '2', text: 'Ship', completed: true, category: 'Work', due: '' },
-        { id: '3', text: 'Review', completed: false, category: 'Work', due: '' },
+        { id: '3', text: 'Review', completed: false, category: 'Work', due: '', priority: 'high' },
       ]),
     )
     renderApp()
   }
 
-  it('shows active or done tasks', () => {
+  it('opens on Today and shows each list from the sidebar', () => {
     seed()
-    click(buttonNamed('Active'))
-    expect(taskTexts()).toEqual(['Sketch', 'Review'])
-    expect(buttonNamed('Active').getAttribute('aria-pressed')).toBe('true')
-    expect($('#list-title').textContent).toBe('Active')
+    expect(listNamed('Today').getAttribute('aria-current')).toBe('true')
+    expect(taskTexts()).toEqual([])
+    expect($('.empty__title').textContent).toBe('Nothing due today.')
 
-    click(buttonNamed('Done'))
+    click(listNamed('Someday'))
+    expect(taskTexts()).toEqual(['Sketch', 'Review'])
+    expect($('#list-title').textContent).toBe('Someday')
+    expect(listNamed('Someday').querySelector('.acta-row__count')?.textContent).toBe('2')
+
+    click(listNamed('Done'))
     expect(taskTexts()).toEqual(['Ship'])
   })
 
-  it('combines a category with the status, and toggles the category off', () => {
+  it('combines a category with the list, and toggles the category off', () => {
     seed()
-    click(buttonNamed('Work'))
-    expect(taskTexts()).toEqual(['Ship', 'Review'])
-    expect($('#list-title').textContent).toBe('All · Work')
-
-    click(buttonNamed('Active'))
+    click(listNamed('Someday'))
+    click(categoryNamed('Work'))
     expect(taskTexts()).toEqual(['Review'])
+    expect(categoryNamed('Work').getAttribute('aria-pressed')).toBe('true')
+    expect($('#list-title').textContent).toBe('Someday · Work')
 
-    click(buttonNamed('Work'))
-    expect(taskTexts()).toEqual(['Sketch', 'Review'])
+    click(listNamed('Done'))
+    expect(taskTexts()).toEqual(['Ship'])
+
+    click(categoryNamed('Work'))
+    expect(categoryNamed('Work').getAttribute('aria-pressed')).toBe('false')
+    expect($('#list-title').textContent).toBe('Done')
   })
 
-  it('clears the category with the Any chip', () => {
+  it('narrows with the Open and High priority chips', () => {
     seed()
-    expect(buttonNamed('Any').getAttribute('aria-pressed')).toBe('true')
-    click(buttonNamed('Design'))
-    expect(buttonNamed('Any').getAttribute('aria-pressed')).toBe('false')
+    click(listNamed('Someday'))
+    click(buttonNamed('High priority'))
+    expect(taskTexts()).toEqual(['Review'])
+    expect(buttonNamed('High priority').getAttribute('aria-pressed')).toBe('true')
 
-    click(buttonNamed('Any'))
+    click(listNamed('Done'))
+    click(buttonNamed('Open'))
+    expect(taskTexts()).toEqual([])
+    click(buttonNamed('All'))
+    expect(taskTexts()).toEqual(['Ship'])
+  })
+
+  it('moves focus on, and says where, when ticking a task out of the list', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(checkboxOf('Sketch'))
+    expect(taskTexts()).toEqual(['Review'])
+    expect($('.acta-added').textContent).toBe('Moved to Done.')
+    expect(document.activeElement).toBe(checkboxOf('Review'))
+
+    click(checkboxOf('Review'))
+    expect(document.activeElement).toBe($('#add-task'))
+    click(listNamed('Done'))
     expect(taskTexts()).toEqual(['Sketch', 'Ship', 'Review'])
-    expect(buttonNamed('Design').getAttribute('aria-pressed')).toBe('false')
   })
 
   it('shows a filtered empty state that resets the filters', () => {
     seed()
-    click(buttonNamed('Done'))
-    click(buttonNamed('Design'))
+    click(listNamed('Done'))
+    click(categoryNamed('Design'))
     expect(taskTexts()).toEqual([])
     expect($('.empty--filtered .empty__title').textContent).toBe('Nothing matches.')
 
     click(buttonNamed('Show all tasks'))
-    expect(taskTexts()).toEqual(['Sketch', 'Ship', 'Review'])
+    expect(taskTexts()).toEqual(['Ship'])
+    expect(categoryNamed('Design').getAttribute('aria-pressed')).toBe('false')
   })
 
   it('drops a category filter once only one category is left', () => {
     seed()
-    click(buttonNamed('Design'))
+    click(listNamed('Someday'))
+    click(categoryNamed('Design'))
     click(buttonNamed('Edit “Sketch”'))
     const category = document.querySelector<HTMLInputElement>('.editor input[list]')!
     type(category, 'Work')
     submit($<HTMLFormElement>('form.editor'))
-    expect(document.querySelector('.chip')).toBeNull()
+    expect(document.querySelector('.acta-categories__item')).toBeNull()
 
     addTask('New')
-    expect($('#list-title').textContent).toBe('All')
-    expect(taskTexts()).toEqual(['New', 'Sketch', 'Ship', 'Review'])
+    expect($('#list-title').textContent).toBe('Someday')
+    expect(taskTexts()).toEqual(['New', 'Sketch', 'Review'])
   })
 
   it('drops a category filter when its last task is deleted', () => {
     seed()
-    click(buttonNamed('Design'))
+    click(listNamed('Someday'))
+    click(categoryNamed('Design'))
     click(buttonNamed('Delete “Sketch”'))
-    expect($('#list-title').textContent).toBe('All')
-    expect(taskTexts()).toEqual(['Ship', 'Review'])
+    expect($('#list-title').textContent).toBe('Someday')
+    expect(taskTexts()).toEqual(['Review'])
+  })
+
+  it('says nothing about moving when the Open chip hides a task ticked in Today', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: '1', text: 'Post the letter', completed: false, category: 'Home', due: todayIso() },
+        { id: '2', text: 'Call home', completed: false, category: 'Home', due: todayIso() },
+      ]),
+    )
+    renderApp()
+    click(buttonNamed('Open'))
+    click(checkboxOf('Post the letter'))
+
+    expect(taskTexts()).toEqual(['Call home'])
+    expect($('.acta-added').textContent).toBe('')
+    expect(document.activeElement).toBe(checkboxOf('Call home'))
+  })
+
+  it('says where a quick-added task went when a chip hides it', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(buttonNamed('High priority'))
+    addTask('Plain')
+
+    expect(taskTexts()).toEqual(['Review'])
+    expect($('.acta-added').textContent).toBe('Added to Someday.')
+  })
+
+  it('deletes from the dialog with Undo after the task has left the view', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(buttonNamed('Edit “Sketch”'))
+    click(buttonNamed('High priority'))
+    click(buttonNamed('Delete'))
+
+    expect(undoText()).toContain('Deleted “Sketch”.')
+    click(buttonNamed(/^Undo/))
+    click(buttonNamed('All'))
+    expect(taskTexts()).toEqual(['Sketch', 'Review'])
   })
 })

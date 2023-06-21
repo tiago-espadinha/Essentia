@@ -22,10 +22,6 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 
 export const isPriority = (value: unknown): value is Priority => PRIORITIES.includes(value as Priority)
 
-export type StatusFilter = 'all' | 'active' | 'done'
-
-export const STATUS_LABELS: Record<StatusFilter, string> = { all: 'All', active: 'Active', done: 'Done' }
-
 export interface TaskDraft {
   text: string
   category: string
@@ -107,11 +103,93 @@ export function applyDraft(task: Task, draft: TaskDraft): Task | null {
   }
 }
 
-export function filterTasks(tasks: Task[], status: StatusFilter, category: string | null): Task[] {
-  return tasks.filter((task) => {
-    const matchesStatus = status === 'all' || (status === 'done') === task.completed
-    return matchesStatus && (category === null || sameCategory(task.category, category))
-  })
+/** The sidebar's lists, all read from the due day and the done state; nothing is stored. */
+export const TASK_LISTS = ['today', 'upcoming', 'someday', 'done'] as const
+export type TaskList = (typeof TASK_LISTS)[number]
+
+export const LIST_LABELS: Record<TaskList, string> = {
+  today: 'Today', upcoming: 'Upcoming', someday: 'Someday', done: 'Done',
+}
+
+/**
+ * Today holds every task due today, done or not, and open overdue ones; Upcoming
+ * open tasks due later; Someday open undated ones; Done every completed task. A task
+ * done today is in both Today and Done, so Today's figure can count it.
+ */
+export function inList(task: Task, list: TaskList, today: string): boolean {
+  switch (list) {
+    case 'today':
+      return task.due !== '' && (task.due === today || (!task.completed && task.due < today))
+    case 'upcoming':
+      return !task.completed && task.due > today
+    case 'someday':
+      return !task.completed && task.due === ''
+    case 'done':
+      return task.completed
+  }
+}
+
+/** Chips over the list: every task, open ones, or open and done high-priority ones. */
+export const TASK_FILTERS = ['all', 'open', 'high'] as const
+export type TaskFilter = (typeof TASK_FILTERS)[number]
+
+export const FILTER_LABELS: Record<TaskFilter, string> = { all: 'All', open: 'Open', high: 'High priority' }
+
+export interface TaskView {
+  list: TaskList
+  filter: TaskFilter
+  category: string | null
+}
+
+/** The tasks a view shows, in list order; Upcoming is ordered by due day, ties kept in list order. */
+export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[] {
+  const shown = tasks.filter(
+    (task) =>
+      inList(task, view.list, today) &&
+      (view.filter === 'all' || (view.filter === 'open' ? !task.completed : task.priority === 'high')) &&
+      (view.category === null || sameCategory(task.category, view.category)),
+  )
+  return view.list === 'upcoming' ? shown.sort((a, b) => a.due.localeCompare(b.due)) : shown
+}
+
+/** How many tasks each list holds, before chips or a category narrow it. */
+export function listCounts(tasks: Task[], today: string): Record<TaskList, number> {
+  const count = (list: TaskList) => tasks.filter((task) => inList(task, list, today)).length
+  return { today: count('today'), upcoming: count('upcoming'), someday: count('someday'), done: count('done') }
+}
+
+/** Today's figure: how many of the Today list are done. */
+export function todayFigure(tasks: Task[], today: string): { done: number; total: number } {
+  const list = tasks.filter((task) => inList(task, 'today', today))
+  return { done: list.filter((task) => task.completed).length, total: list.length }
+}
+
+/** An ISO day `days` after `day`, counted on the calendar. */
+export function addDays(day: string, days: number): string {
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+/**
+ * Upcoming tasks under day headings: one group per due day in the next six days,
+ * then one 'later' group. Expects tasks already ordered by due day.
+ */
+export function groupUpcoming(tasks: Task[], today: string): { due: string | 'later'; tasks: Task[] }[] {
+  const lastDay = addDays(today, 6)
+  const groups: { due: string | 'later'; tasks: Task[] }[] = []
+  for (const task of tasks) {
+    const due = task.due <= lastDay ? task.due : 'later'
+    const group = groups.at(-1)
+    if (group?.due === due) group.tasks.push(task)
+    else groups.push({ due, tasks: [task] })
+  }
+  return groups
+}
+
+/** The list a task lands in, for telling the user where a new task went. */
+export function listOf(task: Task, today: string): TaskList {
+  return TASK_LISTS.find((list) => list !== 'done' && inList(task, list, today)) ?? 'done'
 }
 
 /** Each category once, ignoring case and spacing, spelled as its first task in the list has it; sorted. */
@@ -148,12 +226,6 @@ export function checkRename(from: string, input: string, categories: string[]): 
   if (name === from) return { error: 'That is already its name.' }
   const target = categories.find((category) => !sameCategory(category, from) && sameCategory(category, name))
   return target === undefined ? { name, merge: null } : { name: target, merge: target }
-}
-
-/** Share of tasks completed, as a whole percentage. */
-export function progressOf(tasks: Task[]): number {
-  if (!tasks.length) return 0
-  return Math.round((tasks.filter((task) => task.completed).length / tasks.length) * 100)
 }
 
 /** Today as an ISO day in the user's own time zone. */

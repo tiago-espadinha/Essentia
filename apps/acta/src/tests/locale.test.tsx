@@ -3,7 +3,7 @@ import { afterEach, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
 import { formatDue, isIsoDay } from '../domain/tasks'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type } from './testing'
+import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type, undoText } from './testing'
 
 setupApp()
 afterEach(() => { document.documentElement.lang = 'en-GB' })
@@ -28,9 +28,9 @@ it('switches open validation and edits without changing data or losing focus', (
   expect(taskTexts()).toEqual(['Unsaved words'])
   expect($('.task__tag').textContent).toBe('General')
   click(buttonNamed('Eliminar “Unsaved words”'))
-  expect($('[role="status"]').textContent).toBe('Eliminou “Unsaved words”.Anular')
+  expect(undoText()).toBe('Eliminou “Unsaved words”.Anular')
   act(() => setLocale('en-GB'))
-  expect($('[role="status"]').textContent).toBe('Deleted “Unsaved words”.Undo')
+  expect(undoText()).toBe('Deleted “Unsaved words”.Undo')
   click(buttonNamed('Undo'))
   expect(taskTexts()).toEqual(['Unsaved words'])
 })

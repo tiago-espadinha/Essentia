@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, buttonNamed, click, renderApp, setupApp, taskTexts, type } from './testing'
+import { $, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, taskTexts, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -9,7 +9,7 @@ HTMLDialogElement.prototype.showModal = function () { this.open = true }
 
 function openSearch(query: string) {
   click($('.ui-search-trigger'))
-  type($<HTMLInputElement>('dialog input'), query)
+  type($<HTMLInputElement>('dialog.ui-search input'), query)
 }
 
 describe('task search', () => {
@@ -19,36 +19,32 @@ describe('task search', () => {
       { id: 'shown', text: 'Visible task', category: 'Work', completed: false, due: '' },
     ]))
     renderApp()
-    click(buttonNamed('Active'))
-    click(buttonNamed('Work'))
+    click(listNamed('Someday'))
+    click(categoryNamed('Work'))
     expect(taskTexts()).toEqual(['Visible task'])
     openSearch(query)
     click($('dialog button[role="option"]'))
-    expect(document.querySelector('dialog')).toBeNull()
+    expect(document.querySelector('dialog [role="option"]')).toBeNull()
     expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('true')
+    expect(listNamed('Done').getAttribute('aria-current')).toBe('true')
+    expect(categoryNamed('Work').getAttribute('aria-pressed')).toBe('false')
     expect($<HTMLInputElement>('#edit-hidden-text').value).toBe('Hidden task')
-    expect(document.activeElement?.closest('.task')).toBe($<HTMLInputElement>('#edit-hidden-text').closest('.task'))
+    expect(document.activeElement).toBe($<HTMLInputElement>('#edit-hidden-text'))
   })
 
-  it('does not save an editor draft when opening or dismissing search', () => {
+  it('leaves an open editor and its draft alone on Ctrl+K', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'one', text: 'Saved text', category: 'Work', completed: false, due: '' }]))
     renderApp()
+    click(listNamed('Someday'))
     click(buttonNamed('Edit “Saved text”'))
     const draft = $<HTMLInputElement>('#edit-one-text')
     type(draft, 'Unsaved draft')
     draft.focus()
     const before = localStorage.getItem(STORAGE_KEY)
     act(() => draft.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })))
-    type($<HTMLInputElement>('dialog input'), 'Unsaved draft')
-    expect(document.querySelector('dialog button[role="option"]')).toBeNull()
-    click(buttonNamed('Close'))
+    expect(document.querySelector('dialog.ui-search')).toBeNull()
     expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
     expect(draft.value).toBe('Unsaved draft')
     expect(document.activeElement).toBe(draft)
-    openSearch('Saved text')
-    click($('dialog button[role="option"]'))
-    expect(document.activeElement).toBe(draft)
-    expect(draft.value).toBe('Unsaved draft')
-    expect(localStorage.getItem(STORAGE_KEY)).toBe(before)
   })
 })

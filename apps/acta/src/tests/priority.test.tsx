@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, unmount } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, unmount } from './testing'
 
 setupApp()
 afterEach(() => act(() => setLocale('en-GB')))
@@ -77,6 +77,7 @@ describe('task priority', () => {
   it('loads tasks saved before priorities at None', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'a', text: 'Old task', completed: false, category: 'General', due: '' }]))
     renderApp()
+    click(listNamed('Someday'))
     expect(rowPriority()).toBeNull()
     click(buttonNamed('Edit “Old task”'))
     expect(editorPriority().value).toBe('none')

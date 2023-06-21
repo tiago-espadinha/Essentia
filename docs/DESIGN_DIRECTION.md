@@ -89,7 +89,13 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
 - 1280px and wider: Acta, Virtus and Merces use available desktop width with
   24–32 px outer gutters and meaningful list/detail or summary regions. Constrain
   reading/editing line lengths rather than forcing a single narrow page column.
-- Approved working layout: Acta, Virtus and current Aurum use a two-column
+- Acta (Desk): from 1024 px a 320 px sidebar (overview figure, the Today,
+  Upcoming, Someday and Done lists, then categories) beside a workspace of at most
+  720 px, with a 48 px gap, hairline divider and 32 px outer gutters. Below 1024 px
+  the lists become a full-width tab row under the header, the figure sits above the
+  quick add and categories wrap as pills after the list; below 768 px the title row
+  is hidden (the tab row names the view) and "New task" is the create pill.
+- Approved working layout: Virtus and current Aurum use a two-column
   overview/workspace from 1024 px, with an 18–22 rem overview, 48 px column gap,
   hairline divider and 32 px outer gutters. The overview contains existing progress
   or money summaries; forms, filters and content follow in the workspace. Keep

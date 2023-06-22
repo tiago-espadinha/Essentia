@@ -1,61 +1,44 @@
 import { formatHabitAmount } from '../domain/habits'
-import { currentLocale, formatNumber } from '@essentia/ui'
+import { currentLocale, formatNumber, MinusIcon, PlusIcon, TickIcon } from '@essentia/ui'
 import { t } from '../locale'
 import { CategoryMarker } from './CategoryMarker'
-import { controlId, describeDays, editId, statsId, isDone, isNumeric, MILESTONES, progressOf, streaks, type Habit, type Progress } from '../domain/habits'
+import { controlId, describeDays, editId, statsId, isDone, isNumeric, MILESTONES, progressOf, stepId, streaks, type Habit, type Progress } from '../domain/habits'
 
 interface HabitRowProps {
   habit: Habit
   today: string
   onToggle: (id: string) => void
   onOpenLog: (habit: Habit) => void
+  /** One unit more (1) or less (-1) on today's total. */
+  onStep: (habit: Habit, step: 1 | -1) => void
   onShowStats: (habit: Habit) => void
   onEdit: (habit: Habit) => void
   onDelete: (id: string) => void
 }
 
-export function HabitRow({ habit, today, onToggle, onOpenLog, onShowStats, onEdit, onDelete }: HabitRowProps) {
+export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStats, onEdit, onDelete }: HabitRowProps) {
   const nameId = `habit-${habit.id}-name`
   const done = isDone(habit, today)
   const { current } = streaks(habit, today)
   const numeric = isNumeric(habit)
   const progress = progressOf(habit, today)
+  const logged = habit.log[today] ?? 0
 
   return (
     <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id}>
-      {numeric ? (
-        <button
-          id={controlId(habit)}
-          type="button"
-          className={`habit__mark habit__check habit__log habit__log--${progress}`}
-          aria-haspopup="dialog"
-          onClick={() => onOpenLog(habit)}
-        >
-          <span className="visually-hidden">{logLabel(habit, today, progress)}</span>
-        </button>
-      ) : (
-        <input
-          id={controlId(habit)}
-          type="checkbox"
-          className="habit__mark habit__check"
-          checked={done}
-          onChange={() => onToggle(habit.id)}
-          aria-labelledby={nameId}
-        />
-      )}
+      <span className="habit__dot">
+        <CategoryMarker category={habit.category} />
+      </span>
       <div className="habit__body">
         <p id={nameId} className="habit__name">
           {habit.name}
         </p>
         <p className="habit__meta">
-          {numeric && <span className="label habit__amount">{amountToday(habit, today)}</span>}
-          <span className="label">
-            <CategoryMarker category={habit.category} />
-            {habit.category}
-          </span>
-          {habit.days.length > 0 && <span className="label">{describeDays(habit.days)}</span>}
+          <span>{habit.category}</span>
+          {habit.days.length > 0 && <span>{describeDays(habit.days)}</span>}
+          {numeric && <span className="habit__amount">{amountToday(habit, today)}</span>}
           {current > 0 && (
-            <span className="label habit__streak">
+            <span className="habit__streak">
               {t(current === 1 || currentLocale() === 'en-GB' ? '{count} day streak' : '{count} days streak', { count: formatNumber(current) })}{MILESTONES.includes(current) && t(' · milestone')}
             </span>
           )}
@@ -69,8 +52,54 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onShowStats, onEdi
           </button>
         </div>
       </div>
+      {numeric ? (
+        <div className="habit__stepper">
+          <button
+            id={stepId(habit, -1)}
+            type="button"
+            className="habit__step"
+            disabled={logged === 0}
+            onClick={() => onStep(habit, -1)}
+          >
+            <MinusIcon />
+            <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
+          </button>
+          <button
+            id={controlId(habit)}
+            type="button"
+            className={`habit__log habit__log--${progress}`}
+            aria-haspopup="dialog"
+            onClick={() => onOpenLog(habit)}
+          >
+            <span className="habit__figure" aria-hidden="true">{figure(habit, logged)}</span>
+            <span className="visually-hidden habit__log-label">{logLabel(habit, today, progress)}</span>
+          </button>
+          <button id={stepId(habit, 1)} type="button" className="habit__step" onClick={() => onStep(habit, 1)}>
+            <PlusIcon />
+            <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
+          </button>
+        </div>
+      ) : (
+        <span className="habit__toggle">
+          <input
+            id={controlId(habit)}
+            type="checkbox"
+            className="habit__check"
+            checked={done}
+            onChange={() => onToggle(habit.id)}
+            aria-labelledby={nameId}
+          />
+          <TickIcon />
+        </span>
+      )}
     </li>
   )
+}
+
+/** "5/8" between the steppers, or "5" without a target. */
+function figure(habit: Habit, logged: number): string {
+  const amount = formatHabitAmount(logged)
+  return habit.target === null ? amount : `${amount}/${formatHabitAmount(habit.target)}`
 }
 
 /** "3 / 5 km", or "3 km" without a target. */

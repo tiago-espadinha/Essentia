@@ -2,11 +2,9 @@ import { formatNumber } from '@essentia/ui'
 import { useRef } from 'react'
 import { t } from '../locale'
 import { activeFilters, SORT_LABELS, type ListQuery, type SortMode } from '../domain/habits'
-import { CategoryMarker } from './CategoryMarker'
 
 interface FiltersProps {
   query: ListQuery
-  categories: string[]
   /** Held by the app, so the panel stays as it was across views. */
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -16,7 +14,7 @@ interface FiltersProps {
 const FILTERS_TOGGLE_ID = 'filters-toggle'
 const PANEL_ID = 'filters-panel'
 
-export function Filters({ query, categories, open, onOpenChange, onChange }: FiltersProps) {
+export function Filters({ query, open, onOpenChange, onChange }: FiltersProps) {
   const set = (patch: Partial<ListQuery>) => onChange({ ...query, ...patch })
   const active = activeFilters(query)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -83,23 +81,6 @@ export function Filters({ query, categories, open, onOpenChange, onChange }: Fil
             ))}
           </select>
         </div>
-        {categories.length > 1 && (
-          <div className="filters__categories" role="group" aria-label={t("Category")}>
-            <button type="button" className="chip" aria-pressed={query.category === null} onClick={() => set({ category: null })}>{t("Any")}</button>
-            {categories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                className="chip"
-                aria-pressed={query.category === category}
-                onClick={() => set({ category: query.category === category ? null : category })}
-              >
-                <CategoryMarker category={category} />
-                {category}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   )

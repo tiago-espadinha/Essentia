@@ -127,6 +127,8 @@ export const controlId = (habit: Habit) => `habit-${habit.id}-control`
 
 export const editId = (habit: Habit) => `habit-${habit.id}-edit`
 export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
+/** The amount steppers either side of a numeric habit's log button. */
+export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step > 0 ? 'more' : 'less'}`
 
 export const isNumeric = (habit: Pick<Habit, 'unit'>) => habit.unit !== ''
 

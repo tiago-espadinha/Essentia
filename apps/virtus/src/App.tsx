@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, PlusIcon, Search, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccountMenu } from './components/AccountMenu'
@@ -11,8 +11,9 @@ import { HabitRow } from './components/HabitRow'
 import { HabitSection } from './components/HabitSection'
 import { HabitStatsDialog } from './components/HabitStatsDialog'
 import { LogDialog } from './components/LogDialog'
-import { Hero } from './components/Hero'
-import { categoriesOf, controlId, isNumeric, queryHabits, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { TodayOverview } from './components/TodayOverview'
+import { CategoryChips } from './components/CategoryChips'
+import { addAmount, categoriesOf, controlId, isNumeric, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -99,6 +100,14 @@ export default function App() {
     setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? controlId(deleted.habit) : NEW_HABIT_ID)
   }
 
+  // One unit on today's total; focus stays on the stepper, or moves to the log
+  // button once there is nothing left to take away.
+  function stepHabit(habit: Habit, step: 1 | -1) {
+    const next = Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
+    log(habit.id, today, next)
+    setFocusId(step < 0 && next === 0 ? controlId(habit) : stepId(habit, step))
+  }
+
   const row = (habit: Habit) => (
     <HabitRow
       key={habit.id}
@@ -109,6 +118,7 @@ export default function App() {
         setFocusId(controlId(habit))
       }}
       onOpenLog={(habit) => setLogHabitId(habit.id)}
+      onStep={stepHabit}
       onShowStats={(habit) => setStatsHabitId(habit.id)}
       onEdit={setEditing}
       onDelete={deleteHabit}
@@ -139,7 +149,8 @@ export default function App() {
     }
     return (
       <>
-        <Filters query={query} categories={categories} open={filtersOpen} onOpenChange={setFiltersOpen} onChange={setQuery} />
+        <CategoryChips categories={categories} category={query.category} onChange={(next) => setQuery({ ...query, category: next })} />
+        <Filters query={query} open={filtersOpen} onOpenChange={setFiltersOpen} onChange={setQuery} />
         {shown.length === 0 ? (
           <section className="empty empty--filtered" aria-labelledby="empty-title">
             <h2 id="empty-title" className="empty__title">{t("No habits match.")}</h2>
@@ -181,9 +192,10 @@ export default function App() {
           }} />}
         account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
-      <main className="virtus ui-workspace-layout" ref={mainRef}>
-        <Hero habits={habits} today={today} />
+      <main className={`virtus virtus--${view}`} ref={mainRef}>
+        {view === 'today' && <TodayOverview habits={habits} today={today} />}
         <div className="workspace">
+          <TitleRow title={t(VIEW_LABELS[view])} />
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (

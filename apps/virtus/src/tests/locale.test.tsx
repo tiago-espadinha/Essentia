@@ -101,7 +101,7 @@ describe('Portuguese habits', () => {
     type($<HTMLInputElement>('#log-amount'), '1,5')
     submit($<HTMLFormElement>('dialog form'))
     expect($('.habit__amount').textContent).toBe('1,5 / 1,5 pages')
-    expect($('.habit__log').textContent).toBe('Registar pages em «Ler», 1,5 / 1,5 pages hoje, objetivo atingido')
+    expect($('.habit__log-label').textContent).toBe('Registar pages em «Ler», 1,5 / 1,5 pages hoje, objetivo atingido')
     expect(readForm({ ...EMPTY_FORM, name: 'Read', numeric: true, unit: 'pages', target: '1,5' })).toHaveProperty('errors.target')
     expect(shortDate('2022-08-15')).toBe(new Intl.DateTimeFormat('pt-PT', { month: 'short', day: 'numeric' }).format(new Date('2022-08-15T12:00:00')))
     expect(describeDays([1, 3])).toBe('seg., qua.')

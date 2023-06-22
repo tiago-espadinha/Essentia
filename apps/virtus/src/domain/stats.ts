@@ -179,3 +179,33 @@ export function bestStreaks(habits: Habit[], today: string) {
 export function checkInsSince(habits: Habit[], from: string, today: string): number {
   return habits.reduce((sum, habit) => sum + Object.keys(habit.log).filter((day) => day >= from && day <= today).length, 0)
 }
+
+/** Every habit's due and done days from `from` to `to`; days after today are left out. */
+export function rangeTally(habits: Habit[], from: string, to: string, today: string): Tally {
+  const started = withStarts(habits)
+  return sumTallies(daysBetween(from, to < today ? to : today).map((day) => dayTally(started, day, today)))
+}
+
+export interface TodayOverview {
+  /** Habits due today, and how many of them are done. */
+  due: number
+  done: number
+  /** The longest current streak and its habit; null without habits. */
+  streak: { habit: Habit; days: number } | null
+  /** Monday to today, and the whole week before. */
+  thisWeek: Tally
+  lastWeek: Tally
+}
+
+/** The figures in Today's overview column, all read from the log. */
+export function todayOverview(habits: Habit[], today: string): TodayOverview {
+  const due = habits.filter((habit) => isScheduled(habit, today))
+  const monday = weekOf(today)[0]
+  return {
+    due: due.length,
+    done: due.filter((habit) => isDone(habit, today)).length,
+    streak: bestStreaks(habits, today).current,
+    thisWeek: rangeTally(habits, monday, today, today),
+    lastWeek: rangeTally(habits, addDays(monday, -7), addDays(monday, -1), today),
+  }
+}

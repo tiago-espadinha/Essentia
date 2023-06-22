@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { addDays, daysBetween, streaks } from '../domain/habits'
-import { bestStreaks, categoryTallies, checkInsSince, dayState, dayTally, heatmap, heatWeeks, percent, strength, summarize, tally, withStarts } from '../domain/stats'
+import { bestStreaks, categoryTallies, checkInsSince, dayState, dayTally, heatmap, heatWeeks, percent, rangeTally, strength, summarize, tally, todayOverview, withStarts } from '../domain/stats'
 
 // 2022-08-15 is a Monday.
 const today = '2022-08-15'
@@ -192,5 +192,37 @@ describe('strength', () => {
     const recent = started({ log: logBy((i) => (i === 28 ? null : 1)) })
     const old = started({ log: logBy((i) => (i === 1 ? null : 1)) })
     expect(strength(recent, end)!).toBeLessThan(strength(old, end)!)
+  })
+})
+
+describe('rangeTally', () => {
+  it('sums every habit over the days given and stops at today', () => {
+    const habits = [habit({ log: checked('2022-08-12', '2022-08-13') }), habit({ id: 'b', days: [1], log: checked('2022-08-08') })]
+    // Mon 8 to Sun 14: 7 due days for the daily habit, 1 for the Monday one.
+    expect(rangeTally(habits, '2022-08-08', '2022-08-14', today)).toEqual({ done: 3, due: 8 })
+    // Running past today counts only up to it, with today still open.
+    expect(rangeTally(habits, '2022-08-15', '2022-08-21', today)).toEqual({ done: 0, due: 0 })
+  })
+})
+
+describe('todayOverview', () => {
+  it('reads today, the longest current streak and both weeks from the log', () => {
+    const habits = [
+      habit({ name: 'Read', log: checked('2022-08-12', '2022-08-13', '2022-08-14', today) }),
+      habit({ id: 'b', name: 'Walk', log: checked('2022-08-14') }),
+      habit({ id: 'c', name: 'Gym', days: [3], log: {} }),
+    ]
+    const overview = todayOverview(habits, today)
+    // Read and Walk are due on a Monday, Gym (Wednesdays) is not; Read is done.
+    expect({ due: overview.due, done: overview.done }).toEqual({ due: 2, done: 1 })
+    expect(overview.streak).toMatchObject({ habit: { name: 'Read' }, days: 4 })
+    // This week is Monday alone: Read done, Walk still open.
+    expect(overview.thisWeek).toEqual({ done: 1, due: 1 })
+    // Last week, Mon 8 to Sun 14: 7 + 7 daily due days and Gym on Wednesday 10th.
+    expect(overview.lastWeek).toEqual({ done: 4, due: 15 })
+  })
+
+  it('has nothing due and no streak without habits', () => {
+    expect(todayOverview([], today)).toEqual({ due: 0, done: 0, streak: null, thisWeek: { done: 0, due: 0 }, lastWeek: { done: 0, due: 0 } })
   })
 })

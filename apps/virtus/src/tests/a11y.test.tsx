@@ -2,7 +2,7 @@ import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addHabit, buttonNamed, click, renderApp, setupApp, submit, type } from './testing'
+import { $, addHabit, buttonNamed, click, openNewHabit, renderApp, setupApp, submit, type } from './testing'
 
 setupApp()
 
@@ -31,9 +31,10 @@ describe('accessibility', () => {
     expect(await seriousViolations()).toEqual([])
   })
 
-  it('has no serious violations with the add error shown', async () => {
+  it('has no serious violations with the New habit name error shown', async () => {
     renderApp()
-    submit($<HTMLFormElement>('form.add'))
+    openNewHabit()
+    submit($<HTMLFormElement>('dialog form'))
     expect(await seriousViolations()).toEqual([])
   })
 

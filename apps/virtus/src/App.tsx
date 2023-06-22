@@ -1,10 +1,8 @@
 import { t } from './locale'
-import { Search, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, PlusIcon, Search, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccountMenu } from './components/AccountMenu'
-import { AddHabit } from './components/AddHabit'
-import { AppHeader } from './components/AppHeader'
 import { CategoryToneContext } from './hooks/useCategoryTone'
 import { categoryTones } from './domain/category'
 import { EditDialog } from './components/EditDialog'
@@ -18,14 +16,15 @@ import { categoriesOf, controlId, isNumeric, queryHabits, todayKey, type Habit, 
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
-import { sectionsFor, type View } from './domain/views'
-import { Views } from './components/Views'
+import { NewHabitDialog } from './components/NewHabitDialog'
+import { sectionsFor, VIEW_LABELS, type View } from './domain/views'
 import { WeekView } from './components/WeekView'
 
 const NO_FILTER: ListQuery = { search: '', category: null, sort: 'newest' }
 
 // Null without a configured project: no sign-in, and habits stay on this device.
 const client = getSupabase()
+const NEW_HABIT_ID = 'new-habit'
 
 export default function App() {
   const locale = useLocale()
@@ -45,20 +44,22 @@ export default function App() {
   const [view, setView] = useState<View>('today')
   const [query, setQuery] = useState(NO_FILTER)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [deleted, setDeleted] = useState<{ habit: Habit; beforeId: string | null } | null>(null)
   // The control to focus once the list has re-rendered: rows remount when they
   // change section, and a delete or an undo moves focus to another row.
   const focusNext = useRef<string | null>(null)
-  const addInput = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
 
   useEffect(() => {
     if (focusNext.current === null) return
-    // The target may be gone (the last row deleted, an undo in a view with no
-    // rows); the current view's tab keeps focus in the page.
-    const target = document.getElementById(focusNext.current) ?? document.querySelector<HTMLElement>('.views__button[aria-current]')
+    // The target may be gone (an undo in a view with no rows); the current
+    // view's tab then keeps focus in the page.
+    const target = document.getElementById(focusNext.current) ?? document.querySelector<HTMLElement>('.ui-view-tab[aria-current]')
     target?.focus()
+    // Below 768 px the header button is hidden and the pill takes over.
+    if (document.activeElement !== target && target?.id === NEW_HABIT_ID) document.querySelector<HTMLElement>('.ui-create-pill')?.focus()
     focusNext.current = null
   })
 
@@ -76,22 +77,26 @@ export default function App() {
   const sections = view === 'today' ? sectionsFor(habits, query, today) : []
   const shown = sections.flatMap((section) => section.habits)
 
-  // Focus moves to the next row (or the previous one at the end), else to the add field.
+  function closeNew() {
+    setCreating(false)
+    setFocusId(NEW_HABIT_ID)
+  }
+
+  // Focus moves to the next row (or the previous one at the end), else to the create action.
   function deleteHabit(id: string) {
     const position = shown.findIndex((habit) => habit.id === id)
     const neighbour = shown[position + 1] ?? shown[position - 1]
     const habit = shown[position]
     motion(() => remove(id))
     setDeleted({ habit, beforeId: habits[habits.indexOf(habit) + 1]?.id ?? null })
-    setFocusId(neighbour ? controlId(neighbour) : 'add-habit')
+    setFocusId(neighbour ? controlId(neighbour) : NEW_HABIT_ID)
   }
 
-  // Outside Today the add field is absent, so the effect above falls back to the current tab.
   function undoDelete() {
     if (!deleted) return
     motion(() => restore(deleted.habit, deleted.beforeId))
     setDeleted(null)
-    setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? controlId(deleted.habit) : 'add-habit')
+    setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? controlId(deleted.habit) : NEW_HABIT_ID)
   }
 
   const row = (habit: Habit) => (
@@ -117,7 +122,7 @@ export default function App() {
         <section className="empty" aria-labelledby="empty-title">
           <h2 id="empty-title" className="empty__title">{t("No habits yet.")}</h2>
           <p className="empty__text">
-            {view === 'today' ? t('Add one above, then check it in each day to build a streak.') : t('Add one in Today to start a streak.')}
+            {t('Add one with New habit, then check it in each day to build a streak.')}
           </p>
         </section>
       )
@@ -155,21 +160,30 @@ export default function App() {
 
   return (
     <CategoryToneContext value={tones}>
-      <AppHeader search={<Search key={searchSession} sessionKey={searchSession}
-        sourceLabel={t('Your Habits')}
-        sourceState={auth.status === 'loading' ? 'loading' : syncState === 'failed' && habits.length === 0 ? 'unavailable' : 'ready'}
-        records={habits.map((habit) => ({ id: habit.id, title: habit.name, text: habit.category }))}
-        onSelect={(id) => {
-          setQuery(NO_FILTER)
-          setView('today')
-          const habit = habits.find((item) => item.id === id)
-          if (habit) setFocusId(controlId(habit))
-        }} />} account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />} />
+      <AppHeader
+        name="Virtus"
+        views={{
+          label: t('Views'),
+          items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) })),
+          current: view,
+          onSelect: (id) => setView(id as View),
+        }}
+        create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
+        actions={<Search key={searchSession} sessionKey={searchSession}
+          sourceLabel={t('Your Habits')}
+          sourceState={auth.status === 'loading' ? 'loading' : syncState === 'failed' && habits.length === 0 ? 'unavailable' : 'ready'}
+          records={habits.map((habit) => ({ id: habit.id, title: habit.name, text: habit.category }))}
+          onSelect={(id) => {
+            setQuery(NO_FILTER)
+            setView('today')
+            const habit = habits.find((item) => item.id === id)
+            if (habit) setFocusId(controlId(habit))
+          }} />}
+        account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+      />
       <main className="virtus ui-workspace-layout" ref={mainRef}>
         <Hero habits={habits} today={today} />
         <div className="workspace">
-          <Views view={view} onChange={setView} />
-          {view === 'today' && <AddHabit inputRef={addInput} categories={categories} onAdd={(value) => motion(() => add(value))} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (
@@ -186,6 +200,19 @@ export default function App() {
           {list()}
         </div>
       </main>
+
+      <CreatePill label={t('New habit')} onClick={() => setCreating(true)} />
+      {creating && (
+        <NewHabitDialog
+          categories={categories}
+          returnFocusId={NEW_HABIT_ID}
+          onAdd={(draft) => {
+            motion(() => add(draft))
+            closeNew()
+          }}
+          onClose={closeNew}
+        />
+      )}
 
       {unclaimed > 0 && auth.status === 'signed-in' && (
         <ClaimDialog count={unclaimed} noun={[t('habit'), t('habits')]} email={auth.email} onAnswer={answer} />

@@ -9,6 +9,7 @@ import {
   choose,
   click,
   habitNames,
+  openNewHabit,
   renderApp,
   setupApp,
   submit,
@@ -51,23 +52,37 @@ describe('Virtus', () => {
   })
 
   describe('adding', () => {
-    it('adds a daily yes/no habit to the top, clears the input and keeps focus', () => {
+    it('adds a daily yes/no habit to the top from the New habit dialog and returns focus to its button', () => {
       renderApp()
       addHabit('Stretch')
       addHabit('  Read  ')
 
       expect(section('section-due')).toEqual(['Read', 'Stretch'])
-      expect($<HTMLInputElement>('#add-habit').value).toBe('')
-      expect(document.activeElement).toBe($('#add-habit'))
+      expect(document.querySelector('#add-habit')).toBeNull()
+      expect(document.activeElement).toBe($('#new-habit'))
       expect($('.progress__count').textContent).toBe('0 of 2 done today')
       expect(saved().map((habit) => habit.name)).toEqual(['Read', 'Stretch'])
     })
 
+    it('opens New habit from the header button and the phone pill, and Cancel adds nothing', () => {
+      renderApp()
+      expect($('#new-habit').textContent).toBe('New habit')
+      click($('.ui-create-pill'))
+      expect($('#new-habit-title').textContent).toBe('New habit')
+      expect(document.activeElement).toBe($('#add-habit'))
+      type($<HTMLInputElement>('#add-habit'), 'Not kept')
+      click(buttonNamed('Cancel'))
+      expect(document.querySelector('dialog')).toBeNull()
+      expect(saved()).toEqual([])
+      expect(document.activeElement).toBe($('#new-habit'))
+    })
+
     it('refuses a habit without a name, again on each submit', () => {
       renderApp()
-      submit($<HTMLFormElement>('form.add'))
+      openNewHabit()
+      submit($<HTMLFormElement>('dialog form'))
       const first = $('#add-habit-error')
-      submit($<HTMLFormElement>('form.add'))
+      submit($<HTMLFormElement>('dialog form'))
 
       expect(habitNames()).toEqual([])
       expect($('#add-habit').getAttribute('aria-invalid')).toBe('true')
@@ -75,10 +90,9 @@ describe('Virtus', () => {
       expect($('#add-habit-error')).not.toBe(first)
     })
 
-    it('adds a numeric habit on some days from the options', () => {
+    it('adds a numeric habit on some days from the dialog settings', () => {
       renderApp()
-      click(buttonNamed('Options'))
-      expect($('.add__options').getAttribute('aria-expanded')).toBe('true')
+      openNewHabit()
       expect($('label[for="add-schedule"]').textContent).toBe('Repeats')
       expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual(['Every day', 'On chosen days'])
       expect($('label[for="add-kind"]').textContent).toBe('Log as')
@@ -93,19 +107,18 @@ describe('Virtus', () => {
       addHabit('Read')
 
       expect(saved()[0]).toMatchObject({ name: 'Read', category: 'Learning', days: [1, 3], unit: 'pages', target: 20 })
-      expect($('.add__options').getAttribute('aria-expanded')).toBe('false')
+      expect(document.querySelector('#add-habit')).toBeNull()
       expect($('.habit__meta').textContent).toContain('Mon, Wed')
     })
 
-    it('opens the options to show a settings error', () => {
+    it('keeps the dialog open to show a settings error', () => {
       renderApp()
-      click(buttonNamed('Options'))
+      openNewHabit()
       choose($<HTMLSelectElement>('#add-kind'), 'amount')
-      click(buttonNamed('Options'))
       addHabit('Read')
 
       expect(saved()).toEqual([])
-      expect($('.add__options').getAttribute('aria-expanded')).toBe('true')
+      expect($<HTMLInputElement>('#add-habit').value).toBe('Read')
       expect($('#add-unit-error').textContent).toBe('Name the unit, like pages or minutes.')
     })
   })
@@ -247,11 +260,11 @@ describe('Virtus', () => {
       expect($('.undo').textContent).toBe('')
     })
 
-    it('moves focus to the add field when the last habit goes', () => {
+    it('moves focus to the New habit button when the last habit goes', () => {
       renderApp()
       addHabit('Only')
       click(buttonNamed('Delete “Only”'))
-      expect(document.activeElement).toBe($('#add-habit'))
+      expect(document.activeElement).toBe($('#new-habit'))
       expect($('#empty-title')).toBeTruthy()
     })
   })
@@ -381,25 +394,25 @@ describe('finding and views', () => {
     click(buttonNamed('Fitness'))
     click(buttonNamed('Delete “Run”'))
     expect(habitNames()).toEqual(['Meditate', 'Journal'])
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
   })
 
   it('offers Today, Week and Stats only, opens on Today and shows no best-streak label on rows', () => {
     seed()
     renderApp()
 
-    expect([...document.querySelectorAll('.views__button')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Stats'])
-    expect($('.views__button[aria-current="page"]').textContent).toBe('Today')
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Stats'])
+    expect($('.ui-view-tab[aria-current="true"]').textContent).toBe('Today')
     const meta = [...document.querySelectorAll('.habit__meta')].map((line) => line.textContent)
     expect(meta.some((line) => line?.includes('2 day streak'))).toBe(true)
     expect(meta.some((line) => line?.includes('Best'))).toBe(false)
   })
 
-  it('focuses the add field when the very last habit goes, and the row after an undo from Week', () => {
+  it('focuses the New habit button when the very last habit goes, and the row after an undo from Week', () => {
     store([{ name: 'Only' }])
     renderApp()
     click(buttonNamed('Delete “Only”'))
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
     click(buttonNamed('Week'))
     click(buttonNamed('Undo'))
     expect(document.activeElement).toBe($('#habit-h0-control'))
@@ -414,7 +427,7 @@ describe('finding and views', () => {
     expect(document.activeElement).toBe(buttonNamed('Stats'))
   })
 
-  it('keeps the search across views and focuses the add field when the last match goes', () => {
+  it('keeps the search across views and focuses the New habit button when the last match goes', () => {
     seed()
     renderApp()
     openFilters()
@@ -423,7 +436,7 @@ describe('finding and views', () => {
     click(buttonNamed('Today'))
     expect(habitNames()).toEqual(['Run'])
     click(buttonNamed('Delete “Run”'))
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
   })
 })
 
@@ -509,14 +522,14 @@ describe('search and filter toggle', () => {
     expect(panel().hidden).toBe(true)
   })
 
-  it('focuses the add field when the last match goes while it is closed', () => {
+  it('focuses the New habit button when the last match goes while it is closed', () => {
     seed()
     renderApp()
     openFilters()
     type($<HTMLInputElement>('#search'), 'run')
     click(toggle())
     click(buttonNamed('Delete “Run”'))
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
     expect(toggle().textContent).toBe('Search and filter, 1 active')
   })
 })

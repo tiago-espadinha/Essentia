@@ -5,7 +5,7 @@ import { EMPTY_FORM, readForm } from '../domain/habitForm'
 import { addDays, describeDays, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
 import { messages } from '../locale'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addHabit, buttonNamed, choose, click, habitNames, renderApp, setupApp, submit, type } from './testing'
+import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type } from './testing'
 
 setupApp()
 afterEach(() => setLocale('en-GB'))
@@ -51,10 +51,11 @@ describe('Portuguese habits', () => {
     ]))
     locale('pt-PT')
     renderApp()
-    click(buttonNamed('Opções'))
+    click(buttonNamed('Novo hábito'))
     expect($('label[for="add-schedule"]').textContent).toBe('Repete-se')
     expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual(['Todos os dias', 'Nos dias escolhidos'])
     expect($('label[for="add-kind"]').textContent).toBe('Registar como')
+    click(buttonNamed('Cancelar'))
     expect($('#filters-toggle').textContent).toBe('Pesquisar e filtrar')
     click($('#filters-toggle'))
     click(buttonNamed('Fitness'))
@@ -63,7 +64,8 @@ describe('Portuguese habits', () => {
 
   it('switches existing validation, Undo and editor labels without losing edits or focus', () => {
     renderApp()
-    submit($<HTMLFormElement>('form.add'))
+    openNewHabit()
+    submit($<HTMLFormElement>('dialog form'))
     locale('pt-PT')
     expect($('#add-habit-error').textContent).toBe('Dê primeiro um nome ao hábito.')
     addHabit('Read')
@@ -86,12 +88,12 @@ describe('Portuguese habits', () => {
   it('keeps numeric parsing compatible and formats logged values and calendar labels', () => {
     locale('pt-PT')
     renderApp()
+    openNewHabit()
     type($<HTMLInputElement>('#add-habit'), 'Ler')
-    click(buttonNamed('Opções'))
     choose($<HTMLSelectElement>('#add-kind'), 'amount')
     type($<HTMLInputElement>('#add-unit'), 'pages')
     type($<HTMLInputElement>('#add-target'), '1.5')
-    submit($<HTMLFormElement>('form.add'))
+    submit($<HTMLFormElement>('dialog form'))
     click($('.habit__log'))
     type($<HTMLInputElement>('#log-amount'), '1,2345')
     submit($<HTMLFormElement>('dialog form'))
@@ -136,7 +138,7 @@ describe('Portuguese habits', () => {
   it('names the three view tabs in Portuguese', () => {
     renderApp()
     locale('pt-PT')
-    expect([...document.querySelectorAll('.views__button')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Estatísticas'])
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Estatísticas'])
   })
 
   it('keeps finite extreme values compact and nonzero', () => {
@@ -160,12 +162,12 @@ describe('Portuguese habits', () => {
 
   it('preserves the displayed precision of small positive targets in both locales', () => {
     renderApp()
+    openNewHabit()
     type($<HTMLInputElement>('#add-habit'), 'Tiny target')
-    click(buttonNamed('Options'))
     choose($<HTMLSelectElement>('#add-kind'), 'amount')
     type($<HTMLInputElement>('#add-unit'), 'litres')
     type($<HTMLInputElement>('#add-target'), '0.0001')
-    submit($<HTMLFormElement>('form.add'))
+    submit($<HTMLFormElement>('dialog form'))
     expect(document.body.textContent).toContain('0.0001')
     locale('pt-PT')
     expect(document.body.textContent).toContain('0,0001')

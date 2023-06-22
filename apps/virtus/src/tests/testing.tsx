@@ -92,7 +92,14 @@ export function habitNames(): string[] {
   return [...container.querySelectorAll('.habit__name')].map((element) => element.textContent ?? '')
 }
 
+/** Opens the New habit dialog from the header button. */
+export function openNewHabit() {
+  click($('#new-habit'))
+}
+
+/** Names a habit in the New habit dialog, opening it first unless it is open, and saves it. */
 export function addHabit(name: string) {
+  if (!container.querySelector('#add-habit')) openNewHabit()
   type($<HTMLInputElement>('#add-habit'), name)
-  submit($<HTMLFormElement>('form.add'))
+  submit($<HTMLFormElement>('dialog form'))
 }

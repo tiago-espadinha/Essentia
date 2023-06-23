@@ -195,7 +195,8 @@ export default function App() {
       <main className={`virtus virtus--${view}`} ref={mainRef}>
         {view === 'today' && <TodayOverview habits={habits} today={today} />}
         <div className="workspace">
-          <TitleRow title={t(VIEW_LABELS[view])} />
+          {/* Stats has its own, with the range beside it. */}
+          {view !== 'stats' && <TitleRow title={t(VIEW_LABELS[view])} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (

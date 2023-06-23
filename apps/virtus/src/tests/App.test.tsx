@@ -761,13 +761,16 @@ describe('stats view', () => {
     renderApp()
     click(buttonNamed('Stats'))
 
-    const tiles = () => [...document.querySelectorAll('.tiles__item')].map((tile) => tile.textContent)
+    const tiles = () => [...document.querySelectorAll('.ui-stat-strip__figure')].map((tile) => tile.textContent)
+    expect($('.ui-title-row__title').textContent).toBe('Stats')
+    expect($('label[for="stats-range"]').textContent).toBe('Range')
+    expect([...$<HTMLSelectElement>('#stats-range').options].map((option) => option.text)).toEqual(['Last 7 days', 'Last 30 days', 'Last 90 days'])
     // 30 days from 17 July, both created on 1 August: Stretch 2 of 14, Call home 1 of 2.
     expect(tiles()[0]).toBe('Completion19%3 of 16 due days')
     expect(tiles()[2]).toBe('Current best2dStretch')
-    click(buttonNamed('7 days'))
+    choose($<HTMLSelectElement>('#stats-range'), '7')
     expect(tiles()[0]).toBe('Completion43%3 of 7 due days')
-    expect($('[aria-label="Range"] [aria-pressed="true"]').textContent).toBe('7 days')
+    expect($('[role="group"][aria-label="Last 7 days"] .ui-stat-strip')).toBeTruthy()
 
     expect([...document.querySelectorAll('.categories__row')].map((row) => row.textContent)).toEqual(['Health33%', 'Social100%'])
     expect(document.querySelectorAll('.chart__day')).toHaveLength(7)

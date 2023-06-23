@@ -113,6 +113,7 @@ export const messages: Record<string, string> = {
   "last {count} days": "últimos {count} dias",
   "no streak yet": "ainda sem sequência",
   "Range": "Período",
+  "Last {count} days": "Últimos {count} dias",
   "{count} days": "{count} dias",
   "By category, last {count} days": "Por categoria, últimos {count} dias",
   "Last 7 days": "Últimos 7 dias",

@@ -473,21 +473,21 @@ describe('search and filter toggle', () => {
     expect(panel().hidden).toBe(false)
   })
 
-  it('keeps values and the filtered list while closed, and counts search and category but not sort', () => {
+  it('keeps values and the filtered list while closed, and counts the search but not the chip or sort', () => {
     seed()
     renderApp()
     openFilters()
     choose($<HTMLSelectElement>('#sort'), 'name')
     expect(toggle().textContent).toBe('Search and filter')
     click(buttonNamed('Mindfulness'))
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
+    expect(toggle().textContent).toBe('Search and filter')
     type($<HTMLInputElement>('#search'), 'med')
-    expect(toggle().textContent).toBe('Search and filter, 2 active')
+    expect(toggle().textContent).toBe('Search and filter, 1 active')
 
     click(toggle())
     expect(panel().hidden).toBe(true)
     expect(habitNames()).toEqual(['Meditate'])
-    expect(toggle().textContent).toBe('Search and filter, 2 active')
+    expect(toggle().textContent).toBe('Search and filter, 1 active')
 
     click(toggle())
     expect($<HTMLInputElement>('#search').value).toBe('med')
@@ -495,7 +495,7 @@ describe('search and filter toggle', () => {
     expect($<HTMLSelectElement>('#sort').value).toBe('name')
 
     type($<HTMLInputElement>('#search'), '   ')
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
+    expect(toggle().textContent).toBe('Search and filter')
   })
 
   it('closes on Escape from inside the panel, returns focus to the toggle and keeps the search', () => {

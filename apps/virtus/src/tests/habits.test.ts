@@ -190,12 +190,12 @@ describe('querying', () => {
     expect(ids(queryHabits(list, { search: '', category: null, sort: 'streak' }, today))[0]).toBe('b')
   })
 
-  it('counts non-blank search text and a category as active filters, never the sort', () => {
+  it('counts non-blank search text as an active filter, never the category chip or the sort', () => {
     expect(activeFilters({ search: '', category: null, sort: 'streak' })).toBe(0)
     expect(activeFilters({ search: '  ', category: null, sort: 'name' })).toBe(0)
     expect(activeFilters({ search: 'run', category: null, sort: 'newest' })).toBe(1)
-    expect(activeFilters({ search: '', category: 'Fitness', sort: 'newest' })).toBe(1)
-    expect(activeFilters({ search: 'run', category: 'Fitness', sort: 'name' })).toBe(2)
+    expect(activeFilters({ search: '', category: 'Fitness', sort: 'newest' })).toBe(0)
+    expect(activeFilters({ search: 'run', category: 'Fitness', sort: 'name' })).toBe(1)
   })
 
   it('filters by category and searches names and categories', () => {

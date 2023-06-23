@@ -58,7 +58,7 @@ describe('Portuguese habits', () => {
     click(buttonNamed('Cancelar'))
     expect($('#filters-toggle').textContent).toBe('Pesquisar e filtrar')
     click($('#filters-toggle'))
-    click(buttonNamed('Fitness'))
+    type($<HTMLInputElement>('#search'), 'run')
     expect($('#filters-toggle').textContent).toBe('Pesquisar e filtrar, 1 em uso')
   })
 

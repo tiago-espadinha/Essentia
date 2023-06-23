@@ -9,6 +9,7 @@ import {
   choose,
   click,
   habitNames,
+  openNewHabit,
   renderApp,
   setupApp,
   submit,
@@ -26,6 +27,8 @@ const checkbox = (name: string) =>
     (box) => document.getElementById(box.getAttribute('aria-labelledby')!)?.textContent === name,
   )!
 
+// Today's overview figure as read: "1 of 2" then "done today".
+const figure = () => `${$('.ui-overview__value').textContent} ${$('.ui-overview__caption').textContent}`
 const openFilters = () => click(buttonNamed(/^Search and filter/))
 
 function store(habits: Partial<Habit>[]) {
@@ -51,23 +54,37 @@ describe('Virtus', () => {
   })
 
   describe('adding', () => {
-    it('adds a daily yes/no habit to the top, clears the input and keeps focus', () => {
+    it('adds a daily yes/no habit to the top from the New habit dialog and returns focus to its button', () => {
       renderApp()
       addHabit('Stretch')
       addHabit('  Read  ')
 
       expect(section('section-due')).toEqual(['Read', 'Stretch'])
-      expect($<HTMLInputElement>('#add-habit').value).toBe('')
-      expect(document.activeElement).toBe($('#add-habit'))
-      expect($('.progress__count').textContent).toBe('0 of 2 done today')
+      expect(document.querySelector('#add-habit')).toBeNull()
+      expect(document.activeElement).toBe($('#new-habit'))
+      expect(figure()).toBe('0 of 2 done today')
       expect(saved().map((habit) => habit.name)).toEqual(['Read', 'Stretch'])
+    })
+
+    it('opens New habit from the header button and the phone pill, and Cancel adds nothing', () => {
+      renderApp()
+      expect($('#new-habit').textContent).toBe('New habit')
+      click($('.ui-create-pill'))
+      expect($('#new-habit-title').textContent).toBe('New habit')
+      expect(document.activeElement).toBe($('#add-habit'))
+      type($<HTMLInputElement>('#add-habit'), 'Not kept')
+      click(buttonNamed('Cancel'))
+      expect(document.querySelector('dialog')).toBeNull()
+      expect(saved()).toEqual([])
+      expect(document.activeElement).toBe($('#new-habit'))
     })
 
     it('refuses a habit without a name, again on each submit', () => {
       renderApp()
-      submit($<HTMLFormElement>('form.add'))
+      openNewHabit()
+      submit($<HTMLFormElement>('dialog form'))
       const first = $('#add-habit-error')
-      submit($<HTMLFormElement>('form.add'))
+      submit($<HTMLFormElement>('dialog form'))
 
       expect(habitNames()).toEqual([])
       expect($('#add-habit').getAttribute('aria-invalid')).toBe('true')
@@ -75,10 +92,9 @@ describe('Virtus', () => {
       expect($('#add-habit-error')).not.toBe(first)
     })
 
-    it('adds a numeric habit on some days from the options', () => {
+    it('adds a numeric habit on some days from the dialog settings', () => {
       renderApp()
-      click(buttonNamed('Options'))
-      expect($('.add__options').getAttribute('aria-expanded')).toBe('true')
+      openNewHabit()
       expect($('label[for="add-schedule"]').textContent).toBe('Repeats')
       expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual(['Every day', 'On chosen days'])
       expect($('label[for="add-kind"]').textContent).toBe('Log as')
@@ -93,19 +109,18 @@ describe('Virtus', () => {
       addHabit('Read')
 
       expect(saved()[0]).toMatchObject({ name: 'Read', category: 'Learning', days: [1, 3], unit: 'pages', target: 20 })
-      expect($('.add__options').getAttribute('aria-expanded')).toBe('false')
+      expect(document.querySelector('#add-habit')).toBeNull()
       expect($('.habit__meta').textContent).toContain('Mon, Wed')
     })
 
-    it('opens the options to show a settings error', () => {
+    it('keeps the dialog open to show a settings error', () => {
       renderApp()
-      click(buttonNamed('Options'))
+      openNewHabit()
       choose($<HTMLSelectElement>('#add-kind'), 'amount')
-      click(buttonNamed('Options'))
       addHabit('Read')
 
       expect(saved()).toEqual([])
-      expect($('.add__options').getAttribute('aria-expanded')).toBe('true')
+      expect($<HTMLInputElement>('#add-habit').value).toBe('Read')
       expect($('#add-unit-error').textContent).toBe('Name the unit, like pages or minutes.')
     })
   })
@@ -121,7 +136,7 @@ describe('Virtus', () => {
       expect(checkbox('Stretch').checked).toBe(true)
       expect(document.activeElement).toBe(checkbox('Stretch'))
       expect(saved()[0].log).toEqual({ [TODAY]: 1 })
-      expect($('.progress__count').textContent).toBe('1 of 1 done today')
+      expect(figure()).toBe('1 of 1 done today')
 
       click(checkbox('Stretch'))
       expect(section('section-due')).toEqual(['Stretch'])
@@ -132,15 +147,17 @@ describe('Virtus', () => {
       store([{ name: 'Weekend run', days: [0, 6] }, { name: 'Daily' }])
       renderApp()
       expect(section('section-not-due')).toEqual(['Weekend run'])
-      expect($('.progress__count').textContent).toBe('0 of 1 done today')
+      expect(figure()).toBe('0 of 1 done today')
 
       click(checkbox('Weekend run'))
       expect(section('section-done')).toEqual(['Weekend run'])
-      expect($('.progress__count').textContent).toBe('0 of 1 done today')
+      expect(figure()).toBe('0 of 1 done today')
     })
 
     describe('amount habits', () => {
       const mark = () => $<HTMLButtonElement>('#habit-h0-control')
+      // The log button's name; its visible figure ("12/20") is hidden from assistive tech.
+      const markLabel = () => mark().querySelector('.habit__log-label')!.textContent
       const dialog = () => document.querySelector('dialog')
       const logAmount = (amount: string) => {
         click(mark())
@@ -154,7 +171,7 @@ describe('Virtus', () => {
         expect(document.querySelector('.habit input, .habit form')).toBeNull()
         expect(mark().tagName).toBe('BUTTON')
         expect(mark().getAttribute('aria-haspopup')).toBe('dialog')
-        expect(mark().textContent).toBe('Log pages for “Read”, nothing logged today')
+        expect(markLabel()).toBe('Log pages for “Read”, nothing logged today')
         expect($('.habit__amount').textContent).toBe('0 / 20 pages')
 
         click(mark())
@@ -177,14 +194,14 @@ describe('Virtus', () => {
         expect(dialog()).toBeNull()
         expect(section('section-due')).toEqual(['Read'])
         expect(mark().classList).toContain('habit__log--partial')
-        expect(mark().textContent).toBe('Log pages for “Read”, 12 / 20 pages today, below target')
+        expect(markLabel()).toBe('Log pages for “Read”, 12 / 20 pages today, below target')
         expect(document.activeElement).toBe(mark())
 
         logAmount('8')
         expect(section('section-done')).toEqual(['Read'])
         expect(saved()[0].log).toEqual({ [TODAY]: 20 })
         expect(mark().classList).toContain('habit__log--done')
-        expect(mark().textContent).toBe('Log pages for “Read”, 20 / 20 pages today, target met')
+        expect(markLabel()).toBe('Log pages for “Read”, 20 / 20 pages today, target met')
         expect(document.activeElement).toBe(mark())
 
         click(mark())
@@ -202,7 +219,7 @@ describe('Virtus', () => {
         logAmount('0.2')
         expect(saved()[0].log).toEqual({ [TODAY]: 0.3 })
         expect(mark().classList).toContain('habit__log--done')
-        expect(mark().textContent).toBe('Log km for “Run”, 0.3 km today, logged')
+        expect(markLabel()).toBe('Log km for “Run”, 0.3 km today, logged')
       })
 
       it.each(['', '0', '-3', '1.234', '1,234.5', '1e3', '0x10', '1000001', 'abc'])('refuses %j inline and keeps the dialog open', (amount) => {
@@ -247,11 +264,11 @@ describe('Virtus', () => {
       expect($('.undo').textContent).toBe('')
     })
 
-    it('moves focus to the add field when the last habit goes', () => {
+    it('moves focus to the New habit button when the last habit goes', () => {
       renderApp()
       addHabit('Only')
       click(buttonNamed('Delete “Only”'))
-      expect(document.activeElement).toBe($('#add-habit'))
+      expect(document.activeElement).toBe($('#new-habit'))
       expect($('#empty-title')).toBeTruthy()
     })
   })
@@ -366,7 +383,7 @@ describe('finding and views', () => {
     openFilters()
     click(buttonNamed('Fitness'))
     expect(habitNames()).toEqual(['Run'])
-    click(buttonNamed('Any'))
+    click(buttonNamed('All'))
 
     choose($<HTMLSelectElement>('#sort'), 'name')
     expect(habitNames()).toEqual(['Journal', 'Meditate', 'Run'])
@@ -381,25 +398,25 @@ describe('finding and views', () => {
     click(buttonNamed('Fitness'))
     click(buttonNamed('Delete “Run”'))
     expect(habitNames()).toEqual(['Meditate', 'Journal'])
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
   })
 
   it('offers Today, Week and Stats only, opens on Today and shows no best-streak label on rows', () => {
     seed()
     renderApp()
 
-    expect([...document.querySelectorAll('.views__button')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Stats'])
-    expect($('.views__button[aria-current="page"]').textContent).toBe('Today')
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Stats'])
+    expect($('.ui-view-tab[aria-current="true"]').textContent).toBe('Today')
     const meta = [...document.querySelectorAll('.habit__meta')].map((line) => line.textContent)
     expect(meta.some((line) => line?.includes('2 day streak'))).toBe(true)
     expect(meta.some((line) => line?.includes('Best'))).toBe(false)
   })
 
-  it('focuses the add field when the very last habit goes, and the row after an undo from Week', () => {
+  it('focuses the New habit button when the very last habit goes, and the row after an undo from Week', () => {
     store([{ name: 'Only' }])
     renderApp()
     click(buttonNamed('Delete “Only”'))
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
     click(buttonNamed('Week'))
     click(buttonNamed('Undo'))
     expect(document.activeElement).toBe($('#habit-h0-control'))
@@ -414,7 +431,7 @@ describe('finding and views', () => {
     expect(document.activeElement).toBe(buttonNamed('Stats'))
   })
 
-  it('keeps the search across views and focuses the add field when the last match goes', () => {
+  it('keeps the search across views and focuses the New habit button when the last match goes', () => {
     seed()
     renderApp()
     openFilters()
@@ -423,7 +440,7 @@ describe('finding and views', () => {
     click(buttonNamed('Today'))
     expect(habitNames()).toEqual(['Run'])
     click(buttonNamed('Delete “Run”'))
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
   })
 })
 
@@ -456,21 +473,21 @@ describe('search and filter toggle', () => {
     expect(panel().hidden).toBe(false)
   })
 
-  it('keeps values and the filtered list while closed, and counts search and category but not sort', () => {
+  it('keeps values and the filtered list while closed, and counts the search but not the chip or sort', () => {
     seed()
     renderApp()
     openFilters()
     choose($<HTMLSelectElement>('#sort'), 'name')
     expect(toggle().textContent).toBe('Search and filter')
     click(buttonNamed('Mindfulness'))
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
+    expect(toggle().textContent).toBe('Search and filter')
     type($<HTMLInputElement>('#search'), 'med')
-    expect(toggle().textContent).toBe('Search and filter, 2 active')
+    expect(toggle().textContent).toBe('Search and filter, 1 active')
 
     click(toggle())
     expect(panel().hidden).toBe(true)
     expect(habitNames()).toEqual(['Meditate'])
-    expect(toggle().textContent).toBe('Search and filter, 2 active')
+    expect(toggle().textContent).toBe('Search and filter, 1 active')
 
     click(toggle())
     expect($<HTMLInputElement>('#search').value).toBe('med')
@@ -478,7 +495,7 @@ describe('search and filter toggle', () => {
     expect($<HTMLSelectElement>('#sort').value).toBe('name')
 
     type($<HTMLInputElement>('#search'), '   ')
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
+    expect(toggle().textContent).toBe('Search and filter')
   })
 
   it('closes on Escape from inside the panel, returns focus to the toggle and keeps the search', () => {
@@ -509,22 +526,120 @@ describe('search and filter toggle', () => {
     expect(panel().hidden).toBe(true)
   })
 
-  it('focuses the add field when the last match goes while it is closed', () => {
+  it('focuses the New habit button when the last match goes while it is closed', () => {
     seed()
     renderApp()
     openFilters()
     type($<HTMLInputElement>('#search'), 'run')
     click(toggle())
     click(buttonNamed('Delete “Run”'))
-    expect(document.activeElement).toBe($('#add-habit'))
+    expect(document.activeElement).toBe($('#new-habit'))
     expect(toggle().textContent).toBe('Search and filter, 1 active')
+  })
+})
+
+describe('Today on Desk', () => {
+  const fact = (name: string) =>
+    [...document.querySelectorAll('.virtus-facts__row')].find((row) => row.querySelector('dt')?.textContent === name)?.querySelector('dd')?.textContent
+
+  it('shows a figure, streak, week rates and bars that agree with the rows', () => {
+    // Monday 15 August; every habit started on 1 August.
+    store([
+      { name: 'Read', log: { '2022-08-12': 1, '2022-08-13': 1, '2022-08-14': 1, [TODAY]: 1 } },
+      { name: 'Walk', log: { '2022-08-14': 1 } },
+      { name: 'Gym', days: [3] },
+    ])
+    renderApp()
+
+    expect($('.ui-title-row__title').textContent).toBe('Today')
+    expect(section('section-done')).toEqual(['Read'])
+    expect(section('section-due')).toEqual(['Walk'])
+    expect(section('section-not-due')).toEqual(['Gym'])
+    // Due today: Read and Walk; done: Read.
+    expect(figure()).toBe('1 of 2 done today')
+    expect($<HTMLElement>('.ui-overview__meter > span').style.width).toBe('50%')
+    expect(fact('Longest streak')).toBe('Read · 4 days')
+    // This week is today alone: Read done, Walk still open.
+    expect(fact('This week')).toBe('100%')
+    // Mon 8 to Sun 14: Read 3 of 7, Walk 1 of 7, Gym 0 of 1 (Wednesday) = 4 of 15.
+    expect(fact('Last week')).toBe('27%')
+    expect($('.virtus-side .chart__day[aria-current="date"] .visually-hidden').textContent).toBe('Monday: 1 of 1 done')
+
+    click(checkbox('Walk'))
+    expect(figure()).toBe('2 of 2 done today')
+    expect(section('section-done')).toEqual(['Read', 'Walk'])
+  })
+
+  it('reads 0 due today without a meter when nothing is due, and has no column outside Today', () => {
+    store([{ name: 'Gym', days: [3] }])
+    renderApp()
+    expect(figure()).toBe('0 due today')
+    expect(document.querySelector('.ui-overview__meter')).toBeNull()
+    expect(fact('Longest streak')).toBe('—')
+    click(buttonNamed('Week'))
+    expect(document.querySelector('.virtus-side')).toBeNull()
+    expect($('.ui-title-row__title').textContent).toBe('Week')
+  })
+
+  it('shows category chips without opening Search and filter', () => {
+    store([{ name: 'Run', category: 'Fitness' }, { name: 'Read', category: 'Learning' }])
+    renderApp()
+    const chips = $('[role="group"][aria-label="Category"]')
+    expect([...chips.querySelectorAll('button')].map((chip) => chip.textContent)).toEqual(['All', 'Fitness', 'Learning'])
+    expect($('#filters-panel').hidden).toBe(true)
+    expect($('#filters-panel').querySelector('[aria-label="Category"]')).toBeNull()
+    click(buttonNamed('Fitness'))
+    expect(habitNames()).toEqual(['Run'])
+    expect(buttonNamed('Fitness').getAttribute('aria-pressed')).toBe('true')
+    expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  describe('amount steppers', () => {
+    const more = () => $<HTMLButtonElement>('#habit-h0-more')
+    const less = () => $<HTMLButtonElement>('#habit-h0-less')
+
+    it('adds and takes away one unit, keeping focus on the stepper and the log dialog on the figure', () => {
+      store([{ name: 'Water', unit: 'glasses', target: 8, log: { [TODAY]: 6.5 } }])
+      renderApp()
+      expect(more().textContent).toBe('One more for “Water” (glasses)')
+      expect($('#habit-h0-control .habit__figure').textContent).toBe('6.5/8')
+
+      click(more())
+      expect(saved()[0].log).toEqual({ [TODAY]: 7.5 })
+      expect(document.activeElement).toBe(more())
+      click(more())
+      expect(saved()[0].log).toEqual({ [TODAY]: 8.5 })
+      // Reaching the target moves the row to Done; focus follows it.
+      expect(section('section-done')).toEqual(['Water'])
+      expect(document.activeElement).toBe(more())
+      expect(figure()).toBe('1 of 1 done today')
+
+      click(less())
+      expect(saved()[0].log).toEqual({ [TODAY]: 7.5 })
+      expect(document.activeElement).toBe(less())
+
+      click($('#habit-h0-control'))
+      expect(document.querySelector('dialog')).not.toBeNull()
+    })
+
+    it('clears the day at nothing logged, then disables one less and moves focus to the figure', () => {
+      store([{ name: 'Water', unit: 'glasses', target: 8, log: { [TODAY]: 0.5 } }])
+      renderApp()
+      click(less())
+      expect(saved()[0].log).toEqual({})
+      expect(less().disabled).toBe(true)
+      expect(document.activeElement).toBe($('#habit-h0-control'))
+      expect($('#habit-h0-control .habit__figure').textContent).toBe('0/8')
+    })
   })
 })
 
 describe('category colours', () => {
   const tone = (element: Element | null | undefined) => element?.getAttribute('data-category-tone')
-  const rowMarker = (name: string) =>
-    [...document.querySelectorAll('.habit')].find((row) => row.querySelector('.habit__name')?.textContent === name)?.querySelector('.category-marker')
+  const row = (name: string) => [...document.querySelectorAll('.habit')].find((item) => item.querySelector('.habit__name')?.textContent === name)
+  const rowMarker = (name: string) => row(name)?.querySelector('.category-marker')
+  // The dot leads the row; the category it stands for is the first part of the meta line.
+  const rowCategory = (name: string) => row(name)?.querySelector('.habit__meta > span')?.textContent
   const chipMarker = (category: string) => buttonNamed(category).querySelector('.category-marker')
   const statsFill = (category: string) =>
     [...document.querySelectorAll('.categories__row')].find((row) => row.querySelector('.categories__name')?.textContent === category)
@@ -549,7 +664,7 @@ describe('category colours', () => {
       expect(marker.getAttribute('aria-hidden')).toBe('true')
       expect(marker.textContent).toBe('')
     }
-    expect(rowMarker('Run')?.parentElement?.textContent).toBe('Fitness')
+    expect(rowCategory('Run')).toBe('Fitness')
 
     click(buttonNamed('Stats'))
     expect([tone(statsFill('Fitness')), tone(statsFill('Health')), tone(statsFill('Mindfulness')), tone(statsFill('General'))]).toEqual(['3', '4', '5', '0'])
@@ -566,7 +681,7 @@ describe('category colours', () => {
     submit($<HTMLFormElement>('.dialog__body'))
 
     expect(tone(rowMarker('Run'))).toBe('5')
-    expect(rowMarker('Run')?.parentElement?.textContent).toBe('mindfulness')
+    expect(rowCategory('Run')).toBe('mindfulness')
     openFilters()
     expect(tone(chipMarker('mindfulness'))).toBe('5')
     expect(() => buttonNamed('Fitness')).toThrow()
@@ -646,13 +761,16 @@ describe('stats view', () => {
     renderApp()
     click(buttonNamed('Stats'))
 
-    const tiles = () => [...document.querySelectorAll('.tiles__item')].map((tile) => tile.textContent)
+    const tiles = () => [...document.querySelectorAll('.ui-stat-strip__figure')].map((tile) => tile.textContent)
+    expect($('.ui-title-row__title').textContent).toBe('Stats')
+    expect($('label[for="stats-range"]').textContent).toBe('Range')
+    expect([...$<HTMLSelectElement>('#stats-range').options].map((option) => option.text)).toEqual(['Last 7 days', 'Last 30 days', 'Last 90 days'])
     // 30 days from 17 July, both created on 1 August: Stretch 2 of 14, Call home 1 of 2.
     expect(tiles()[0]).toBe('Completion19%3 of 16 due days')
     expect(tiles()[2]).toBe('Current best2dStretch')
-    click(buttonNamed('7 days'))
+    choose($<HTMLSelectElement>('#stats-range'), '7')
     expect(tiles()[0]).toBe('Completion43%3 of 7 due days')
-    expect($('[aria-label="Range"] [aria-pressed="true"]').textContent).toBe('7 days')
+    expect($('[role="group"][aria-label="Last 7 days"] .ui-stat-strip')).toBeTruthy()
 
     expect([...document.querySelectorAll('.categories__row')].map((row) => row.textContent)).toEqual(['Health33%', 'Social100%'])
     expect(document.querySelectorAll('.chart__day')).toHaveLength(7)

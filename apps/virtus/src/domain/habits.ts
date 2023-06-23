@@ -127,6 +127,8 @@ export const controlId = (habit: Habit) => `habit-${habit.id}-control`
 
 export const editId = (habit: Habit) => `habit-${habit.id}-edit`
 export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
+/** The amount steppers either side of a numeric habit's log button. */
+export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step > 0 ? 'more' : 'less'}`
 
 export const isNumeric = (habit: Pick<Habit, 'unit'>) => habit.unit !== ''
 
@@ -271,7 +273,8 @@ export interface ListQuery {
 
 /** Search text and a category each narrow the list; the sort only reorders it. */
 export function activeFilters(query: ListQuery): number {
-  return (query.search.trim() === '' ? 0 : 1) + (query.category === null ? 0 : 1)
+  // The category chips are always in view, so only the search behind the toggle counts.
+  return query.search.trim() === '' ? 0 : 1
 }
 
 export function queryHabits(habits: Habit[], query: ListQuery, today: string): Habit[] {

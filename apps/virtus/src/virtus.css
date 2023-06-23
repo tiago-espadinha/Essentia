@@ -1,89 +1,83 @@
 /* Virtus: responsive working space on the shared tokens. */
 
-.virtus-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--color-sand);
-  border-bottom: 1px solid var(--color-faint);
-}
-
-.virtus-header__inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 0 var(--space-4);
-}
-
-.virtus-header__inner > :last-child { justify-self: end; }
-
-.virtus-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.virtus-header__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-}
-
+/* Virtus on Desk: Today's overview column beside the list from 1024 px;
+   Week and Stats take the full width. */
 .virtus {
-  padding: var(--space-12) var(--space-4) var(--space-16);
-}
-
-/* Hero */
-.hero { text-align: center; }
-
-.hero__day {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-accent-text);
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-16);
 }
 
-.hero__day::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-faint);
-}
+.workspace { min-width: 0; }
 
-.hero__title {
-  margin-top: var(--space-6);
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--text-4xl);
-  line-height: var(--leading-tight);
-}
+.virtus-side { display: grid; gap: var(--space-6); align-content: start; }
 
-.hero__title em { color: var(--color-mid); }
+.virtus-facts { margin: 0; }
 
-.progress {
-  display: inline-flex;
-  align-items: center;
+.virtus-facts__row {
+  display: flex;
+  justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-6);
-  padding: var(--space-1) var(--space-4);
-  border: 1px solid var(--color-faint);
-  border-radius: var(--radius-full);
-  background: var(--color-paper);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-faint);
 }
 
-.progress__track {
-  position: relative;
-  width: 64px;
-  height: 2px;
-  border-radius: var(--radius-full);
-  background: var(--color-faint);
+.virtus-facts__row:last-child { border-bottom: 1px solid var(--color-faint); }
+.virtus-facts dt { color: var(--color-mid); }
+.virtus-facts dd { margin: 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+
+.virtus-side__week .ui-overview__label { margin: 0 0 var(--space-3); }
+.virtus-side .chart__track { height: 64px; }
+/* Past days quiet, today in the accent, as on the board. */
+.virtus-side .chart__fill { background: var(--color-faint); }
+.virtus-side .chart__day[aria-current='date'] .chart__fill { background: var(--color-terracotta); }
+
+.virtus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
-.progress__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: var(--color-terracotta);
-  transition: width var(--duration-normal) var(--ease);
+.virtus-chips .category-marker { margin-right: 0; }
+
+/* Phone: 44 px controls, the figure on one line and nothing else in the column,
+   no visible title (the tab row names the view), room for the create pill. */
+@media (max-width: 767px) {
+  .virtus { padding: var(--space-4) var(--space-4) var(--space-24); gap: var(--space-4); }
+  .virtus-facts, .virtus-side__week { display: none; }
+  .virtus-side .ui-overview { grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--space-2); }
+  .virtus-side .ui-overview > :not(.ui-overview__value, .ui-overview__caption) { grid-column: 1 / -1; }
+  .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .virtus-chips { margin-top: 0; }
+}
+
+/* Tablet: the figure beside this week's rates, the last 7 days under both. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .virtus-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
+  .virtus-side__week { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  .virtus { padding: var(--space-8); }
+
+  .virtus--today {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .virtus--today .virtus-side {
+    gap: var(--space-8);
+    align-self: stretch;
+    margin-right: calc(-1 * var(--space-6));
+    padding-right: var(--space-6);
+    border-right: 1px solid var(--color-faint);
+  }
+
+  .virtus--today .workspace { max-width: 720px; }
 }
 
 /* Buttons */
@@ -124,8 +118,7 @@
 .button-ghost:hover { border-color: var(--color-line-strong); }
 
 /* Inputs */
-.input,
-.add__input {
+.input {
   width: 100%;
   min-height: 44px;
   font-size: var(--text-md);
@@ -135,8 +128,7 @@
   background: var(--color-sand);
 }
 
-.input::placeholder,
-.add__input::placeholder { color: var(--color-mid); }
+.input::placeholder { color: var(--color-mid); }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
 
@@ -145,18 +137,6 @@
   color: var(--color-danger);
   font-size: var(--text-xs);
 }
-
-/* Add */
-.add { margin-top: var(--space-12); }
-
-.add__row {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.add__input { padding-inline: var(--space-4); }
-
-.add__button { flex: none; width: 44px; padding: 0; }
 
 .notice {
   margin-top: var(--space-4);
@@ -200,39 +180,6 @@
 
 .undo__button:hover { color: var(--color-ink); }
 
-/* Views */
-.views {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-8);
-  border-bottom: 1px solid var(--color-faint);
-}
-
-.views__button {
-  min-height: 44px;
-  margin-bottom: -1px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
-}
-
-.views__button:hover { color: var(--color-ink); }
-
-.views__button[aria-current='page'] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-terracotta);
-}
-
 /* Search, category and sort, behind a toggle */
 .filters { margin-top: var(--space-4); }
 
@@ -256,38 +203,6 @@
 .filters__search { flex: 1 1 12rem; min-width: 0; }
 
 .filters__sort { flex: 0 1 auto; width: auto; max-width: 100%; }
-
-.filters__categories {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-.chip {
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
-}
-
-.chip:hover { color: var(--color-ink); }
-
-/* Ink, not terracotta: the default "Any" is pressed, and the one terracotta
-   action per view stays the add button. */
-.chip[aria-pressed='true'] {
-  border-color: var(--color-ink);
-  background: var(--color-paper);
-  color: var(--color-ink);
-}
 
 /* Category colour follows the name; the text beside it carries the meaning. */
 [data-category-tone='0'] { --category-color: var(--color-category-neutral); }
@@ -337,20 +252,26 @@
 .habits { list-style: none; }
 
 .habit {
-  --mark-size: 20px;
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
+  min-height: 60px;
   padding: var(--space-3) var(--space-2);
   margin: 0 calc(-1 * var(--space-2));
-  border-bottom: 1px solid var(--color-faint);
+  border-top: 1px solid var(--color-faint);
   transition: background var(--duration-fast) var(--ease);
 }
+
+.habit:last-child { border-bottom: 1px solid var(--color-faint); }
 
 .habit:hover,
 .habit:focus-within { background: var(--color-paper); }
 
+.habit__dot { flex: none; display: flex; }
+.habit__dot .category-marker { margin-right: 0; }
+
+/* Week's 20 px marks (--mark-size is set on .week). */
 .habit__mark {
   flex: none;
   appearance: none;
@@ -358,53 +279,30 @@
   place-items: center;
   width: var(--mark-size);
   height: var(--mark-size);
-  margin-top: 2px;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
 }
 
-/* A numeric row's mark opens its log dialog: empty, half filled below the target, ticked at it. */
-.habit__log { background: none; padding: 0; color: inherit; }
-
-.habit__log--partial { border-color: var(--color-terracotta); }
-.habit__log--partial::after {
-  content: '';
-  width: calc(var(--mark-size) - 6px);
-  height: calc((var(--mark-size) - 6px) / 2);
-  border-radius: 0 0 var(--radius-full) var(--radius-full);
-  background: var(--color-terracotta);
-  transform: translateY(calc((var(--mark-size) - 6px) / 4));
-}
-
-@media (forced-colors: active) {
-  .habit__log--partial::after {
-    forced-color-adjust: none;
-    background: ButtonText;
-  }
-}
-
 .habit__streak { color: var(--color-accent-text); }
 
 /* The small circle keeps a 44 px hit area. */
-.habit__check { position: relative; }
-.habit__check::before {
+.habit__mark.habit__check { position: relative; }
+.habit__mark.habit__check::before {
   content: '';
   position: absolute;
   inset: -12px;
 }
 
-.habit__check:hover { border-color: var(--color-accent-text); }
+.habit__mark.habit__check:hover { border-color: var(--color-accent-text); }
 
-.habit__check:checked,
-.habit__check.habit__log--done {
+.habit__mark.habit__check:checked {
   border-color: var(--color-terracotta);
   background: var(--color-terracotta);
 }
 
-.habit__check:checked::after,
-.habit__check.habit__log--done::after {
+.habit__mark.habit__check:checked::after {
   content: '';
   width: 9px;
   height: 5px;
@@ -413,7 +311,106 @@
   transform: translateY(-1px) rotate(-45deg);
 }
 
+/* Today's check: a 40 px circle (44 px on phone), filled with a tick when done. */
+.habit__toggle {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.habit__toggle .habit__check {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+
+.habit__toggle .habit__check:hover { border-color: var(--color-accent-text); }
+.habit__toggle .habit__check:checked { border-color: var(--color-terracotta); background: var(--color-terracotta); }
+.habit__toggle .habit__check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.habit__toggle svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  color: var(--color-on-accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.habit__toggle .habit__check:checked + svg { opacity: 1; }
+
+@media (forced-colors: active) {
+  .habit__toggle .habit__check:checked { background: Highlight; }
+  .habit__toggle svg { color: HighlightText; }
+}
+
+/* An amount: one less, today's figure (it opens the log dialog), one more. */
+.habit__stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.habit__step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease);
+}
+
+.habit__step:hover:not(:disabled) { border-color: var(--color-ink); }
+.habit__step:disabled { opacity: 0.4; cursor: default; }
+
+.habit__log {
+  min-width: 44px;
+  height: 40px;
+  padding: 0 var(--space-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease), background var(--duration-fast) var(--ease);
+}
+
+.habit__log:hover { border-color: var(--color-line-strong); }
+.habit__log--partial { border-color: var(--color-terracotta); }
+.habit__log--done { border-color: var(--color-terracotta); background: var(--color-terracotta); color: var(--color-on-accent); }
+
+@media (forced-colors: active) {
+  .habit__log--partial { border-color: Highlight; }
+  .habit__log--done { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}
+
+@media (max-width: 767px) {
+  .habit__toggle,
+  .habit__step { width: 44px; height: 44px; }
+  .habit__log { height: 44px; }
+}
+
 .habit__body {
+  position: relative;
   flex: 1;
   min-width: 0;
 }
@@ -431,16 +428,21 @@
   display: flex;
   overflow-wrap: anywhere;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-1);
+  gap: 0 var(--space-1);
+  margin-top: var(--space-0-5);
+  color: var(--color-mid);
+  /* 13 px per the List row spec; the type scale has no 13 px step. */
+  font-size: 13px;
 }
+
+.habit__meta > :not(:last-child)::after { content: ' ·'; color: var(--color-mid); }
 
 /* With a pointer, the actions float over the row's end so hidden ones take no
    width from the habit name. */
 .habit__actions {
   position: absolute;
   top: 0;
-  right: var(--space-2);
+  right: 0;
   display: flex;
   gap: var(--space-1);
   background: var(--color-paper);
@@ -546,7 +548,6 @@ select.input { cursor: pointer; }
   color: var(--color-ink);
 }
 
-.add__options,
 .filters__toggle {
   display: inline-flex;
   align-items: center;
@@ -562,14 +563,9 @@ select.input { cursor: pointer; }
   cursor: pointer;
 }
 
-.add__options { margin-top: var(--space-1); }
-
-.add__options:hover,
 .filters__toggle:hover { color: var(--color-ink); }
 
-.add__options svg,
 .filters__toggle svg { transition: transform var(--duration-fast) var(--ease); }
-.add__options[aria-expanded='true'] svg,
 .filters__toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 
 /* Amount log dialog */
@@ -585,34 +581,6 @@ select.input { cursor: pointer; }
 
 /* Clear empties the day: set apart from Cancel and Add. */
 .amount__clear { margin-right: auto; }
-
-/* Hero week */
-.week-dots {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-  list-style: none;
-  color: var(--color-mid);
-  font-size: var(--text-xs);
-}
-
-.week-dots__day {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-}
-
-.week-dots__day[aria-current='date'] { color: var(--color-ink); }
-
-.week-dots__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-faint);
-}
-
-.week-dots__dot--on { background: var(--color-terracotta); }
 
 /* Empty states */
 .empty {
@@ -642,19 +610,6 @@ select.input { cursor: pointer; }
 .empty__text {
   margin-top: var(--space-2);
   color: var(--color-mid);
-}
-
-@media (max-width: 480px) {
-  .virtus { padding-top: var(--space-8); }
-  .hero__title { margin-top: var(--space-4); font-size: var(--text-3xl); }
-  .progress { margin-top: var(--space-4); }
-  .add { margin-top: var(--space-8); }
-  .views { margin-top: var(--space-6); }
-}
-
-/* 44 px targets below 1024, and on touch screens at any width. */
-@media (max-width: 1023px), (hover: none) {
-  .chip { min-height: 44px; }
 }
 
 /* Dialog */
@@ -833,43 +788,23 @@ select.input { cursor: pointer; }
 }
 
 /* Stats */
-.stats__range {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-8);
-}
+/* Stats: the range in the title row, the four figures, then two columns from 768 px. */
+.stats__range { width: auto; min-height: 40px; }
+
+.stats > [role='group'] { margin-top: var(--space-6); }
+
+.stats__grid { display: grid; gap: 0 var(--space-12); }
 
 .stats__section { margin-top: var(--space-8); }
 
 .stats__section .section-row { margin-top: 0; }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
-  margin-top: var(--space-6);
+@media (min-width: 768px) {
+  .stats__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.tiles__item {
-  padding: var(--space-4);
-  border: 1px solid var(--color-faint);
-  border-radius: var(--radius-md);
-  background: var(--color-paper);
-  min-width: 0;
-}
-
-.tiles__value {
-  margin-top: var(--space-1);
-  font-family: var(--font-serif);
-  font-size: var(--text-3xl);
-  line-height: var(--leading-tight);
-}
-
-.tiles__note {
-  color: var(--color-mid);
-  font-size: var(--text-xs);
-  overflow-wrap: anywhere;
+@media (max-width: 767px) {
+  .stats__range { min-height: 44px; }
 }
 
 .categories { list-style: none; }
@@ -1016,20 +951,12 @@ select.input { cursor: pointer; }
 .badge--locked .badge__name { color: var(--color-mid); }
 
 /* Align the header and working canvas at each viewport size. */
-@media (min-width: 640px) {
-  .virtus-header__inner,
-  .virtus { padding-inline: var(--space-6); }
-}
-
 @media (min-width: 1024px) {
-  .virtus-header__inner,
   .virtus { padding-inline: var(--space-8); }
 }
 
 .workspace { container-type: inline-size; }
-.add,
 .filters { max-width: var(--width-column); }
-.add__input { min-width: 0; }
 .habit__name { max-width: 65ch; }
 .heatmap { max-width: var(--width-column); }
 .empty__text { max-width: 65ch; margin-inline: auto; }
@@ -1052,28 +979,6 @@ select.input { cursor: pointer; }
 @container (min-width: 36rem) {
   .week-scroll-hint { display: none; }
   .week-scroll { margin-top: var(--space-8); }
-}
-
-@media (min-width: 1024px) {
-  .views,
-  .filters__categories,
-  .week-dots,
-  .stats__range { justify-content: flex-start; }
-}
-
-@container (min-width: 40rem) {
-  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@container (min-width: 56rem) {
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 var(--space-8);
-  }
-
-  .stats__range,
-  .tiles { grid-column: 1 / -1; }
 }
 
 /* Habit history, in the stats dialog */

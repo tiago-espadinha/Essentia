@@ -1,4 +1,4 @@
-import { formatNumber } from '@essentia/ui'
+import { formatNumber, StatStrip, TitleRow } from '@essentia/ui'
 import { t } from '../locale'
 import { useState, type ReactNode } from 'react'
 import { BadgeShelf } from './BadgeShelf'
@@ -27,66 +27,64 @@ export function StatsView({ habits, today }: StatsViewProps) {
 
   if (habits.length === 0) {
     return (
-      <section className="empty" aria-labelledby="empty-title">
-        <h2 id="empty-title" className="empty__title">{t("Not enough data yet.")}</h2>
-        <p className="empty__text">{t("Add a habit in Today and check it in to see your progress here.")}</p>
-      </section>
+      <>
+        <TitleRow title={t('Stats')} />
+        <section className="empty" aria-labelledby="empty-title">
+          <h2 id="empty-title" className="empty__title">{t("Not enough data yet.")}</h2>
+          <p className="empty__text">{t("Add a habit in Today and check it in to see your progress here.")}</p>
+        </section>
+      </>
     )
   }
 
   const from = addDays(today, -(range - 1))
   const overall = sumTallies(habits.map((habit) => tally(habit, from, today)))
   const best = bestStreaks(habits, today)
-  const tiles: { label: string; value: string; note: string }[] = [
-    { label: 'Completion', value: rateText(overall), note: t('{done} of {due} due days', { done: formatNumber(overall.done), due: formatNumber(overall.due) }) },
-    { label: 'Check-ins', value: formatNumber(checkInsSince(habits, from, today)), note: t('last {count} days', { count: range }) },
-    { label: 'Current best', value: `${formatNumber(best.current!.days)}d`, note: best.current!.days > 0 ? best.current!.habit.name : t('no streak yet') },
-    { label: 'Best ever', value: `${formatNumber(best.longest!.days)}d`, note: best.longest!.days > 0 ? best.longest!.habit.name : t('no streak yet') },
+  const figures = [
+    { label: t('Completion'), value: rateText(overall), caption: t('{done} of {due} due days', { done: formatNumber(overall.done), due: formatNumber(overall.due) }) },
+    { label: t('Check-ins'), value: formatNumber(checkInsSince(habits, from, today)), caption: t('last {count} days', { count: range }) },
+    { label: t('Current best'), value: `${formatNumber(best.current!.days)}d`, caption: best.current!.days > 0 ? best.current!.habit.name : t('no streak yet') },
+    { label: t('Best ever'), value: `${formatNumber(best.longest!.days)}d`, caption: best.longest!.days > 0 ? best.longest!.habit.name : t('no streak yet') },
   ]
 
   return (
     <div className="stats">
-      <div className="stats__range" role="group" aria-label={t("Range")}>
-        {RANGES.map((days) => (
-          <button key={days} type="button" className="chip" aria-pressed={range === days} onClick={() => setRange(days)}>
-            {t('{count} days', { count: days })}
-          </button>
-        ))}
-      </div>
-
-      <dl className="tiles">
-        {tiles.map((tile) => (
-          <div key={t(tile.label)} className="tiles__item">
-            <dt className="label">{t(tile.label)}</dt>
-            <dd className="tiles__value">{tile.value}</dd>
-            <dd className="tiles__note">{tile.note}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <StatsSection id="stats-categories" title={t('By category, last {count} days', { count: range })}>
-        <ul className="categories">
-          {categoryTallies(habits, from, today).map(({ category, tally: value }) => (
-            <li key={category} className="categories__row" data-category-tone={tone(category)}>
-              <span className="categories__name">{category}</span>
-              <span className="categories__track" aria-hidden="true">
-                <span className="categories__fill" style={{ width: `${percent(value) ?? 0}%` }} />
-              </span>
-              <span className="label categories__value">{rateText(value)}</span>
-            </li>
+      <TitleRow title={t('Stats')}>
+        <label className="visually-hidden" htmlFor="stats-range">{t('Range')}</label>
+        <select id="stats-range" className="input stats__range" value={range} onChange={(event) => setRange(Number(event.target.value) as Range)}>
+          {RANGES.map((days) => (
+            <option key={days} value={days}>{t('Last {count} days', { count: days })}</option>
           ))}
-        </ul>
-      </StatsSection>
+        </select>
+      </TitleRow>
 
-      <StatsSection id="stats-week" title={t("Last 7 days")}>
-        <WeeklyChart habits={habits} today={today} />
-      </StatsSection>
+      <StatStrip label={t('Last {count} days', { count: range })} figures={figures} />
 
-      <StatsSection id="stats-heatmap" title={t("Last 12 weeks")}>
-        <Heatmap habits={habits} today={today} />
-      </StatsSection>
+      <div className="stats__grid">
+        <StatsSection id="stats-categories" title={t('By category, last {count} days', { count: range })}>
+          <ul className="categories">
+            {categoryTallies(habits, from, today).map(({ category, tally: value }) => (
+              <li key={category} className="categories__row" data-category-tone={tone(category)}>
+                <span className="categories__name">{category}</span>
+                <span className="categories__track" aria-hidden="true">
+                  <span className="categories__fill" style={{ width: `${percent(value) ?? 0}%` }} />
+                </span>
+                <span className="label categories__value">{rateText(value)}</span>
+              </li>
+            ))}
+          </ul>
+        </StatsSection>
 
-      <BadgeShelf habits={habits} today={today} />
+        <StatsSection id="stats-week" title={t("Last 7 days")}>
+          <WeeklyChart habits={habits} today={today} />
+        </StatsSection>
+
+        <StatsSection id="stats-heatmap" title={t("Last 12 weeks")}>
+          <Heatmap habits={habits} today={today} />
+        </StatsSection>
+
+        <BadgeShelf habits={habits} today={today} />
+      </div>
     </div>
   )
 }

@@ -27,7 +27,7 @@
 .virtus-facts dt { color: var(--color-mid); }
 .virtus-facts dd { margin: 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 
-.virtus-side__week h2 { margin: 0 0 var(--space-3); font-weight: 400; }
+.virtus-side__week .ui-overview__label { margin: 0 0 var(--space-3); }
 .virtus-side .chart__track { height: 64px; }
 /* Past days quiet, today in the accent, as on the board. */
 .virtus-side .chart__fill { background: var(--color-faint); }
@@ -271,9 +271,8 @@
 .habit__dot { flex: none; display: flex; }
 .habit__dot .category-marker { margin-right: 0; }
 
-/* Week's 20 px marks. */
+/* Week's 20 px marks (--mark-size is set on .week). */
 .habit__mark {
-  --mark-size: 20px;
   flex: none;
   appearance: none;
   display: grid;
@@ -612,14 +611,6 @@ select.input { cursor: pointer; }
   margin-top: var(--space-2);
   color: var(--color-mid);
 }
-
-@media (max-width: 480px) {
-  .virtus { padding-top: var(--space-8); }
-  .hero__title { margin-top: var(--space-4); font-size: var(--text-3xl); }
-  .progress { margin-top: var(--space-4); }
-}
-
-/* 44 px targets below 1024, and on touch screens at any width. */
 
 /* Dialog */
 .dialog__body {
@@ -960,10 +951,6 @@ select.input { cursor: pointer; }
 .badge--locked .badge__name { color: var(--color-mid); }
 
 /* Align the header and working canvas at each viewport size. */
-@media (min-width: 640px) {
-  .virtus { padding-inline: var(--space-6); }
-}
-
 @media (min-width: 1024px) {
   .virtus { padding-inline: var(--space-8); }
 }

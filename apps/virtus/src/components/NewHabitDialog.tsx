@@ -8,7 +8,7 @@ import { LIMITS } from '../data/sync'
 
 interface NewHabitDialogProps {
   categories: string[]
-  /** The opener that gets focus back: the header button, or the pill when that is hidden. */
+  /** The header button; App moves focus on to the pill when that button is hidden. */
   returnFocusId: string
   onAdd: (draft: HabitDraft) => void
   onClose: () => void

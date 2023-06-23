@@ -49,7 +49,8 @@ export function TodayOverview({ habits, today }: { habits: Habit[]; today: strin
             </div>
           </dl>
           <section className="virtus-side__week" aria-labelledby="overview-week">
-            <h2 id="overview-week" className="ui-overview__label">{t('Last 7 days')}</h2>
+            {/* Not a heading: the column comes before the page's h1. */}
+            <p id="overview-week" className="ui-overview__label">{t('Last 7 days')}</p>
             <WeeklyChart habits={habits} today={today} />
           </section>
         </>

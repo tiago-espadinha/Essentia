@@ -2,7 +2,7 @@ import { formatHabitAmount } from '../domain/habits'
 import { currentLocale, formatNumber, MinusIcon, PlusIcon, TickIcon } from '@essentia/ui'
 import { t } from '../locale'
 import { CategoryMarker } from './CategoryMarker'
-import { controlId, describeDays, editId, statsId, isDone, isNumeric, MILESTONES, progressOf, stepId, streaks, type Habit, type Progress } from '../domain/habits'
+import { controlId, describeDays, editId, statsId, isDone, isNumeric, MAX_AMOUNT, MILESTONES, progressOf, stepId, streaks, type Habit, type Progress } from '../domain/habits'
 
 interface HabitRowProps {
   habit: Habit
@@ -74,7 +74,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
             <span className="habit__figure" aria-hidden="true">{figure(habit, logged)}</span>
             <span className="visually-hidden habit__log-label">{logLabel(habit, today, progress)}</span>
           </button>
-          <button id={stepId(habit, 1)} type="button" className="habit__step" onClick={() => onStep(habit, 1)}>
+          <button id={stepId(habit, 1)} type="button" className="habit__step" disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
             <PlusIcon />
             <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
           </button>

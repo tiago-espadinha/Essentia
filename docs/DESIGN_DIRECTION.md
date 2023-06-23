@@ -95,7 +95,17 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
   the lists become a full-width tab row under the header, the figure sits above the
   quick add and categories wrap as pills after the list; below 768 px the title row
   is hidden (the tab row names the view) and "New task" is the create pill.
-- Approved working layout: Virtus and current Aurum use a two-column
+- Virtus (Desk): Today has a 320 px overview column (overview figure, then
+  Longest streak, This week and Last week as hairline rows, then the last 7 days as
+  bars with today in the accent) beside a list of at most 720 px, with a 48 px gap,
+  hairline divider and 32 px outer gutters; Week and Stats drop the column and use
+  the full width, Stats with a range select in its title row, the stat strip and two
+  columns of sections from 768 px. Habit rows lead with the category dot and end in
+  a 40 px round check, or one less / today's figure / one more for an amount. Below
+  1024 px the column sits above the list (figure beside the rows from 768 px); below
+  768 px only the figure stays, the title row is hidden and "New habit" is the
+  create pill. Controls are 44 px on phone.
+- Approved working layout: current Aurum uses a two-column
   overview/workspace from 1024 px, with an 18–22 rem overview, 48 px column gap,
   hairline divider and 32 px outer gutters. The overview contains existing progress
   or money summaries; forms, filters and content follow in the workspace. Keep

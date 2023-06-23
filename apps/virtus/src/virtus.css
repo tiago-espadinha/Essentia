@@ -435,7 +435,7 @@
   font-size: 13px;
 }
 
-.habit__meta > * + *::before { content: '·'; margin-right: var(--space-1); color: var(--color-mid); }
+.habit__meta > :not(:last-child)::after { content: ' ·'; color: var(--color-mid); }
 
 /* With a pointer, the actions float over the row's end so hidden ones take no
    width from the habit name. */

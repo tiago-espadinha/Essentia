@@ -1,4 +1,5 @@
 import { t } from '../locale'
+import { PlusIcon } from '@essentia/ui'
 import { useState, type FormEvent, type RefObject } from 'react'
 import { parseQuickAdd, QUICK_ADD_HINT } from '../domain/quickAdd'
 import { DEFAULT_CATEGORY, todayKey, type TransactionFields } from '../domain/transactions'
@@ -38,12 +39,13 @@ export function QuickAdd({ inputRef, categories, onAdd }: QuickAddProps) {
   return (
     <form className="add" onSubmit={submit} noValidate>
       <label className="visually-hidden" htmlFor="add-transaction">
-        {t("New transaction")}</label>
-      <div className="add__row">
+        {t("Quick add")}</label>
+      <div className="ui-field add__field">
+        <PlusIcon />
         <input
           ref={inputRef}
           id="add-transaction"
-          className={income ? 'input input--income' : 'input'}
+          className={income ? 'ui-field__input input--income' : 'ui-field__input'}
           value={input}
           onChange={(event) => {
             setInput(event.target.value)
@@ -54,11 +56,10 @@ export function QuickAdd({ inputRef, categories, onAdd }: QuickAddProps) {
           aria-invalid={error}
           aria-describedby="add-transaction-hint"
         />
-        <button type="submit" className="button-primary add__button">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <span className="visually-hidden">{t("Add transaction")}</span>
+        <kbd className="add__key" aria-hidden="true">Enter</kbd>
+        {/* Enter adds; the button is there for the form, not for the eye. */}
+        <button type="submit" hidden>
+          {t("Add transaction")}
         </button>
       </div>
       {error ? (

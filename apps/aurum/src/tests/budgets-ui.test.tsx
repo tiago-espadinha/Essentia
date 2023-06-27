@@ -27,7 +27,7 @@ describe('budgets', () => {
   it('starts with none, under this month', async () => {
     await signedIn()
     click(buttonNamed('Plan'))
-    expect(buttonNamed('Plan').getAttribute('aria-current')).toBe('page')
+    expect(buttonNamed('Plan').getAttribute('aria-current')).toBe('true')
     expect($('.insight .section-row').textContent).toContain('November 2022')
     expect(text()).toContain('No budgets yet.')
   })

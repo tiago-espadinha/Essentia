@@ -130,7 +130,7 @@ describe('accessibility', () => {
     await signedIn()
     click(buttonNamed('Insights'))
     expect(await violations()).toEqual([])
-    click(buttonNamed('Transactions'))
+    click(buttonNamed('Month'))
     quickAdd('Rent €900 housing')
     click(buttonNamed('Insights'))
     await act(async () => {

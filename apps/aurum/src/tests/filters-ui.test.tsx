@@ -38,8 +38,8 @@ describe('filtering transactions', () => {
     click(buttonNamed('Income'))
     expect(rows()).toEqual(['Salary'])
     expect(buttonNamed('Income').getAttribute('aria-pressed')).toBe('true')
-    // The hero keeps the whole balance.
-    expect($('.hero__amount').textContent).toBe('€1,156.50')
+    // The overview keeps the whole month.
+    expect($('.ui-overview__value').textContent).toBe('€1,156.50')
   })
 
   it('searches, and narrows by category', async () => {
@@ -50,13 +50,6 @@ describe('filtering transactions', () => {
     expect([...$<HTMLSelectElement>('#filter-category').options].map((o) => o.value)).toEqual(['', 'food', 'housing', 'other', 'salary'])
     choose('filter-category', 'housing')
     expect(rows()).toEqual(['Rent'])
-  })
-
-  it('narrows by month, named in full', async () => {
-    await withTransactions()
-    expect([...$<HTMLSelectElement>('#filter-month').options].map((o) => o.textContent)).toEqual(['Any month', 'November 2022'])
-    choose('filter-month', '2022-11')
-    expect(rows()).toHaveLength(4)
   })
 
   it('says when nothing matches, and clears the filters on request', async () => {

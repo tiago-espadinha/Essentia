@@ -38,7 +38,7 @@ describe('offline finance', () => {
     expect(localStorage.getItem('essentia-aurum-transactions')).toBe(before)
     online.mockReturnValue(true)
     act(() => window.dispatchEvent(new Event('online')))
-    expect($('h1').textContent).toBe('Your money')
+    expect($('h1').textContent).toBe('November')
   })
 
   it('launches offline in Portuguese without offering finance writes', async () => {
@@ -59,7 +59,7 @@ describe('before sign-in', () => {
   it('explains that Merces needs an account service when the build has none', async () => {
     await renderApp(null)
     expect($('h1').textContent).toBe('Merces isn’t set up here')
-    expect($('header').textContent).toContain('Merces Your Money')
+    expect($('header').textContent).toContain('Merces')
     expect(document.querySelector('form')).toBeNull()
     expect(document.querySelector('#account-button')).toBeNull()
   })
@@ -77,7 +77,7 @@ describe('before sign-in', () => {
     const device = server.client(null)
     await renderApp(device.client)
     await device.signInAs('ana')
-    expect($('h1').textContent).toBe('Your money')
+    expect($('h1').textContent).toBe('November')
     expect(document.querySelector('#auth-email')).toBeNull()
     expect($('header #account-button')).toBeTruthy()
   })

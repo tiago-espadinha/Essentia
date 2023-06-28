@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, formatDate, formatNumber, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -7,7 +7,6 @@ import { AccountMenu } from './components/AccountMenu'
 import { Budgets } from './components/Budgets'
 import { Categories } from './components/Categories'
 import { DataTools } from './components/DataTools'
-import { EditDialog } from './components/EditDialog'
 import { Filters } from './components/Filters'
 import { Gate } from './components/Gate'
 import { InsightsView } from './components/InsightsView'
@@ -16,10 +15,12 @@ import { MonthOverview } from './components/MonthOverview'
 import { QuickAdd } from './components/QuickAdd'
 import { Recurring } from './components/Recurring'
 import { SixMonths } from './components/SixMonths'
+import { TransactionDialog } from './components/TransactionDialog'
 import { TransactionRow } from './components/TransactionRow'
 import { categoryUses } from './domain/categories'
 import { formatMoney } from './domain/money'
 import { clampMonth, monthRange } from './domain/month'
+import { formOf } from './domain/transactionForm'
 import {
   categoriesOf,
   editId,
@@ -39,6 +40,10 @@ import { OfflineNotice } from './components/OfflineNotice'
 type View = 'month' | 'plan' | 'insights'
 
 const VIEW_LABELS: Record<View, string> = { month: 'Month', plan: 'Plan', insights: 'Insights' }
+
+// The two openers of the New transaction dialog: the header button from 768 px, the pill below.
+const NEW_ID = 'new-transaction'
+const NEW_PILL_ID = 'new-transaction-pill'
 
 function subscribeConnection(notify: () => void) {
   window.addEventListener('online', notify)
@@ -85,6 +90,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   } = useTransactions(client)
   // The transaction being edited, by id: a sync can remove it, and the dialog then closes.
   const [editingId, setEditingId] = useState<string | null>(null)
+  // The id of whichever control opened New transaction, which gets focus back; null while closed.
+  const [creating, setCreating] = useState<string | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null)
   const [filter, setFilter] = useState<TransactionFilter>(NO_FILTER)
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -176,6 +183,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
         current: view,
         onSelect: (id) => setView(id as View),
       } : undefined}
+      create={working && ready && <Button id={NEW_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(NEW_ID)}>{t('New transaction')}</Button>}
       actions={search}
       account={working && <AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
     />
@@ -353,11 +361,36 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           </>
         )}
       </main>
-      {editing && (
-        <EditDialog
-          key={editing.id}
-          transaction={editing}
+      {working && ready && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
+      {creating && (
+        <TransactionDialog
+          mode="new"
+          initial={{ description: '', amount: '', type: 'expense', category: '', date: today }}
+          returnFocusId={creating}
           categories={ownCategories}
+          budgets={budgets}
+          transactions={transactions}
+          onSave={(fields) => {
+            motion(() => add(fields))
+            setDeleted(null)
+            setFilter(NO_FILTER)
+            setView('month')
+            setMonth(monthOf(fields.date))
+            setCreating(null)
+          }}
+          onClose={() => setCreating(null)}
+        />
+      )}
+      {editing && (
+        <TransactionDialog
+          key={editing.id}
+          mode="edit"
+          initial={formOf(editing)}
+          editing={editing}
+          returnFocusId={editId(editing)}
+          categories={ownCategories}
+          budgets={budgets}
+          transactions={transactions}
           onSave={(fields) => {
             update(editing.id, fields)
             setEditingId(null)

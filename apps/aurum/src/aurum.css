@@ -513,6 +513,55 @@
   margin-top: var(--space-3);
 }
 
+/* The amount is the entry's point: large serif figures on a bottom rule, the euro sign muted before them. */
+.amount-field {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.amount-field:focus-within { border-bottom-color: var(--color-ink); }
+
+.amount-field__currency {
+  color: var(--color-mid);
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+}
+
+.amount-field__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-field__input::placeholder { color: var(--color-mid); }
+.amount-field:has([aria-invalid='true']) { border-bottom-color: var(--color-danger); }
+
+/* Dialog labels read as words, as on the board: sentence-case Sans, not the mono metadata label. */
+.dialog__body .label {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* What the entry does to its budget; empty keeps its line so the buttons never jump. */
+.dialog__hint {
+  min-height: calc(var(--text-sm) * 1.5);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;

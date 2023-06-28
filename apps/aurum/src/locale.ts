@@ -226,7 +226,9 @@ export const messages = {
   "Nothing in {month}.": "Nada em {month}.",
   "Nothing was recorded this month.": "Não houve registos neste mês.",
   "Quick add": "Adição rápida",
-  "Amount": "Montante"
+  "Amount": "Montante",
+  "This puts {category} {amount} over plan.": "Isto deixa {category} {amount} acima do plano.",
+  "Add": "Adicionar"
 }
 
 export const t = createTranslator(messages)

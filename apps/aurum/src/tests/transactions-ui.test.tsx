@@ -124,7 +124,7 @@ describe('editing a transaction', () => {
     quickAdd('Coffee €3.50')
     click(buttonNamed('Edit “Coffee”'))
     expect($('dialog').hasAttribute('open')).toBe(true)
-    expect(document.activeElement).toBe(field('edit-description'))
+    expect(document.activeElement).toBe(field('edit-amount'))
     expect(field('edit-amount').value).toBe('3.50')
 
     type(field('edit-description'), 'Refund')
@@ -152,7 +152,7 @@ describe('editing a transaction', () => {
     expect($('#edit-description-error').textContent).toBe('Describe the transaction.')
     expect($('#edit-amount-error').textContent).toBe('Enter an amount above zero, like 3.50.')
     expect(field('edit-amount').getAttribute('aria-describedby')).toBe('edit-amount-error')
-    expect(document.activeElement).toBe(field('edit-description'))
+    expect(document.activeElement).toBe(field('edit-amount'))
     expect(rows()).toEqual(['Coffee'])
   })
 

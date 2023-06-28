@@ -97,4 +97,9 @@ describe('CreatePill', () => {
     act(() => pill.click())
     expect(onClick).toHaveBeenCalledOnce()
   })
+
+  it('takes an id, so a dialog it opened can give focus back to it', () => {
+    render(<CreatePill id="new-thing-pill" label="New task" onClick={() => {}} />)
+    expect(container.querySelector('button')!.id).toBe('new-thing-pill')
+  })
 })

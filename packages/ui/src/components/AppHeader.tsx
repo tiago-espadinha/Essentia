@@ -59,9 +59,9 @@ function ViewTabs({ label, items, current, onSelect }: HeaderViews) {
 }
 
 /** Phone only (below 768 px): the list screen's create action, bottom right; the one shadow outside overlays. */
-export function CreatePill({ label, onClick }: { label: string; onClick: () => void }) {
+export function CreatePill({ label, onClick, id }: { label: string; onClick: () => void; /** Lets a dialog it opens give focus back. */ id?: string }) {
   return (
-    <button type="button" className="ui-button ui-button--primary ui-create-pill" onClick={onClick}>
+    <button id={id} type="button" className="ui-button ui-button--primary ui-create-pill" onClick={onClick}>
       <PlusIcon />
       {label}
     </button>

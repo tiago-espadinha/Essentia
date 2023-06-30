@@ -106,8 +106,9 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const focusAfter = useRef<string | null>(null)
   const signedIn = auth.status === 'signed-in'
 
-  // The arrows reach from the first month with a transaction to this one; a month left empty by a deletion still shows.
-  const range = monthRange(transactions, today)
+  // The arrows reach from the first month with a transaction to this one (or a later one with a transaction);
+  // a deletion that can still be undone keeps its month in reach, so the view does not jump.
+  const range = monthRange(deleted ? [...transactions, deleted] : transactions, today)
   const month = clampMonth(chosenMonth, range)
   const name = monthName(month, today)
   const inMonth = transactions.filter((item) => monthOf(item.date) === month)
@@ -213,7 +214,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   function monthView() {
     return (
       <>
-        <TitleRow title={name}>{arrows}</TitleRow>
+        <TitleRow title={name.charAt(0).toLocaleUpperCase() + name.slice(1)}>{arrows}</TitleRow>
         <SixMonths transactions={transactions} month={month} />
         <QuickAdd
           inputRef={addRef}
@@ -365,7 +366,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
         )}
       </main>
       {working && ready && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
-      {creating && (
+      {working && ready && creating && (
         <TransactionDialog
           mode="new"
           initial={{ description: '', amount: '', type: 'expense', category: '', date: today }}
@@ -397,7 +398,8 @@ export default function App({ client }: { client: SupabaseClient | null }) {
           onSave={(fields) => {
             update(editing.id, fields)
             setEditingId(null)
-            // The edit may take the row out of the month or the filter; focus then goes to the add field.
+            // The row follows its date to its month; a filter it no longer fits sends focus to the add field.
+            setMonth(monthOf(fields.date))
             focusAfter.current = editing.id
           }}
           onClose={() => setEditingId(null)}

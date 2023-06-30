@@ -14,10 +14,11 @@ export function monthOverview(transactions: Transaction[], month: string): Month
   return { ...sums, share: sums.income > 0 ? Math.max(0, sums.balance) / sums.income : null }
 }
 
-/** The months the arrows reach: from the earliest one with a transaction to the current one. */
+/** The months the arrows reach: from the earliest one with a transaction to the current one, or a later one that has one. */
 export function monthRange(transactions: Transaction[], today: string): { first: string; last: string } {
-  const last = monthOf(today)
-  const first = transactions.reduce((earliest, t) => (monthOf(t.date) < earliest ? monthOf(t.date) : earliest), last)
+  const now = monthOf(today)
+  const first = transactions.reduce((earliest, t) => (monthOf(t.date) < earliest ? monthOf(t.date) : earliest), now)
+  const last = transactions.reduce((latest, t) => (monthOf(t.date) > latest ? monthOf(t.date) : latest), now)
   return { first, last }
 }
 

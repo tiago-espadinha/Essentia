@@ -36,9 +36,9 @@ describe('monthRange and clampMonth', () => {
     expect(monthRange(list, '2022-11-08')).toEqual({ first: '2021-12', last: '2022-11' })
   })
 
-  it('is just the current month with nothing recorded, and ignores future-dated ones as a start', () => {
+  it('is just the current month with nothing recorded, and reaches a future month that has a transaction', () => {
     expect(monthRange([], '2022-11-08')).toEqual({ first: '2022-11', last: '2022-11' })
-    expect(monthRange([tx({ date: '2023-02-01' })], '2022-11-08')).toEqual({ first: '2022-11', last: '2022-11' })
+    expect(monthRange([tx({ date: '2023-02-01' })], '2022-11-08')).toEqual({ first: '2022-11', last: '2023-02' })
   })
 
   it('keeps a month inside the range', () => {

@@ -82,6 +82,48 @@ describe('the month', () => {
     expect($('h1').textContent).toBe('August')
   })
 
+  it('hands focus to the other arrow at the end of the range', async () => {
+    await withMonths()
+    click(previous())
+    next().focus()
+    click(next())
+    expect(next().disabled).toBe(true)
+    expect(document.activeElement).toBe(previous())
+  })
+
+  it('keeps a month in reach while its last deletion can be undone', async () => {
+    await withMonths()
+    for (let i = 0; i < 4; i++) click(previous())
+    expect($('h1').textContent).toBe('July')
+    click(buttonNamed('Delete “Refund”'))
+    expect($('h1').textContent).toBe('July')
+    click(buttonNamed('Undo'))
+    expect(rows()).toEqual(['Refund'])
+  })
+
+  it('reaches a month after this one that holds a transaction', async () => {
+    const server = await withMonths()
+    void server
+    click(buttonNamed('New transaction'))
+    const { type } = await import('./testing')
+    type($<HTMLInputElement>('#new-amount'), '50')
+    type($<HTMLInputElement>('#new-description'), 'Concert')
+    type($<HTMLInputElement>('#new-date'), '2023-01-20')
+    click(buttonNamed('Add'))
+    expect($('h1').textContent).toBe('January 2023')
+    expect(rows()).toEqual(['Concert'])
+    expect(next().disabled).toBe(true)
+  })
+
+  it('shows no chart for six months without spending', async () => {
+    await withMonths()
+    expect(document.querySelector('.six-months')).not.toBeNull()
+    // July's six months (February to July) hold only the refund, which is income.
+    for (let i = 0; i < 4; i++) click(previous())
+    expect(document.querySelector('.six-months')).toBeNull()
+    expect(previous().disabled).toBe(true)
+  })
+
   it('marks the chosen month among the six on the chart, with its spending', async () => {
     await withMonths()
     click(previous())

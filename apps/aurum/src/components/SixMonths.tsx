@@ -13,6 +13,8 @@ const shortMonth = (month: string) => {
 export function SixMonths({ transactions, month }: { transactions: Transaction[]; month: string }) {
   const months = sixMonths(transactions, month)
   const most = Math.max(...months.map((m) => m.expenses))
+  // Six empty tracks say nothing the empty list does not.
+  if (most === 0) return null
 
   return (
     <section className="six-months" aria-labelledby="six-months-title">

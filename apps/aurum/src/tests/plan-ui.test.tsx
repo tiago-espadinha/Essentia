@@ -53,7 +53,7 @@ describe('Plan', () => {
 
   it('shows dashes and points to the budget form until a budget is set', async () => {
     await openPlan({ budgets: false })
-    expect(strip()).toEqual(['Planned—', 'Spent€1,440.00', 'Over plan—', 'Categories over—'])
+    expect(strip()).toEqual(['Planned—', 'Spent€1,440.00', 'Under plan—', 'Categories over—'])
     expect(text()).toContain('Set a monthly budget below, and the month shows against it here.')
     expect(document.querySelector('.by-category')).toBeNull()
   })

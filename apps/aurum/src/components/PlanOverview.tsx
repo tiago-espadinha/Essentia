@@ -25,7 +25,7 @@ export function PlanOverview({ budgets, ready, transactions, month, name }: Plan
     { label: t('Planned'), value: planned ? formatMoney(summary.planned) : none },
     { label: t('Spent'), value: formatMoney(summary.spent) },
     {
-      label: t(summary.difference < 0 ? 'Over plan' : 'Under plan'),
+      label: t(planned && summary.difference < 0 ? 'Over plan' : 'Under plan'),
       value: planned ? formatMoney(Math.abs(summary.difference)) : none,
     },
     { label: t('Categories over'), value: planned ? formatNumber(summary.over) : none },

@@ -499,6 +499,8 @@
 /* On touch and narrow screens the actions sit in the row, always visible. */
 @media (hover: none), (max-width: 480px) {
   .row { flex-wrap: wrap; }
+  /* The transaction grid has no actions column: they take a line of their own. */
+  .row--transaction .row__actions { grid-column: 1 / -1; }
 
   .row__actions {
     position: static;

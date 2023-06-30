@@ -29,7 +29,7 @@ describe('adding transactions', () => {
   it('starts empty, with the add field as the action', async () => {
     await signedIn()
     expect(text()).toContain('Nothing recorded yet.')
-    expect($('.hero__amount').textContent).toBe('€0.00')
+    expect($('.ui-overview__value').textContent).toBe('€0.00')
   })
 
   it('adds a line as an expense dated today, clears the field and keeps focus', async () => {
@@ -48,7 +48,7 @@ describe('adding transactions', () => {
     quickAdd('+Salary €2100')
     quickAdd('Rent €900 housing')
     expect(rows()).toEqual(['Rent', 'Salary'])
-    expect($('.hero__amount').textContent).toBe('€1,200.00')
+    expect($('.ui-overview__value').textContent).toBe('€1,200.00')
     expect(text()).toContain('housing')
     expect(document.querySelector('.amount--income.row__amount')?.textContent).toBe('Income +€2,100.00')
   })
@@ -124,7 +124,7 @@ describe('editing a transaction', () => {
     quickAdd('Coffee €3.50')
     click(buttonNamed('Edit “Coffee”'))
     expect($('dialog').hasAttribute('open')).toBe(true)
-    expect(document.activeElement).toBe(field('edit-description'))
+    expect(document.activeElement).toBe(field('edit-amount'))
     expect(field('edit-amount').value).toBe('3.50')
 
     type(field('edit-description'), 'Refund')
@@ -152,7 +152,7 @@ describe('editing a transaction', () => {
     expect($('#edit-description-error').textContent).toBe('Describe the transaction.')
     expect($('#edit-amount-error').textContent).toBe('Enter an amount above zero, like 3.50.')
     expect(field('edit-amount').getAttribute('aria-describedby')).toBe('edit-amount-error')
-    expect(document.activeElement).toBe(field('edit-description'))
+    expect(document.activeElement).toBe(field('edit-amount'))
     expect(rows()).toEqual(['Coffee'])
   })
 

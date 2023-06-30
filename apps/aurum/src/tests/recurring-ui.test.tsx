@@ -48,8 +48,14 @@ describe('recurring items', () => {
     expect(document.activeElement).toBe($('#recurring-description'))
     expect(rows()).toEqual(['RentMonthlyNext 30 NovhousingExpense −€900.00Pause “Rent”Delete “Rent”'])
     await settle()
-    click(buttonNamed('Transactions'))
-    expect([...document.querySelectorAll('.row__description')].map((p) => p.textContent)).toEqual(['Rent', 'Rent'])
+    click(buttonNamed('Month'))
+    // Due on 30 September and 30 October; the month shown is November.
+    const listed = () => [...document.querySelectorAll('.row__description')].map((p) => p.textContent)
+    expect(listed()).toEqual([])
+    click(buttonNamed('Previous month'))
+    expect(listed()).toEqual(['Rent'])
+    click(buttonNamed('Previous month'))
+    expect(listed()).toEqual(['Rent'])
   })
 
   it('says when a future item first posts', async () => {

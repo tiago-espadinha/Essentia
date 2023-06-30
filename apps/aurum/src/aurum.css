@@ -1,36 +1,164 @@
 /* Aurum: responsive working space on the shared tokens. */
 
-.aurum-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--color-sand);
-  border-bottom: 1px solid var(--color-faint);
-}
-
-.aurum-header__inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 0 var(--space-4);
-}
-
-.aurum-header__inner > :last-child { justify-self: end; }
-
-.aurum-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.aurum-header__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-}
-
+/* Merces on Desk: Month's 320 px overview column beside the workspace from 1024 px;
+   Plan and Insights take the full width. */
 .aurum {
-  padding: var(--space-12) var(--space-4) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-6) var(--space-16);
 }
+
+.aurum--gate { display: block; }
+
+.workspace { min-width: 0; }
+
+.aurum-side { display: grid; gap: var(--space-6); align-content: start; }
+
+.aurum-side__figure { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.aurum-side__figure .ui-overview { flex: 1; min-width: 0; }
+.aurum-side__figure .ui-overview__value { overflow-wrap: anywhere; }
+/* The title row holds the arrows above phone width. */
+.aurum-side__arrows { display: none; }
+
+.aurum-facts { margin: 0; }
+
+.aurum-facts__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-faint);
+}
+
+.aurum-facts__row:last-child { border-bottom: 1px solid var(--color-faint); }
+.aurum-facts dt { color: var(--color-mid); }
+.aurum-facts dd { margin: 0; }
+
+.aurum-side__spend .ui-overview__label { margin: 0 0 var(--space-3); }
+
+.went { display: grid; gap: var(--space-3); }
+
+.went__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+}
+
+.went__name { overflow-wrap: anywhere; }
+
+.went__track {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-faint);
+  overflow: hidden;
+}
+
+.went__fill { display: block; height: 100%; background: var(--color-mid); }
+
+.month-arrows { display: flex; gap: var(--space-2); }
+.month-arrows .ui-icon-button { border: 1px solid var(--color-line-strong); }
+.month-arrows .ui-icon-button:disabled { border-color: var(--color-faint); }
+
+/* Section titles inside a view: serif, under the 36 px title row. */
+.aurum-subtitle {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+/* Six months of spending, the chosen month in the accent. */
+.six-months { margin-top: var(--space-6); }
+
+.six-months__bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.six-months__month { display: grid; grid-template-rows: 96px auto; }
+
+.six-months__track { display: flex; align-items: flex-end; border-bottom: 1px solid var(--color-line-strong); }
+
+.six-months__fill {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-faint);
+}
+
+.six-months__month[aria-current='true'] .six-months__fill { background: var(--color-terracotta); }
+
+.six-months__label {
+  padding-top: var(--space-2);
+  color: var(--color-mid);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  text-align: center;
+}
+
+.six-months__month[aria-current='true'] .six-months__label { color: var(--color-ink); }
+
+/* Plan: the stat strip across the width, then each budget's planned and spent. */
+.plan-overview { display: grid; gap: var(--space-8); margin-top: var(--space-6); }
+
+.plan-overview__none { max-width: 65ch; color: var(--color-mid); }
+
+.by-category { max-width: 720px; }
+
+.by-category__table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.by-category__table th,
+.by-category__table td { padding: var(--space-3) 0; text-align: right; font-weight: 400; }
+
+.by-category__table :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+.by-category__table :is(th, td) + :is(th, td) { padding-left: var(--space-4); }
+
+.by-category__table thead th {
+  padding-top: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  color: var(--color-mid);
+  font-size: var(--text-sm);
+}
+
+/* The spent share as a 3 px bar along the row's foot, over the hairline. */
+.by-category__row {
+  background:
+    linear-gradient(var(--color-mid), var(--color-mid)) left bottom / var(--spent, 0%) 3px no-repeat,
+    linear-gradient(var(--color-faint), var(--color-faint)) left bottom / 100% 1px no-repeat;
+}
+
+.by-category__row--over {
+  background:
+    linear-gradient(var(--color-danger), var(--color-danger)) left bottom / var(--spent, 0%) 3px no-repeat,
+    linear-gradient(var(--color-faint), var(--color-faint)) left bottom / 100% 1px no-repeat;
+}
+
+.by-category__over { color: var(--color-danger); }
+
+/* The Transactions heading with the search on its right. */
+.transactions { margin-top: var(--space-8); }
+
+.transactions__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-3);
+}
+
+.transactions__head .aurum-subtitle { padding-top: var(--space-1); }
 
 /* Before sign-in */
 .gate {
@@ -104,49 +232,6 @@
 
 .skeleton__line:nth-child(2) { width: 80%; }
 .skeleton__line:nth-child(3) { width: 60%; }
-
-/* Hero */
-.hero { text-align: center; }
-
-.hero__day {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-accent-text);
-}
-
-.hero__day::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--color-faint);
-}
-
-.hero__title {
-  margin-top: var(--space-4);
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--text-2xl);
-  line-height: var(--leading-tight);
-}
-
-.hero__title em { color: var(--color-mid); }
-
-/* The balance is the number the page is for, so it is the display type. */
-.hero__balance {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-4);
-}
-
-.hero__amount {
-  font-family: var(--font-serif);
-  font-size: var(--text-4xl);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-
-.hero__amount--negative { color: var(--color-danger); }
 
 .hero__stats {
   display: grid;
@@ -222,7 +307,7 @@
 
 /* Quick add has read the line as income; the hint below says so in words. */
 /* The inset line doubles the border's weight without shifting the layout or meeting the focus ring. */
-.input--income {
+.add__field:has(.input--income) {
   border-color: var(--color-success);
   box-shadow: inset 0 0 0 1px var(--color-success);
 }
@@ -236,14 +321,7 @@
 /* Quick add */
 .add { margin-top: var(--space-6); }
 
-.add__row {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.add__row .input { padding-inline: var(--space-4); }
-
-.add__button { flex: none; width: 44px; padding: 0; }
+.add__key { flex: none; color: var(--color-mid); font-family: var(--font-mono); font-size: var(--text-2xs); }
 
 .add__hint {
   margin-top: var(--space-1);
@@ -338,6 +416,45 @@
 .row__amount { font-size: var(--text-md); }
 
 /* On a pointer the actions cover the amount while the row is hovered or focused. */
+.row--transaction {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) 8.5rem;
+  grid-template-areas: 'date description category amount';
+  align-items: baseline;
+}
+
+/* From 768 px the line's parts are the row's own columns; on phone it is one line. */
+.row--transaction .row__line { display: contents; }
+.row--transaction .row__description { grid-area: description; }
+.row--transaction .row__category { grid-area: category; }
+.row--transaction .row__date { grid-area: date; }
+.row--transaction .row__amount { grid-area: amount; }
+.row__separator { display: none; }
+
+.rows__head {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1.4fr) minmax(0, 1fr) 8.5rem;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-bottom: 1px solid var(--color-line-strong);
+  color: var(--color-mid);
+  font-size: var(--text-sm);
+}
+
+.rows__head > :last-child { text-align: right; }
+
+.row__date {
+  color: var(--color-mid);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  white-space: nowrap;
+}
+
+.row--transaction .row__description { font-size: var(--text-base); }
+.row__category { color: var(--color-mid); overflow-wrap: anywhere; }
+.row--transaction .row__amount { font-size: var(--text-base); text-align: right; }
+
 .row__actions {
   position: absolute;
   top: 0;
@@ -365,15 +482,14 @@
 .row:focus-within .row__actions { opacity: 1; }
 
 .row__action {
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 var(--space-2);
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font: inherit;
+  font-size: var(--text-sm);
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease);
 }
@@ -383,6 +499,8 @@
 /* On touch and narrow screens the actions sit in the row, always visible. */
 @media (hover: none), (max-width: 480px) {
   .row { flex-wrap: wrap; }
+  /* The transaction grid has no actions column: they take a line of their own. */
+  .row--transaction .row__actions { grid-column: 1 / -1; }
 
   .row__actions {
     position: static;
@@ -439,6 +557,55 @@
   margin-top: var(--space-3);
 }
 
+/* The amount is the entry's point: large serif figures on a bottom rule, the euro sign muted before them. */
+.amount-field {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.amount-field:focus-within { border-bottom-color: var(--color-ink); }
+
+.amount-field__currency {
+  color: var(--color-mid);
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+}
+
+.amount-field__input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-field__input::placeholder { color: var(--color-mid); }
+.amount-field:has([aria-invalid='true']) { border-bottom-color: var(--color-danger); }
+
+/* Dialog labels read as words, as on the board: sentence-case Sans, not the mono metadata label. */
+.dialog__body .label {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* What the entry does to its budget; empty keeps its line so the buttons never jump. */
+.dialog__hint {
+  min-height: calc(var(--text-sm) * 1.5);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -485,37 +652,41 @@
 .filters {
   display: grid;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  flex: 0 1 26rem;
+  min-width: 0;
 }
+
+.filters__bar { display: flex; gap: var(--space-2); align-items: center; }
+.filters__search { flex: 1; min-width: 0; }
+
+.filters__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-mid);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filters__toggle:hover { color: var(--color-ink); background: var(--color-paper); }
+.filters__toggle svg { transition: transform var(--duration-fast) var(--ease); }
+.filters__toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+.filters__count { margin-left: var(--space-1); color: var(--color-accent-text); }
+
+.filters__panel { display: grid; gap: var(--space-3); }
+.filters__panel[hidden] { display: none; }
 
 .filters__types {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  border-bottom: 1px solid var(--color-faint);
-}
-
-.filters__type {
-  min-height: 44px;
-  margin-bottom: -1px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
-}
-
-.filters__type:hover { color: var(--color-ink); }
-
-.filters__type[aria-pressed='true'] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-ink);
 }
 
 /* The browser's own clear button is drawn in its colours; this one is the muted ink. */
@@ -528,12 +699,6 @@
   cursor: pointer;
 }
 
-.filters__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-}
-
 .filtered {
   margin-bottom: var(--space-2);
   color: var(--color-mid);
@@ -544,41 +709,6 @@
   margin-top: var(--space-6);
   border-color: var(--color-line-strong);
 }
-
-/* Views */
-.views {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-8);
-  border-bottom: 1px solid var(--color-faint);
-}
-
-.views__button {
-  min-height: 44px;
-  margin-bottom: -1px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
-}
-
-.views__button:hover { color: var(--color-ink); }
-
-.views__button[aria-current='page'] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-terracotta);
-}
-
-.views + .empty { margin-top: var(--space-8); }
 
 /* Insights */
 .insight {
@@ -868,22 +998,70 @@
 }
 
 /* Align the header and working canvas at each viewport size. */
-@media (min-width: 640px) {
-  .aurum-header__inner,
-  .aurum { padding-inline: var(--space-6); }
+/* Phone: 44 px controls, the figure on one line with its arrows and nothing else in
+   the column, no visible title (the tab row names the view), room for the create pill. */
+@media (max-width: 767px) {
+  .aurum { padding: var(--space-4) var(--space-4) var(--space-24); gap: var(--space-4); }
+  .aurum-facts, .aurum-side__spend, .six-months { display: none; }
+  .aurum-side__arrows { display: block; }
+  .aurum-side .ui-overview { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--space-2); }
+  .aurum-side .ui-overview > :not(.ui-overview__value, .ui-overview__caption) { grid-column: 1 / -1; }
+  .aurum--month .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .aurum--month .workspace > .ui-title-row .month-arrows { display: none; }
+  .transactions { margin-top: var(--space-6); }
+  .filters { flex-basis: 100%; }
+  .filters__toggle, .row__action { min-height: 44px; }
+
+  /* Description and amount, then "category · date" under the description. */
+  .row--transaction {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'description amount' 'meta amount' 'actions actions';
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+  }
+  .row--transaction .row__amount { align-self: center; }
+  .row--transaction .row__line {
+    display: block;
+    grid-area: meta;
+    color: var(--color-mid);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+  .row--transaction .row__separator { display: inline; margin-inline: 0.25em; }
+  .rows__head { display: none; }
+  .row--transaction .row__date { font-family: var(--font-sans); font-size: inherit; }
+  .row--transaction .row__actions { grid-area: actions; }
+}
+
+/* Tablet: the figure beside In and Out, where it went under both. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .aurum-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
+  .aurum-side__spend { grid-column: 1 / -1; }
 }
 
 @media (min-width: 1024px) {
-  .aurum-header__inner,
-  .aurum { padding-inline: var(--space-8); }
+  .aurum { padding: var(--space-8); }
+
+  .aurum--month {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .aurum--month .aurum-side {
+    gap: var(--space-8);
+    align-self: stretch;
+    margin-right: calc(-1 * var(--space-6));
+    padding-right: var(--space-6);
+    border-right: 1px solid var(--color-faint);
+  }
 }
 
 .workspace { container-type: inline-size; }
 .add,
-.filters,
 .budget-form,
 .recurring-form { max-width: var(--width-column); }
-.add__row .input { min-width: 0; }
 .row__description { max-width: 65ch; }
 .row__meta { overflow-wrap: anywhere; }
 .empty__text,
@@ -893,21 +1071,9 @@
 .insights-layout > * { min-width: 0; }
 .months-scroll { position: relative; overflow-x: auto; }
 .months { min-width: 28rem; }
-.hero__amount { overflow-wrap: anywhere; }
 .hero__stats { display: flex; flex-wrap: wrap; }
 .hero__stats > div { flex: 1; min-width: max-content; }
 .hero__stats > div + div { border-left: 0; }
-
-@media (min-width: 1024px) {
-  .views { justify-content: flex-start; }
-
-  .aurum-workspace > .hero .hero__stats { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .aurum-workspace > .hero .hero__stats > div { padding-inline: 0; }
-  .aurum-workspace > .hero .hero__stats > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--color-faint);
-  }
-}
 
 @container (min-width: 56rem) {
   .plan-layout,

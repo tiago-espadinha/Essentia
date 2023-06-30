@@ -59,11 +59,11 @@ describe('insights', () => {
   it('has nothing to show before the first transaction', async () => {
     await signedIn()
     click(buttonNamed('Insights'))
-    expect(buttonNamed('Insights').getAttribute('aria-current')).toBe('page')
+    expect(buttonNamed('Insights').getAttribute('aria-current')).toBe('true')
     expect(text()).toContain('Not enough data yet.')
     expect(document.querySelector('#add-transaction')).toBeNull()
     click(buttonNamed('Add a transaction'))
-    expect(buttonNamed('Transactions').getAttribute('aria-current')).toBe('page')
+    expect(buttonNamed('Month').getAttribute('aria-current')).toBe('true')
     expect(document.activeElement).toBe($('#add-transaction'))
   })
 
@@ -210,7 +210,6 @@ describe('export', () => {
       row(4, 'Gone', { deleted_at: '2022-11-07T08:00:00Z' }),
     )
     await renderApp(server.client({ user: { id: 'ana' } }).client)
-    choose($<HTMLSelectElement>('#filter-month'), '2022-11')
     choose($<HTMLSelectElement>('#filter-category'), 'salary')
     type($<HTMLInputElement>('#search'), 'sal')
     expect([...document.querySelectorAll('.row__description')].map((cell) => cell.textContent)).toEqual(['Salary, Nov'])
@@ -311,7 +310,9 @@ describe('import', () => {
     expect($('.data__outcome').textContent).toBe(
       'Imported 2 transactions. Skipped 1 row:Row 4: the amount is not one above zero, like 3.50.',
     )
-    expect($('.hero__amount').textContent).toBe('€1,200.00')
+    click(buttonNamed('Month'))
+    expect($('.ui-overview__value').textContent).toBe('€1,200.00')
+    click(buttonNamed('Insights'))
     expect($<HTMLInputElement>('#import-file').disabled).toBe(false)
   })
 
@@ -322,6 +323,7 @@ describe('import', () => {
     expect($('.data__outcome').textContent).toBe('The file needs the columns date, type, description, category and amount.')
     await pick('date,type,description,category,amount\n', 2_000_000)
     expect($('.data__outcome').textContent).toBe('The file is over 1 MB. Split it and import each part.')
-    expect($('.hero__amount').textContent).toBe('€0.00')
+    click(buttonNamed('Month'))
+    expect($('.ui-overview__value').textContent).toBe('€0.00')
   })
 })

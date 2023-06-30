@@ -1,30 +1,34 @@
 import { t } from './locale'
-import { Search, useLocale, formatNumber, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AccountMenu } from './components/AccountMenu'
-import { AppHeader } from './components/AppHeader'
 import { Budgets } from './components/Budgets'
 import { Categories } from './components/Categories'
 import { DataTools } from './components/DataTools'
-import { EditDialog } from './components/EditDialog'
 import { Filters } from './components/Filters'
 import { Gate } from './components/Gate'
-import { Hero } from './components/Hero'
 import { InsightsView } from './components/InsightsView'
+import { MonthArrows } from './components/MonthArrows'
+import { MonthOverview } from './components/MonthOverview'
 import { QuickAdd } from './components/QuickAdd'
 import { Recurring } from './components/Recurring'
+import { SixMonths } from './components/SixMonths'
+import { TransactionDialog } from './components/TransactionDialog'
 import { TransactionRow } from './components/TransactionRow'
 import { categoryUses } from './domain/categories'
 import { formatMoney } from './domain/money'
+import { clampMonth, monthRange } from './domain/month'
+import { formOf } from './domain/transactionForm'
 import {
   categoriesOf,
   editId,
   filterTransactions,
   isFiltered,
-  monthsOf,
+  monthOf,
   NO_FILTER,
+  todayKey,
   totals,
   type Transaction,
   type TransactionFilter,
@@ -32,7 +36,15 @@ import {
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useTransactions } from './hooks/useTransactions'
 import { OfflineNotice } from './components/OfflineNotice'
-import { Views, type View } from './components/Views'
+import { PlanOverview } from './components/PlanOverview'
+
+type View = 'month' | 'plan' | 'insights'
+
+const VIEW_LABELS: Record<View, string> = { month: 'Month', plan: 'Plan', insights: 'Insights' }
+
+// The two openers of the New transaction dialog: the header button from 768 px, the pill below.
+const NEW_ID = 'new-transaction'
+const NEW_PILL_ID = 'new-transaction-pill'
 
 function subscribeConnection(notify: () => void) {
   window.addEventListener('online', notify)
@@ -41,6 +53,13 @@ function subscribeConnection(notify: () => void) {
     window.removeEventListener('online', notify)
     window.removeEventListener('offline', notify)
   }
+}
+
+/** 'November', or 'November 2022' for a month outside the current year. */
+function monthName(month: string, today: string): string {
+  const [year, number] = month.split('-').map(Number)
+  const sameYear = month.slice(0, 4) === today.slice(0, 4)
+  return formatDate(new Date(year, number - 1, 1), sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' })
 }
 
 export default function App({ client }: { client: SupabaseClient | null }) {
@@ -72,9 +91,14 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   } = useTransactions(client)
   // The transaction being edited, by id: a sync can remove it, and the dialog then closes.
   const [editingId, setEditingId] = useState<string | null>(null)
+  // The id of whichever control opened New transaction, which gets focus back; null while closed.
+  const [creating, setCreating] = useState<string | null>(null)
   const [deleted, setDeleted] = useState<Transaction | null>(null)
   const [filter, setFilter] = useState<TransactionFilter>(NO_FILTER)
-  const [view, setView] = useState<View>('transactions')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [view, setView] = useState<View>('month')
+  const today = todayKey()
+  const [chosenMonth, setMonth] = useState(() => monthOf(today))
   const addRef = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const motion = useRecordMotion(mainRef)
@@ -82,18 +106,23 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const focusAfter = useRef<string | null>(null)
   const signedIn = auth.status === 'signed-in'
 
-  const categories = categoriesOf(transactions)
+  // The arrows reach from the first month with a transaction to this one (or a later one with a transaction);
+  // a deletion that can still be undone keeps its month in reach, so the view does not jump.
+  const range = monthRange(deleted ? [...transactions, deleted] : transactions, today)
+  const month = clampMonth(chosenMonth, range)
+  const name = monthName(month, today)
+  const inMonth = transactions.filter((item) => monthOf(item.date) === month)
+  const categories = categoriesOf(inMonth)
   // Every name in use, recurring items and budgets included: suggested and recognised wherever a category is typed.
   const uses = categoryUses({ transactions, recurring, budgets })
   const ownCategories = uses.map((use) => use.name)
-  const months = monthsOf(transactions)
-  // A category or month filter lapses once no transaction carries it any more.
+  // A category filter lapses once no transaction in the month carries it.
   const activeFilter: TransactionFilter = {
     ...filter,
     category: filter.category !== null && categories.includes(filter.category) ? filter.category : null,
-    month: filter.month !== null && months.includes(filter.month) ? filter.month : null,
+    month: null,
   }
-  const visible = filterTransactions(transactions, activeFilter)
+  const visible = filterTransactions(inMonth, activeFilter)
   const filtered = isFiltered(activeFilter)
 
   useEffect(() => {
@@ -114,6 +143,14 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     setDeleted(null)
   }
 
+  /** Shows a transaction's month with nothing filtering it out, then focuses its row. */
+  function reveal(item: Pick<Transaction, 'id' | 'date'>) {
+    setView('month')
+    setFilter(NO_FILTER)
+    setMonth(monthOf(item.date))
+    focusAfter.current = item.id
+  }
+
   function deleteTransaction(t: Transaction) {
     const position = visible.findIndex((item) => item.id === t.id)
     focusAfter.current = (visible[position + 1] ?? visible[position - 1])?.id ?? ''
@@ -124,6 +161,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   function undoDelete() {
     if (!deleted) return
     motion(() => putBack(deleted))
+    setMonth(monthOf(deleted.date))
     focusAfter.current = deleted.id
     setDeleted(null)
   }
@@ -133,155 +171,235 @@ export default function App({ client }: { client: SupabaseClient | null }) {
     sourceState={!online || !signedIn ? 'unavailable' : !ready ? (syncState === 'failed' ? 'unavailable' : 'loading') : 'ready'}
     records={online && signedIn && ready ? transactions.map((item) => ({ id: item.id, title: item.description, text: item.category })) : []}
     onSelect={(id) => {
-      setView('transactions')
-      setFilter(NO_FILTER)
-      focusAfter.current = id
+      const item = transactions.find((t) => t.id === id)
+      if (item) reveal(item)
     }} />
 
-  if (!online) return <><AppHeader search={search} /><OfflineNotice saveFailed={saveFailed} /></>
+  const working = online && signedIn
+  const header = (
+    <AppHeader
+      name={t('Merces')}
+      views={working ? {
+        label: t('Views'),
+        items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) })),
+        current: view,
+        onSelect: (id) => setView(id as View),
+      } : undefined}
+      create={working && ready && <Button id={NEW_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(NEW_ID)}>{t('New transaction')}</Button>}
+      actions={search}
+      account={working && <AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+    />
+  )
+
+  if (!online) return <>{header}<main className="aurum"><OfflineNotice saveFailed={saveFailed} /></main></>
+
+  const notices = (
+    <>
+      {saveFailed && (
+        <p className="notice notice--error" role="alert">
+          {t("Couldn’t save on this device. Your latest changes may be lost if you close this page.")}</p>
+      )}
+      {syncState === 'failed' && (
+        <p className="notice notice--error" role="alert">
+          {t(SYNC_FAILED)}{' '}
+          <button type="button" className="notice__action" onClick={() => void sync()}>
+            {t("Try again")}</button>
+        </p>
+      )}
+    </>
+  )
+
+  const arrows = <MonthArrows month={month} range={range} onChange={setMonth} />
+
+  function monthView() {
+    return (
+      <>
+        <TitleRow title={name.charAt(0).toLocaleUpperCase() + name.slice(1)}>{arrows}</TitleRow>
+        <SixMonths transactions={transactions} month={month} />
+        <QuickAdd
+          inputRef={addRef}
+          categories={ownCategories}
+          onAdd={(fields) => {
+            motion(() => add(fields))
+            setDeleted(null)
+            setFilter(NO_FILTER)
+            setMonth(monthOf(fields.date))
+          }}
+        />
+        <UndoNotice deleted={deleted} onUndo={undoDelete} />
+        <section className="transactions" aria-labelledby="list-title">
+          <div className="transactions__head">
+            <h2 id="list-title" className="aurum-subtitle">
+              {t("Transactions")}</h2>
+            {inMonth.length > 0 && (
+              <Filters filter={activeFilter} categories={categories} open={filtersOpen} onOpenChange={setFiltersOpen} onChange={setFilter} />
+            )}
+          </div>
+          {filtered && (
+            <p className="filtered" role="status">
+              {t("{shown} of {total} shown · net {amount}", { shown: formatNumber(visible.length), total: formatNumber(inMonth.length), amount: formatMoney(totals(visible).balance) })}
+            </p>
+          )}
+          {transactions.length === 0 ? (
+            <div className="empty">
+              <p className="empty__title">{t("Nothing recorded yet.")}</p>
+              <p className="empty__text">{t("Add what came in or went out today, and the balance follows.")}</p>
+            </div>
+          ) : inMonth.length === 0 ? (
+            <div className="empty">
+              <p className="empty__title">{t("Nothing in {month}.", { month: name })}</p>
+              <p className="empty__text">{t("Nothing was recorded this month.")}</p>
+            </div>
+          ) : visible.length === 0 ? (
+            <div className="empty">
+              <p className="empty__title">{t("Nothing matches.")}</p>
+              <p className="empty__text">{t("No transaction fits these filters.")}</p>
+              <button type="button" className="button-ghost empty__action" onClick={() => setFilter(NO_FILTER)}>
+                {t("Clear filters")}</button>
+            </div>
+          ) : (
+            <>
+            {/* The columns' names for the eye; each row says what it holds in its own words. */}
+            <div className="rows__head" aria-hidden="true">
+              <span>{t('Date')}</span>
+              <span>{t('Description')}</span>
+              <span>{t('Category')}</span>
+              <span>{t('Amount')}</span>
+            </div>
+            <ul className="rows">
+              {visible.map((t) => (
+                <TransactionRow
+                  key={t.id}
+                  transaction={t}
+                  onEdit={(item) => setEditingId(item.id)}
+                  onDelete={deleteTransaction}
+                />
+              ))}
+            </ul>
+            </>
+          )}
+        </section>
+      </>
+    )
+  }
 
   return (
     <>
-      <AppHeader search={search} account={signedIn && <AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />} />
-      <main className="aurum" ref={mainRef}>
+      {header}
+      <main className={`aurum aurum--${signedIn && ready ? view : 'gate'}`} ref={mainRef}>
         {!signedIn ? (
           <Gate auth={auth} client={client} />
         ) : (
           <>
-            {saveFailed && (
-              <p className="notice notice--error" role="alert">
-                {t("Couldn’t save on this device. Your latest changes may be lost if you close this page.")}</p>
-            )}
-            {syncState === 'failed' && (
-              <p className="notice notice--error" role="alert">
-                {t(SYNC_FAILED)}{' '}
-                <button type="button" className="notice__action" onClick={() => void sync()}>
-                  {t("Try again")}</button>
-              </p>
-            )}
             {!ready ? (
-              <>
+              <div className="workspace">
+                {notices}
                 <h1 className="visually-hidden">{t("Your money")}</h1>
                 <div className="skeleton" role="status" aria-label={t("Loading your transactions")}>
                   <span className="skeleton__line" />
                   <span className="skeleton__line" />
                   <span className="skeleton__line" />
                 </div>
-              </>
+              </div>
             ) : (
-              <div className="aurum-workspace ui-workspace-layout">
-                <Hero count={transactions.length} totals={totals(transactions)} />
+              <>
+                {view === 'month' && <MonthOverview transactions={transactions} month={month} name={name} arrows={arrows} />}
                 <div className="workspace">
-                  <Views view={view} onChange={setView} />
+                  {notices}
                   {view === 'plan' ? (
-                    <div className="plan-layout">
-                      <Budgets
-                        budgets={budgets}
-                        ready={planReady}
-                        transactions={transactions}
-                        onSet={setBudget}
-                        onRemove={removeBudget}
-                      />
-                      <Recurring
-                        items={recurring}
-                        ready={planReady}
-                        categories={ownCategories}
-                        onAdd={addRecurring}
-                        onPause={setRecurringPaused}
-                        onRemove={removeRecurring}
-                      />
-                      <Categories
-                        uses={uses}
-                        ready={planReady}
-                        onMove={(from, to) => {
-                          moveCategory(from, to)
-                          // A filter on the old name follows it, rather than lapsing to every category.
-                          setFilter((current) => (current.category === from ? { ...current, category: to } : current))
-                        }}
-                      />
-                    </div>
-                  ) : view === 'insights' ? (
-                    <div className="insights-layout">
-                      <InsightsView
-                        transactions={transactions}
-                        budgets={budgets}
-                        recurring={recurring}
-                        planReady={planReady}
-                        onAdd={() => {
-                          focusAfter.current = ''
-                          setView('transactions')
-                        }}
-                      />
-                      <DataTools transactions={transactions} onExport={backup} onImport={addAll} />
-                    </div>
-                  ) : (
                     <>
-                      <QuickAdd
-                        inputRef={addRef}
-                        categories={ownCategories}
-                        onAdd={(fields) => {
-                          motion(() => add(fields))
-                          setDeleted(null)
-                          setFilter(NO_FILTER)
-                        }}
-                      />
-                      <UndoNotice deleted={deleted} onUndo={undoDelete} />
-                      <section aria-labelledby="list-title">
-                        <div className="section-row">
-                          <h2 id="list-title" className="label">
-                            {t("Transactions")}</h2>
-                          <span className="section-row__rule" />
-                        </div>
-                        {transactions.length > 0 && (
-                          <Filters filter={activeFilter} categories={categories} months={months} onChange={setFilter} />
-                        )}
-                        {filtered && (
-                          <p className="filtered" role="status">
-                            {t("{shown} of {total} shown · net {amount}", { shown: formatNumber(visible.length), total: formatNumber(transactions.length), amount: formatMoney(totals(visible).balance) })}
-                          </p>
-                        )}
-                        {transactions.length === 0 ? (
-                          <div className="empty">
-                            <p className="empty__title">{t("Nothing recorded yet.")}</p>
-                            <p className="empty__text">{t("Add what came in or went out today, and the balance follows.")}</p>
-                          </div>
-                        ) : visible.length === 0 ? (
-                          <div className="empty">
-                            <p className="empty__title">{t("Nothing matches.")}</p>
-                            <p className="empty__text">{t("No transaction fits these filters.")}</p>
-                            <button type="button" className="button-ghost empty__action" onClick={() => setFilter(NO_FILTER)}>
-                              {t("Clear filters")}</button>
-                          </div>
-                        ) : (
-                          <ul className="rows">
-                            {visible.map((t) => (
-                              <TransactionRow
-                                key={t.id}
-                                transaction={t}
-                                onEdit={(item) => setEditingId(item.id)}
-                                onDelete={deleteTransaction}
-                              />
-                            ))}
-                          </ul>
-                        )}
-                      </section>
+                      <TitleRow title={t('{month} plan', { month: name })}>{arrows}</TitleRow>
+                      <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} />
+                      <div className="plan-layout">
+                        <Budgets
+                          budgets={budgets}
+                          ready={planReady}
+                          transactions={transactions}
+                          month={month}
+                          onSet={setBudget}
+                          onRemove={removeBudget}
+                        />
+                        <Recurring
+                          items={recurring}
+                          ready={planReady}
+                          categories={ownCategories}
+                          onAdd={addRecurring}
+                          onPause={setRecurringPaused}
+                          onRemove={removeRecurring}
+                        />
+                        <Categories
+                          uses={uses}
+                          ready={planReady}
+                          onMove={(from, to) => {
+                            moveCategory(from, to)
+                            // A filter on the old name follows it, rather than lapsing to every category.
+                            setFilter((current) => (current.category === from ? { ...current, category: to } : current))
+                          }}
+                        />
+                      </div>
                     </>
+                  ) : view === 'insights' ? (
+                    <>
+                      <TitleRow title={t('Insights')} />
+                      <div className="insights-layout">
+                        <InsightsView
+                          transactions={transactions}
+                          budgets={budgets}
+                          recurring={recurring}
+                          planReady={planReady}
+                          onAdd={() => {
+                            focusAfter.current = ''
+                            setMonth(monthOf(today))
+                            setView('month')
+                          }}
+                        />
+                        <DataTools transactions={transactions} onExport={backup} onImport={addAll} />
+                      </div>
+                    </>
+                  ) : (
+                    monthView()
                   )}
                 </div>
-              </div>
+              </>
             )}
           </>
         )}
       </main>
-      {editing && (
-        <EditDialog
-          key={editing.id}
-          transaction={editing}
+      {working && ready && <CreatePill id={NEW_PILL_ID} label={t('New transaction')} onClick={() => setCreating(NEW_PILL_ID)} />}
+      {working && ready && creating && (
+        <TransactionDialog
+          mode="new"
+          initial={{ description: '', amount: '', type: 'expense', category: '', date: today }}
+          returnFocusId={creating}
           categories={ownCategories}
+          budgets={budgets}
+          transactions={transactions}
+          onSave={(fields) => {
+            motion(() => add(fields))
+            setDeleted(null)
+            setFilter(NO_FILTER)
+            setView('month')
+            setMonth(monthOf(fields.date))
+            setCreating(null)
+          }}
+          onClose={() => setCreating(null)}
+        />
+      )}
+      {editing && (
+        <TransactionDialog
+          key={editing.id}
+          mode="edit"
+          initial={formOf(editing)}
+          editing={editing}
+          returnFocusId={editId(editing)}
+          categories={ownCategories}
+          budgets={budgets}
+          transactions={transactions}
           onSave={(fields) => {
             update(editing.id, fields)
             setEditingId(null)
-            // The edit may take the row out of the filtered list; focus then goes to the add field.
+            // The row follows its date to its month; a filter it no longer fits sends focus to the add field.
+            setMonth(monthOf(fields.date))
             focusAfter.current = editing.id
           }}
           onClose={() => setEditingId(null)}

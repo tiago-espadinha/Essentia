@@ -11,6 +11,8 @@ interface BudgetsProps {
   /** False until the account's budgets have been read. */
   ready: boolean
   transactions: Transaction[]
+  /** The month the list sets against each limit (YYYY-MM): the one Plan shows. */
+  month?: string
   onSet: (category: string, amount: number) => void
   onRemove: (category: string) => void
 }
@@ -20,9 +22,8 @@ interface Errors {
   amount?: string
 }
 
-/** A monthly limit per category, set above the list of this month's spending against each. */
-export function Budgets({ budgets, ready, transactions, onSet, onRemove }: BudgetsProps) {
-  const month = monthOf(todayKey())
+/** A monthly limit per category, set above the list of the month's spending against each. */
+export function Budgets({ budgets, ready, transactions, month = monthOf(todayKey()), onSet, onRemove }: BudgetsProps) {
   const [form, setForm] = useState({ category: '', amount: '' })
   const [errors, setErrors] = useState<Errors>({})
   // The budget Edit filled the form with; renaming its category moves the limit rather than adding one.

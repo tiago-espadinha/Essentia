@@ -228,7 +228,17 @@ export const messages = {
   "Quick add": "Adição rápida",
   "Amount": "Montante",
   "This puts {category} {amount} over plan.": "Isto deixa {category} {amount} acima do plano.",
-  "Add": "Adicionar"
+  "Add": "Adicionar",
+  "{month} plan": "Plano de {month}",
+  "Planned": "Planeado",
+  "Spent": "Gasto",
+  "Under plan": "Abaixo do plano",
+  "Over plan": "Acima do plano",
+  "Categories over": "Categorias acima",
+  "{month} against the plan": "{month} face ao plano",
+  "Set a monthly budget below, and the month shows against it here.": "Defina um orçamento mensal abaixo e o mês aparece aqui face a ele.",
+  "By category": "Por categoria",
+  "over": "acima"
 }
 
 export const t = createTranslator(messages)

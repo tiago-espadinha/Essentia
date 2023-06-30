@@ -104,6 +104,48 @@
 
 .six-months__month[aria-current='true'] .six-months__label { color: var(--color-ink); }
 
+/* Plan: the stat strip across the width, then each budget's planned and spent. */
+.plan-overview { display: grid; gap: var(--space-8); margin-top: var(--space-6); }
+
+.plan-overview__none { max-width: 65ch; color: var(--color-mid); }
+
+.by-category { max-width: 720px; }
+
+.by-category__table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.by-category__table th,
+.by-category__table td { padding: var(--space-3) 0; text-align: right; font-weight: 400; }
+
+.by-category__table :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+.by-category__table :is(th, td) + :is(th, td) { padding-left: var(--space-4); }
+
+.by-category__table thead th {
+  padding-top: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  color: var(--color-mid);
+  font-size: var(--text-sm);
+}
+
+/* The spent share as a 3 px bar along the row's foot, over the hairline. */
+.by-category__row {
+  background:
+    linear-gradient(var(--color-mid), var(--color-mid)) left bottom / var(--spent, 0%) 3px no-repeat,
+    linear-gradient(var(--color-faint), var(--color-faint)) left bottom / 100% 1px no-repeat;
+}
+
+.by-category__row--over {
+  background:
+    linear-gradient(var(--color-danger), var(--color-danger)) left bottom / var(--spent, 0%) 3px no-repeat,
+    linear-gradient(var(--color-faint), var(--color-faint)) left bottom / 100% 1px no-repeat;
+}
+
+.by-category__over { color: var(--color-danger); }
+
 /* The Transactions heading with the search on its right. */
 .transactions { margin-top: var(--space-8); }
 

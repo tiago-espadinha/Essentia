@@ -36,6 +36,7 @@ import {
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useTransactions } from './hooks/useTransactions'
 import { OfflineNotice } from './components/OfflineNotice'
+import { PlanOverview } from './components/PlanOverview'
 
 type View = 'month' | 'plan' | 'insights'
 
@@ -306,12 +307,14 @@ export default function App({ client }: { client: SupabaseClient | null }) {
                   {notices}
                   {view === 'plan' ? (
                     <>
-                      <TitleRow title={t('Plan')} />
+                      <TitleRow title={t('{month} plan', { month: name })}>{arrows}</TitleRow>
+                      <PlanOverview budgets={budgets} ready={planReady} transactions={transactions} month={month} name={name} />
                       <div className="plan-layout">
                         <Budgets
                           budgets={budgets}
                           ready={planReady}
                           transactions={transactions}
+                          month={month}
                           onSet={setBudget}
                           onRemove={removeBudget}
                         />

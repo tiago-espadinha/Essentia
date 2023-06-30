@@ -105,16 +105,25 @@ A faint paper grain over every app (`body::before`, SVG noise at `--grain-opacit
   1024 px the column sits above the list (figure beside the rows from 768 px); below
   768 px only the figure stays, the title row is hidden and "New habit" is the
   create pill. Controls are 44 px on phone.
-- Approved working layout: current Aurum uses a two-column
-  overview/workspace from 1024 px, with an 18–22 rem overview, 48 px column gap,
-  hairline divider and 32 px outer gutters. The overview contains existing progress
-  or money summaries; forms, filters and content follow in the workspace. Keep
-  add/edit forms at most 520 px and prose at most 65 characters per line. Below
-  1024 px, stack in source order with 16 px phone and 24 px tablet gutters. Wide
-  habit/week and finance/month tables scroll inside labeled, keyboard-focusable
-  regions. Within sufficiently wide workspaces, arrange habit statistics and
-  finance planning/insights in two columns. Signed-out finance retains a readable
-  form width. Finance naming and routes remain part of separate compatibility work.
+- Merces (Desk; drawn as Aurum on the boards): one month at a time. Month has a
+  320 px overview column (overview figure "Left in {month}" with "of {income} in"
+  and a meter of what is left of income, or "Over in {month}" when more went out;
+  then In and Out as hairline rows and "Where it went" as category bars) beside the
+  workspace, with a 48 px gap, hairline divider and 32 px outer gutters. The
+  workspace has the title row (the month, previous and next month arrows as
+  bordered icon buttons), six months of spending as bars with the chosen month in
+  the accent, the quick add (plus icon, Enter adds), then Transactions with a
+  search field and a Filter toggle, as a table of date (12 px mono), description,
+  category and amount. Plan and Insights drop the column: Plan has "{month} plan"
+  with the same arrows, the stat strip and By category, then budgets, recurring
+  items and categories in two columns. "New transaction" opens a dialog: Expense or
+  Income, a large serif amount on a rule, description, category and day, a budget
+  hint in the danger colour, Cancel and Add. Below 1024 px the column sits above the
+  workspace (the figure beside In and Out from 768 px); below 768 px only the figure
+  and its arrows stay, the title row is hidden, rows read description over
+  "category · date", and "New transaction" is the create pill. Wide finance tables
+  scroll inside labeled, keyboard-focusable regions; prose stays at most 65
+  characters per line. Signed-out finance retains a readable form width.
 - Hub: app cards on the desk, two by two on phones, two columns from 768 px and
   four from 1280 px. Each card shows a small sample of its app, its name and
   catchphrase, and the whole card opens the app through one link named after it.

@@ -1,6 +1,6 @@
 import { useLocale } from '@essentia/ui'
 import { t } from './locale'
-import { AppHeader, Search } from '@essentia/ui'
+import { AppHeader, AppIcon, Search } from '@essentia/ui'
 import { suiteApps, type SuiteApp } from './domain/apps'
 import { AppSample } from './AppSample'
 import { Account } from './Account'
@@ -12,7 +12,7 @@ function AppCard({ app }: { app: SuiteApp }) {
     <li className="hub-card">
       <AppSample name={app.name} />
       <div className="hub-card__foot">
-        <h2 className="hub-card__name"><a className="hub-card__link" href={app.path}>{app.name}</a></h2>
+        <h2 className="hub-card__name"><AppIcon name={app.icon} /><a className="hub-card__link" href={app.path}>{app.name}</a></h2>
         <p className="hub-card__catchphrase">{t(app.catchphrase ?? app.latin)}</p>
       </div>
     </li>

@@ -84,6 +84,21 @@ describe('AppHeader', () => {
     expect(container.querySelector('nav')).toBeNull()
     expect(container.querySelector('.ui-app-header__create')).toBeNull()
   })
+
+  it("draws the app's icon before the name, hidden from assistive tech, leaving the name as it was", () => {
+    render(<AppHeader name="Merces" icon="merces" />)
+    const name = container.querySelector('.ui-app-header__name')!
+    const icon = name.firstElementChild!
+    expect(icon.tagName.toLowerCase()).toBe('svg')
+    expect(icon.getAttribute('aria-hidden')).toBe('true')
+    expect(icon.getAttribute('width')).toBe('20')
+    expect(name.textContent).toBe('Merces')
+  })
+
+  it('has no icon when none is given', () => {
+    render(<AppHeader name="Folio" />)
+    expect(container.querySelector('.ui-app-header__name svg')).toBeNull()
+  })
 })
 
 describe('CreatePill', () => {

@@ -25,7 +25,7 @@ export default function App({ apps = suiteApps }: { apps?: SuiteApp[] }) {
 
   return (
     <>
-      <AppHeader name="Essentia" backLink={false} actions={<Search />} account={<Account />} />
+      <AppHeader name="Essentia" icon="essentia" backLink={false} actions={<Search />} account={<Account />} />
 
       <main className="hub">
         <h1 className="hub__title">{t("The essentials of a working day.")}</h1>

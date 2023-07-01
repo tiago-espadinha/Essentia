@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { AppGlyphName } from '../domain/appGlyphs'
+import { AppIcon } from './AppIcon'
 import { HubLink } from './HubLink'
 import { PlusIcon } from './icons'
 import { ThemeToggle } from './ThemeToggle'
@@ -14,6 +16,8 @@ export interface HeaderViews {
 
 interface AppHeaderProps {
   name: string
+  /** The app's own icon, drawn before the name. */
+  icon?: AppGlyphName
   /** The hub is home, so it has no back link. */
   backLink?: boolean
   /** Header tabs from 1024 px; a full-width tab row under the bar below that. */
@@ -29,11 +33,14 @@ interface AppHeaderProps {
  * Desk header, the same in every app: back link, serif name, views, then on the
  * right the create button, other actions, theme and account, in that order.
  */
-export function AppHeader({ name, backLink = true, views, create, actions, account }: AppHeaderProps) {
+export function AppHeader({ name, icon, backLink = true, views, create, actions, account }: AppHeaderProps) {
   return (
     <header className={['ui-app-header', !backLink && 'ui-app-header--home', views && 'ui-app-header--views'].filter(Boolean).join(' ')}>
       {backLink && <HubLink />}
-      <span className="ui-app-header__name">{name}</span>
+      <span className="ui-app-header__name">
+        {icon && <AppIcon name={icon} />}
+        <span className="ui-app-header__title">{name}</span>
+      </span>
       {views && <ViewTabs {...views} />}
       <div className="ui-app-header__actions">
         {create && <div className="ui-app-header__create">{create}</div>}

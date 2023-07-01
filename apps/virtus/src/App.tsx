@@ -173,6 +173,7 @@ export default function App() {
     <CategoryToneContext value={tones}>
       <AppHeader
         name="Virtus"
+        icon="virtus"
         views={{
           label: t('Views'),
           items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) })),

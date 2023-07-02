@@ -81,7 +81,7 @@ export function SharedView({ linkId, client }: SharedViewProps) {
 
   return (
     <>
-      <AppHeader name="Folio" actions={<Search />} />
+      <AppHeader name="Folio" icon="folio" actions={<Search />} />
       <main className="shared" aria-busy={state.status === 'loading'}>
         {state.status === 'loading' && <p className="shared__note">{t('Loading the note…')}</p>}
         {state.status === 'missing' && (

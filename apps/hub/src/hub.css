@@ -83,7 +83,8 @@
   line-height: 1.8;
 }
 
-.hub-card__name { font-family: var(--font-serif); font-size: var(--text-xl); font-weight: 400; line-height: var(--leading-tight); }
+.hub-card__name { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-serif); font-size: var(--text-xl); font-weight: 400; line-height: var(--leading-tight); }
+.hub-card__name > .ui-app-icon { flex: none; color: var(--color-accent-text); }
 
 .hub-card__link { color: var(--color-ink); text-decoration: none; }
 

@@ -184,6 +184,7 @@ export default function App() {
     <>
       <AppHeader
         name="Acta"
+        icon="acta"
         create={<Button id={NEW_TASK_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New task')}</Button>}
         actions={<Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
           records={tasks.map((task) => ({ id: task.id, title: task.text, text: task.category }))}

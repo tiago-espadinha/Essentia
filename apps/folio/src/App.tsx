@@ -219,6 +219,7 @@ export default function App() {
     <>
       <AppHeader
         name="Folio"
+        icon="folio"
         create={!readOnly && <Button id={NEW_NOTE_ID} variant="primary" icon={<PlusIcon />} onClick={newNote}>{t('New note')}</Button>}
         actions={<Search sourceLabel={t('Your Notes')}
           records={notes.map((note) => ({ id: note.id, title: note.title || t('Untitled'), text: `${noteText(note)} ${note.tags.join(' ')}` }))}

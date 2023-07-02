@@ -179,6 +179,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
   const header = (
     <AppHeader
       name={t('Merces')}
+      icon="merces"
       views={working ? {
         label: t('Views'),
         items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) })),

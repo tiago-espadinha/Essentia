@@ -459,14 +459,16 @@
 .ui-app-header > .ui-hub-link { grid-area: back; margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
 .ui-app-header__name {
   grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-width: 0;
-  overflow: hidden;
   font-family: var(--font-serif);
   font-size: var(--text-2xl);
   line-height: var(--leading-tight);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
+.ui-app-header__name > .ui-app-icon { flex: none; color: var(--color-accent-text); }
+.ui-app-header__title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-app-header__actions { grid-area: actions; display: flex; align-items: center; gap: var(--space-2); }
 .ui-app-header__create { display: none; }
 

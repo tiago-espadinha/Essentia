@@ -10,6 +10,15 @@ export interface Task {
   /** ISO day ('YYYY-MM-DD'), or '' when the task has no due date. */
   due: string
   priority: Priority
+  /** The task's steps in order; the key is absent, never an empty list, when it has none. */
+  steps?: Step[]
+}
+
+/** One part of a task, ticked off on its own. */
+export interface Step {
+  id: string
+  text: string
+  done: boolean
 }
 
 /** How much a task matters, lowest first; 'none' is the default and shows no label. */
@@ -27,12 +36,67 @@ export interface TaskDraft {
   category: string
   due: string
   priority: Priority
+  /** The steps as edited; left out, the task keeps the ones it has. */
+  steps?: Step[]
 }
 
 export const DEFAULT_CATEGORY = 'General'
 
-/** The longest text and category an account accepts (supabase/migration.sql), counted as the inputs count. */
-export const LIMITS = { text: 500, category: 100 }
+/**
+ * The longest text and category an account accepts (supabase/migration.sql), and
+ * the most steps, longest step and longest step id (supabase/steps.sql), counted
+ * as the inputs count.
+ */
+export const LIMITS = { text: 500, category: 100, steps: 50, step: 200, stepId: 36 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** A step as acta_write_task accepts it (supabase/steps.sql): id, text and done, nothing else. */
+export function isStep(value: unknown): value is Step {
+  if (!isRecord(value) || Object.keys(value).length !== 3) return false
+  const { id, text, done } = value
+  return typeof id === 'string' && id.length > 0 && id.length <= LIMITS.stepId &&
+    // The whole text is counted, as for a task's: the server trims only spaces.
+    typeof text === 'string' && text.trim().length > 0 && text.length <= LIMITS.step &&
+    typeof done === 'boolean'
+}
+
+/** A task's stored steps: one up to the limit, each valid, no id twice. */
+export function isStepList(value: unknown): value is Step[] {
+  return Array.isArray(value) && value.length > 0 && value.length <= LIMITS.steps && value.every(isStep) &&
+    new Set(value.map((step: Step) => step.id)).size === value.length
+}
+
+/**
+ * Steps as they are kept: text trimmed, blank, malformed and repeated ones dropped,
+ * at most the limit; undefined when none are left, so a task without steps has no key.
+ */
+export function cleanSteps(value: unknown): Step[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const seen = new Set<string>()
+  const steps = value.flatMap((entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.text !== 'string') return []
+    const step = { id: entry.id, text: entry.text.trim(), done: entry.done }
+    if (!isStep(step) || seen.has(step.id)) return []
+    seen.add(step.id)
+    return [step]
+  })
+  return steps.length > 0 ? steps.slice(0, LIMITS.steps) : undefined
+}
+
+/** The task with these steps, cleaned, or without the key when none are left. */
+export function withSteps(task: Task, steps: unknown): Task {
+  const next: Task = { ...task, steps: cleanSteps(steps) }
+  if (!next.steps) delete next.steps
+  return next
+}
+
+/** How many of a task's steps are done, or null when it has none. */
+export function stepProgress(task: Task): { done: number; total: number } | null {
+  if (!task.steps?.length) return null
+  return { done: task.steps.filter((step) => step.done).length, total: task.steps.length }
+}
 
 /** A category name as stored: trimmed, inner runs of spaces as one, any spelling of General as General. */
 export function normalizeCategory(name: string): string {
@@ -94,13 +158,14 @@ export function createTask(text: string, id: string = newId(), due = '', priorit
 export function applyDraft(task: Task, draft: TaskDraft): Task | null {
   const text = draft.text.trim()
   if (!text) return null
-  return {
+  const edited: Task = {
     ...task,
     text,
     category: normalizeCategory(draft.category),
     due: isIsoDay(draft.due) ? draft.due : '',
     priority: isPriority(draft.priority) ? draft.priority : 'none',
   }
+  return draft.steps === undefined ? edited : withSteps(edited, draft.steps)
 }
 
 /** The sidebar's lists, all read from the due day and the done state; nothing is stored. */

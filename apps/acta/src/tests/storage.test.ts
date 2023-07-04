@@ -27,6 +27,29 @@ describe('task storage', () => {
     ])
   })
 
+  it('round-trips a task’s steps in order, and loads tasks saved before steps without any', () => {
+    const steps = [{ id: 's2', text: 'Draft', done: true }, { id: 's1', text: 'Send', done: false }]
+    saveTasks([{ ...valid, steps }, { ...valid, id: 'b' }])
+    expect(loadTasks()).toEqual([{ ...valid, steps }, { ...valid, id: 'b' }])
+    expect(loadTasks()[1]).not.toHaveProperty('steps')
+  })
+
+  it('keeps the task but drops steps it can’t trust', () => {
+    const good = { id: 's1', text: 'Draft', done: false }
+    const entries = [
+      { ...valid, steps: [good, null, { id: 's2', text: ' ', done: false }, { ...good, text: 'Again' }, { id: 's3', text: ' Trim ', done: 'no' }, { id: 's4', text: ' Trim ', done: true, extra: 1 }] },
+      { ...valid, id: 'b', steps: 'not a list' },
+      { ...valid, id: 'c', steps: [] },
+      { ...valid, id: 'd', steps: Array.from({ length: 60 }, (_, index) => ({ id: `s${index}`, text: 'Step', done: false })) },
+    ]
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries))
+    const [kept, notList, empty, long] = loadTasks()
+    expect(kept.steps).toEqual([good, { id: 's4', text: 'Trim', done: true }])
+    expect(notList).toEqual({ ...valid, id: 'b' })
+    expect(empty).toEqual({ ...valid, id: 'c' })
+    expect(long.steps).toHaveLength(50)
+  })
+
   it('ignores corrupt or non-list data', () => {
     localStorage.setItem(STORAGE_KEY, '{not json')
     expect(loadTasks()).toEqual([])

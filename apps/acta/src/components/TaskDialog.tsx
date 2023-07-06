@@ -4,6 +4,7 @@ import { Button, Dialog } from '@essentia/ui'
 import { LIMITS, type Task, type TaskDraft } from '../domain/tasks'
 import { DueDateField } from './DueDateField'
 import { PrioritySelect } from './PrioritySelect'
+import { StepsEditor } from './StepsEditor'
 
 interface TaskDialogProps {
   /** The task to edit; without one the dialog writes a new task. */
@@ -22,8 +23,8 @@ interface TaskDialogProps {
 export function TaskDialog({ task, initialDue = '', categories, returnFocusId, onSave, onDelete, onClose }: TaskDialogProps) {
   const [draft, setDraft] = useState<TaskDraft>(
     task
-      ? { text: task.text, category: task.category, due: task.due, priority: task.priority }
-      : { text: '', category: '', due: initialDue, priority: 'none' },
+      ? { text: task.text, category: task.category, due: task.due, priority: task.priority, steps: task.steps ?? [] }
+      : { text: '', category: '', due: initialDue, priority: 'none', steps: [] },
   )
   const [invalid, setInvalid] = useState(false)
   const [dueInvalid, setDueInvalid] = useState(false)
@@ -140,6 +141,7 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
             </datalist>
           </div>
         </div>
+        <StepsEditor idPrefix={prefix} steps={draft.steps ?? []} onChange={(steps) => setDraft({ ...draft, steps })} />
       </form>
     </Dialog>
   )

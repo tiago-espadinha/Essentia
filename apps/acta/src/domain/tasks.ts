@@ -143,15 +143,15 @@ export function newId(): string {
  * A new open task; a due that is not an ISO day leaves it undated, an unknown
  * priority leaves it at none, and a blank category files it under General.
  */
-export function createTask(text: string, id: string = newId(), due = '', priority = 'none', category = ''): Task {
-  return {
+export function createTask(text: string, id: string = newId(), due = '', priority = 'none', category = '', steps?: Step[]): Task {
+  return withSteps({
     id,
     text: text.trim(),
     completed: false,
     category: normalizeCategory(category),
     due: isIsoDay(due) ? due : '',
     priority: isPriority(priority) ? priority : 'none',
-  }
+  }, steps)
 }
 
 /** Applies an edit; returns null when the draft has no text to save. */

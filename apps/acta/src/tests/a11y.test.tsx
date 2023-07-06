@@ -46,6 +46,23 @@ describe('accessibility', () => {
     expect(await seriousViolations(container)).toEqual([])
   })
 
+  it('has no serious violations while editing steps, and on a row showing step progress', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([{
+        id: '1', text: 'Move house', completed: false, category: 'Home', due: '',
+        steps: [{ id: 's1', text: 'Pack', done: true }, { id: 's2', text: 'Book van', done: false }],
+      }]),
+    )
+    const container = renderApp()
+    click(buttonNamed(/^Someday/))
+    expect($('.task__steps').textContent).toContain('1 of 2 steps done')
+    expect(await seriousViolations(container)).toEqual([])
+    click(buttonNamed('Edit “Move house”'))
+    expect(container.querySelectorAll('form.editor .steps__item')).toHaveLength(2)
+    expect(await seriousViolations(container)).toEqual([])
+  })
+
   it('has no serious violations with the undo notice shown', async () => {
     const container = renderApp()
     addTask('Gone')

@@ -1,7 +1,7 @@
 import { t } from '../locale'
 import { Checkbox } from '@essentia/ui'
 import { useEffect, useRef } from 'react'
-import { formatDue, isOverdue, type Priority, type Task } from '../domain/tasks'
+import { formatDue, isOverdue, stepProgress, type Priority, type Task } from '../domain/tasks'
 import type { ConflictKind } from '../data/sync'
 import { editButtonId } from './ids'
 
@@ -48,6 +48,7 @@ export function TaskItem({
 }: TaskItemProps) {
   const textId = `task-${task.id}`
   const overdue = isOverdue(task, today)
+  const progress = stepProgress(task)
   const checkRef = useRef<HTMLInputElement>(null)
 
   // Each request is used once, so a row scrolled back into view by a filter
@@ -78,6 +79,12 @@ export function TaskItem({
             </span>
           )}
           <span className="task__tag">{task.category}</span>
+          {progress && (
+            <span className="task__steps">
+              <span aria-hidden="true">{progress.done}/{progress.total}</span>
+              <span className="visually-hidden">{t('{done} of {total} steps done', progress)}</span>
+            </span>
+          )}
         </p>
         {conflict && (
           <div className="task__conflict" role="group" aria-label={t('Sync conflict')}>

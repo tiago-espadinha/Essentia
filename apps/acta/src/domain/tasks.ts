@@ -92,6 +92,12 @@ export function withSteps(task: Task, steps: unknown): Task {
   return next
 }
 
+/** The steps with a new open one at the end; blank text, or a full list, adds nothing. */
+export function appendStep(steps: Step[], text: string, id: string = newId()): Step[] {
+  const clean = text.trim()
+  return clean && steps.length < LIMITS.steps ? [...steps, { id, text: clean, done: false }] : steps
+}
+
 /** How many of a task's steps are done, or null when it has none. */
 export function stepProgress(task: Task): { done: number; total: number } | null {
   if (!task.steps?.length) return null

@@ -142,6 +142,14 @@ describe('steps in the task dialog', () => {
     expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('0/1')
   })
 
+  it('keeps a step typed but not yet added when the dialog is saved', () => {
+    renderApp()
+    editWithSteps('Shop', 'Bread')
+    type(addField(), '  Milk ')
+    save()
+    expect(stored()[0].steps?.map((step) => step.text)).toEqual(['Bread', 'Milk'])
+  })
+
   it('discards step edits on Cancel', () => {
     renderApp()
     editWithSteps('Garden', 'Mow')

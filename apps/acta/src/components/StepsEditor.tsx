@@ -1,7 +1,7 @@
 import { t } from '../locale'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Checkbox, ChevronDownIcon, ChevronUpIcon, CloseIcon, IconButton, PlusIcon } from '@essentia/ui'
-import { LIMITS, newId, type Step } from '../domain/tasks'
+import { appendStep, LIMITS, type Step } from '../domain/tasks'
 
 type Control = 'text' | 'up' | 'down' | 'delete'
 /** Where focus goes once a change has rendered: a step's control, or the Add a step field. */
@@ -12,6 +12,9 @@ interface StepsEditorProps {
   idPrefix: string
   steps: Step[]
   onChange: (steps: Step[]) => void
+  /** What is typed in Add a step; the dialog adds it as a step when saved. */
+  newText: string
+  onNewTextChange: (text: string) => void
 }
 
 /**
@@ -19,8 +22,7 @@ interface StepsEditorProps {
  * Alt+ArrowUp/Down in a step's field moves it, and focus follows the step; after
  * a delete it goes to the next step, else the previous, else the Add a step field.
  */
-export function StepsEditor({ idPrefix, steps, onChange }: StepsEditorProps) {
-  const [newText, setNewText] = useState('')
+export function StepsEditor({ idPrefix, steps, onChange, newText, onNewTextChange: setNewText }: StepsEditorProps) {
   const [full, setFull] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const addRef = useRef<HTMLInputElement>(null)
@@ -56,7 +58,7 @@ export function StepsEditor({ idPrefix, steps, onChange }: StepsEditorProps) {
     if (!text) return
     if (steps.length >= LIMITS.steps) return setFull(true)
     setNewText('')
-    change([...steps, { id: newId(), text, done: false }], 'add', t('Added step {number}.', { number: steps.length + 1 }))
+    change(appendStep(steps, text), 'add', t('Added step {number}.', { number: steps.length + 1 }))
   }
 
   function update(index: number, patch: Partial<Step>) {

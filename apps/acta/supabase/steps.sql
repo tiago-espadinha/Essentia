@@ -10,9 +10,13 @@
 -- as before. Steps are part of the task: an edit to them on two devices meets
 -- the same version conflict as any other edit.
 -- Run it before deploying a version of Acta that saves steps: until then such
--- a write is refused and holds back the account's later changes. To revert,
--- first deploy a version that does not save steps, then run priority.sql
--- again. A later file that changes acta_write_task must keep the steps rule.
+-- a write is refused and holds back the account's later changes. A build
+-- from before steps cannot read them: it skips rows that carry steps and
+-- treats a device copy holding them as unreadable, so once any task has
+-- steps, rolling the app back hides those tasks until steps are removed. To
+-- revert anyway, first remove every task's steps, deploy a version that does
+-- not save them, then run priority.sql again. A later file that changes
+-- acta_write_task must keep the steps rule.
 
 begin;
 

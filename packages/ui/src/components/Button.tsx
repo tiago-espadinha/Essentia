@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import '../ui.css'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -21,6 +21,8 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>
   /** The accessible name, also shown as the tooltip. */
   label: string
   icon: ReactNode
+  /** For callers that move focus to the button. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 export function IconButton({ label, icon, className, type = 'button', ...props }: IconButtonProps) {

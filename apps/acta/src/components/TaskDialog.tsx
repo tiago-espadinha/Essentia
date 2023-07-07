@@ -1,9 +1,10 @@
 import { t } from '../locale'
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button, Dialog } from '@essentia/ui'
-import { LIMITS, type Task, type TaskDraft } from '../domain/tasks'
+import { appendStep, LIMITS, type Task, type TaskDraft } from '../domain/tasks'
 import { DueDateField } from './DueDateField'
 import { PrioritySelect } from './PrioritySelect'
+import { StepsEditor } from './StepsEditor'
 
 interface TaskDialogProps {
   /** The task to edit; without one the dialog writes a new task. */
@@ -22,9 +23,10 @@ interface TaskDialogProps {
 export function TaskDialog({ task, initialDue = '', categories, returnFocusId, onSave, onDelete, onClose }: TaskDialogProps) {
   const [draft, setDraft] = useState<TaskDraft>(
     task
-      ? { text: task.text, category: task.category, due: task.due, priority: task.priority }
-      : { text: '', category: '', due: initialDue, priority: 'none' },
+      ? { text: task.text, category: task.category, due: task.due, priority: task.priority, steps: task.steps ?? [] }
+      : { text: '', category: '', due: initialDue, priority: 'none', steps: [] },
   )
+  const [newStep, setNewStep] = useState('')
   const [invalid, setInvalid] = useState(false)
   const [dueInvalid, setDueInvalid] = useState(false)
   const dueRef = useRef<HTMLInputElement>(null)
@@ -39,7 +41,8 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
       setDueInvalid(true)
       dueRef.current?.focus()
     } else {
-      onSave(draft)
+      // A step typed but not yet added is kept rather than lost on Save.
+      onSave({ ...draft, steps: appendStep(draft.steps ?? [], newStep) })
     }
   }
 
@@ -140,6 +143,13 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
             </datalist>
           </div>
         </div>
+        <StepsEditor
+          idPrefix={prefix}
+          steps={draft.steps ?? []}
+          onChange={(steps) => setDraft({ ...draft, steps })}
+          newText={newStep}
+          onNewTextChange={setNewStep}
+        />
       </form>
     </Dialog>
   )

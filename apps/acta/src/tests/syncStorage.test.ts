@@ -34,6 +34,21 @@ describe('account sync storage', () => {
     expect(writeAccountState({ ...state, operations: [explicitNone as never] })).toBe(false)
   })
 
+  it('keeps steps in the account copy, and refuses steps the server would', () => {
+    const steps = [{ id: 's1', text: 'Outline', done: true }]
+    const stepped = { ...state.operations[0], content: { ...state.operations[0].content!, steps } }
+    const row = { ...state.tasks[TASK], content: { ...state.tasks[TASK].content!, steps } }
+    const next = { ...state, operations: [stepped], tasks: { [TASK]: row } }
+    expect(writeAccountState(next)).toBe(true)
+    expect(readAccountState('account-a')).toEqual({ status: 'ok', state: next })
+    for (const bad of [[], [{ ...steps[0], text: '' }], [steps[0], steps[0]]]) {
+      expect(writeAccountState({ ...state, operations: [{ ...stepped, content: { ...stepped.content, steps: bad } }] })).toBe(false)
+    }
+    // A copy holding such steps reads as unreadable rather than being trusted.
+    localStorage.setItem('essentia-acta-account:account-a', JSON.stringify({ ...next, tasks: { [TASK]: { ...row, content: { ...row.content, steps: [] } } } }))
+    expect(readAccountState('account-a')).toEqual({ status: 'error' })
+  })
+
   it('reports unreadable or malformed data without replacing pending work', () => {
     localStorage.setItem('essentia-acta-account:account-a', '{broken')
     expect(readAccountState('account-a')).toEqual({ status: 'error' })

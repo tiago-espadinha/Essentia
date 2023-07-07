@@ -260,6 +260,69 @@ describe('priority across devices', () => {
   })
 })
 
+describe('steps across devices', () => {
+  const steps = [
+    { id: 's1', text: 'Gather receipts', done: true },
+    { id: 's2', text: 'Fill the form', done: false },
+  ]
+
+  it('carries steps, their order and ticks to the other device, and clears them back to no key', async () => {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    const phone = new Device(server)
+    laptop.add('File taxes')
+    laptop.edit('File taxes', { steps })
+    expect(await laptop.sync()).toBe(true)
+    expect(server.read(A)).toMatchObject([{ content: { text: 'File taxes', steps } }])
+    expect(await phone.sync()).toBe(true)
+    expect(phone.find('File taxes').steps).toEqual(steps)
+
+    phone.edit('File taxes', { steps: [{ ...steps[1], done: true }, steps[0]] })
+    expect(await phone.sync()).toBe(true)
+    await laptop.sync()
+    expect(laptop.find('File taxes').steps).toEqual([{ ...steps[1], done: true }, steps[0]])
+
+    laptop.edit('File taxes', { steps: undefined })
+    expect(await laptop.sync()).toBe(true)
+    // No steps is stored as no key, the shape written before steps existed.
+    expect(server.read(A)).toEqual([expect.objectContaining({ content: { text: 'File taxes', completed: false, category: 'General', due: '' } })])
+    await phone.sync()
+    expect(phone.find('File taxes')).not.toHaveProperty('steps')
+  })
+
+  it('treats a steps-only edit as a change, and edits on two devices as one task’s conflict', async () => {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    const phone = new Device(server)
+    laptop.add('Plan')
+    laptop.edit('Plan', { steps })
+    await laptop.sync()
+    await phone.sync()
+    const writes = server.writes
+    laptop.edit('Plan', { steps: [steps[0], { ...steps[1], done: true }] })
+    expect(laptop.state.operations).toHaveLength(1)
+    phone.edit('Plan', { steps: [steps[0], { ...steps[1], text: 'Fill and sign the form' }] })
+    await laptop.sync()
+    expect(server.writes).toBe(writes + 1)
+    expect(await phone.sync()).toBe(false)
+    const id = phone.find('Plan').id
+    expect(conflictOf(phone.state, id)).toBe('changed')
+
+    phone.state = takeTheirs(phone.state, id)
+    expect(phone.find('Plan').steps).toEqual([steps[0], { ...steps[1], done: true }])
+    expect(isSettled(phone.state)).toBe(true)
+  })
+
+  it('reads rows written before steps without any, and skips a row with malformed steps', () => {
+    const content = { text: 'Old', completed: false, category: 'General', due: '' }
+    const rows = readRows([
+      { id: A, version: 1, content, created_at: '2023-04-01T00:00:00Z' },
+      { id: B, version: 1, content: { ...content, text: 'Odd', steps: [{ id: 's1', text: '', done: false }] }, created_at: '2023-04-01T00:00:00Z' },
+    ])
+    expect(visibleTasks(mergeRemote(emptyAccount(A), rows))).toEqual([task(A, 'Old')])
+  })
+})
+
 describe('accounts stay apart', () => {
   it('refuses a write queued for one account once another is signed in, and keeps it', async () => {
     const server = new FakeAccount()
@@ -390,5 +453,26 @@ describe('the fake follows the write function', () => {
       server.write(A, A, { operationId: newId(), taskId: newId(), expectedVersion: 0, content: { ...content, priority } as never })
     for (const level of ['low', 'medium', 'high']) expect(write(level)).toMatchObject({ status: 'applied' })
     for (const level of ['none', 'urgent', '', 3, null]) expect(() => write(level)).toThrow('Invalid task')
+  })
+
+  // The same cases as supabase/steps.sql refuses.
+  it('accepts 1 to 50 well-formed steps and refuses anything else', () => {
+    const server = new FakeAccount()
+    const content = { text: 'A', completed: false, category: 'G', due: '' }
+    const step = (index: number, extra: object = {}) => ({ id: `s${index}`, text: `Step ${index}`, done: false, ...extra })
+    const write = (steps: unknown) =>
+      server.write(A, A, { operationId: newId(), taskId: newId(), expectedVersion: 0, content: { ...content, steps } as never })
+    expect(write([step(1)])).toMatchObject({ status: 'applied' })
+    expect(write(Array.from({ length: 50 }, (_, index) => step(index)))).toMatchObject({ status: 'applied' })
+    expect(write([step(1, { text: 'x'.repeat(200), id: 'i'.repeat(36) })])).toMatchObject({ status: 'applied' })
+    const refused = [
+      [], null, 'Step', {}, [null], [[]],
+      Array.from({ length: 51 }, (_, index) => step(index)),
+      [step(1), step(1)],
+      [step(1, { text: '   ' })], [step(1, { text: 'x'.repeat(201) })], [step(1, { text: 3 })],
+      [step(1, { id: '' })], [step(1, { id: 'i'.repeat(37) })], [step(1, { id: 1 })],
+      [step(1, { done: 'yes' })], [step(1, { extra: true })], [{ id: 's1', text: 'No done' }],
+    ]
+    for (const steps of refused) expect(() => write(steps)).toThrow('Invalid task')
   })
 })

@@ -13,6 +13,7 @@ import {
   newId,
   normalizeCategory,
   resolveCategory,
+  stepProgress,
   tasksInView,
   todayIso,
   type Task,
@@ -90,6 +91,28 @@ describe('applyDraft', () => {
       due: '',
       priority: 'none',
     })
+  })
+
+  it('saves edited steps trimmed and in order, dropping blank ones, and keeps them when the draft leaves them out', () => {
+    const steps = [{ id: 's1', text: ' Draft ', done: true }, { id: 's2', text: '  ', done: false }, { id: 's3', text: 'Send', done: false }]
+    const saved = applyDraft(original, { text: 'New', category: '', due: '', priority: 'none', steps })
+    expect(saved?.steps).toEqual([{ id: 's1', text: 'Draft', done: true }, { id: 's3', text: 'Send', done: false }])
+    expect(applyDraft(saved!, { text: 'Renamed', category: '', due: '', priority: 'none' })?.steps).toEqual(saved?.steps)
+  })
+
+  it('leaves the steps key out once every step is removed or blank', () => {
+    const stepped = task({ steps: [{ id: 's1', text: 'Draft', done: false }] })
+    expect(applyDraft(stepped, { text: 'Task', category: '', due: '', priority: 'none', steps: [] })).not.toHaveProperty('steps')
+    expect(applyDraft(stepped, { text: 'Task', category: '', due: '', priority: 'none', steps: [{ id: 's1', text: ' ', done: false }] }))
+      .not.toHaveProperty('steps')
+  })
+})
+
+describe('stepProgress', () => {
+  it('counts done steps out of all, and gives nothing for a task without steps', () => {
+    const steps = [{ id: 'a', text: 'A', done: true }, { id: 'b', text: 'B', done: false }, { id: 'c', text: 'C', done: true }]
+    expect(stepProgress(task({ steps }))).toEqual({ done: 2, total: 3 })
+    expect(stepProgress(task({}))).toBeNull()
   })
 })
 

@@ -26,6 +26,7 @@ import {
   todayFigure,
   todayIso,
   type Priority,
+  type Step,
   type Task,
   type TaskDraft,
   type TaskFilter,
@@ -115,8 +116,8 @@ export default function App() {
   }
 
   // A task that lands outside the view (another list, or hidden by a chip or category) says where it went.
-  function addTask(text: string, due: string, priority: Priority, category: string) {
-    motion(() => add(text, due, priority, category))
+  function addTask(text: string, due: string, priority: Priority, category: string, steps?: Step[]) {
+    motion(() => add(text, due, priority, category, steps))
     const added = createTask(text, 'new', due, priority, category)
     setMoved(shown(added) ? null : { kind: 'added', list: listOf(added, today) })
   }
@@ -276,7 +277,7 @@ export default function App() {
           categories={categories}
           returnFocusId={NEW_TASK_ID}
           onSave={(draft) => {
-            addTask(draft.text, draft.due, draft.priority, draft.category)
+            addTask(draft.text, draft.due, draft.priority, draft.category, draft.steps)
             closeNew()
           }}
           onClose={closeNew}

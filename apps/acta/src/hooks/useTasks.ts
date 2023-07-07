@@ -8,7 +8,7 @@ import {
 } from '../data/sync'
 import { ACCOUNT_PREFIX, emptyAccount, readAccountState, writeAccountState, type AccountState } from '../data/syncStorage'
 import {
-  applyDraft, categoriesOf, createTask, moveCategory, newId, resolveCategory, type Task, type TaskDraft,
+  applyDraft, categoriesOf, createTask, moveCategory, newId, resolveCategory, type Step, type Task, type TaskDraft,
 } from '../domain/tasks'
 
 export type { SyncState }
@@ -240,8 +240,8 @@ export function useTasks(client: SupabaseClient | null = null) {
     keepMine: (id: string) => resolve((state) => keepMine(state, id, newId())),
     takeTheirs: (id: string) => resolve((state) => takeTheirs(state, id)),
     /** A category matching one in use ignoring case is saved with that category's spelling. */
-    add: (text: string, due = '', priority = 'none', category = '') => {
-      const task = createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)))
+    add: (text: string, due = '', priority = 'none', category = '', steps?: Step[]) => {
+      const task = createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)), steps)
       commit((state) => change(state, task.id, task, newId()), (list) => [task, ...list])
     },
     toggle: (id: string) => edit(id, (task) => ({ ...task, completed: !task.completed })),

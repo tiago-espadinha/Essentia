@@ -97,6 +97,20 @@ export const messages = {
   "Nothing done yet.": "Ainda nada concluído.",
   "Add a task for today": "Adicione uma tarefa para hoje",
   "Add a task": "Adicione uma tarefa",
-  "General cannot be renamed.": "Não é possível mudar o nome de General."
+  "General cannot be renamed.": "Não é possível mudar o nome de General.",
+  "Steps": "Passos",
+  "Add a step": "Adicionar um passo",
+  "Add step": "Adicionar passo",
+  "Step {number}": "Passo {number}",
+  "Step {number} done": "Passo {number} concluído",
+  "Move step {number} up": "Subir o passo {number}",
+  "Move step {number} down": "Descer o passo {number}",
+  "Delete step {number}": "Eliminar o passo {number}",
+  "Added step {number}.": "Passo {number} adicionado.",
+  "Moved to step {position} of {total}.": "Movido para o passo {position} de {total}.",
+  "Step deleted. {total} left.": "Passo eliminado. Restam {total}.",
+  "Alt + ↑ or ↓ in a step moves it.": "Alt + ↑ ou ↓ num passo move-o.",
+  "A task holds up to {limit} steps.": "Uma tarefa tem no máximo {limit} passos.",
+  "{done} of {total} steps done": "{done} de {total} passos concluídos"
 }
 export const t = createTranslator(messages)

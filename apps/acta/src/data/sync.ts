@@ -2,7 +2,7 @@
 // time: every write names the server version it was based on, and one based
 // on an older version comes back as a conflict the person resolves. All of
 // this is pure; the hook persists each state and sends the writes.
-import type { Task } from '../domain/tasks'
+import type { Step, Task } from '../domain/tasks'
 import {
   isContent, isServerTask, UUID, type AccountState, type Content, type Operation, type ServerTask,
 } from './syncStorage'
@@ -16,12 +16,20 @@ export type RemoteRow = ServerTask & { id: string }
 /** Which side deleted the task, if either; shown on the task's row. */
 export type ConflictKind = 'changed' | 'deleted-there' | 'deleted-here'
 
+const sameSteps = (a: Step[] = [], b: Step[] = []) =>
+  a.length === b.length && a.every((step, index) =>
+    step.id === b[index].id && step.text === b[index].text && step.done === b[index].done)
+
 const sameContent = (a: Content | null | undefined, b: Content | null | undefined) =>
   a === b || (!!a && !!b && a.text === b.text && a.completed === b.completed && a.category === b.category &&
-    a.due === b.due && a.priority === b.priority)
+    a.due === b.due && a.priority === b.priority && sameSteps(a.steps, b.steps))
 
-const contentOf = ({ text, completed, category, due, priority }: Task): Content =>
-  priority === 'none' ? { text, completed, category, due } : { text, completed, category, due, priority }
+/** Priority is left out at none and steps when there are none, as the server stores them. */
+const contentOf = ({ text, completed, category, due, priority, steps }: Task): Content => ({
+  text, completed, category, due,
+  ...(priority === 'none' ? {} : { priority }),
+  ...(steps?.length ? { steps } : {}),
+})
 
 /** Whether the account can hold a task made while signed out; one it can't stays on the device. */
 export const claimable = (task: Task) => isContent(contentOf(task))

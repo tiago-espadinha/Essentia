@@ -63,6 +63,23 @@ describe('accessibility', () => {
     expect(await seriousViolations(container)).toEqual([])
   })
 
+  it('has no serious violations on a timed row, in the time field and with its error shown', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([{ id: '1', text: 'Dentist', completed: false, category: 'Health', due: '2000-01-01', time: '09:30' }]),
+    )
+    const container = renderApp()
+    expect($('.task__due').textContent).toContain('09:30')
+    expect(await seriousViolations(container)).toEqual([])
+    click(buttonNamed('Edit “Dentist”'))
+    const time = $<HTMLInputElement>('form.editor input[type="time"]')
+    expect($(`label[for="${time.id}"]`).textContent).toBe('Time')
+    Object.defineProperty(time, 'validity', { configurable: true, value: { badInput: true } })
+    submit($<HTMLFormElement>('form.editor'))
+    expect(time.getAttribute('aria-invalid')).toBe('true')
+    expect(await seriousViolations(container)).toEqual([])
+  })
+
   it('has no serious violations with the undo notice shown', async () => {
     const container = renderApp()
     addTask('Gone')

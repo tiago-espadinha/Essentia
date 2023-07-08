@@ -240,8 +240,8 @@ export function useTasks(client: SupabaseClient | null = null) {
     keepMine: (id: string) => resolve((state) => keepMine(state, id, newId())),
     takeTheirs: (id: string) => resolve((state) => takeTheirs(state, id)),
     /** A category matching one in use ignoring case is saved with that category's spelling. */
-    add: (text: string, due = '', priority = 'none', category = '', steps?: Step[]) => {
-      const task = createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)), steps)
+    add: (text: string, due = '', priority = 'none', category = '', steps?: Step[], time = '') => {
+      const task = createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)), steps, time)
       commit((state) => change(state, task.id, task, newId()), (list) => [task, ...list])
     },
     toggle: (id: string) => edit(id, (task) => ({ ...task, completed: !task.completed })),

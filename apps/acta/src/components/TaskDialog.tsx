@@ -23,13 +23,15 @@ interface TaskDialogProps {
 export function TaskDialog({ task, initialDue = '', categories, returnFocusId, onSave, onDelete, onClose }: TaskDialogProps) {
   const [draft, setDraft] = useState<TaskDraft>(
     task
-      ? { text: task.text, category: task.category, due: task.due, priority: task.priority, steps: task.steps ?? [] }
-      : { text: '', category: '', due: initialDue, priority: 'none', steps: [] },
+      ? { text: task.text, category: task.category, due: task.due, priority: task.priority, steps: task.steps ?? [], time: task.time ?? '' }
+      : { text: '', category: '', due: initialDue, priority: 'none', steps: [], time: '' },
   )
   const [newStep, setNewStep] = useState('')
   const [invalid, setInvalid] = useState(false)
   const [dueInvalid, setDueInvalid] = useState(false)
+  const [timeInvalid, setTimeInvalid] = useState(false)
   const dueRef = useRef<HTMLInputElement>(null)
+  const timeRef = useRef<HTMLInputElement>(null)
   const prefix = task ? `edit-${task.id}` : 'new'
   const id = (field: string) => `${prefix}-${field}`
 
@@ -40,6 +42,9 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
     } else if (dueRef.current?.validity.badInput) {
       setDueInvalid(true)
       dueRef.current?.focus()
+    } else if (timeRef.current?.validity.badInput) {
+      setTimeInvalid(true)
+      timeRef.current?.focus()
     } else {
       // A step typed but not yet added is kept rather than lost on Save.
       onSave({ ...draft, steps: appendStep(draft.steps ?? [], newStep) })
@@ -108,9 +113,17 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
             value={draft.due}
             invalid={dueInvalid}
             onChange={(due) => {
-              setDraft({ ...draft, due })
+              setDraft((current) => ({ ...current, due }))
               setDueInvalid(false)
             }}
+            time={draft.time ?? ''}
+            timeRef={timeRef}
+            timeInvalid={timeInvalid}
+            onTimeChange={(time) => {
+              setDraft((current) => ({ ...current, time }))
+              setTimeInvalid(false)
+            }}
+            hasDay={draft.due !== ''}
           />
           <div className="field">
             <label className="label" htmlFor={id('priority')}>

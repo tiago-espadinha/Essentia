@@ -112,6 +112,7 @@ export function TaskItem({
         <span className={overdue ? 'task__due task__due--over' : 'task__due'}>
           {overdue ? t('Overdue · ') : <span className="visually-hidden">{t('Due ')}</span>}
           <time dateTime={task.due}>{formatDue(task.due)}</time>
+          {task.time && <> <time dateTime={`${task.due}T${task.time}`}>{task.time}</time></>}
         </span>
       )}
     </li>

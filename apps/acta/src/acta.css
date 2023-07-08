@@ -159,6 +159,9 @@
 
 .add__due { max-width: 22rem; }
 
+/* The date and, once there is a day, its time. */
+.due-field { display: grid; gap: var(--space-3); min-width: 0; }
+
 .due-field__row {
   display: flex;
   gap: var(--space-2);

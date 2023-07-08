@@ -12,27 +12,33 @@ interface AddTaskProps {
   /** The due day a task gets when none is chosen: today in the Today list. */
   defaultDue: string
   placeholder: string
-  onAdd: (text: string, due: string, priority: Priority, category: string) => void
+  onAdd: (text: string, due: string, priority: Priority, category: string, time: string) => void
 }
 
 export function AddTask({ inputRef, categories, defaultDue, placeholder, onAdd }: AddTaskProps) {
   const [text, setText] = useState('')
   const [due, setDue] = useState('')
+  const [time, setTime] = useState('')
   const [dueOpen, setDueOpen] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [priority, setPriority] = useState<Priority>('none')
   const [category, setCategory] = useState('')
   const [dueInvalid, setDueInvalid] = useState(false)
+  const [timeInvalid, setTimeInvalid] = useState(false)
   const dueRef = useRef<HTMLInputElement>(null)
+  const timeRef = useRef<HTMLInputElement>(null)
   // Counts refused submits; each one remounts the alert so it is announced again.
   const [refusals, setRefusals] = useState(0)
   const invalid = refusals > 0
   // A '#name' word files the task under that category, over the Category field.
   const parsed = parseHashtag(text, LIMITS.category)
 
+  // The day a time belongs to: the one chosen, else the list's own (Today).
+  const day = due || defaultDue
+  const timed = day !== '' && time !== ''
   // What the closed options hold, so a chosen option is not forgotten.
   const summary = [
-    due && t('Due {date}', { date: formatDue(due) }),
+    (due || timed) && t('Due {date}', { date: timed ? `${formatDue(day)} ${time}` : formatDue(due) }),
     priority !== 'none' && t(PRIORITY_LABELS[priority]),
     category.trim(),
   ].filter(Boolean).join(' · ')
@@ -40,6 +46,7 @@ export function AddTask({ inputRef, categories, defaultDue, placeholder, onAdd }
   function submit(event: FormEvent) {
     event.preventDefault()
     const dueInput = dueRef.current
+    const timeInput = timeRef.current
     if (!parsed.text.trim()) {
       setRefusals(refusals + 1)
       inputRef.current?.focus()
@@ -51,13 +58,20 @@ export function AddTask({ inputRef, categories, defaultDue, placeholder, onAdd }
       dueInput.focus()
       return
     }
-    onAdd(parsed.text, due || defaultDue, priority, parsed.tag ?? category)
+    if (timeInput?.validity.badInput) {
+      setTimeInvalid(true)
+      timeInput.focus()
+      return
+    }
+    onAdd(parsed.text, day, priority, parsed.tag ?? category, timed ? time : '')
     setText('')
     setDue('')
+    setTime('')
     setPriority('none')
     setCategory('')
     setDueOpen(false)
     setDueInvalid(false)
+    setTimeInvalid(false)
     setOptionsOpen(false)
     setRefusals(0)
     inputRef.current?.focus()
@@ -121,16 +135,18 @@ export function AddTask({ inputRef, categories, defaultDue, placeholder, onAdd }
             // Closing drops any partial entry with the field, so its error goes too.
             setDueOpen(!dueOpen)
             setDueInvalid(false)
+            setTimeInvalid(false)
           }}
         >
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <rect x="2.5" y="3.5" width="11" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.25" />
             <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
           </svg>
-          {due ? (
+          {due || timed ? (
             <span>
               {t('Due ')}
-              <time dateTime={due}>{formatDue(due)}</time>
+              <time dateTime={day}>{formatDue(day)}</time>
+              {timed && <> <time dateTime={`${day}T${time}`}>{time}</time></>}
             </span>
           ) : (
             t('Add due date')
@@ -169,6 +185,14 @@ export function AddTask({ inputRef, categories, defaultDue, placeholder, onAdd }
                 setDue(value)
                 setDueInvalid(false)
               }}
+              time={time}
+              timeRef={timeRef}
+              timeInvalid={timeInvalid}
+              onTimeChange={(value) => {
+                setTime(value)
+                setTimeInvalid(false)
+              }}
+              hasDay={day !== ''}
             />
           </div>
         )}

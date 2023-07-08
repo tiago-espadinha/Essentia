@@ -323,6 +323,77 @@ describe('steps across devices', () => {
   })
 })
 
+describe('due times across devices', () => {
+  it('carries a time to the other device with steps and priority, and clears it back to no key', async () => {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    const phone = new Device(server)
+    const steps = [{ id: 's1', text: 'Book the room', done: false }]
+    laptop.add('Stand-up')
+    laptop.edit('Stand-up', { due: '2023-07-08', time: '09:30', priority: 'high', steps })
+    expect(await laptop.sync()).toBe(true)
+    expect(server.read(A)).toMatchObject([{ content: { due: '2023-07-08', time: '09:30', priority: 'high', steps } }])
+    expect(await phone.sync()).toBe(true)
+    expect(phone.find('Stand-up')).toMatchObject({ due: '2023-07-08', time: '09:30', priority: 'high', steps })
+
+    phone.edit('Stand-up', { due: '', time: undefined, priority: 'none', steps: undefined })
+    expect(await phone.sync()).toBe(true)
+    // No time is stored as no key, the shape written before times existed.
+    expect(server.read(A)).toEqual([expect.objectContaining({ content: { text: 'Stand-up', completed: false, category: 'General', due: '' } })])
+    await laptop.sync()
+    expect(laptop.find('Stand-up')).not.toHaveProperty('time')
+  })
+
+  it('treats a time-only edit as a change, the same time as none, and edits on two devices as a conflict', async () => {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    const phone = new Device(server)
+    laptop.add('Call')
+    laptop.edit('Call', { due: '2023-07-08', time: '09:00' })
+    await laptop.sync()
+    await phone.sync()
+    laptop.edit('Call', { time: '09:00' })
+    expect(laptop.state.operations).toHaveLength(0)
+    const writes = server.writes
+    laptop.edit('Call', { time: '10:00' })
+    expect(laptop.state.operations).toHaveLength(1)
+    phone.edit('Call', { time: '11:00' })
+    await laptop.sync()
+    expect(server.writes).toBe(writes + 1)
+    expect(await phone.sync()).toBe(false)
+    const id = phone.find('Call').id
+    expect(conflictOf(phone.state, id)).toBe('changed')
+
+    phone.state = keepMine(phone.state, id, newId())
+    expect(await phone.sync()).toBe(true)
+    await laptop.sync()
+    expect(laptop.find('Call').time).toBe('11:00')
+  })
+
+  it('reads rows written before times without one, and skips a row with a malformed time or no day', () => {
+    const content = { text: 'Old', completed: false, category: 'General', due: '2023-07-08' }
+    const C = 'cccccccc-0000-4000-8000-000000000003'
+    const D = 'dddddddd-0000-4000-8000-000000000004'
+    const rows = readRows([
+      { id: A, version: 1, content, created_at: '2023-04-01T00:00:00Z' },
+      { id: B, version: 1, content: { ...content, text: 'Odd', time: '24:00' }, created_at: '2023-04-01T00:00:00Z' },
+      { id: C, version: 1, content: { ...content, text: 'Undated', due: '', time: '09:00' }, created_at: '2023-04-01T00:00:00Z' },
+      { id: D, version: 1, content: { ...content, text: 'Timed', time: '07:45' }, created_at: '2023-04-01T00:00:00Z' },
+    ])
+    expect(visibleTasks(mergeRemote(emptyAccount(A), rows))).toEqual(
+      expect.arrayContaining([task(A, 'Old', { due: '2023-07-08' }), task(D, 'Timed', { due: '2023-07-08', time: '07:45' })]))
+    expect(visibleTasks(mergeRemote(emptyAccount(A), rows))).toHaveLength(2)
+  })
+
+  it('adds a timed task made while signed out with its time', async () => {
+    const server = new FakeAccount()
+    const device = new Device(server)
+    device.state = claim(device.state, [task('old-1', 'Dentist', { due: '2023-07-10', time: '15:20' })], newId).state
+    expect(await device.sync()).toBe(true)
+    expect(server.read(A)).toMatchObject([{ content: { text: 'Dentist', due: '2023-07-10', time: '15:20' } }])
+  })
+})
+
 describe('accounts stay apart', () => {
   it('refuses a write queued for one account once another is signed in, and keeps it', async () => {
     const server = new FakeAccount()
@@ -453,6 +524,17 @@ describe('the fake follows the write function', () => {
       server.write(A, A, { operationId: newId(), taskId: newId(), expectedVersion: 0, content: { ...content, priority } as never })
     for (const level of ['low', 'medium', 'high']) expect(write(level)).toMatchObject({ status: 'applied' })
     for (const level of ['none', 'urgent', '', 3, null]) expect(() => write(level)).toThrow('Invalid task')
+  })
+
+  // The same cases as supabase/time.sql refuses, written out rather than read from isContent.
+  it('accepts an HH:MM time on a dated task and refuses any other time, or one without a day', () => {
+    const server = new FakeAccount()
+    const content = { text: 'A', completed: false, category: 'G', due: '2023-07-08' }
+    const write = (time: unknown, due = content.due) =>
+      server.write(A, A, { operationId: newId(), taskId: newId(), expectedVersion: 0, content: { ...content, due, time } as never })
+    for (const time of ['00:00', '09:05', '23:59']) expect(write(time)).toMatchObject({ status: 'applied' })
+    for (const time of ['24:00', '7:30', '12:60', '09:30:00', '09:30\n', '', null, 930]) expect(() => write(time)).toThrow('Invalid task')
+    expect(() => write('09:30', '')).toThrow('Invalid task')
   })
 
   // The same cases as supabase/steps.sql refuses.

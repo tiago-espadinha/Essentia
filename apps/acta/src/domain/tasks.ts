@@ -12,6 +12,8 @@ export interface Task {
   priority: Priority
   /** The task's steps in order; the key is absent, never an empty list, when it has none. */
   steps?: Step[]
+  /** The time of day it is due, 'HH:MM' on a 24-hour clock; only with a due day, the key absent when none. */
+  time?: string
 }
 
 /** One part of a task, ticked off on its own. */
@@ -38,6 +40,8 @@ export interface TaskDraft {
   priority: Priority
   /** The steps as edited; left out, the task keeps the ones it has. */
   steps?: Step[]
+  /** The time as edited, '' for none; left out, the task keeps the one it has. */
+  time?: string
 }
 
 export const DEFAULT_CATEGORY = 'General'
@@ -104,6 +108,18 @@ export function stepProgress(task: Task): { done: number; total: number } | null
   return { done: task.steps.filter((step) => step.done).length, total: task.steps.length }
 }
 
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** A time of day as acta_write_task accepts it (supabase/time.sql): 'HH:MM', 00:00 to 23:59. */
+export const isTime = (value: unknown): value is string => typeof value === 'string' && TIME.test(value)
+
+/** The task with this time, or without the key when it has no time or no due day to hang it on. */
+export function withTime(task: Task, time: unknown): Task {
+  const next: Task = { ...task, time: task.due !== '' && isTime(time) ? time : undefined }
+  if (!next.time) delete next.time
+  return next
+}
+
 /** A category name as stored: trimmed, inner runs of spaces as one, any spelling of General as General. */
 export function normalizeCategory(name: string): string {
   const clean = name.trim().replace(/\s+/g, ' ')
@@ -149,15 +165,17 @@ export function newId(): string {
  * A new open task; a due that is not an ISO day leaves it undated, an unknown
  * priority leaves it at none, and a blank category files it under General.
  */
-export function createTask(text: string, id: string = newId(), due = '', priority = 'none', category = '', steps?: Step[]): Task {
-  return withSteps({
+export function createTask(
+  text: string, id: string = newId(), due = '', priority = 'none', category = '', steps?: Step[], time = '',
+): Task {
+  return withTime(withSteps({
     id,
     text: text.trim(),
     completed: false,
     category: normalizeCategory(category),
     due: isIsoDay(due) ? due : '',
     priority: isPriority(priority) ? priority : 'none',
-  }, steps)
+  }, steps), time)
 }
 
 /** Applies an edit; returns null when the draft has no text to save. */
@@ -171,7 +189,9 @@ export function applyDraft(task: Task, draft: TaskDraft): Task | null {
     due: isIsoDay(draft.due) ? draft.due : '',
     priority: isPriority(draft.priority) ? draft.priority : 'none',
   }
-  return draft.steps === undefined ? edited : withSteps(edited, draft.steps)
+  const stepped = draft.steps === undefined ? edited : withSteps(edited, draft.steps)
+  // Kept or replaced, a time goes when the day does.
+  return withTime(stepped, draft.time === undefined ? task.time : draft.time)
 }
 
 /** The sidebar's lists, all read from the due day and the done state; nothing is stored. */
@@ -212,7 +232,15 @@ export interface TaskView {
   category: string | null
 }
 
-/** The tasks a view shows, in list order; Upcoming is ordered by due day, ties kept in list order. */
+/** Timed tasks before untimed ones, the timed by time; equal ones keep their order. */
+const byTime = (a: Task, b: Task): number =>
+  a.time && b.time ? a.time.localeCompare(b.time) : Number(!a.time) - Number(!b.time)
+
+/**
+ * The tasks a view shows. Today puts overdue tasks first, then today's timed
+ * ones by time, then the rest; Upcoming is ordered by due day and, within a
+ * day, the same way. Ties keep list order.
+ */
 export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[] {
   const shown = tasks.filter(
     (task) =>
@@ -220,7 +248,15 @@ export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[
       (view.filter === 'all' || (view.filter === 'open' ? !task.completed : task.priority === 'high')) &&
       (view.category === null || sameCategory(task.category, view.category)),
   )
-  return view.list === 'upcoming' ? shown.sort((a, b) => a.due.localeCompare(b.due)) : shown
+  switch (view.list) {
+    case 'today':
+      return shown.sort((a, b) => Number(isOverdue(b, today)) - Number(isOverdue(a, today)) ||
+        (isOverdue(a, today) ? 0 : byTime(a, b)))
+    case 'upcoming':
+      return shown.sort((a, b) => a.due.localeCompare(b.due) || byTime(a, b))
+    default:
+      return shown
+  }
 }
 
 /** How many tasks each list holds, before chips or a category narrow it. */
@@ -305,6 +341,7 @@ export function todayIso(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
+/** Overdue goes by the day alone: a timed task stays due, not overdue, until its day has passed. */
 export function isOverdue(task: Task, today: string): boolean {
   return !task.completed && task.due !== '' && task.due < today
 }

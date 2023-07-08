@@ -9,6 +9,7 @@ import {
   formatDue,
   isIsoDay,
   isOverdue,
+  isTime,
   moveCategory,
   newId,
   normalizeCategory,
@@ -48,6 +49,47 @@ describe('createTask', () => {
 
   it('gives each task its own id', () => {
     expect(createTask('One').id).not.toBe(createTask('Two').id)
+  })
+})
+
+describe('due times', () => {
+  const bad = ['24:00', '9:30', '9:5', '12:60', '1200', '09:30:00', '09:30 ', '  ', '', null, 930, {}]
+
+  it('accepts only HH:MM on a 24-hour clock', () => {
+    for (const good of ['00:00', '09:05', '23:59']) expect(isTime(good)).toBe(true)
+    for (const each of bad) expect(isTime(each)).toBe(false)
+  })
+
+  it('keeps a valid time on a dated task, and leaves the key out otherwise', () => {
+    expect(createTask('Call', 'a', '2022-05-28', 'none', '', undefined, '09:30')).toMatchObject({ due: '2022-05-28', time: '09:30' })
+    expect(createTask('Call', 'a', '', 'none', '', undefined, '09:30')).not.toHaveProperty('time')
+    expect(createTask('Call', 'a', '28 May', 'none', '', undefined, '09:30')).not.toHaveProperty('time')
+    for (const each of bad) expect(createTask('Call', 'a', '2022-05-28', 'none', '', undefined, each as string)).not.toHaveProperty('time')
+    expect(createTask('Call', 'a', '2022-05-28')).not.toHaveProperty('time')
+  })
+
+  it('sets, changes and clears a time in a draft, and keeps it when the draft leaves it out', () => {
+    const dated = task({ id: 'a', due: '2022-05-28' })
+    const draft = { text: 'Task', category: '', due: '2022-05-28', priority: 'none' as const }
+    const timed = applyDraft(dated, { ...draft, time: '09:30' })!
+    expect(timed.time).toBe('09:30')
+    expect(applyDraft(timed, { ...draft, time: '18:00' })?.time).toBe('18:00')
+    expect(applyDraft(timed, { ...draft, text: 'Renamed' })?.time).toBe('09:30')
+    expect(applyDraft(timed, { ...draft, time: '' })).not.toHaveProperty('time')
+  })
+
+  it('drops the time when the day is cleared or invalid, even if the draft still has one', () => {
+    const timed = task({ id: 'a', due: '2022-05-28', time: '09:30' })
+    expect(applyDraft(timed, { text: 'Task', category: '', due: '', priority: 'none' })).not.toHaveProperty('time')
+    expect(applyDraft(timed, { text: 'Task', category: '', due: '', priority: 'none', time: '09:30' })).not.toHaveProperty('time')
+    expect(applyDraft(timed, { text: 'Task', category: '', due: '28 May', priority: 'none', time: '09:30' })).not.toHaveProperty('time')
+  })
+
+  it('goes overdue by the day alone: not later the same day, but the next day', () => {
+    const early = task({ due: '2022-05-10', time: '00:01' })
+    expect(isOverdue(early, '2022-05-10')).toBe(false)
+    expect(isOverdue(task({ due: '2022-05-09', time: '23:59' }), '2022-05-10')).toBe(true)
+    expect(isOverdue(early, '2022-05-11')).toBe(true)
   })
 })
 

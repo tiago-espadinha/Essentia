@@ -50,6 +50,27 @@ describe('task storage', () => {
     expect(long.steps).toHaveLength(50)
   })
 
+  it('round-trips a task’s time with its steps and priority, and loads tasks saved before times without one', () => {
+    const steps = [{ id: 's1', text: 'Draft', done: true }]
+    saveTasks([{ ...valid, time: '09:30', steps }, { ...valid, id: 'b' }])
+    expect(loadTasks()).toEqual([{ ...valid, time: '09:30', steps }, { ...valid, id: 'b' }])
+    expect(loadTasks()[1]).not.toHaveProperty('time')
+  })
+
+  it('keeps the task but drops a time it can’t trust, or one without a due day', () => {
+    const bad = ['24:00', '9:30', '9:5', '12:60', '1200', '09:30:00', '09:30 ', '  ', '', null, 930, {}]
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([
+      ...bad.map((time, index) => ({ ...valid, id: `t${index}`, time })),
+      { ...valid, id: 'undated', due: '', time: '09:30' },
+      { ...valid, id: 'bad-day', due: '28 May', time: '09:30' },
+      { ...valid, id: 'extra', time: '07:15', extra: 1 },
+    ]))
+    const loaded = loadTasks()
+    expect(loaded.map((task) => task.id)).toEqual([...bad.map((_, index) => `t${index}`), 'undated', 'extra'])
+    for (const task of loaded.slice(0, -1)) expect(task).not.toHaveProperty('time')
+    expect(loaded.at(-1)).toEqual({ ...valid, id: 'extra', time: '07:15' })
+  })
+
   it('ignores corrupt or non-list data', () => {
     localStorage.setItem(STORAGE_KEY, '{not json')
     expect(loadTasks()).toEqual([])

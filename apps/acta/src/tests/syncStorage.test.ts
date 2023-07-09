@@ -49,6 +49,26 @@ describe('account sync storage', () => {
     expect(readAccountState('account-a')).toEqual({ status: 'error' })
   })
 
+  it('keeps a time on a dated task in the account copy, and refuses one the server would', () => {
+    const dated = { ...state.operations[0].content!, due: '2023-07-08' }
+    const timed = { ...state.operations[0], content: { ...dated, time: '09:30' } }
+    const row = { ...state.tasks[TASK], content: { ...dated, time: '18:00' } }
+    const next = { ...state, operations: [timed], tasks: { [TASK]: row } }
+    expect(writeAccountState(next)).toBe(true)
+    expect(readAccountState('account-a')).toEqual({ status: 'ok', state: next })
+    // Priority, steps and time together count as seven keys; one more is refused.
+    const full = { ...timed.content, priority: 'high' as const, steps: [{ id: 's1', text: 'Outline', done: false }] }
+    expect(writeAccountState({ ...state, operations: [{ ...timed, content: full }] })).toBe(true)
+    expect(writeAccountState({ ...state, operations: [{ ...timed, content: { ...full, extra: 1 } as never }] })).toBe(false)
+    for (const bad of ['24:00', '9:30', '9:5', '12:60', '1200', '09:30:00', '09:30 ', '  ', '', null, 930, {}]) {
+      expect(writeAccountState({ ...state, operations: [{ ...timed, content: { ...dated, time: bad } as never }] })).toBe(false)
+    }
+    expect(writeAccountState({ ...state, operations: [{ ...timed, content: { ...timed.content, due: '' } }] })).toBe(false)
+    // A copy holding a time without a day reads as unreadable rather than being trusted.
+    localStorage.setItem('essentia-acta-account:account-a', JSON.stringify({ ...next, tasks: { [TASK]: { ...row, content: { ...row.content, due: '' } } } }))
+    expect(readAccountState('account-a')).toEqual({ status: 'error' })
+  })
+
   it('reports unreadable or malformed data without replacing pending work', () => {
     localStorage.setItem('essentia-acta-account:account-a', '{broken')
     expect(readAccountState('account-a')).toEqual({ status: 'error' })

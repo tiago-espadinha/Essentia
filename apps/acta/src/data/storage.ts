@@ -1,8 +1,8 @@
-import { DEFAULT_CATEGORY, isIsoDay, isPriority, withSteps, type Task } from '../domain/tasks'
+import { DEFAULT_CATEGORY, isIsoDay, isPriority, withSteps, withTime, type Task } from '../domain/tasks'
 
 export const STORAGE_KEY = 'essentia-acta-tasks'
 
-function isTask(value: unknown): value is Omit<Task, 'priority' | 'steps'> & { priority?: unknown; steps?: unknown } {
+function isTask(value: unknown): value is Omit<Task, 'priority' | 'steps' | 'time'> & { priority?: unknown; steps?: unknown; time?: unknown } {
   if (typeof value !== 'object' || value === null) return false
   const task = value as Record<string, unknown>
   return (
@@ -28,12 +28,14 @@ export function loadTasks(): Task[] {
 
   const seen = new Set<string>()
   // Tasks saved before priorities existed, or with a level this version doesn't know, load as none;
-  // tasks saved before steps existed load without any, and steps that can't be trusted are dropped.
-  return saved.filter(isTask).flatMap(({ id, text, completed, category, due, priority, steps }) => {
+  // tasks saved before steps existed load without any, and steps that can't be trusted are dropped;
+  // a time that isn't 'HH:MM', or has no due day, is dropped the same way.
+  return saved.filter(isTask).flatMap(({ id, text, completed, category, due, priority, steps, time }) => {
     if (seen.has(id)) return []
     seen.add(id)
     const level = isPriority(priority) ? priority : 'none'
-    return [withSteps({ id, text, completed, category: category.trim() || DEFAULT_CATEGORY, due, priority: level }, steps)]
+    const task = withSteps({ id, text, completed, category: category.trim() || DEFAULT_CATEGORY, due, priority: level }, steps)
+    return [withTime(task, time)]
   })
 }
 

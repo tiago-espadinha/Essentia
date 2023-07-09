@@ -116,8 +116,8 @@ export default function App() {
   }
 
   // A task that lands outside the view (another list, or hidden by a chip or category) says where it went.
-  function addTask(text: string, due: string, priority: Priority, category: string, steps?: Step[]) {
-    motion(() => add(text, due, priority, category, steps))
+  function addTask(text: string, due: string, priority: Priority, category: string, steps?: Step[], time = '') {
+    motion(() => add(text, due, priority, category, steps, time))
     const added = createTask(text, 'new', due, priority, category)
     setMoved(shown(added) ? null : { kind: 'added', list: listOf(added, today) })
   }
@@ -216,7 +216,7 @@ export default function App() {
             categories={categories}
             defaultDue={list === 'today' ? today : ''}
             placeholder={list === 'today' ? t('Add a task for today') : t('Add a task')}
-            onAdd={addTask}
+            onAdd={(text, due, priority, category, time) => addTask(text, due, priority, category, undefined, time)}
           />
           <p className="acta-added" role="status">
             {moved && t(moved.kind === 'added' ? 'Added to {list}.' : 'Moved to {list}.', { list: t(LIST_LABELS[moved.list]) })}
@@ -277,7 +277,7 @@ export default function App() {
           categories={categories}
           returnFocusId={NEW_TASK_ID}
           onSave={(draft) => {
-            addTask(draft.text, draft.due, draft.priority, draft.category, draft.steps)
+            addTask(draft.text, draft.due, draft.priority, draft.category, draft.steps, draft.time)
             closeNew()
           }}
           onClose={closeNew}

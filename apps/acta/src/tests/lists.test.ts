@@ -34,8 +34,8 @@ const view = (list: Parameters<typeof tasksInView>[1]['list'], filter: 'all' | '
   ids(tasksInView(tasks, { list, filter, category }, today))
 
 describe('lists', () => {
-  it('puts due today (done or not) and open overdue tasks in Today', () => {
-    expect(view('today')).toEqual(['due-today', 'done-today', 'overdue'])
+  it('puts due today (done or not) and open overdue tasks in Today, overdue first', () => {
+    expect(view('today')).toEqual(['overdue', 'due-today', 'done-today'])
   })
 
   it('puts open tasks due later in Upcoming, ordered by due day', () => {
@@ -67,15 +67,65 @@ describe('lists', () => {
 
 describe('chips and categories', () => {
   it('narrows a list to open or high-priority tasks', () => {
-    expect(view('today', 'open')).toEqual(['due-today', 'overdue'])
+    expect(view('today', 'open')).toEqual(['overdue', 'due-today'])
     expect(view('today', 'high')).toEqual(['due-today'])
     expect(view('done', 'open')).toEqual([])
     expect(view('done', 'high')).toEqual(['done-undated'])
   })
 
   it('narrows to a category ignoring case', () => {
-    expect(view('today', 'all', 'work')).toEqual(['done-today', 'overdue'])
+    expect(view('today', 'all', 'work')).toEqual(['overdue', 'done-today'])
     expect(view('upcoming', 'all', 'Home')).toEqual(['tomorrow'])
+  })
+})
+
+describe('ordering by time', () => {
+  // Its own fixture, so the counts above keep their meaning.
+  const order = (list: 'today' | 'upcoming' | 'someday' | 'done', timed: Task[]) =>
+    ids(tasksInView(timed, { list, filter: 'all', category: null }, today))
+
+  it('lists Today as overdue in list order, then timed by time, then untimed in list order', () => {
+    const timed = [
+      task({ id: 'plain', due: today }),
+      task({ id: 'evening', due: today, time: '23:59' }),
+      task({ id: 'overdue-timed', due: '2026-11-28', time: '08:00' }),
+      task({ id: 'midnight', due: today, time: '00:00' }),
+      task({ id: 'done-nine', due: today, time: '09:00', completed: true }),
+      task({ id: 'overdue', due: '2026-11-20' }),
+      task({ id: 'nine', due: today, time: '09:00' }),
+      task({ id: 'plain-2', due: today }),
+    ]
+    expect(order('today', timed)).toEqual(['overdue-timed', 'overdue', 'midnight', 'done-nine', 'nine', 'evening', 'plain', 'plain-2'])
+  })
+
+  it('orders Upcoming by day, then each day timed by time before untimed', () => {
+    const timed = [
+      task({ id: 'later-early', due: '2026-12-01', time: '06:00' }),
+      task({ id: 'tomorrow-plain', due: '2026-11-30' }),
+      task({ id: 'tomorrow-noon', due: '2026-11-30', time: '12:00' }),
+      task({ id: 'tomorrow-ten', due: '2026-11-30', time: '10:00' }),
+      task({ id: 'tomorrow-plain-2', due: '2026-11-30' }),
+    ]
+    const upcoming = tasksInView(timed, { list: 'upcoming', filter: 'all', category: null }, today)
+    expect(ids(upcoming)).toEqual(['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2', 'later-early'])
+    expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([
+      ['2026-11-30', ['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2']],
+      ['2026-12-01', ['later-early']],
+    ])
+  })
+
+  it('leaves Someday and Done in list order and the input untouched', () => {
+    const timed = [
+      task({ id: 'b', due: today, time: '18:00', completed: true }),
+      task({ id: 'a', due: today, time: '07:00', completed: true }),
+    ]
+    expect(order('done', timed)).toEqual(['b', 'a'])
+    order('today', timed)
+    expect(ids(timed)).toEqual(['b', 'a'])
+  })
+
+  it('counts the same with times as without', () => {
+    expect(listCounts(tasks.map((each) => (each.due ? { ...each, time: '09:00' } : each)), today)).toEqual(listCounts(tasks, today))
   })
 })
 

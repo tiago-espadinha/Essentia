@@ -61,7 +61,11 @@ export function DueDateField({
             className="input due-field__input"
             type="date"
             value={value}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => {
+              onChange(event.target.value)
+              // Emptied by the browser's own control, the day takes its time with it, as Clear date does.
+              if (!event.target.value) onTimeChange('')
+            }}
             aria-invalid={invalid}
             aria-describedby={invalid ? errorId : undefined}
           />

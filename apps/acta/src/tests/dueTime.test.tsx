@@ -87,6 +87,19 @@ describe('a time while adding a task', () => {
     expect(stored()[0]).not.toHaveProperty('time')
   })
 
+  it('drops the time when the date is emptied in the field itself, not only by Clear date', () => {
+    renderApp()
+    click(listNamed('Someday'))
+    click(buttonNamed('Add due date'))
+    type(addDue(), '2023-07-10')
+    type(addTime(), '09:00')
+    type(addDue(), '')
+    type(addDue(), '2023-07-11')
+    expect(addTime().value).toBe('')
+    addTask('Fresh day')
+    expect(stored()[0]).not.toHaveProperty('time')
+  })
+
   it('refuses a partly typed time with a message tied to the field', () => {
     renderApp()
     click(buttonNamed('Add due date'))

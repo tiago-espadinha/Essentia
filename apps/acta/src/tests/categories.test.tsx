@@ -1,6 +1,8 @@
+import { categoryTone } from '@essentia/ui'
+import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type } from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true }
@@ -9,7 +11,7 @@ const categoryOf = (text: string) =>
   [...document.querySelectorAll('.task')].find((row) => row.querySelector('.task__text')?.textContent === text)
     ?.querySelector('.task__tag')?.textContent
 
-function seed(tasks: { text: string; category: string; completed?: boolean }[]) {
+function seed(tasks: { text: string; category: string; completed?: boolean; tone?: number }[]) {
   localStorage.setItem(
     STORAGE_KEY,
     JSON.stringify(tasks.map((task, index) => ({ id: String(index + 1), completed: false, due: '', ...task }))),
@@ -79,7 +81,12 @@ describe('managing categories', () => {
       { text: 'Misc', category: 'General' },
     ])
   const openManager = () => click(buttonNamed('Manage categories'))
-  const rows = () => [...document.querySelectorAll('.categories__row')].map((row) => row.textContent)
+  // The colour control has its own tests; these read the name, count and actions.
+  const rows = () => [...document.querySelectorAll('.categories__row')].map((row) => {
+    const copy = row.cloneNode(true) as Element
+    copy.querySelector('.categories__colour')?.remove()
+    return copy.textContent
+  })
   const nameInput = () => $<HTMLInputElement>('#category-name')
 
   it('lists every category with its task count; General has no actions', () => {
@@ -170,5 +177,87 @@ describe('managing categories', () => {
     expect(stored.map((task) => [task.text, task.category])).toEqual([
       ['Write', 'Office'], ['Ship', 'Office'], ['Cook', 'Home'], ['Misc', 'General'],
     ])
+  })
+})
+
+describe('category colours', () => {
+  const seedColours = () =>
+    seed([
+      { text: 'Write', category: 'Work' },
+      { text: 'Ship', category: 'Work' },
+      { text: 'Cook', category: 'Home' },
+      { text: 'Misc', category: 'General' },
+    ])
+  const openManager = () => click(buttonNamed('Manage categories'))
+  const colourSelect = (name: string) => $<HTMLSelectElement>(`#category-colour-${encodeURIComponent(name)}`)
+  const markerTone = (element: Element | null | undefined) => element?.querySelector('.category-marker')?.getAttribute('data-category-tone')
+  const rowOf = (text: string) =>
+    [...document.querySelectorAll('.task')].find((row) => row.querySelector('.task__text')?.textContent === text)
+  const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { text: string; tone?: number }[]
+
+  function choose(select: HTMLSelectElement, value: string) {
+    act(() => {
+      select.value = value
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+  }
+
+  it('marks each category beside its name, hidden from assistive technology, with General as the neutral ring', () => {
+    seedColours()
+    for (const name of ['General', 'Home', 'Work']) {
+      const row = categoryNamed(name)
+      const marker = row.querySelector('.category-marker')!
+      expect(marker.getAttribute('aria-hidden')).toBe('true')
+      expect(marker.nextElementSibling?.textContent).toBe(name)
+      // The name stays the button's accessible text; the dot adds nothing to it.
+      expect(row.textContent).toMatch(new RegExp(`^${name}\\d+$`))
+    }
+    expect(markerTone(categoryNamed('General'))).toBe('0')
+    expect(markerTone(rowOf('Misc')?.querySelector('.task__tag'))).toBe('0')
+    const home = markerTone(categoryNamed('Home'))
+    expect(markerTone(rowOf('Cook')?.querySelector('.task__tag'))).toBe(home)
+    expect(rowOf('Cook')?.querySelector('.task__tag')?.textContent).toBe('Home')
+    // Two categories never share a hue while there are six to go round.
+    expect(home).not.toBe(markerTone(categoryNamed('Work')))
+  })
+
+  it('offers Auto and the six colours for every category but General', () => {
+    seedColours()
+    openManager()
+    expect(document.querySelector('#category-colour-General')).toBeNull()
+    const select = colourSelect('Work')
+    expect(document.querySelector(`label[for="${select.id}"]`)?.textContent).toBe('Colour of “Work”')
+    expect([...select.options].map((option) => option.textContent)).toEqual(['Auto', 'Ochre', 'Teal', 'Rose', 'Olive', 'Slate', 'Umber'])
+    expect(select.value).toBe('auto')
+  })
+
+  it('recolours the category everywhere, keeps it after a reload, and Auto returns the name colour', () => {
+    seedColours()
+    openManager()
+    const chosen = categoryTone('Work') === 3 ? '4' : '3'
+    choose(colourSelect('Work'), chosen)
+    expect(markerTone(categoryNamed('Work'))).toBe(chosen)
+    expect(markerTone(rowOf('Write')?.querySelector('.task__tag'))).toBe(chosen)
+    expect(markerTone(rowOf('Ship')?.querySelector('.task__tag'))).toBe(chosen)
+    expect(markerTone(document.querySelector('.categories__row:last-child .categories__name'))).toBe(chosen)
+    expect(stored().filter((task) => task.tone !== undefined).map((task) => [task.text, task.tone])).toEqual([['Write', Number(chosen)], ['Ship', Number(chosen)]])
+
+    unmount()
+    renderApp()
+    click(listNamed('Someday'))
+    expect(markerTone(categoryNamed('Work'))).toBe(chosen)
+    openManager()
+    expect(colourSelect('Work').value).toBe(chosen)
+
+    choose(colourSelect('Work'), 'auto')
+    expect(stored().every((task) => task.tone === undefined)).toBe(true)
+    expect(colourSelect('Work').value).toBe('auto')
+  })
+
+  it('gives a task added to a coloured category its colour', () => {
+    seed([{ text: 'Write', category: 'Work', tone: 6 }, { text: 'Cook', category: 'Home' }])
+    type($<HTMLInputElement>('#add-category'), 'work')
+    addTask('Ship')
+    expect(markerTone(rowOf('Ship')?.querySelector('.task__tag'))).toBe('6')
   })
 })

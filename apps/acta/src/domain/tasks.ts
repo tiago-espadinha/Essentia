@@ -1,4 +1,4 @@
-import { currentLocale } from '@essentia/ui'
+import { claimTones, currentLocale, isTone, toneKey } from '@essentia/ui'
 // The task model and the pure rules around it. Dates are ISO calendar days
 // ('YYYY-MM-DD'), so comparing them as strings orders them correctly.
 
@@ -14,6 +14,11 @@ export interface Task {
   steps?: Step[]
   /** The time of day it is due, 'HH:MM' on a 24-hour clock; only with a due day, the key absent when none. */
   time?: string
+  /**
+   * The colour chosen for the task's category in Manage, 1 to 6 (a `--color-category-*`
+   * token); every task in the category carries it, never under General, the key absent for Auto.
+   */
+  tone?: number
 }
 
 /** One part of a task, ticked off on its own. */
@@ -314,10 +319,57 @@ export function categoryCounts(tasks: Task[]): { name: string; count: number }[]
   return categoriesOf(tasks).map((name) => ({ name, count: tasks.filter((task) => sameCategory(task.category, name)).length }))
 }
 
-/** The tasks filed under `from`, now under `to`; unaffected tasks are left out. */
+/** The task with this colour, or without the key for Auto, an unknown tone or a General task. */
+export function withTone(task: Task, tone: unknown): Task {
+  const next: Task = { ...task, tone: isTone(tone) && !isDefaultCategory(task.category) ? tone : undefined }
+  if (next.tone === undefined) delete next.tone
+  return next
+}
+
+/** The colour chosen for a category: the first of its tasks that carries one, so a split after two devices disagree settles. */
+export const chosenTone = (tasks: Task[], category: string): number | undefined =>
+  tasks.find((task) => sameCategory(task.category, category) && task.tone !== undefined)?.tone
+
+/**
+ * Each category's marker hue: a chosen colour first, then the automatic one from the
+ * name, claimed in the order categories first appear from the oldest task (the list
+ * holds the newest first), so adding a task never recolours another category.
+ */
+export function categoryTones(tasks: Task[]): (category: string) => number {
+  const chosen = new Map<string, number>()
+  for (const task of tasks) {
+    const key = toneKey(task.category)
+    if (task.tone !== undefined && !chosen.has(key)) chosen.set(key, task.tone)
+  }
+  return claimTones(tasks.toReversed().map((task) => task.category), chosen)
+}
+
+/** The task filed into its category's colour among `others`: Auto when that category has none. */
+export const fileTone = (task: Task, others: Task[]): Task => withTone(task, chosenTone(others, task.category))
+
+/**
+ * The tasks filed under `from`, now under `to`; unaffected tasks are left out. A
+ * rename keeps the colour, a merge takes the other category's (Auto when it has
+ * none), and General has none.
+ */
 export function moveCategory(tasks: Task[], from: string, to: string): Task[] {
   const category = normalizeCategory(to)
-  return tasks.flatMap((task) => (sameCategory(task.category, from) && task.category !== category ? [{ ...task, category }] : []))
+  const staying = tasks.filter((task) => !sameCategory(task.category, from))
+  const merging = staying.some((task) => sameCategory(task.category, category))
+  return tasks.flatMap((task) => {
+    if (!sameCategory(task.category, from)) return []
+    const moved = withTone({ ...task, category }, merging ? chosenTone(staying, category) : task.tone)
+    return moved.category !== task.category || moved.tone !== task.tone ? [moved] : []
+  })
+}
+
+/** Every task under `category` in this colour, or Auto for null; unaffected tasks are left out. */
+export function recolorCategory(tasks: Task[], category: string, tone: number | null): Task[] {
+  return tasks.flatMap((task) => {
+    if (!sameCategory(task.category, category)) return []
+    const next = withTone(task, tone)
+    return next.tone !== task.tone ? [next] : []
+  })
 }
 
 export type RenameCheck = { name: string; merge: string | null } | { error: string }

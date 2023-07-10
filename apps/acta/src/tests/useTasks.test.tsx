@@ -274,6 +274,75 @@ describe('categories', () => {
     expect(hook().tasks.map((task) => task.category)).toEqual(['Work', 'Work'])
   })
 
+  it('gives new and re-filed tasks their category’s colour, and keeps it across a reload', async () => {
+    await open(fakeClient(new FakeAccount()).client)
+    await settle(() => hook().add('A', '', 'none', 'Work'))
+    await settle(() => hook().recolorCategory('Work', 5))
+    await settle(() => hook().add('B', '', 'none', 'work'))
+    await settle(() => hook().add('C', '', 'none', 'Home'))
+    expect(hook().tasks.map((task) => [task.text, task.tone])).toEqual([['C', undefined], ['B', 5], ['A', 5]])
+
+    // Edited into Work it takes Work's colour; edited out again it goes back to Auto.
+    const c = hook().tasks[0]
+    await settle(() => hook().update(c.id, { text: 'C', category: 'Work', due: '', priority: 'none' }))
+    expect(hook().tasks[0].tone).toBe(5)
+    await settle(() => hook().update(c.id, { text: 'C', category: 'Home', due: '', priority: 'none' }))
+    expect(hook().tasks[0]).not.toHaveProperty('tone')
+    // An edit that keeps the category keeps the colour.
+    const a = hook().tasks[2]
+    await settle(() => hook().update(a.id, { text: 'A2', category: 'Work', due: '', priority: 'high' }))
+    expect(hook().tasks[2]).toMatchObject({ text: 'A2', tone: 5 })
+
+    close()
+    await open(fakeClient(new FakeAccount()).client)
+    expect(hook().tasks.map((task) => task.tone)).toEqual([undefined, 5, 5])
+  })
+
+  it('undoes a delete in the category’s current colour, or the task’s own when it was the last', async () => {
+    await open(fakeClient(new FakeAccount()).client)
+    await settle(() => hook().add('A', '', 'none', 'Work'))
+    await settle(() => hook().add('B', '', 'none', 'Work'))
+    await settle(() => hook().recolorCategory('Work', 1))
+    const b = hook().tasks[0]
+    await settle(() => hook().remove(b.id))
+    await settle(() => hook().recolorCategory('Work', 4))
+    await settle(() => hook().restore(b, hook().tasks[0].id))
+    expect(hook().tasks.map((task) => [task.text, task.tone])).toEqual([['B', 4], ['A', 4]])
+
+    await settle(() => hook().recolorCategory('Work', null))
+    expect(hook().tasks.every((task) => task.tone === undefined)).toBe(true)
+
+    await settle(() => hook().add('C', '', 'none', 'Home'))
+    await settle(() => hook().recolorCategory('Home', 2))
+    const c = hook().tasks[0]
+    await settle(() => hook().remove(c.id))
+    await settle(() => hook().restore(c, null))
+    expect(hook().tasks.find((task) => task.text === 'C')?.tone).toBe(2)
+  })
+
+  it('sends a recolour as one ordinary edit per task in the category', async () => {
+    const server = new FakeAccount()
+    const laptop = fakeClient(server)
+    await open(laptop.client)
+    await signInAs(laptop, ANA)
+    await settle(() => hook().add('Write', '', 'none', 'Work'))
+    await settle(() => hook().add('Ship', '', 'none', 'Work'))
+    await settle(() => hook().add('Cook', '', 'none', 'Home'))
+    const writes = server.writes
+    await settle(() => hook().recolorCategory('Work', 3))
+    expect(server.writes).toBe(writes + 2)
+    expect(hook().syncState).toBe('synced')
+    close()
+
+    localStorage.clear()
+    const phone = fakeClient(server)
+    phone.restore(ANA)
+    await open(phone.client)
+    expect(hook().tasks.map((task) => [task.text, task.tone])).toEqual([['Cook', undefined], ['Ship', 3], ['Write', 3]])
+    await settle(() => hook().recolorCategory('Work', null))
+    expect(server.read(ANA)).toEqual(expect.not.arrayContaining([expect.objectContaining({ content: expect.objectContaining({ tone: expect.anything() }) })]))
+  })
+
   it('moves a category on this device in one save while signed out', async () => {
     await open(fakeClient(new FakeAccount()).client)
     await settle(() => hook().add('A', '', 'none', 'Work'))

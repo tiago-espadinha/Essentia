@@ -57,6 +57,18 @@ describe('task storage', () => {
     expect(loadTasks()[1]).not.toHaveProperty('time')
   })
 
+  it('round-trips a category colour and drops one it can’t trust or that sits on General', () => {
+    saveTasks([
+      { ...valid, tone: 3 },
+      ...[0, 7, 2.5, '2', null].map((tone, index) => ({ ...valid, id: `t${index}`, tone }) as never),
+      { ...valid, id: 'general', category: 'General', tone: 3 },
+    ])
+    const loaded = loadTasks()
+    expect(loaded[0]).toEqual({ ...valid, tone: 3 })
+    for (const task of loaded.slice(1)) expect(task).not.toHaveProperty('tone')
+    expect(loaded).toHaveLength(7)
+  })
+
   it('keeps the task but drops a time it can’t trust, or one without a due day', () => {
     const bad = ['24:00', '9:30', '9:5', '12:60', '1200', '09:30:00', '09:30 ', '  ', '', null, 930, {}]
     localStorage.setItem(STORAGE_KEY, JSON.stringify([

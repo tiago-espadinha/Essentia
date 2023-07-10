@@ -1,4 +1,4 @@
-import { currentLocale, formatNumber, OverviewFigure } from '@essentia/ui'
+import { CategoryMarker, currentLocale, formatNumber, OverviewFigure } from '@essentia/ui'
 import type { ReactNode } from 'react'
 import { t } from '../locale'
 import { LIST_LABELS, sameCategory, TASK_LISTS, type TaskList } from '../domain/tasks'
@@ -10,6 +10,8 @@ interface SidebarProps {
   onList: (list: TaskList) => void
   categories: { name: string; count: number }[]
   category: string | null
+  /** The hue each category shows, chosen or automatic. */
+  toneOf: (category: string) => number
   onCategory: (category: string | null) => void
   /** The rename and remove controls, opened by its own Manage toggle. */
   manager: ReactNode
@@ -20,7 +22,7 @@ interface SidebarProps {
  * column; below that its parts take their own places in the page (the lists
  * become the tab row under the header), so its markup stays in reading order.
  */
-export function Sidebar({ figure, counts, list, onList, categories, category, onCategory, manager }: SidebarProps) {
+export function Sidebar({ figure, counts, list, onList, categories, category, toneOf, onCategory, manager }: SidebarProps) {
   const day = new Date().toLocaleDateString(currentLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
   const numbers = { done: formatNumber(figure.done), total: formatNumber(figure.total) }
 
@@ -67,7 +69,7 @@ export function Sidebar({ figure, counts, list, onList, categories, category, on
                     aria-pressed={pressed}
                     onClick={() => onCategory(pressed ? null : use.name)}
                   >
-                    <span className="acta-row__dot" aria-hidden="true" />
+                    <CategoryMarker tone={toneOf(use.name)} />
                     <span className="acta-row__name">{use.name}</span>
                     <span className="acta-row__count">{formatNumber(use.count)}</span>
                   </button>

@@ -8,7 +8,8 @@ import {
 } from '../data/sync'
 import { ACCOUNT_PREFIX, emptyAccount, readAccountState, writeAccountState, type AccountState } from '../data/syncStorage'
 import {
-  applyDraft, categoriesOf, createTask, moveCategory, newId, resolveCategory, type Step, type Task, type TaskDraft,
+  applyDraft, categoriesOf, createTask, fileTone, moveCategory, newId, recolorCategory, resolveCategory, sameCategory,
+  type Step, type Task, type TaskDraft,
 } from '../domain/tasks'
 
 export type { SyncState }
@@ -213,6 +214,20 @@ export function useTasks(client: SupabaseClient | null = null) {
       (list) => (changed ? list.map((candidate) => (candidate.id === id ? changed : candidate)) : list.filter((candidate) => candidate.id !== id)),
     )
   }
+  // Worked out on the copy being changed, which another tab may have moved on; a task
+  // deleted here that waits on a conflict stays deleted rather than being written again.
+  const editMany = (affected: (list: Task[]) => Task[]) => {
+    if (affected(tasks).length === 0) return
+    commit(
+      (state) => affected(visibleTasks(state))
+        .filter((task) => conflictOf(state, task.id) !== 'deleted-here')
+        .reduce((next, task) => change(next, task.id, task, newId()), state),
+      (list) => {
+        const changed = new Map(affected(list).map((task) => [task.id, task]))
+        return list.map((task) => changed.get(task.id) ?? task)
+      },
+    )
+  }
   const resolve = (resolution: (state: AccountState) => AccountState) => {
     updateAccount(resolution)
     void sync()
@@ -239,41 +254,39 @@ export function useTasks(client: SupabaseClient | null = null) {
     conflictOf: (id: string): ConflictKind | null => (source.kind === 'account' ? conflictOf(source.state, id) : null),
     keepMine: (id: string) => resolve((state) => keepMine(state, id, newId())),
     takeTheirs: (id: string) => resolve((state) => takeTheirs(state, id)),
-    /** A category matching one in use ignoring case is saved with that category's spelling. */
+    /** A category matching one in use ignoring case is saved with that category's spelling and colour. */
     add: (text: string, due = '', priority = 'none', category = '', steps?: Step[], time = '') => {
-      const task = createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)), steps, time)
+      const task = fileTone(createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)), steps, time), tasks)
       commit((state) => change(state, task.id, task, newId()), (list) => [task, ...list])
     },
     toggle: (id: string) => edit(id, (task) => ({ ...task, completed: !task.completed })),
     remove: (id: string) => edit(id, () => null),
-    /** Puts a deleted task back before the task that followed it, or at the end. */
-    restore: (task: Task, beforeId: string | null) =>
+    /**
+     * Puts a deleted task back before the task that followed it, or at the end. It takes its
+     * category's colour as it is now, so a recolour made meanwhile holds; the last of a
+     * category keeps its own.
+     */
+    restore: (deleted: Task, beforeId: string | null) => {
+      const task = tasks.some((other) => sameCategory(other.category, deleted.category)) ? fileTone(deleted, tasks) : deleted
       commit(
         (state) => change(state, task.id, task, newId(), beforeId),
         (list) => {
           const index = list.findIndex((candidate) => candidate.id === beforeId)
           return list.toSpliced(index === -1 ? list.length : index, 0, task)
         },
-      ),
-    // Matched against the other tasks only, so the one task in a category can change its case.
-    update: (id: string, draft: TaskDraft) => edit(id, (task) => {
-      const others = categoriesOf(tasks.filter((candidate) => candidate.id !== id))
-      return applyDraft(task, { ...draft, category: resolveCategory(draft.category, others) }) ?? task
-    }),
-    /** Files every task under `from` under `to` in one change: one ordinary edit per task for the account. */
-    // Worked out on the copy being changed, which another tab may have moved on; a task
-    // deleted here that waits on a conflict stays deleted rather than being written again.
-    moveCategory: (from: string, to: string) => {
-      if (moveCategory(tasks, from, to).length === 0) return
-      commit(
-        (state) => moveCategory(visibleTasks(state), from, to)
-          .filter((task) => conflictOf(state, task.id) !== 'deleted-here')
-          .reduce((next, task) => change(next, task.id, task, newId()), state),
-        (list) => {
-          const moved = new Map(moveCategory(list, from, to).map((task) => [task.id, task]))
-          return list.map((task) => moved.get(task.id) ?? task)
-        },
       )
     },
+    // Matched against the other tasks only, so the one task in a category can change its case;
+    // a task filed into another category takes that category's colour.
+    update: (id: string, draft: TaskDraft) => edit(id, (task) => {
+      const others = tasks.filter((candidate) => candidate.id !== id)
+      const edited = applyDraft(task, { ...draft, category: resolveCategory(draft.category, categoriesOf(others)) })
+      if (!edited) return task
+      return sameCategory(edited.category, task.category) ? edited : fileTone(edited, others)
+    }),
+    /** Files every task under `from` under `to` in one change: one ordinary edit per task for the account. */
+    moveCategory: (from: string, to: string) => editMany((list) => moveCategory(list, from, to)),
+    /** Gives every task in a category this colour, or Auto for null, the same way. */
+    recolorCategory: (category: string, tone: number | null) => editMany((list) => recolorCategory(list, category, tone)),
   }
 }

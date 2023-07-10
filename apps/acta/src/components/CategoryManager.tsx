@@ -1,4 +1,4 @@
-import { Dialog } from '@essentia/ui'
+import { CATEGORY_TONES, CategoryMarker, Dialog, isTone } from '@essentia/ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { t } from '../locale'
 import { checkRename, DEFAULT_CATEGORY, isDefaultCategory, LIMITS } from '../domain/tasks'
@@ -10,18 +10,31 @@ interface CategoryUse {
 
 interface CategoryManagerProps {
   uses: CategoryUse[]
+  /** The hue each category shows, chosen or automatic. */
+  toneOf: (category: string) => number
+  /** The colour chosen for a category, or undefined on Auto. */
+  chosenOf: (category: string) => number | undefined
   onMove: (from: string, to: string) => void
+  onRecolor: (category: string, tone: number | null) => void
 }
+
+/** The marker tokens' names, `--color-category-1` first. */
+const TONE_NAMES = ['Ochre', 'Teal', 'Rose', 'Olive', 'Slate', 'Umber'] as const
 
 type Mode = 'rename' | 'remove'
 
 /** A row's button by category name; ids may hold any character but a space. */
 const buttonId = (mode: Mode, name: string) => `category-${mode}-${encodeURIComponent(name)}`
 
+const selectId = (name: string) => `category-colour-${encodeURIComponent(name)}`
+
 const tasksText = (count: number) => t(count === 1 ? '{count} task' : '{count} tasks', { count })
 
-/** Every category in use, each renamed (or merged into another) or removed by moving its tasks to General. */
-export function CategoryManager({ uses, onMove }: CategoryManagerProps) {
+/**
+ * Every category in use, each given a colour, renamed (or merged into another) or
+ * removed by moving its tasks to General.
+ */
+export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: CategoryManagerProps) {
   const [open, setOpen] = useState(false)
   const [changing, setChanging] = useState<{ mode: Mode; use: CategoryUse } | null>(null)
   const [announcement, setAnnouncement] = useState('')
@@ -59,14 +72,38 @@ export function CategoryManager({ uses, onMove }: CategoryManagerProps) {
       {open && (
         <section id="categories-panel" className="categories__panel" aria-labelledby="categories-toggle">
           <p className="categories__intro">
-            {t('Renaming a category changes it on every task in it; removing one moves its tasks to General.')}
+            {t('A colour or a new name applies to every task in the category; removing it moves its tasks to General.')}
           </p>
           <ul className="categories__list">
             {uses.map((use) => (
               <li key={use.name} className="categories__row">
                 <span className="categories__label">
-                  <span className="categories__name">{use.name}</span>
+                  <span className="categories__name">
+                    <CategoryMarker tone={toneOf(use.name)} />
+                    {use.name}
+                  </span>
                   <span className="label categories__count">{tasksText(use.count)}</span>
+                  {!isDefaultCategory(use.name) && (
+                    <span className="categories__colour">
+                      <label className="visually-hidden" htmlFor={selectId(use.name)}>
+                        {t('Colour of “{name}”', { name: use.name })}
+                      </label>
+                      <select
+                        id={selectId(use.name)}
+                        className="input categories__select"
+                        value={chosenOf(use.name) ?? 'auto'}
+                        onChange={(event) => {
+                          const tone = Number(event.target.value)
+                          onRecolor(use.name, isTone(tone) ? tone : null)
+                        }}
+                      >
+                        <option value="auto">{t('Auto')}</option>
+                        {Array.from({ length: CATEGORY_TONES }, (_, index) => (
+                          <option key={index} value={index + 1}>{t(TONE_NAMES[index])}</option>
+                        ))}
+                      </select>
+                    </span>
+                  )}
                 </span>
                 {!isDefaultCategory(use.name) && (
                   <span className="categories__actions">

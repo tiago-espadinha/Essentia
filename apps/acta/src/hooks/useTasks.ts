@@ -261,15 +261,21 @@ export function useTasks(client: SupabaseClient | null = null) {
     },
     toggle: (id: string) => edit(id, (task) => ({ ...task, completed: !task.completed })),
     remove: (id: string) => edit(id, () => null),
-    /** Puts a deleted task back before the task that followed it, or at the end. */
-    restore: (task: Task, beforeId: string | null) =>
+    /**
+     * Puts a deleted task back before the task that followed it, or at the end. It takes its
+     * category's colour as it is now, so a recolour made meanwhile holds; the last of a
+     * category keeps its own.
+     */
+    restore: (deleted: Task, beforeId: string | null) => {
+      const task = tasks.some((other) => sameCategory(other.category, deleted.category)) ? fileTone(deleted, tasks) : deleted
       commit(
         (state) => change(state, task.id, task, newId(), beforeId),
         (list) => {
           const index = list.findIndex((candidate) => candidate.id === beforeId)
           return list.toSpliced(index === -1 ? list.length : index, 0, task)
         },
-      ),
+      )
+    },
     // Matched against the other tasks only, so the one task in a category can change its case;
     // a task filed into another category takes that category's colour.
     update: (id: string, draft: TaskDraft) => edit(id, (task) => {

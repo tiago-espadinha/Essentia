@@ -1,7 +1,7 @@
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { t } from './locale'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AccountMenu } from './components/AccountMenu'
 import { AddTask } from './components/AddTask'
 import { CategoryManager } from './components/CategoryManager'
@@ -16,6 +16,8 @@ import {
   applyDraft,
   categoriesOf,
   categoryCounts,
+  categoryTones,
+  chosenTone,
   createTask,
   DEFAULT_CATEGORY,
   LIST_LABELS,
@@ -50,7 +52,7 @@ export default function App() {
   const auth = useAuth(client)
   const {
     tasks, owner, saveFailed, syncState, sync, unclaimed, answer, conflictOf, keepMine, takeTheirs,
-    add, toggle, remove, restore, update, moveCategory,
+    add, toggle, remove, restore, update, moveCategory, recolorCategory,
   } = useTasks(client)
   const [list, setList] = useState<List>('today')
   const [filter, setFilter] = useState<TaskFilter>('all')
@@ -89,6 +91,7 @@ export default function App() {
   const today = todayIso()
   const categories = categoriesOf(tasks)
   const uses = categoryCounts(tasks)
+  const toneOf = useMemo(() => categoryTones(tasks), [tasks])
   // A category filter lapses once its row is gone: its last task was removed or
   // recategorized, or only one category is left and the rows are hidden.
   // It matches ignoring case, and reads as the row spells it.
@@ -206,8 +209,17 @@ export default function App() {
           onList={chooseList}
           categories={uses}
           category={category}
+          toneOf={toneOf}
           onCategory={setSelectedCategory}
-          manager={<CategoryManager uses={uses} onMove={moveTasks} />}
+          manager={
+            <CategoryManager
+              uses={uses}
+              toneOf={toneOf}
+              chosenOf={(name) => chosenTone(tasks, name)}
+              onMove={moveTasks}
+              onRecolor={recolorCategory}
+            />
+          }
         />
         <div className="acta-main">
           <TitleRow title={<span id="list-title">{t(LIST_LABELS[list])}{category && ` · ${category}`}</span>} />
@@ -256,6 +268,7 @@ export default function App() {
                     key={task.id}
                     task={task}
                     today={today}
+                    tone={toneOf(task.category)}
                     focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
                     conflict={conflictOf(task.id)}
                     onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}

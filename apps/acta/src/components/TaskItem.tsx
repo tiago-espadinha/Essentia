@@ -1,5 +1,5 @@
 import { t } from '../locale'
-import { Checkbox } from '@essentia/ui'
+import { CategoryMarker, Checkbox } from '@essentia/ui'
 import { useEffect, useRef } from 'react'
 import { formatDue, isOverdue, stepProgress, type Priority, type Task } from '../domain/tasks'
 import type { ConflictKind } from '../data/sync'
@@ -25,6 +25,8 @@ export interface FocusRequest {
 interface TaskItemProps {
   task: Task
   today: string
+  /** The hue of the task's category marker. */
+  tone: number
   focusRequest?: FocusRequest
   /** Set while this task waits for Keep mine or Use theirs. */
   conflict?: ConflictKind | null
@@ -38,6 +40,7 @@ interface TaskItemProps {
 export function TaskItem({
   task,
   today,
+  tone,
   focusRequest,
   conflict = null,
   onResolve = () => {},
@@ -78,7 +81,10 @@ export function TaskItem({
               {t(PRIORITY_TEXT[task.priority])}
             </span>
           )}
-          <span className="task__tag">{task.category}</span>
+          <span className="task__tag">
+            <CategoryMarker tone={tone} />
+            {task.category}
+          </span>
           {progress && (
             <span className="task__steps">
               <span aria-hidden="true">{progress.done}/{progress.total}</span>

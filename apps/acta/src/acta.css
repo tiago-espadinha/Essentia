@@ -285,6 +285,11 @@
 
 .categories__count { color: var(--color-mid); }
 
+.categories__colour { margin-top: var(--space-1); }
+
+/* Sized to its longest colour name, so it never pushes the row's actions out. */
+.categories__select { width: auto; max-width: 100%; }
+
 .categories__actions {
   display: flex;
   margin-right: calc(-1 * var(--space-2));
@@ -638,7 +643,8 @@
 .acta-row[aria-pressed='true'] { background: var(--color-paper); font-weight: 500; }
 .acta-row__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .acta-row__count { color: var(--color-mid); font-weight: 400; font-variant-numeric: tabular-nums; }
-.acta-row__dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-mid); }
+/* The marker sits in the row's own gap. */
+.acta-row .category-marker { flex: none; margin-right: 0; }
 
 .acta-categories__head {
   display: flex;

@@ -534,7 +534,7 @@
   .ui-view-tab { flex: none; min-height: 40px; }
 }
 
-/* Category colour follows the name; the text beside it carries the meaning. */
+/* A category's colour, chosen or from its name; the text beside it carries the meaning. */
 [data-category-tone='0'] { --category-color: var(--color-category-neutral); }
 [data-category-tone='1'] { --category-color: var(--color-category-1); }
 [data-category-tone='2'] { --category-color: var(--color-category-2); }

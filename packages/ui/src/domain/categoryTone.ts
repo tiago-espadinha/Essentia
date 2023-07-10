@@ -22,14 +22,27 @@ export function categoryTone(category: string): number {
   return ((hash >>> 0) % CATEGORY_TONES) + 1
 }
 
+/** A chosen marker hue, 1 to 6; 0, the neutral ring, belongs to the default category alone. */
+export const isTone = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= CATEGORY_TONES
+
 /**
- * Tones for the categories in use. Categories claim hues in the given order,
- * starting at the hue their name prefers and moving to the next free one, so up
- * to six categories never share a colour. Beyond six, names share hues.
+ * Tones for the categories in use. Chosen tones (keyed by `toneKey`) are kept and
+ * taken first; the other categories then claim hues in the given order, starting
+ * at the hue their name prefers and moving to the next free one, so up to six
+ * categories never share a colour. Beyond six, names share hues. The default
+ * category stays neutral even when a tone is chosen for it.
  */
-export function claimTones(order: readonly string[]): (category: string) => number {
+export function claimTones(
+  order: readonly string[], chosen: ReadonlyMap<string, number> = new Map(),
+): (category: string) => number {
   const tones = new Map<string, number>()
   const taken = new Set<number>()
+  for (const [key, tone] of chosen) {
+    if (key === DEFAULT_KEY || !isTone(tone)) continue
+    tones.set(key, tone)
+    taken.add(tone)
+  }
   for (const category of order) {
     const key = toneKey(category)
     if (tones.has(key)) continue

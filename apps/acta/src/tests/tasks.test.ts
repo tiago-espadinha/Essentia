@@ -1,11 +1,15 @@
+import { categoryTone } from '@essentia/ui'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   applyDraft,
   categoriesOf,
   categoryCounts,
+  categoryTones,
+  chosenTone,
   checkRename,
   createTask,
   DEFAULT_CATEGORY,
+  fileTone,
   formatDue,
   isIsoDay,
   isOverdue,
@@ -13,10 +17,12 @@ import {
   moveCategory,
   newId,
   normalizeCategory,
+  recolorCategory,
   resolveCategory,
   stepProgress,
   tasksInView,
   todayIso,
+  withTone,
   type Task,
 } from '../domain/tasks'
 
@@ -242,6 +248,64 @@ describe('moveCategory', () => {
 
   it('moves to General when a category is removed', () => {
     expect(moveCategory(tasks, 'Home', DEFAULT_CATEGORY)).toEqual([{ ...tasks[2], category: DEFAULT_CATEGORY }])
+  })
+
+  it('keeps the colour on a rename, takes the other category’s on a merge, and drops it for General', () => {
+    const coloured = [task({ id: '1', category: 'Work', tone: 2 }), task({ id: '2', category: 'Home', tone: 5 }), task({ id: '3', category: 'Errands' })]
+    expect(moveCategory(coloured, 'Work', 'Office')).toEqual([{ ...coloured[0], category: 'Office' }])
+    expect(moveCategory(coloured, 'Work', 'Home')).toEqual([{ ...coloured[0], category: 'Home', tone: 5 }])
+    // Merged into a category on Auto, the tasks go to Auto too.
+    expect(moveCategory(coloured, 'Work', 'Errands')).toEqual([{ id: '1', text: 'Task', completed: false, category: 'Errands', due: '', priority: 'none' }])
+    expect(moveCategory(coloured, 'Home', DEFAULT_CATEGORY)[0]).not.toHaveProperty('tone')
+    // A case-only rename keeps the colour and moves nothing already spelled so.
+    expect(moveCategory(coloured, 'work', 'Work')).toEqual([])
+  })
+})
+
+describe('category colours', () => {
+  it('keeps a tone of 1 to 6 on a named category, and drops anything else or any tone on General', () => {
+    expect(withTone(task({ category: 'Work' }), 3)).toMatchObject({ tone: 3 })
+    for (const bad of [0, 7, 1.5, '2', null, undefined, NaN]) expect(withTone(task({ category: 'Work' }), bad)).not.toHaveProperty('tone')
+    expect(withTone(task({ category: ' general ' }), 3)).not.toHaveProperty('tone')
+    expect(withTone(task({ category: 'Work', tone: 4 }), null)).not.toHaveProperty('tone')
+  })
+
+  it('reads a category’s chosen colour from the first of its tasks that has one', () => {
+    const tasks = [task({ id: '1', category: 'Work' }), task({ id: '2', category: 'work', tone: 4 }), task({ id: '3', category: 'Work', tone: 1 })]
+    expect(chosenTone(tasks, 'WORK')).toBe(4)
+    expect(chosenTone(tasks, 'Home')).toBeUndefined()
+  })
+
+  it('files a task into its category’s colour, or Auto', () => {
+    const others = [task({ id: '1', category: 'Work', tone: 6 })]
+    expect(fileTone(task({ id: '2', category: 'Work' }), others).tone).toBe(6)
+    expect(fileTone(task({ id: '2', category: 'Home', tone: 6 }), others)).not.toHaveProperty('tone')
+  })
+
+  it('recolours every task of a category and only those, and Auto clears the key', () => {
+    const tasks = [task({ id: '1', category: 'Work' }), task({ id: '2', category: 'Work', tone: 2 }), task({ id: '3', category: 'Home' })]
+    expect(recolorCategory(tasks, 'work', 2).map((t) => [t.id, t.tone])).toEqual([['1', 2]])
+    const cleared = recolorCategory(tasks, 'Work', null)
+    expect(cleared.map((t) => t.id)).toEqual(['2'])
+    expect(cleared[0]).not.toHaveProperty('tone')
+    expect(recolorCategory(tasks, DEFAULT_CATEGORY, 3)).toEqual([])
+  })
+
+  it('gives chosen colours first, the name colour otherwise, and General the neutral ring', () => {
+    const tasks = [task({ id: '2', category: 'Home' }), task({ id: '1', category: 'Work', tone: categoryTone('Home') })]
+    const tone = categoryTones(tasks)
+    expect(tone('work')).toBe(categoryTone('Home'))
+    // Home's own hue is taken by Work's choice, so it moves to another.
+    expect(tone('Home')).not.toBe(categoryTone('Home'))
+    expect(tone(DEFAULT_CATEGORY)).toBe(0)
+    expect(categoryTones([task({ category: 'Errands' })])('Errands')).toBe(categoryTone('Errands'))
+  })
+
+  it('claims automatic hues from the oldest task, so a new task never recolours another category', () => {
+    const older = [task({ id: '1', category: 'Fitness' }), task({ id: '2', category: 'Health' })]
+    const before = categoryTones(older)
+    const after = categoryTones([task({ id: '3', category: 'Social' }), ...older])
+    expect(['Fitness', 'Health'].map(after)).toEqual(['Fitness', 'Health'].map(before))
   })
 })
 

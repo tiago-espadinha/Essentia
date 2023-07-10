@@ -69,6 +69,21 @@ describe('account sync storage', () => {
     expect(readAccountState('account-a')).toEqual({ status: 'error' })
   })
 
+  it('keeps a category colour in the account copy, and refuses one the server would', () => {
+    const base = { ...state.operations[0].content!, category: 'Work' }
+    const toned = { ...state.operations[0], content: { ...base, tone: 4 } }
+    const next = { ...state, operations: [toned] }
+    expect(writeAccountState(next)).toBe(true)
+    expect(readAccountState('account-a')).toEqual({ status: 'ok', state: next })
+    for (const bad of [0, 7, 1.5, '4', null, true]) {
+      expect(writeAccountState({ ...state, operations: [{ ...toned, content: { ...base, tone: bad } as never }] })).toBe(false)
+    }
+    // General is always the neutral ring, however it is spelled.
+    for (const category of ['General', ' general ']) {
+      expect(writeAccountState({ ...state, operations: [{ ...toned, content: { ...base, category, tone: 4 } }] })).toBe(false)
+    }
+  })
+
   it('reports unreadable or malformed data without replacing pending work', () => {
     localStorage.setItem('essentia-acta-account:account-a', '{broken')
     expect(readAccountState('account-a')).toEqual({ status: 'error' })

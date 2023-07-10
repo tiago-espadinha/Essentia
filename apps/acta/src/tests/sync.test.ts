@@ -323,6 +323,34 @@ describe('steps across devices', () => {
   })
 })
 
+describe('category colours across devices', () => {
+  it('carries a colour to the other device with the rest of the task, and Auto back to no key', async () => {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    const phone = new Device(server)
+    laptop.add('Report')
+    laptop.edit('Report', { category: 'Work', tone: 2, due: '2023-07-10', time: '09:30', priority: 'high' })
+    expect(await laptop.sync()).toBe(true)
+    expect(server.read(A)).toMatchObject([{ content: { category: 'Work', tone: 2, time: '09:30', priority: 'high' } }])
+    expect(await phone.sync()).toBe(true)
+    expect(phone.find('Report')).toMatchObject({ category: 'Work', tone: 2 })
+
+    phone.edit('Report', { tone: undefined })
+    expect(phone.state.operations).toHaveLength(1)
+    expect(await phone.sync()).toBe(true)
+    await laptop.sync()
+    expect(laptop.find('Report')).not.toHaveProperty('tone')
+  })
+
+  it('never queues a colour on General', () => {
+    const laptop = new Device(new FakeAccount())
+    laptop.add('Report')
+    const before = laptop.state
+    laptop.edit('Report', { tone: 2 })
+    expect(laptop.state).toBe(before)
+  })
+})
+
 describe('due times across devices', () => {
   it('carries a time to the other device with steps and priority, and clears it back to no key', async () => {
     const server = new FakeAccount()

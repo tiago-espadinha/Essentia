@@ -99,6 +99,7 @@ Account unavailable, and Merces says it is not set up.
    - `apps/acta/supabase/priority.sql`: tasks can carry a priority; run after Acta's migration, and before deploying a version of Acta that sets priorities (until it runs, a task given a priority is refused and holds back that account's later changes)
    - `apps/acta/supabase/steps.sql`: tasks can carry ordered steps; run after `priority.sql`, before deploying a version of Acta that saves steps
    - `apps/acta/supabase/time.sql`: a dated task can carry a time of day; run after `steps.sql`, before deploying a version of Acta that saves times
+   - `apps/acta/supabase/tone.sql`: a category can carry a chosen colour; run after `time.sql`, before deploying a version of Acta that saves colours
    - `apps/virtus/supabase/migration.sql`: habits and check-ins
    - `apps/dictum/supabase/migration.sql`: documents and share links
    - `apps/folio/supabase/migration.sql`: note format, pinning and kept folders, added to Dictum's documents

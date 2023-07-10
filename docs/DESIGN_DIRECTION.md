@@ -170,7 +170,9 @@ its view tabs are Today, Week and Stats, with no separate Streaks view (streak c
 Stats dialog and in Stats). Category markers are an 8 px dot before the category name in habit rows and
 filter chips, and the Stats bar fill; the text carries the meaning, the dot is hidden from assistive technology and keeps
 an outline in forced colors. Six marker tokens (`--color-category-1` to `-6`: ochre, teal, rose, olive, slate, umber) are
-assigned automatically, and the default category is a neutral ring. They remain distinct from success/danger and every accent. New palettes
+assigned automatically, and the default category is a neutral ring. Acta uses the same markers before the category name in its
+sidebar rows, category pills and task meta; there a colour can also be chosen per category in Manage (Auto or one of the six
+named tokens, never for General), stored with the category's tasks and synced; Auto keeps the automatic hue. They remain distinct from success/danger and every accent. New palettes
 require verified text (4.5:1), control and focus (3:1) contrast in both themes.
 
 ## Account panel

@@ -269,6 +269,7 @@ export default function App() {
                     task={task}
                     today={today}
                     tone={toneOf(task.category)}
+                    showDay={!(list === 'today' && task.due === today)}
                     focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
                     conflict={conflictOf(task.id)}
                     onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}

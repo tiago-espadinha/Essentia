@@ -27,6 +27,8 @@ interface TaskItemProps {
   today: string
   /** The hue of the task's category marker. */
   tone: number
+  /** False hides the due day, as in Today for tasks due today; a time still shows. */
+  showDay?: boolean
   focusRequest?: FocusRequest
   /** Set while this task waits for Keep mine or Use theirs. */
   conflict?: ConflictKind | null
@@ -41,6 +43,7 @@ export function TaskItem({
   task,
   today,
   tone,
+  showDay = true,
   focusRequest,
   conflict = null,
   onResolve = () => {},
@@ -114,11 +117,16 @@ export function TaskItem({
           </button>
         </div>
       </div>
-      {task.due && (
+      {task.due && (showDay || task.time) && (
         <span className={overdue ? 'task__due task__due--over' : 'task__due'}>
           {overdue ? t('Overdue · ') : <span className="visually-hidden">{t('Due ')}</span>}
-          <time dateTime={task.due}>{formatDue(task.due)}</time>
-          {task.time && <> <time dateTime={`${task.due}T${task.time}`}>{task.time}</time></>}
+          {showDay && <time dateTime={task.due}>{formatDue(task.due)}</time>}
+          {task.time && (
+            <>
+              {showDay && ' '}
+              <time dateTime={`${task.due}T${task.time}`}>{task.time}</time>
+            </>
+          )}
         </span>
       )}
     </li>

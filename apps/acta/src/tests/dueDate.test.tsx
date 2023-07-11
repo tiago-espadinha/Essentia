@@ -147,7 +147,8 @@ describe('a due date while adding a task', () => {
     addTask('Today')
     reload()
     expect(document.querySelector('.task__due--over')).toBeNull()
-    expect($('.task__due time').textContent).toBe('12 May')
+    // Today does not repeat its own day.
+    expect(document.querySelector('.task__due')).toBeNull()
   })
 })
 

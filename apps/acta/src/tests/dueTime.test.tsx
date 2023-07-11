@@ -22,7 +22,9 @@ const addTime = () => $<HTMLInputElement>('#add-due-date-time')
 const toggle = () => $<HTMLButtonElement>('.add__due-toggle')
 const editorDue = () => $<HTMLInputElement>('form.editor input[type="date"]')
 const editorTime = () => $<HTMLInputElement>('form.editor input[type="time"]')
-const rowTimes = () => [...document.querySelectorAll('.task__due')].map((due) => due.querySelectorAll('time')[1]?.textContent ?? null)
+/** Each row's time, or null; the day may be hidden (Today), so the time is found by its datetime. */
+const rowTimes = () =>
+  [...document.querySelectorAll('.task')].map((row) => row.querySelector('.task__due time[datetime*="T"]')?.textContent ?? null)
 
 /** jsdom cannot hold a half-typed time, so the field reports one the way a browser does. */
 function makePartial(input: HTMLInputElement) {

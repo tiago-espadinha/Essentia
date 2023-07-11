@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, click, listNamed, renderApp, setupApp } from './testing'
+import { $, buttonNamed, click, listNamed, renderApp, setupApp } from './testing'
 
 setupApp()
 
@@ -54,5 +54,20 @@ describe('the due day on rows', () => {
     expect(rowDues()).toEqual(['Due 12 Jul'])
     click(listNamed('Done'))
     expect(rowDues()).toEqual(['Due 11 Jul'])
+  })
+})
+
+describe('row actions', () => {
+  it('names Edit and Delete after the task, and the dialog Edit opens offers Delete', () => {
+    seed([{ text: 'Call', due: '2023-07-11' }])
+    renderApp()
+    const edit = buttonNamed('Edit “Call”')
+    // Below 768 px Edit covers the row and Delete leaves it; both stay real buttons.
+    expect(edit.classList.contains('task__action--edit')).toBe(true)
+    expect(buttonNamed('Delete “Call”').classList.contains('task__action--delete')).toBe(true)
+
+    click(edit)
+    const dialog = $('dialog')
+    expect([...dialog.querySelectorAll('button')].map((button) => button.textContent)).toContain('Delete')
   })
 })

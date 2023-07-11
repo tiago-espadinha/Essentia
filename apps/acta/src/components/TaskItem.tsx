@@ -109,10 +109,17 @@ export function TaskItem({
           </div>
         )}
         <div className="task__actions">
-          <button id={editButtonId(task.id)} type="button" className="task__action" onClick={() => onEdit(task.id)}>
-            {t('Edit')}<span className="visually-hidden"> “{task.text}”</span>
+          {/* Below 768 px this button covers the row, so a tap opens the dialog, where Delete waits. */}
+          <button
+            id={editButtonId(task.id)}
+            type="button"
+            className="task__action task__action--edit"
+            onClick={() => onEdit(task.id)}
+          >
+            <span className="task__action-label">{t('Edit')}</span>
+            <span className="visually-hidden"> “{task.text}”</span>
           </button>
-          <button type="button" className="task__action" onClick={() => onDelete(task.id)}>
+          <button type="button" className="task__action task__action--delete" onClick={() => onDelete(task.id)}>
             {t('Delete')}<span className="visually-hidden"> “{task.text}”</span>
           </button>
         </div>

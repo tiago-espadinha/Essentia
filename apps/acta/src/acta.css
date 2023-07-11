@@ -423,9 +423,9 @@
 .task:hover .task__actions,
 .task:focus-within .task__actions { opacity: 1; }
 
-/* On touch and narrow screens they are always shown, at the end of the meta
-   line; the negative margins keep their 44 px targets from growing the row. */
-@media (hover: none), (max-width: 480px) {
+/* On touch tablets they are always shown, at the end of the meta line; the
+   negative margins keep their 44 px targets from growing the row. */
+@media (hover: none) and (min-width: 768px) {
   .task__body {
     display: flex;
     flex-wrap: wrap;
@@ -453,12 +453,42 @@
   border: none;
   background: transparent;
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease);
+}
+
+/* Phones: the title gets the row. Edit covers the whole row, so a tap opens
+   the dialog (Delete sits in its footer); the checkbox and the conflict
+   buttons stay above it. */
+@media (max-width: 767px) {
+  .task__actions { position: static; opacity: 1; background: none; }
+  .task__actions::before { content: none; }
+  .task__action--delete { display: none; }
+
+  .task__action--edit {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding: 0;
+    /* The row's own focus background answers the tap, not the browser's blue. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .task__action--edit:focus-visible { outline-offset: calc(-1 * var(--space-0-5)); }
+
+  .task__action-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .task__check,
+  .task__conflict { position: relative; z-index: 1; }
 }
 
 .task__action:hover { color: var(--color-accent-text); }

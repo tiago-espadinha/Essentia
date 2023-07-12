@@ -13,9 +13,11 @@ piece. Live at https://essentia-beta.vercel.app/
 | Virtus | `/virtus/` | Habits with streaks, a heatmap, badges and each habit's full history; installs as an app and works offline | This device, synced when signed in |
 | Merces | `/merces/` | Income and expenses, budgets, recurring items, insights and badges | Your account (sign-in required) |
 
-Open Account from the hub header to sign in or manage your account. Before signing out there, check each
-app’s sync: confirmation discards any unsynced account changes and device-only
-note versions from this browser. Work made while signed out stays.
+Open Account from any header to sign in, manage your account, or choose Language
+and Accent. Signing out in an app sends that app's latest changes first and warns
+when it cannot. The hub cannot check each app's sync: its confirmation discards any
+unsynced account changes and device-only note versions from this browser. Work made
+while signed out stays.
 
 Account also offers password changes for confirmed email accounts. Enter your
 current password and confirm the new one; if the server requests verification,
@@ -65,7 +67,7 @@ packages/
   config/      shared TypeScript and ESLint configs
   tokens/      design tokens, fonts and base styles
   ui/          theme, theme toggle, back-to-hub link, dialog
-  supabase/    the Supabase client, sign-in form and account menu
+  supabase/    the Supabase client, sign-in form and account panel
 scripts/
   assemble.mjs combines every app build into one dist/
 ```

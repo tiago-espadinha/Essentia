@@ -19,7 +19,7 @@ packages/
   config/    shared TypeScript and ESLint configs
   tokens/    design tokens, fonts and base styles (one CSS import)
   ui/        app header, buttons, fields, chips, checkboxes, figures, Dialog; theme, accent and locale preferences, formatting
-  supabase/  the one Supabase client, auth hooks, sign-in form, account menu
+  supabase/  the one Supabase client, auth hooks, sign-in form, account panel
 scripts/
   assemble.mjs   copies each app's dist/ into one dist/ (hub at the root)
 ```
@@ -111,7 +111,11 @@ hint; service outages continue to use existing sync-failure feedback.
 - Merces categories are names on each transaction, recurring item and budget, with no table of their own: a category exists while something uses it. Renaming, merging or removing one is a single move that updates every matching row (a budget, keyed by category, is stamped deleted under the old name and written under the new one, unless the new name already has a budget, which is kept) and syncs like any other edit.
 - Acta sync is the exception to newer-wins. Each account's copy lives under its own key (`essentia-acta-account:<user>`) with the server's rows as last seen, this device's order, and a queue of unsent writes. Every write names the server version it was based on and carries an operation ID, so a retry after a lost answer is applied once. A write based on an older version comes back as a conflict: the task's row says it changed on another device and offers Keep mine (send it again over the newer version) or Use theirs; the unsent change is kept until the person chooses, and a conflict where both sides already agree settles by itself. Deletion writes an empty version (a tombstone) and Undo writes a new one. Tasks new to a device are ordered by the server's `created_at`, newest first. On first sign-in with tasks made while signed out, the person adds them (each mapped once to an account id, so an interrupted claim never duplicates) or keeps them on the device, where they come back after sign-out. A sync started for one account drops its results once another signs in, and the write function refuses a write whose stated owner isn't the caller. Renaming, merging or removing a category is saved in one change on the device and sent as one ordinary write per moved task, so it needs no SQL step and each task can conflict on its own.
 - Folio sync uses the same newer-wins merge for notes (a disagreement on `format` takes the whole newer row) and for kept folders, with `essentia-notes-sync` holding the owner and the deletions and folder changes not yet sent. Notes made while signed out join an account only through the claim dialog: Add to account (their folders are stamped so an old deletion of the same name cannot remove them) or Keep on this device, which sets them aside in `essentia-notes-device` until no account owns the notes, then brings them back. Signing out clears `essentia-notes-sync`, `essentia-notes`, `essentia-notes-versions` and `essentia-notes-folders`; the set-aside notes, the ledger and an unreadable copy stay. When the notes belong to the account that owns Dictum's copy on the device, Folio takes that copy in with its versions and pending deletions and records the account in the ledger's `accounts`; Dictum then stops syncing that account and becomes read-only for it, listing its documents as links to Folio. Dictum's copy joins only notes with the same owner: documents made while signed out join signed-out notes, and so the claim dialog. Dictum never reads rich rows, and drops its copy of a document that became one, so it cannot write markdown over a rich note.
-- The hub reuses the shared client, session hook and account menu. It cannot certify
+- Every app and the hub place the shared account panel (`SuiteAccountPanel`) in the
+  header. An app passes its own sync: signed in, the panel shows that sync with a
+  retry and sends the latest changes before signing out, warning with Sign out anyway
+  when it cannot (offline it warns at once).
+- The hub reuses the shared client, session hook and account panel without a sync. It cannot certify
   another app’s sync: hub sign-out requires a separate discard confirmation and
   links to Folio, Acta, Virtus and Merces to check/retry sync first. Device-local sign-out
   clears account-owned copies across those apps, including unsynced work and

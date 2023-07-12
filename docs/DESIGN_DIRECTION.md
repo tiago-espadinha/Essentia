@@ -182,14 +182,14 @@ and the account button. Apps place the same panel in their header's account slot
 The account button is an icon button present in every account state; it opens a
 modal Account panel. The panel shows the account state (loading, unavailable in
 this build, signed out with Sign in, or the signed-in account with its password
-and sign-out actions), then a Preferences group with Language and Accent and the
+and sign-out actions; in an app also its sync state with Try again), then a Preferences group with Language and Accent and the
 note that these choices stay on this device. Focus starts on the first account
 action, or on Language when there is none, and returns to the account button on
 close. Sign in and Change password open their own dialogs from the panel.
 
 ## Accent preference
 
-Choose Accent in the hub account panel; native named options work with keyboard and touch.
+Choose Accent in the account panel of the hub or any app; native named options work with keyboard and touch.
 The choice applies immediately and before rendering each app on reload. Invalid,
 missing or removed preferences fall back to Terracotta. Blocked reads use the
 default; a failed save keeps the current-page choice and shows unsaved feedback.

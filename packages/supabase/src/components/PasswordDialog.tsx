@@ -2,7 +2,7 @@ import { Dialog, useLocale } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useState } from 'react'
 import { t } from '../locale'
-import { BUTTON_ID } from './AccountMenu'
+import { BUTTON_ID } from './account'
 import { PasswordForm } from './PasswordForm'
 
 export function PasswordDialog({ client, userId, onClose }: {

@@ -1,7 +1,7 @@
 import { formatNumber, useLocale } from '@essentia/ui'
 import { t } from '../locale'
 import { Dialog } from '@essentia/ui'
-import { BUTTON_ID } from './AccountMenu'
+import { BUTTON_ID } from './account'
 import '../account.css'
 
 interface ClaimDialogProps {

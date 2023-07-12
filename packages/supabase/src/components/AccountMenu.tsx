@@ -9,10 +9,9 @@ import type { Auth } from '../hooks/useAuth'
 import '../account.css'
 import { PasswordDialog } from './PasswordDialog'
 
-export type SyncState = 'off' | 'syncing' | 'synced' | 'failed'
+import { BUTTON_ID, type SyncState } from './account'
 
-/** One id for both header buttons, so a dialog closed by signing in or out hands focus back. */
-export const BUTTON_ID = 'account-button'
+export { BUTTON_ID, type SyncState }
 
 /** What this app's data does on sign-in, while syncing and on sign-out. */
 export interface AccountText {

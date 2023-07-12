@@ -49,6 +49,8 @@ describe('offline finance', () => {
       expect($('h1').textContent).toBe('É necessária uma ligação.')
       expect(buttonNamed('Tentar novamente')).toBeTruthy()
       expect(document.querySelector('form')).toBeNull()
+      click($('header #account-button'))
+      expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Idioma', 'Cor de destaque'])
     } finally {
       document.documentElement.lang = 'en-GB'
     }
@@ -61,7 +63,8 @@ describe('before sign-in', () => {
     expect($('h1').textContent).toBe('Merces isn’t set up here')
     expect($('header').textContent).toContain('Merces')
     expect(document.querySelector('form')).toBeNull()
-    expect(document.querySelector('#account-button')).toBeNull()
+    click($('header #account-button'))
+    expect($('dialog').textContent).toContain('Account unavailable in this build.')
   })
 
   it('asks a signed-out visitor to sign in, with the form on the page', async () => {
@@ -70,6 +73,7 @@ describe('before sign-in', () => {
     expect($('#auth-email')).toBeTruthy()
     expect($('#auth-password')).toBeTruthy()
     expect(text()).toContain('Merces keeps your income and expenses in your account')
+    expect($('header #account-button')).toBeTruthy()
   })
 
   it('opens on the transactions once signed in, with the account menu in the header', async () => {

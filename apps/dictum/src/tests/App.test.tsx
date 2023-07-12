@@ -29,10 +29,12 @@ describe('Dictum', () => {
     expect(rowTitles()).toEqual(['Untitled'])
   })
 
-  it('has no sign-in or sync without a Supabase project', () => {
+  it('has no sign-in or sync without a Supabase project, and keeps the preferences in the account panel', () => {
     const page = renderApp()
     newDoc('Local')
-    expect(page.querySelector('#account-button')).toBeNull()
+    act(() => document.querySelector<HTMLButtonElement>('#account-button')!.click())
+    expect(document.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
     expect(page.querySelector('.sync-notice')).toBeNull()
     expect(savedDocs().map((doc: { title: string }) => doc.title)).toEqual(['Local'])
   })

@@ -2,7 +2,7 @@ import { t } from './locale'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { AppHeader, Button, CreatePill, PlusIcon, Search, useLocale, useRecordMotion } from '@essentia/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AccountMenu } from './components/AccountMenu'
+import { Account } from './components/Account'
 import { Editor } from './components/Editor'
 import { Library } from './components/Library'
 import { NoteList } from './components/NoteList'
@@ -228,7 +228,7 @@ export default function App() {
             openNote(id)
             setTitleFocusId(id)
           }} />}
-        account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+        account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <main
         className="folio"

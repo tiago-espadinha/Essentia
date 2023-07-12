@@ -2,7 +2,7 @@ import { t } from './locale'
 import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AccountMenu } from './components/AccountMenu'
+import { Account } from './components/Account'
 import { CategoryToneContext } from './hooks/useCategoryTone'
 import { categoryTones } from './domain/category'
 import { EditDialog } from './components/EditDialog'
@@ -191,7 +191,7 @@ export default function App() {
             const habit = habits.find((item) => item.id === id)
             if (habit) setFocusId(controlId(habit))
           }} />}
-        account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+        account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <main className={`virtus virtus--${view}`} ref={mainRef}>
         {view === 'today' && <TodayOverview habits={habits} today={today} />}

@@ -2,7 +2,7 @@ import { t } from './locale'
 import { Search, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { AccountMenu } from './components/AccountMenu'
+import { Account } from './components/Account'
 import { AppHeader } from './components/AppHeader'
 import { DocActions } from './components/DocActions'
 import { DocList } from './components/DocList'
@@ -155,7 +155,7 @@ export default function App() {
           openDoc(id)
           setMode('write')
           setFocusRequest({ docId: id, target: 'title' })
-        }} />} account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} movedToFolio={movedToFolio} />} />
+        }} />} account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} movedToFolio={movedToFolio} />} />
       <main className="dictum" ref={mainRef} data-view={selected && view === 'doc' ? 'doc' : 'list'}>
         <h1 className="visually-hidden">{t("Dictum documents")}</h1>
         <DocList

@@ -105,6 +105,8 @@ describe('accessibility', () => {
     renderApp()
     await act(async () => {})
     newDoc('Launch plan')
+    click(buttonNamed('Account'))
+    expect(await violations()).toEqual([])
     click(buttonNamed('Sign in'))
     expect(await violations()).toEqual([])
     click(buttonNamed('Close'))

@@ -73,7 +73,10 @@ describe('before sign-in', () => {
     expect($('#auth-email')).toBeTruthy()
     expect($('#auth-password')).toBeTruthy()
     expect(text()).toContain('Merces keeps your income and expenses in your account')
-    expect($('header #account-button')).toBeTruthy()
+    click($('header #account-button'))
+    expect($('dialog').textContent).toContain('Not signed in.')
+    expect([...document.querySelectorAll('dialog button')].some((b) => b.textContent === 'Sign in')).toBe(false)
+    expect(document.querySelectorAll('#auth-email')).toHaveLength(1)
   })
 
   it('opens on the transactions once signed in, with the account menu in the header', async () => {

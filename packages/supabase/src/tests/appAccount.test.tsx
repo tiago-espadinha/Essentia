@@ -62,6 +62,14 @@ describe('SuiteAccountPanel with an app sync', () => {
     expect(container.textContent).not.toContain('Syncing')
   })
 
+  it('leaves out the sign-in route when the page already shows the form', async () => {
+    act(() => root.render(<SuiteAccountPanel auth={{ status: 'signed-out' }} client={client} intro="" signIn={false} />))
+    await click('Account')
+    expect(container.textContent).toContain('Not signed in.')
+    expect(button('Sign in')).toBeUndefined()
+    expect(document.activeElement).toBe(container.querySelector('dialog select'))
+  })
+
   it('opens the sign-in form from the panel, and closes it once signed in with focus on the account button', async () => {
     render({ status: 'signed-out' })
     await click('Account')

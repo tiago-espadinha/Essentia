@@ -31,5 +31,6 @@ export function Account({ auth, client, syncState, onSync }: AccountProps) {
     text: { off: t(TEXT.sync.off), syncing: t(TEXT.sync.syncing), synced: t(TEXT.sync.synced), failed: t(TEXT.sync.failed) },
     signOut: t(TEXT.signOut),
   }
-  return <SuiteAccountPanel auth={auth} client={client} intro={t(TEXT.intro)} sync={sync} />
+  // The gate already shows the sign-in form, so the panel doesn't open a second one with the same ids.
+  return <SuiteAccountPanel auth={auth} client={client} intro={t(TEXT.intro)} sync={sync} signIn={false} />
 }

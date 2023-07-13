@@ -19,10 +19,12 @@ interface Props {
   intro: string
   /** An app's sync: signed in, the panel shows it and syncs before signing out. The hub has none. */
   sync?: AppSync
+  /** False when the page itself shows the sign-in form, so the panel doesn't open a second one. */
+  signIn?: boolean
 }
 
 /** The suite's one account button: there in every session state, opening the account and this device's preferences. */
-export function SuiteAccountPanel({ auth, client, intro, sync }: Props) {
+export function SuiteAccountPanel({ auth, client, intro, sync, signIn = true }: Props) {
   useLocale()
   const identity = auth.status === 'signed-in' ? auth.userId : auth.status
   const [open, setOpen] = useState<{ view: View; identity: string } | null>(null)
@@ -45,7 +47,7 @@ export function SuiteAccountPanel({ auth, client, intro, sync }: Props) {
         : sync
           ? <AppAccountDialog email={auth.email} client={client} sync={sync} onClose={close} onPassword={() => show('password')}><Preferences /></AppAccountDialog>
           : <SuiteAccountDialog email={auth.email} client={client} onClose={close} onPassword={() => show('password')}><Preferences /></SuiteAccountDialog>)}
-      {open && client && auth.status === 'signed-out' && open.view === 'sign-in' && (
+      {open && client && signIn && auth.status === 'signed-out' && open.view === 'sign-in' && (
         <Dialog title={t('Sign in')} titleId="sign-in-title" returnFocusId={BUTTON_ID} onClose={close}>
           <div className="account__body"><AuthForm client={client} intro={intro} /></div>
         </Dialog>
@@ -53,7 +55,7 @@ export function SuiteAccountPanel({ auth, client, intro, sync }: Props) {
       {open && auth.status !== 'signed-in' && open.view === 'panel' && (
         <Dialog title={t('Account')} titleId="account-title" returnFocusId={BUTTON_ID} onClose={close}>
           <div className="account__body">
-            <AccountState auth={auth} onSignIn={() => show('sign-in')} />
+            <AccountState auth={auth} onSignIn={signIn ? () => show('sign-in') : undefined} />
             <Preferences />
             <div className="account__actions">
               <button type="button" className="account__close" onClick={close}>{t('Close')}</button>
@@ -65,13 +67,13 @@ export function SuiteAccountPanel({ auth, client, intro, sync }: Props) {
   )
 }
 
-function AccountState({ auth, onSignIn }: { auth: Exclude<Auth, { status: 'signed-in' }>; onSignIn: () => void }) {
+function AccountState({ auth, onSignIn }: { auth: Exclude<Auth, { status: 'signed-in' }>; onSignIn?: () => void }) {
   if (auth.status === 'loading') return <p role="status">{t('Loading account…')}</p>
   if (auth.status === 'disabled') return <p>{t('Account unavailable in this build.')}</p>
   return (
     <div className="account__sync">
       <span>{t('Not signed in.')}</span>
-      <button type="button" className="account__retry" data-autofocus onClick={onSignIn}>{t('Sign in')}</button>
+      {onSignIn && <button type="button" className="account__retry" data-autofocus onClick={onSignIn}>{t('Sign in')}</button>}
     </div>
   )
 }

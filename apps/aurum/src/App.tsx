@@ -3,7 +3,7 @@ import { AppHeader, Button, CreatePill, formatDate, formatNumber, PlusIcon, Sear
 import { useAuth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { AccountMenu } from './components/AccountMenu'
+import { Account } from './components/Account'
 import { Budgets } from './components/Budgets'
 import { Categories } from './components/Categories'
 import { DataTools } from './components/DataTools'
@@ -188,7 +188,7 @@ export default function App({ client }: { client: SupabaseClient | null }) {
       } : undefined}
       create={working && ready && <Button id={NEW_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(NEW_ID)}>{t('New transaction')}</Button>}
       actions={search}
-      account={working && <AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+      account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
     />
   )
 

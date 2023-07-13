@@ -2,7 +2,7 @@ import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { t } from './locale'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AccountMenu } from './components/AccountMenu'
+import { Account } from './components/Account'
 import { AddTask } from './components/AddTask'
 import { CategoryManager } from './components/CategoryManager'
 import { Filters } from './components/Filters'
@@ -199,7 +199,7 @@ export default function App() {
             // The dialog takes focus as it opens; one already open for this task gets it back.
             focusIdLater(`edit-${id}-text`)
           }} />}
-        account={<AccountMenu auth={auth} client={client} syncState={syncState} onSync={sync} />}
+        account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <main className="acta" ref={mainRef}>
         <Sidebar

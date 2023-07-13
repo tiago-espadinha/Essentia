@@ -37,11 +37,13 @@ function store(habits: Partial<Habit>[]) {
 }
 
 describe('Virtus', () => {
-  it('stays on this device without a Supabase project: no sign-in, no sync notice', () => {
+  it('stays on this device without a Supabase project: no sign-in, no sync notice, preferences in the account panel', () => {
     renderApp()
     addHabit('Read')
-    expect(document.querySelector('#account-button')).toBeNull()
     expect([...document.querySelectorAll('button')].some((b) => b.textContent === 'Sign in')).toBe(false)
+    act(() => document.querySelector<HTMLButtonElement>('#account-button')!.click())
+    expect(document.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
     expect(document.querySelector('.sync-notice')).toBeNull()
     expect(saved().map((habit) => habit.name)).toEqual(['Read'])
   })

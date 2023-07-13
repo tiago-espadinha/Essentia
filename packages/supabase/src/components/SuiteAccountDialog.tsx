@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { useRef, useState, type ReactNode } from 'react'
 import { signOut } from '../data/auth'
 import { t } from '../locale'
-import { BUTTON_ID } from './AccountMenu'
+import { BUTTON_ID } from './account'
 
 interface Props {
   email: string

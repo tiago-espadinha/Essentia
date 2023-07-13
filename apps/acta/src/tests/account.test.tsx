@@ -44,6 +44,20 @@ afterEach(() => {
 })
 
 describe('Acta signed in', () => {
+  it('keeps the account button from signed out to signed in, showing the task sync in the panel', async () => {
+    renderApp()
+    await settle()
+    click($('#account-button'))
+    expect($('dialog').textContent).toContain('Not signed in.')
+    click(buttonNamed('Close'))
+    await settle(() => device.signIn(ANA))
+
+    click($('#account-button'))
+    expect($('dialog [role="status"]').textContent).toContain('Synced with your account.')
+    expect($('dialog').textContent).toContain('Signing out removes your account’s tasks from this device.')
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
+  })
+
   it('offers to keep signed-out tasks on this device, apart from the account', async () => {
     renderApp()
     await settle()

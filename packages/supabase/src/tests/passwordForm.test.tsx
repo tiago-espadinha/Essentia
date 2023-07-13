@@ -2,7 +2,6 @@ import { AuthApiError, AuthRetryableFetchError, type AuthChangeEvent, type Sessi
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AccountMenu } from '../components/AccountMenu'
 import { PasswordDialog } from '../components/PasswordDialog'
 import { PasswordForm } from '../components/PasswordForm'
 import { SuiteAccountPanel } from '../components/SuiteAccountPanel'
@@ -221,9 +220,8 @@ describe('shared password form', () => {
   it.each(['suite', 'app'] as const)('opens the same password form from %s account settings and clears on close', async scope => {
     const { client } = fakeClient()
     const common = { client, auth: { status: 'signed-in' as const, userId: 'ana', email: USER.email! } }
-    await render(scope === 'suite'
-      ? <SuiteAccountPanel {...common} intro="" />
-      : <AccountMenu {...common} syncState="synced" onSync={async () => true} text={{ intro: '', sync: { off: '', syncing: '', synced: '', failed: '' }, signOut: '' }} />)
+    const sync = { state: 'synced' as const, onSync: async () => true, text: { off: '', syncing: '', synced: '', failed: '' }, signOut: '' }
+    await render(<SuiteAccountPanel {...common} intro="" sync={scope === 'app' ? sync : undefined} />)
     await click('Account'); await click('Change password')
     fill(); await click('Close')
     expect(container.querySelector('dialog')).toBeNull()

@@ -25,6 +25,13 @@ describe('first use', () => {
     expect([...app.querySelectorAll('button')].filter((b) => b.textContent?.includes('New note'))).toHaveLength(1)
     expect(app.querySelector('.editor')).toBeNull()
   })
+
+  it('keeps Language and Accent in the account panel without a Supabase project', () => {
+    const app = renderApp()
+    click(app.querySelector<HTMLButtonElement>('#account-button')!)
+    expect(app.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
+    expect([...app.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
+  })
 })
 
 describe('creating notes', () => {

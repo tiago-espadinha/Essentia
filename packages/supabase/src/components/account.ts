@@ -1,0 +1,15 @@
+/** One id for the account button, so a dialog closed by signing in or out hands focus back. */
+export const BUTTON_ID = 'account-button'
+
+export type SyncState = 'off' | 'syncing' | 'synced' | 'failed'
+
+/** An app's own sync, shown in the account panel and run before signing out. */
+export interface AppSync {
+  state: SyncState
+  /** Sends the latest changes; resolves false when they could not be sent. */
+  onSync: () => Promise<boolean>
+  /** What each sync state means for this app's data. */
+  text: Record<SyncState, string>
+  /** What signing out does to this app's data on this device. */
+  signOut: string
+}

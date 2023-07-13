@@ -15,15 +15,18 @@ four-app destination is specified separately below; it is not yet delivered.
 
 ## Secondary journeys
 - Sign in from the hub or a synced app (Supabase) and stay signed in across
-  Folio, Acta, Virtus and Merces (shared session on one origin). The hub's account button
-  opens an Account panel in every state, which shows account loading or
-  unavailability explicitly. Signed in, the panel links to each app to
+  Folio, Acta, Virtus and Merces (shared session on one origin). The account button
+  in the hub and in every app opens the same Account panel in every state, which
+  shows account loading or unavailability explicitly. In an app, signed in, the
+  panel shows that app's sync with Try again; Sign out sends the latest changes
+  first and, when it cannot (failed or offline), warns and offers Sign out anyway.
+  In the hub, signed in, the panel links to each app to
   check sync before sign-out. Sign out opens a separate discard warning; Cancel
   or Escape keeps the session and work. Confirming clears account-owned device
   copies, including unsynced changes and Dictum versions, while preserving work
   made signed out and other devices’ sessions. Pending feedback prevents repeated
   requests; failure keeps the dialog open with retry.
-- Choose Accent in the hub account panel (Terracotta, Blue or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
+- Choose Accent in any account panel (Terracotta, Blue or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
 - Switch theme in any app; the choice applies to every app (`essentia-theme`).
 - Folio: share a note and open the link at `/folio/shared/<id>` while signed out; older `/dictum/shared/<id>` links open the same view.
 - Merces: recurring items post when the app syncs, catching up any missed periods.

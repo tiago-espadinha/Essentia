@@ -1,0 +1,162 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { AppSync, SyncState } from '../components/account'
+import { SuiteAccountPanel } from '../components/SuiteAccountPanel'
+import type { Auth } from '../hooks/useAuth'
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true
+
+// jsdom does not implement native modal behavior; browser checks cover focus trapping.
+HTMLDialogElement.prototype.showModal = function () { this.open = true }
+
+const signOut = vi.fn(async (): Promise<{ error: Error | null }> => ({ error: null }))
+const client = { auth: { signOut } } as unknown as SupabaseClient
+const ANA: Auth = { status: 'signed-in', userId: 'ana', email: 'ana@example.com' }
+
+const TEXT: Record<SyncState, string> = {
+  off: 'Not synced yet.',
+  syncing: 'Syncing…',
+  synced: 'Your habits are up to date in your account.',
+  failed: 'Couldn’t sync with your account.',
+}
+
+let container: HTMLElement
+let root: Root
+
+function render(auth: Auth, { state = 'synced' as SyncState, onSync = vi.fn(async () => true), withClient = true } = {}) {
+  const sync: AppSync = { state, onSync, text: TEXT, signOut: 'Signing out removes your habits from this device.' }
+  act(() => root.render(<SuiteAccountPanel auth={auth} client={withClient ? client : null} intro="Keep your habits on every device." sync={sync} />))
+  return onSync
+}
+
+const button = (name: string) => [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)!
+const click = async (name: string) => act(async () => button(name).click())
+const labels = () => [...container.querySelectorAll('dialog label')].map((label) => label.textContent)
+const alert = () => container.querySelector('[role="alert"]')?.textContent
+
+beforeEach(() => {
+  signOut.mockReset()
+  signOut.mockImplementation(async () => ({ error: null }))
+  container = document.body.appendChild(document.createElement('div'))
+  root = createRoot(container)
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  container.remove()
+  vi.restoreAllMocks()
+})
+
+describe('SuiteAccountPanel with an app sync', () => {
+  it.each([
+    ['loading', { status: 'loading' } as Auth, true, 'Loading account…'],
+    ['without accounts', { status: 'disabled' } as Auth, false, 'Account unavailable in this build.'],
+    ['signed out', { status: 'signed-out' } as Auth, true, 'Not signed in.'],
+  ])('offers the account button and Language and Accent while %s', async (_, auth, withClient, says) => {
+    render(auth, { withClient })
+    await click('Account')
+    expect(container.textContent).toContain(says)
+    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(container.querySelector('.account__sync [role="status"], [role="status"].account__sync')).toBeNull()
+    expect(container.textContent).not.toContain(TEXT.synced)
+  })
+
+  it('leaves out the sign-in route when the page already shows the form', async () => {
+    act(() => root.render(<SuiteAccountPanel auth={{ status: 'signed-out' }} client={client} intro="" signIn={false} />))
+    await click('Account')
+    expect(container.textContent).toContain('Not signed in.')
+    expect(button('Sign in')).toBeUndefined()
+    expect(document.activeElement).toBe(container.querySelector('dialog select'))
+  })
+
+  it('opens the sign-in form from the panel, and closes it once signed in with focus on the account button', async () => {
+    render({ status: 'signed-out' })
+    await click('Account')
+    await click('Sign in')
+    expect(container.querySelector('#sign-in-title')?.textContent).toBe('Sign in')
+    expect(container.textContent).toContain('Keep your habits on every device.')
+    expect(container.querySelector('#auth-email')).not.toBeNull()
+
+    render(ANA)
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(container.querySelector('#account-button'))
+  })
+
+  it('shows the app sync, its sign-out note and the preferences, starting on the first account action', async () => {
+    render(ANA)
+    await click('Account')
+    expect(container.textContent).toContain('Signed in as ana@example.com.')
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(TEXT.synced)
+    expect(container.textContent).toContain('Signing out removes your habits from this device.')
+    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(document.activeElement).toBe(button('Change password'))
+    expect(container.textContent).not.toContain('Sign out and discard')
+  })
+
+  it('retries a failed sync from the panel', async () => {
+    const onSync = render(ANA, { state: 'failed' })
+    await click('Account')
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(TEXT.failed)
+    await click('Try again')
+    expect(onSync).toHaveBeenCalledOnce()
+    expect(signOut).not.toHaveBeenCalled()
+  })
+
+  it('syncs before signing out', async () => {
+    const onSync = render(ANA)
+    await click('Account')
+    await click('Sign out')
+    expect(onSync).toHaveBeenCalledOnce()
+    expect(signOut).toHaveBeenCalledOnce()
+    expect(onSync.mock.invocationCallOrder[0]).toBeLessThan(signOut.mock.invocationCallOrder[0]!)
+  })
+
+  it('warns when the latest changes could not be sent, and can sign out anyway', async () => {
+    const onSync = render(ANA, { state: 'failed', onSync: vi.fn(async () => false) })
+    await click('Account')
+    await click('Sign out')
+    expect(signOut).not.toHaveBeenCalled()
+    expect(alert()).toContain('sign out anyway and lose them.')
+
+    await click('Sign out anyway')
+    expect(onSync).toHaveBeenCalledOnce()
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('offline, warns at once instead of waiting on a sync that cannot finish', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const onSync = render(ANA)
+    await click('Account')
+    await click('Sign out')
+    expect(onSync).not.toHaveBeenCalled()
+    expect(alert()).toContain('sign out anyway and lose them.')
+
+    await click('Sign out anyway')
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the panel open and lets the user retry when the sign-out request throws', async () => {
+    signOut.mockRejectedValueOnce(new Error('boom'))
+    render(ANA)
+    await click('Account')
+    await click('Sign out')
+    expect(container.querySelector('dialog')).not.toBeNull()
+    expect(alert()).toBe('Something went wrong. Try again.')
+    expect(button('Sign out').getAttribute('aria-disabled')).toBe('false')
+  })
+
+  it('ignores repeated clicks and cannot be closed while signing out', async () => {
+    let finish: (value: boolean) => void = () => {}
+    const onSync = render(ANA, { onSync: vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve })) })
+    await click('Account')
+    await click('Sign out')
+    expect(button('Signing out…').getAttribute('aria-disabled')).toBe('true')
+    expect(button('Close').disabled).toBe(true)
+    await click('Signing out…')
+    expect(onSync).toHaveBeenCalledOnce()
+    await act(async () => finish(true))
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+})

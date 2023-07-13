@@ -59,7 +59,8 @@ describe('SuiteAccountPanel with an app sync', () => {
     await click('Account')
     expect(container.textContent).toContain(says)
     expect(labels()).toEqual(['Language', 'Accent'])
-    expect(container.textContent).not.toContain('Syncing')
+    expect(container.querySelector('.account__sync [role="status"], [role="status"].account__sync')).toBeNull()
+    expect(container.textContent).not.toContain(TEXT.synced)
   })
 
   it('leaves out the sign-in route when the page already shows the form', async () => {

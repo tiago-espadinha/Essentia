@@ -11,7 +11,7 @@ interface Props {
   sync: AppSync
   onClose: () => void
   onPassword: () => void
-  /** Shown above the sign-out answers. */
+  /** Shown above the sign-out actions. */
   children?: ReactNode
 }
 

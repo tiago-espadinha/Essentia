@@ -3,20 +3,21 @@
 Status: Approved
 Tokens file: packages/tokens/tokens.css
 Approved by: tiago-espadinha
-Revised destination approved: 2026-11-06; direction D (dense workspace) approved 2026-12-06.
-Implementation status: the tokens file and the apps still show the previous editorial look (Instrument fonts, warm sand, terracotta, 6/10/14 px radii). Direction D lands app by app; until a part is rebuilt, its current rules below still describe it. Where the two disagree, direction D is the target.
+Revised destination approved: 2026-11-06; direction D (dense workspace) approved 2026-12-06; its light paper finish (paper ground, hand-drawn marks, handwritten figures) approved 2026-12-06.
+Implementation status: the tokens file and the apps still show the previous editorial look (Instrument fonts, warm sand, terracotta, 6/10/14 px radii). Direction D, with its paper finish, lands app by app; until a part is rebuilt, its current rules below still describe it. Where the two disagree, direction D is the target.
 
 ## Design thesis
-A dense, quiet workspace: four tools that show a lot at once without shouting. A persistent sidebar holds the live summary and the filters, the right pane holds the work, and serif figures carry the numbers. The interface steps back so the content (tasks, notes, habits, money) is what you see.
+A dense, quiet workspace printed on light paper: four tools that show a lot at once without shouting. A persistent sidebar holds the live summary and the filters, the right pane holds the work. The type is set like a printed template, and whatever you would fill in by hand on that template (the day's total, streaks, amounts) is written in ink. The interface steps back so the content (tasks, notes, habits, money) is what you see.
 
 ## Fit
 The suite is for daily personal use, so it has to be calm enough to open many times a day, and it is shown to portfolio reviewers, so it has to look deliberate rather than templated. One editorial language across the destination apps makes the suite read as one product, while each app keeps the layout its content needs.
 
 ## Choice and alternatives
-- Chosen (2026-12-06): direction D, dense workspace. IBM Plex Sans for the interface, IBM Plex Serif for titles and figures, cobalt accent, 3 px radius, sentence-case labels, white working surface beside a light grey sidebar. Virtus is the first app drawn in it; the other apps follow through the shared sidebar shell. Dictum folds into Folio; Aurum becomes Merces through separately reviewed compatibility work.
+- Chosen (2026-12-06): direction D, dense workspace. IBM Plex Sans for the interface, IBM Plex Serif for titles and figures, cobalt accent, 3 px radius, sentence-case labels, white working surface beside a light grey sidebar (the paper finish below replaces the white surface and the straight 3 px radius). Virtus is the first app drawn in it; the other apps follow through the shared sidebar shell. Dictum folds into Folio; Aurum becomes Merces through separately reviewed compatibility work.
+- Chosen finish (2026-12-06): light paper. An off-white ground with a faint grain in the light theme, a deeper cobalt, hand-drawn outlines on controls and marks, and Caveat for the handwritten figures. IBM Plex stays for every label, heading and line of body text. Alternatives drawn on the same screens: plain white (the first D boards), warm paper and a cream sheet with coarser grain; straight pen marks instead of drawn ones; Patrick Hand instead of Caveat.
 - Alternatives considered (four directions on the same Virtus Today screen): A editorial ledger (Newsreader and Source Sans 3, ink blue); B Swiss archive (Inter Tight and Inter, red); C refined stationery (Libre Caslon Text and Public Sans, terracotta); D dense workspace (chosen). Earlier: a redesign (`create` mode) and per-app accent colours.
 - Accent: Cobalt is the default; Terracotta and Violet stay as alternatives in the account panel. The palette previously called Blue becomes Cobalt. The preference stays on the device under `essentia-accent`, shared across apps and open tabs on the same origin. Account sync is excluded. Arbitrary color selection is not included.
-- Trade-offs: apps are told apart by name, serif title and icon, not colour. The denser layout asks more of hierarchy, so weight, hairlines and serif figures do the work that whitespace did before.
+- Trade-offs: apps are told apart by name, serif title and icon, not colour. The denser layout asks more of hierarchy, so weight, hairlines and figures do the work that whitespace did before. The paper finish adds a second typeface and drawn SVG outlines, so the hand is kept to filled-in values and to the shapes of controls; it never sets labels or body text.
 
 ## References
 `design/refs/` is empty. The references are the existing apps and the original mockups in `docs/specs/` (`todo-design-6.html`, `design-1-editorial.html`, `habit_tracker_ui.html`, `markdown_editor_ui.html`, `personal_finance_ui.html`): borrow the serif display titles, hairline rules and generous whitespace; revise essential labels for readability.
@@ -27,60 +28,63 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 3. Readable by everyone: WCAG 2.2 AA contrast, 11 px minimum text, full keyboard use.
 
 ## Visual language
-- Tone: calm, precise, compact, unhurried.
+- Tone: calm, precise, compact, unhurried; a printed template you write on.
 - Typography:
-  - IBM Plex Serif (400, 500): app names, view titles, section headings and figures (overview number, streaks, amounts in Stats). Figures use lining numerals.
+  - IBM Plex Serif (400, 500): app names, view titles, section headings and printed figures (amounts in Stats, money). Figures use lining numerals.
+  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px), "1 of 3 this week" (20 px), and the all-done empty state line (26 px). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
   - IBM Plex Sans (400, 500, 600): everything else. 14 px for UI and body, 16 px in inputs (no zoom on phones), 13 px for field labels and secondary lines, 12 px for metadata and captions.
-  - Fonts are self-hosted woff2 from the tokens package, not loaded from a font service.
+  - Fonts are self-hosted woff2 from the tokens package, not loaded from a font service. IBM Plex and Caveat are both under the SIL Open Font License; their notices go in `THIRD_PARTY_NOTICES.md`.
   - Labels are sentence case in Plex Sans 500. No uppercase tracked labels and no mono labels; JetBrains Mono is retired with the Instrument fonts. Times, dates and counts use tabular numerals in Plex Sans instead.
   - Lora: Folio's editor body only.
-  - Scale: 11 / 12 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 26 / 40 px. Nothing below 11 px (11 px only for the small "new" badge tag and week-chip captions).
+  - Scale: 11 / 12 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 26 / 40 px. Nothing below 11 px (11 px only for the small "new" badge tag and week-chip captions). Caveat sets smaller than Plex at the same size, so it has its own steps: 20 / 21 / 23 / 25 / 26 / 28 / 56 px, never below 20 px.
   - Instrument Serif, Instrument Sans, JetBrains Mono and Playfair Display are retired.
-- Color roles (light / dark). Ratios are against the background / sidebar surface:
-  - Background `--color-bg` #FFFFFF / #121214; sidebar surface `--color-side` #F6F6F4 / #18181B; raised panel (sheet, dialog) #FFFFFF / #1C1C20.
-  - Text `--color-ink` #18181B / #EDEDEF (17.7 / 16.0); muted `--color-mid` #5B5B63 / #A1A1AA (6.7 / 7.3).
-  - Decorative lines `--color-faint` #E4E4E0 / #2A2A2E; control borders `--color-line-strong` #85858E / #6B6B73 (3.7 and 3.4 on the sidebar / 3.5). The mockups drew the light border as #A1A1AA, which is 2.6:1 and fails the 3:1 control rule; #85858E replaces it.
-  - Accent fill, accent text, links and focus `--color-accent`: Cobalt #2F55C8 / #7C9BF0 (6.5 / 7.0), with `--color-on-accent` #FFFFFF / #0F1320 (6.5 / 6.9).
-  - Alternate accents (light / dark): Terracotta #B4532A / #E58A5F (5.0 / 7.3); Violet #6B46C1 / #A88BF0 (6.4 / 6.8). The same on-accent colours pass on each (5.0 or better).
-  - Partial fill `--color-part` #C3CFF2 / #2D3A66: the rising fill of a partly done amount. Decorative: the accent border and the typed amount carry the state.
-  - Heatmap, five steps from empty to full (light / dark): #EEEEEC #D2DBF5 #9DB0EA #5F7FDA #2F55C8 / #1F1F23 #26304F #3A4C85 #5873C4 #7C9BF0. The steps follow the selected accent; every heatmap has a text alternative.
-  - Danger `--color-danger` #B42318 / #F97066 (6.6 / 6.7) for text, outlined danger buttons and the destructive fill; alert tint #FEF3F2 / #2B1614 with edge #F2B8B5 / #7A2E28 (text on tint 6.0 / 6.1). Success #3F6B4C / #6AAF7D is kept until a screen needs it redrawn.
-  - Category markers (decorative, beside the category name; light / dark): ochre #8A6412 / #D9A94A, teal #1F6F6B / #5BBDB5, rose #A63D6B / #E58AB0, olive #5E6B1E / #AEBB5E, slate #4F5D6E / #A3B1C2, umber #5E4330 / #9C7A66; neutral = muted. Each is 4.9:1 or better on the new light surfaces and 7.2:1 or better on the dark ones; the accent preference does not change them.
+- Color roles (light paper / warm charcoal). Ratios are the lower of the background and the sidebar surface, in light with the grain at its darkest:
+  - Background `--color-bg` #FCFAF6 / #1A1917; sidebar surface `--color-side` #F5F1E9 / #201F1C; raised panel (sheet, dialog) #FFFFFF / #1C1C20, without grain.
+  - Grain: light theme only, a faint tiled paper texture (a self-hosted PNG from the tokens package) over the background and the sidebar that darkens them by at most 3 %. Dark has none. Every ratio below already allows for it.
+  - Text `--color-ink` #1B1A18 / #EDEAE4 (14.5 / 13.7); muted `--color-mid` #5A564F / #A8A399 (6.1 / 6.6).
+  - Decorative lines `--color-faint` #E7E1D6 / #2E2C28; control borders `--color-line-strong` #84807A / #716C63 (3.3 / 3.2).
+  - Accent fill, accent text, links and focus `--color-accent`: Cobalt #2C4DAE / #8BA3EE (6.3 / 6.7), with `--color-on-accent` #FFFFFF / #12151E (7.6 / 7.4). Cobalt keeps its name; on paper it is the deeper ink-like blue above.
+  - Alternate accents (light / dark): Terracotta #A74D27 / #E58A5F (4.7 / 6.4); Violet #6B46C1 / #A88BF0 (5.4 / 6.0). The same on-accent colours pass on each (5.6 or better). Terracotta's light value is darker than before so it holds 4.5:1 on the grained sidebar.
+  - Partial fill `--color-part` #C9D2EE / #33405F: the fine diagonal hatching of a partly done amount. Decorative: the accent outline and the typed amount carry the state.
+  - Heatmap, five steps from empty to full (light / dark): #ECE7DD #C2C5D3 #96A2C8 #6278BB #2C4DAE / #272521 #3D414E #545E7D #6F80B5 #8BA3EE. The steps are the empty colour mixed toward the selected accent (22, 45, 72 %); every heatmap has a text alternative.
+  - Danger `--color-danger` #B42318 / #F97066 (5.5 / 5.9) for text, outlined danger buttons and the destructive fill; alert tint #FEF3F2 / #2B1614 with edge #F2B8B5 / #7A2E28 (text on tint 6.0 / 6.1). Success #3F6B4C / #6AAF7D is kept until a screen needs it redrawn.
+  - Category markers (decorative, beside the category name; light / dark): ochre #876212 / #D9A94A, teal #1F6F6B / #5BBDB5, rose #A63D6B / #E58AB0, olive #5E6B1E / #AEBB5E, slate #4F5D6E / #A3B1C2, umber #5E4330 / #A1816E; neutral = muted. Each is 4.6:1 or better on both paper surfaces in both themes (ochre light and umber dark were adjusted for the paper); the accent preference does not change them.
   - Scrim behind dialogs and sheets: ink at 42 % / black at 60 %.
   - All text pairs are 4.5:1 or better; control borders and focus 3:1 or better (ratios recorded in the tokens file).
 - Spacing scale: 4 px base: 2, 4, 8, 12, 16, 24, 32, 48, 64, 96 (`--space-*`).
-- Borders, radius, elevation: 1 px hairlines in `--color-faint`; one radius, 3 px, for buttons, inputs, chips, checkboxes, cells, dialogs and sheets (`--radius-full` only for category dots and the phone create pill); flat by default, `--shadow-overlay` only for popovers, menus, dialogs and sheets, plus the phone create pill, which floats over scrolling content.
-- Iconography: simple line icons, 1.5 px stroke, `currentColor`, 16 and 20 px; always paired with a text label or an accessible name. The shared parts draw their own (back, close, plus, search, chevrons, tick, open-in); no text glyphs such as × or ↗ stand in for icons. App icons are the one exception to "line": each app has its own 24 px glyph (Essentia a classical column, Folio a ringed notepad, Acta two task rows, Virtus a grid of habit dots, Merces a stack of coins beside a euro coin) drawn with the same strokes, plus small solid marks where a filled shape says "done". They come from `AppIcon` in `@essentia/ui` at 20 px in `--color-accent` (5.0:1 or more on the background and sidebar for every accent and theme), and always sit before the app's name, so they are decorative (`aria-hidden`) and the name stays the accessible name: on hub cards and in each app header. Favicons and home-screen icons are the same glyph in white on the default cobalt tile (6.5:1); static files cannot follow the chosen accent. Dictum, retired into Folio, wears Folio's.
+- Borders, radius, elevation: hairlines in `--color-faint`, drawn as a slightly wavy line (an SVG border image) rather than a ruled one; one uneven radius, `5px 3px 4px 2px / 3px 5px 2px 4px`, for buttons, inputs, chips, checkboxes, cells, dialogs and sheets (`--radius-full` only for category dots and the phone create pill); flat by default, `--shadow-overlay` only for popovers, menus, dialogs and sheets, plus the phone create pill, which floats over scrolling content.
+- Hand-drawn shapes: control outlines are a sketched box stretched as a 9-slice SVG border image, in `--color-line-strong` for bordered controls, the danger colour for danger-outline buttons and the accent for selected states; filled accent buttons get the accent sketch 3 px outside the fill. The current tab's underline is a sketched 2.4 px accent stroke; meters and week-chip bars are drawn strokes; heatmap squares are slightly uneven and turned up to 3°. Every sketched edge keeps the 3:1 control contrast of the colour it is drawn in. The amount of wobble is the one in the approved boards; do not add more.
+- Iconography: simple line icons, 1.5 px stroke, `currentColor`, 16 and 20 px; always paired with a text label or an accessible name. The shared parts draw their own (back, close, plus, minus, search, account, chevrons, filter, timer, tick, open-in), in the same hand-drawn line as the outlines; no text glyphs such as × or ↗ stand in for icons. App icons are the one exception to "line": each app has its own 24 px glyph (Essentia a classical column, Folio a ringed notepad, Acta two task rows, Virtus a grid of habit dots, Merces a stack of coins beside a euro coin) drawn with the same strokes, plus small solid marks where a filled shape says "done". They come from `AppIcon` in `@essentia/ui` at 20 px in `--color-accent` (5.0:1 or more on the background and sidebar for every accent and theme), and always sit before the app's name, so they are decorative (`aria-hidden`) and the name stays the accessible name: on hub cards and in each app header. Favicons and home-screen icons are the same glyph in white on the default cobalt tile (6.5:1); static files cannot follow the chosen accent. Dictum, retired into Folio, wears Folio's.
 - Motion: use existing `--duration-fast` 150 ms and `--duration-normal` 250 ms for brief theme and app-entry transitions. Theme palettes switch immediately to preserve contrast; nothing interpolates text and background colors. Record-create/delete transitions are approved for tasks, notes, habits, documents and transactions: animate entering records and the resulting row reflow or empty/Undo feedback, with immediate state updates. Do not delay navigation, focus, feedback or undo; zero nonessential motion under `prefers-reduced-motion`. Finance chart bars ease to new values over `--duration-normal` with `--ease` when the interval changes, never on first draw; labels and the table switch at once, and the bars stay still under `prefers-reduced-motion`. Custom app-management motion and other decorative chart motion need separate decisions.
 - Imagery: none; data visualizations (heatmap, charts) use the accent, heatmap steps, ink and mid tokens.
 - Content voice: short, plain, lowercase-friendly labels; no exclamation marks; errors say what happened and what to do.
 
 ## Signature element
-The persistent sidebar: a light grey column with the live summary in serif figures, then the filters, that stays put while the tabs swap only the right pane. The paper grain retires with the sand palette; direction D draws a plain white working surface.
+The filled-in template: a persistent paper sidebar with the day's total and the streaks written in ink, then the filters, that stays put while the tabs swap only the right pane, where hand-drawn boxes are ticked in the same ink. The grain of the old sand palette returns much fainter, on a lighter, cooler sheet.
 
 ## Rules
-- **Do:** use serif titles and figures, weight and sentence-case controls to create hierarchy; separate with hairlines; keep one primary action per view using the selected suite accent; use `--color-accent` for accent-coloured text and links; build every app and the hub from the shared parts in `@essentia/ui` (header, buttons, field, chip, checkbox, figures, dialog).
-- **Avoid:** per-app colour schemes or new hex values in app CSS; cards and drop shadows on cards outside the hub; shadows outside overlays other than the phone create pill; app-specific buttons, chips or checkboxes; text below 11 px; uppercase tracked or mono labels; radii other than 3 px outside dots and the pill; muted text in `--color-faint`; `--color-faint` as an input border; retired fonts; component-library default looks.
+- **Do:** use serif titles, handwritten filled-in values, weight and sentence-case controls to create hierarchy; separate with hairlines; keep one primary action per view using the selected suite accent; use `--color-accent` for accent-coloured text and links; build every app and the hub from the shared parts in `@essentia/ui` (header, buttons, field, chip, checkbox, figures, dialog).
+- **Avoid:** per-app colour schemes or new hex values in app CSS; cards and drop shadows on cards outside the hub; shadows outside overlays other than the phone create pill; app-specific buttons, chips or checkboxes; text below 11 px; uppercase tracked or mono labels; radii other than the one uneven radius outside dots and the pill; straight ruled outlines on shared controls; Caveat on labels, names, headings or body text, or below 20 px; more wobble than the approved boards; muted text in `--color-faint`; `--color-faint` as an input border; retired fonts; component-library default looks.
 
 ## Components and patterns
 | Component | Purpose | Rules and states |
 |---|---|---|
 | App header | Back link to Essentia, serif app name, then on the right Search and the account button | 68 px from 768 px, 64 px on phone, hairline below. The theme toggle leaves the header for the account panel (Theme under On this device). Views and the "New …" button move into the pane's tab bar. On phone the back link shows only its icon. The hub uses the same header without the back link |
-| Buttons | Primary: the one main action. Secondary, text, danger and danger-outline: everything else | 40 px on desktop, 44 px on phone, 3 px radius, 14 px Plex Sans 600 (primary) or 500. Primary: accent fill with `--color-on-accent` text; secondary: 1 px `--color-line-strong` border; text: no border; danger-outline: danger text and 1 px danger border (Delete account…); the destructive confirm is a danger fill. One filled accent button per screen. Focus ring, disabled at half opacity |
-| Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), 1 px `--color-line-strong` border for period arrows and the timer, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
+| Buttons | Primary: the one main action. Secondary, text, danger and danger-outline: everything else | 40 px on desktop, 44 px on phone, the uneven radius, 14 px Plex Sans 600 (primary) or 500. Primary: accent fill with `--color-on-accent` text and the accent sketch 3 px outside; secondary: sketched `--color-line-strong` outline; text: no border; danger-outline: danger text and a sketched danger outline (Delete account…); the destructive confirm is a danger fill. One filled accent button per screen. Focus ring, disabled at half opacity |
+| Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), sketched `--color-line-strong` outline for period arrows, the timer and the amount steppers, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
 | Create action | "New note", "New task", "New habit", "New transaction" | An accent button with a plus icon at the right end of the pane's tab bar on desktop; on phone list screens a bottom-right accent pill with a plus icon and the label |
-| Field with icon | Search, quick add | One bordered 40 px box (44 px on phone), 3 px radius, with a leading 16 px icon; focus ring on the whole box. Acta's quick add: plus icon, Enter adds, no button |
-| Chip | Tags and filters | 30 px, 3 px radius, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text. Active filters show once more as a removable chip ("Showing Mind and #morning ×") in the tab bar. A 44 px hit area on phone |
-| Checkbox | Done state, and progress for amounts | A 24 px square, 3 px radius, 1.5 px border: `--color-line-strong` when open, accent when partly or fully done. Partial = `--color-part` rising from the bottom by the share of the goal; done = accent fill with a `--color-on-accent` tick. A 44 px hit area on phone |
-| Overview figure | The top of the 280 px sidebar | 13 px muted line ("Today, Sunday 6 December"), 40 px serif figure with the total in muted ("3/6"), 13 px muted caption, 4 px accent meter that repeats the text |
+| Field with icon | Search, quick add | One 40 px box with a sketched outline (44 px on phone), the uneven radius, with a leading 16 px icon; focus ring on the whole box. Acta's quick add: plus icon, Enter adds, no button |
+| Chip | Tags and filters | 30 px, the uneven radius, sketched `--color-line-strong` outline, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text and a sketched ink outline 2 px outside. Active filters show once more as a removable chip ("Showing Mind and #morning ×") in the tab bar. A 44 px hit area on phone |
+| Checkbox | Done state, and progress for amounts | A 24 px hand-drawn box (four sketched strokes, 2.4 px, overshooting at the corners): `--color-line-strong` when open, accent when partly or fully done. Partial = fine diagonal hatching in the accent rising from the bottom by the share of the goal; done = a hand-drawn accent tick that overshoots the box, no fill. A 44 px hit area on phone |
+| Overview figure | The top of the 280 px sidebar | 13 px muted line ("Today, Sunday 6 December"), 56 px handwritten figure ("3/6"), 13 px muted caption, a drawn 4 px accent meter that repeats the text |
 | Stat strip | Stats views | Four figures, serif numbers, two by two on phone |
 | Title row | The pane heading | 26 px Plex Serif 500 naming the period or view ("Sunday, 6 December", "30 Nov – 6 Dec 2026"), then on the right a back-to-now button when away from the current period ("This week") and 36 px bordered Earlier / Later arrows; Later is disabled at the current period |
-| Text input, select, textarea | Data entry | 40 px (44 px in the account sheet and on phone), `--color-line-strong` border, 3 px radius, 16 px text, 13 px 500 label above, inline validation in danger colour. Numbers take a decimal comma or point (1.5 or 1,5) |
+| Text input, select, textarea | Data entry | 40 px (44 px in the account sheet and on phone), sketched `--color-line-strong` outline, the uneven radius, 16 px text, 13 px 500 label above, inline validation in danger colour. Numbers take a decimal comma or point (1.5 or 1,5) |
 | Metadata label | Short metadata | 12 px Plex Sans in `--color-mid`, joined with " · " (category · schedule · #tags); numbers tabular. No mono |
 | List row | Tasks, transactions, habits, notes | Hairline separators, no cards, at least 48 px; selected = sidebar-surface background with a 2 px inset accent bar; metadata on a 12 px muted second line led by the category dot |
-| Dialog / popover | Confirm, forms, timer | Centred, raised panel colour, 3 px radius, `--shadow-overlay`, over the scrim. Header row: 22 px serif title and a 36 px close button, hairline below; 24 px padding; footer on the right: Cancel, then the primary (or the danger fill). On phone a bottom sheet. Focus trapped, Esc closes, focus returns to the opener |
+| Dialog / popover | Confirm, forms, timer | Centred, raised panel colour, the uneven radius, `--shadow-overlay`, over the scrim. Header row: 22 px serif title and a 36 px close button, hairline below; 24 px padding; footer on the right: Cancel, then the primary (or the danger fill). On phone a bottom sheet. Focus trapped, Esc closes, focus returns to the opener |
 | Empty state | First use | Serif one-liner, one sentence in muted text, primary action (exceptions, user decisions 2026-10-16: the hub before any app exists has no action; when the view's own add field sits directly above the empty state, that field is the action and no button repeats it, as in Acta; that rule covers the list and its empty state only, so Acta's header "New task" still opens the full editor; in Folio the header "New note", or the pill on phone, is the action and the empty state does not repeat it) |
-| Toast / inline error | Feedback | Plain text, status colour, retry action where it applies. An alert inside a dialog or sheet sits on the danger tint with its edge colour, 3 px radius, 14 px text |
+| Toast / inline error | Feedback | Plain text, status colour, retry action where it applies. An alert inside a dialog or sheet sits on the danger tint with its edge colour, the uneven radius, 14 px text |
 | Account sheet | The account panel in every app | See [Account panel](#account-panel) |
 
 ## Responsive behavior
@@ -97,7 +101,7 @@ The persistent sidebar: a light grey column with the live summary in serif figur
 - Sidebar shell (direction D): from 1024 px a 280 px sidebar on the sidebar surface
   (24 px padding, 32 px on the outer edge, hairline on its right) beside the pane
   (36 px side padding). The pane opens with a 58 px tab bar: the app's views as
-  15 px tabs with a 2 px accent underline on the current one, then on the right the
+  15 px tabs with a sketched accent underline on the current one, then on the right the
   active-filter chip and the "New …" button. Tabs swap only the pane; the sidebar,
   its scroll position and its filters stay. Filters apply in every tab and stay set
   when you switch. Below 1024 px the summary sits above the pane and the filters go
@@ -114,13 +118,16 @@ The persistent sidebar: a light grey column with the live summary in serif figur
   - Sidebar: the overview figure (daily habits done today, how many under way),
     Streaks (top three daily streaks as hairline rows), Last 15 weeks (heatmap of
     daily habits, 11 px squares, today outlined), Categories (rows with dot and count;
-    the current one bold with a 2 px accent bar; All habits first) and Tags (chips).
+    the current one bold on a faint fill with a sketched accent outline; All habits
+    first) and Tags (chips). Streak counts are handwritten (20 px).
   - Today: title row with the date and the filter summary, then groups To do, Done
     and Not due today (muted), each with a count. A row is: the 24 px checkbox, the
     name (opens the habit) over its metadata, then for an amount one less / "20 /
     30 min" / one more (32 px bordered), for a times-a-week habit "1 of 3 this
-    week", a timer button for minute habits, and the streak as a 20 px serif figure
-    with "d" or "wk". The pane's list is at most 780 px.
+    week" (handwritten), a timer button for minute habits, and the streak as a 28 px
+    handwritten figure with "d" or "wk" (25 px on phone). When nothing is left to
+    do, the To do group gives way to the handwritten line "Everything due today is
+    done." The pane's list is at most 780 px.
   - Week: title row with the week's dates and arrows, then a strip of the last ten
     weeks (76 px chips with a 3 px completion meter; the current one outlined in the
     accent). The editor is a table: habit (dot, name, schedule), seven 64 px day
@@ -128,9 +135,10 @@ The persistent sidebar: a light grey column with the live summary in serif figur
     week", "142 min / goal 30 a day", "5/7 days done"). Every cell is 48 × 36 px and
     editable in any week, past ones too: yes/no cells toggle; amount cells take a
     typed number in place (decimal comma or point; Tab moves along the week). Cell
-    states: not done (border), part of the amount (accent border and rising part
-    fill), done (accent fill, tick or the number), not scheduled (dashed faint border,
-    a dash). A footer row counts daily habits done per day and for the week; a legend
+    states: not done (sketched border), part of the amount (sketched accent border
+    and rising part hatching), done (tick, or the number on the part fill), not
+    scheduled (dashed faint border, a dash). Typed amounts, totals, daily counts and
+    the week's percentage are handwritten. A footer row counts daily habits done per day and for the week; a legend
     names the four states.
   - Month: a calendar of daily completion in the heatmap steps (category dots per
     day); picking a day opens its editor beside the calendar, where changes save to

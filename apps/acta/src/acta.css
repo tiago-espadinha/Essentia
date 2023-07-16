@@ -11,8 +11,8 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-terracotta);
+  border-radius: var(--radius);
+  background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
@@ -27,7 +27,7 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
@@ -44,8 +44,8 @@
   font-size: var(--text-md);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
+  border-radius: var(--radius);
+  background: var(--color-bg);
 }
 
 .input::placeholder { color: var(--color-mid); }
@@ -81,7 +81,7 @@
 }
 
 .add__due-toggle:hover,
-.add__due-toggle[aria-expanded='true'] { color: var(--color-accent-text); }
+.add__due-toggle[aria-expanded='true'] { color: var(--color-accent); }
 
 .add__options[hidden] { display: none; }
 
@@ -110,8 +110,8 @@
   min-height: 44px;
   padding: 0 var(--space-2);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
+  border-radius: var(--radius);
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -121,8 +121,8 @@
 }
 
 /* A chosen level shows at rest, as a chosen date does on the toggle. */
-.add__priority--set { color: var(--color-accent-text); }
-.add__priority--set .add__priority-select { border-color: var(--color-accent-text); }
+.add__priority--set { color: var(--color-accent); }
+.add__priority--set .add__priority-select { border-color: var(--color-accent); }
 
 .add__category {
   display: inline-flex;
@@ -143,8 +143,8 @@
   min-height: 44px;
   padding: 0 var(--space-2);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
+  border-radius: var(--radius);
+  background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
@@ -154,8 +154,8 @@
 
 .add__category-input::placeholder { color: var(--color-mid); }
 
-.add__category--set { color: var(--color-accent-text); }
-.add__category--set .add__category-input { border-color: var(--color-accent-text); }
+.add__category--set { color: var(--color-accent); }
+.add__category--set .add__category-input { border-color: var(--color-accent); }
 
 .add__due { max-width: 22rem; }
 
@@ -185,8 +185,8 @@
   margin-top: var(--space-3);
   padding-left: var(--space-4);
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-sm);
-  background: var(--color-paper);
+  border-radius: var(--radius);
+  background: var(--color-side);
   color: var(--color-mid);
 }
 
@@ -201,7 +201,7 @@
   padding: 0 var(--space-4);
   border: none;
   background: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-label);
@@ -220,8 +220,8 @@
   margin-top: var(--space-3);
   padding-left: var(--space-4);
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-sm);
-  background: var(--color-paper);
+  border-radius: var(--radius);
+  background: var(--color-side);
   color: var(--color-mid);
 }
 
@@ -241,9 +241,9 @@
   min-height: 40px;
   padding: 0 var(--space-2);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-accent);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
@@ -255,8 +255,8 @@
   margin-top: var(--space-2);
   padding: var(--space-4);
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-md);
-  background: var(--color-paper);
+  border-radius: var(--radius);
+  background: var(--color-side);
 }
 
 .categories__intro {
@@ -329,7 +329,7 @@
 }
 
 .task:hover,
-.task:focus-within { background: var(--color-paper); }
+.task:focus-within { background: var(--color-side); }
 
 .task__body {
   flex: 1;
@@ -387,7 +387,7 @@
   padding: 0 var(--space-2);
   border: none;
   background: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-label);
@@ -405,7 +405,7 @@
   right: var(--space-2);
   display: flex;
   gap: var(--space-1);
-  background: var(--color-paper);
+  background: var(--color-side);
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease);
 }
@@ -417,7 +417,7 @@
   right: 100%;
   bottom: 0;
   width: var(--space-8);
-  background: linear-gradient(to right, transparent, var(--color-paper));
+  background: linear-gradient(to right, transparent, var(--color-side));
 }
 
 .task:hover .task__actions,
@@ -491,7 +491,7 @@
   .task__conflict { position: relative; z-index: 1; }
 }
 
-.task__action:hover { color: var(--color-accent-text); }
+.task__action:hover { color: var(--color-accent); }
 
 .editor {
   display: grid;
@@ -591,7 +591,7 @@
 .empty__title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
 }
 
 .empty__text {
@@ -643,7 +643,7 @@
 .add__options-toggle svg { transition: transform var(--duration-fast) var(--ease); }
 .add__options-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
 .add__options-toggle:hover { color: var(--color-ink); }
-.add__summary { color: var(--color-accent-text); }
+.add__summary { color: var(--color-accent); }
 .add__summary::before { content: '· '; color: var(--color-mid); }
 
 /* Empty status regions stay in the page, so what they say next is announced, but out of the flow. */
@@ -659,7 +659,7 @@
   min-height: 40px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
@@ -668,9 +668,9 @@
   transition: background-color var(--duration-fast) var(--ease);
 }
 
-.acta-row:hover { background: var(--color-paper); }
+.acta-row:hover { background: var(--color-side); }
 .acta-row[aria-current='true'],
-.acta-row[aria-pressed='true'] { background: var(--color-paper); font-weight: 500; }
+.acta-row[aria-pressed='true'] { background: var(--color-side); font-weight: 500; }
 .acta-row__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .acta-row__count { color: var(--color-mid); font-weight: 400; font-variant-numeric: tabular-nums; }
 /* The marker sits in the row's own gap. */

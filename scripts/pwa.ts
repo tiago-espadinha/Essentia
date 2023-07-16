@@ -13,8 +13,8 @@ function color(name: string): string {
   return value
 }
 
-const themeColor = color('terracotta')
-const backgroundColor = color('sand')
+const themeColor = color('accent')
+const backgroundColor = color('bg')
 
 /** Every entry owns a static-only cache and an independent worker lifecycle. */
 export function suitePwa(shortName: string, name: string): Plugin {

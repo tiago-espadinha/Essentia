@@ -9,7 +9,7 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { appGlyphs } from '../packages/ui/src/domain/appGlyphs.ts'
 
-export const TILE = '#B8572A' // --color-terracotta; white on it is 4.7:1
+export const TILE = '#B8572A' // --color-accent; white on it is 4.7:1
 export const GLYPH = '#FFFFFF' // --color-on-accent in light mode
 
 // The app folder and the glyph it wears. Dictum points people to Folio, so it wears Folio's.

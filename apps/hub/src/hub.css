@@ -7,7 +7,7 @@
   max-width: 20ch;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: var(--text-3xl);
+  font-size: var(--text-4xl);
   line-height: var(--leading-tight);
 }
 
@@ -23,7 +23,7 @@
 }
 
 .hub__empty { padding-top: var(--space-8); border-top: 1px solid var(--color-faint); }
-.hub__section-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-xl); }
+.hub__section-title { font-family: var(--font-serif); font-weight: 400; font-size: var(--text-2xl); }
 .hub__empty-text { margin-top: var(--space-2); color: var(--color-mid); }
 
 /* App cards: stationery on a desk, tilted a little, straightened when picked up. */
@@ -41,9 +41,9 @@
   min-width: 0;
   min-height: 13rem;
   padding: var(--space-3);
-  background: var(--color-paper);
+  background: var(--color-side);
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   rotate: -0.6deg;
   transition: translate var(--duration-fast) var(--ease), rotate var(--duration-fast) var(--ease),
     box-shadow var(--duration-fast) var(--ease);
@@ -83,17 +83,17 @@
   line-height: 1.8;
 }
 
-.hub-card__name { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-serif); font-size: var(--text-xl); font-weight: 400; line-height: var(--leading-tight); }
-.hub-card__name > .ui-app-icon { flex: none; color: var(--color-accent-text); }
+.hub-card__name { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-serif); font-size: var(--text-2xl); font-weight: 400; line-height: var(--leading-tight); }
+.hub-card__name > .ui-app-icon { flex: none; color: var(--color-accent); }
 
 .hub-card__link { color: var(--color-ink); text-decoration: none; }
 
 /* The link covers the card; its focus ring is drawn around the whole card. */
-.hub-card__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-sm); }
+.hub-card__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
 .hub-card__link:focus-visible { outline: none; }
 .hub-card__link:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.hub-card__catchphrase { color: var(--color-accent-text); }
+.hub-card__catchphrase { color: var(--color-accent); }
 
 .hub-sample p,
 .hub-sample li,
@@ -138,10 +138,10 @@
   .hub__apps { gap: var(--space-8); }
   .hub-card { min-height: 17rem; padding: var(--space-6); }
   .hub-card__sample { font-size: var(--text-sm); }
-  .hub-sample__title { font-size: var(--text-xl); }
+  .hub-sample__title { font-size: var(--text-2xl); }
   .hub-sample--habits { gap: var(--space-2); max-width: 14rem; }
   .hub-card__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-  .hub-card__name { font-size: var(--text-2xl); }
+  .hub-card__name { font-size: var(--text-3xl); }
 }
 
 @media (min-width: 1024px) {

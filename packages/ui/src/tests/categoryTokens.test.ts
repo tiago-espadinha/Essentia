@@ -45,14 +45,14 @@ describe('category marker tokens', () => {
   it('reach 3:1 against the background and surface in light and dark', () => {
     for (const [theme, background] of [[light, light], [dark, dark]] as const) {
       for (const tone of TONES) {
-        expect(contrast(theme[tone], background['--color-sand'])).toBeGreaterThanOrEqual(3)
-        expect(contrast(theme[tone], background['--color-paper'])).toBeGreaterThanOrEqual(3)
+        expect(contrast(theme[tone], background['--color-bg'])).toBeGreaterThanOrEqual(3)
+        expect(contrast(theme[tone], background['--color-side'])).toBeGreaterThanOrEqual(3)
       }
     }
   })
 
   it('reuse no status or accent value, and no accent rule redefines them', () => {
-    const accents = [...css.matchAll(/--color-(?:terracotta|accent-text):\s*(#[0-9A-Fa-f]{6})/g)].map(([, hex]) => hex.toUpperCase())
+    const accents = [...css.matchAll(/--color-accent:\s*(#[0-9A-Fa-f]{6})/g)].map(([, hex]) => hex.toUpperCase())
     const reserved = new Set([...accents, light['--color-success'], light['--color-danger'], dark['--color-success'], dark['--color-danger']])
     for (const tone of TONES) {
       expect(reserved.has(light[tone])).toBe(false)

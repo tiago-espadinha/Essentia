@@ -31,7 +31,7 @@
 .virtus-side .chart__track { height: 64px; }
 /* Past days quiet, today in the accent, as on the board. */
 .virtus-side .chart__fill { background: var(--color-faint); }
-.virtus-side .chart__day[aria-current='date'] .chart__fill { background: var(--color-terracotta); }
+.virtus-side .chart__day[aria-current='date'] .chart__fill { background: var(--color-accent); }
 
 .virtus-chips {
   display: flex;
@@ -89,8 +89,8 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-terracotta);
+  border-radius: var(--radius);
+  background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
@@ -108,7 +108,7 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
@@ -124,8 +124,8 @@
   font-size: var(--text-md);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
+  border-radius: var(--radius);
+  background: var(--color-bg);
 }
 
 .input::placeholder { color: var(--color-mid); }
@@ -153,8 +153,8 @@
   margin-top: var(--space-3);
   padding-left: var(--space-4);
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-sm);
-  background: var(--color-paper);
+  border-radius: var(--radius);
+  background: var(--color-side);
   color: var(--color-mid);
 }
 
@@ -170,7 +170,7 @@
   padding: 0 var(--space-4);
   border: none;
   background: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-label);
@@ -192,7 +192,7 @@
 .filters__panel[hidden] { display: none; }
 
 /* Spaced as a word from the label; a flex item would drop a leading space. */
-.filters__count { margin-left: var(--space-1); color: var(--color-accent-text); }
+.filters__count { margin-left: var(--space-1); color: var(--color-accent); }
 
 .filters__row {
   display: flex;
@@ -237,7 +237,7 @@
 .habit:last-child { border-bottom: 1px solid var(--color-faint); }
 
 .habit:hover,
-.habit:focus-within { background: var(--color-paper); }
+.habit:focus-within { background: var(--color-side); }
 
 .habit__dot { flex: none; display: flex; }
 .habit__dot .category-marker { margin-right: 0; }
@@ -256,7 +256,7 @@
   transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
 }
 
-.habit__streak { color: var(--color-accent-text); }
+.habit__streak { color: var(--color-accent); }
 
 /* The small circle keeps a 44 px hit area. */
 .habit__mark.habit__check { position: relative; }
@@ -266,11 +266,11 @@
   inset: -12px;
 }
 
-.habit__mark.habit__check:hover { border-color: var(--color-accent-text); }
+.habit__mark.habit__check:hover { border-color: var(--color-accent); }
 
 .habit__mark.habit__check:checked {
-  border-color: var(--color-terracotta);
-  background: var(--color-terracotta);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
 }
 
 .habit__mark.habit__check:checked::after {
@@ -304,8 +304,8 @@
   transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
 }
 
-.habit__toggle .habit__check:hover { border-color: var(--color-accent-text); }
-.habit__toggle .habit__check:checked { border-color: var(--color-terracotta); background: var(--color-terracotta); }
+.habit__toggle .habit__check:hover { border-color: var(--color-accent); }
+.habit__toggle .habit__check:checked { border-color: var(--color-accent); background: var(--color-accent); }
 .habit__toggle .habit__check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .habit__toggle svg {
@@ -358,7 +358,7 @@
   background: none;
   color: inherit;
   font-family: var(--font-serif);
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -366,8 +366,8 @@
 }
 
 .habit__log:hover { border-color: var(--color-line-strong); }
-.habit__log--partial { border-color: var(--color-terracotta); }
-.habit__log--done { border-color: var(--color-terracotta); background: var(--color-terracotta); color: var(--color-on-accent); }
+.habit__log--partial { border-color: var(--color-accent); }
+.habit__log--done { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
 
 @media (forced-colors: active) {
   .habit__log--partial { border-color: Highlight; }
@@ -416,7 +416,7 @@
   right: 0;
   display: flex;
   gap: var(--space-1);
-  background: var(--color-paper);
+  background: var(--color-side);
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease);
 }
@@ -428,7 +428,7 @@
   right: 100%;
   bottom: 0;
   width: var(--space-8);
-  background: linear-gradient(to right, transparent, var(--color-paper));
+  background: linear-gradient(to right, transparent, var(--color-side));
 }
 
 .habit:hover .habit__actions,
@@ -472,7 +472,7 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.habit__action:hover { color: var(--color-accent-text); }
+.habit__action:hover { color: var(--color-accent); }
 
 /* Fields: add options and the edit dialog */
 .fields {
@@ -507,7 +507,7 @@ select.input { cursor: pointer; }
   min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-mid);
   cursor: pointer;
@@ -515,7 +515,7 @@ select.input { cursor: pointer; }
 
 .days__day[aria-pressed='true'] {
   border-color: var(--color-ink);
-  background: var(--color-paper);
+  background: var(--color-side);
   color: var(--color-ink);
 }
 
@@ -544,7 +544,7 @@ select.input { cursor: pointer; }
 
 .amount__value {
   font-family: var(--font-serif);
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   color: var(--color-ink);
 }
 
@@ -575,7 +575,7 @@ select.input { cursor: pointer; }
 .empty__title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
 }
 
 .empty__text {
@@ -626,7 +626,7 @@ select.input { cursor: pointer; }
 
 .week__day abbr { text-decoration: none; }
 
-.week__day[aria-current='date'] { color: var(--color-accent-text); }
+.week__day[aria-current='date'] { color: var(--color-accent); }
 
 .week__date {
   display: block;
@@ -651,7 +651,7 @@ select.input { cursor: pointer; }
   cursor: pointer;
 }
 
-.week__name:hover { color: var(--color-accent-text); }
+.week__name:hover { color: var(--color-accent); }
 
 .week__cell .habit__mark { margin: 0 auto; }
 
@@ -663,7 +663,7 @@ select.input { cursor: pointer; }
   vertical-align: middle;
 }
 
-.week__mark--done { background: var(--color-terracotta); }
+.week__mark--done { background: var(--color-accent); }
 .week__mark--missed,
 .week__mark--open { border: 1px solid var(--color-line-strong); }
 .week__mark--off,
@@ -679,7 +679,7 @@ select.input { cursor: pointer; }
   color: var(--color-mid);
 }
 
-.week__mark--amount.week__mark--done { color: var(--color-accent-text); }
+.week__mark--amount.week__mark--done { color: var(--color-accent); }
 
 /* Habit stats dialog */
 .metrics {
@@ -691,7 +691,7 @@ select.input { cursor: pointer; }
 
 .metrics__value {
   font-family: var(--font-serif);
-  font-size: var(--text-3xl);
+  font-size: var(--text-4xl);
   line-height: var(--leading-tight);
 }
 
@@ -725,11 +725,11 @@ select.input { cursor: pointer; }
 
 .strip__day {
   aspect-ratio: 1;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--color-faint);
 }
 
-.strip__day--done { background: var(--color-terracotta); }
+.strip__day--done { background: var(--color-accent); }
 .strip__day--missed,
 .strip__day--open { background: transparent; border: 1px solid var(--color-line-strong); }
 
@@ -754,8 +754,8 @@ select.input { cursor: pointer; }
   width: 100%;
   min-height: 2px;
   max-height: calc(100% - 20px);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--color-terracotta);
+  border-radius: var(--radius-top);
+  background: var(--color-accent);
 }
 
 /* Stats */
@@ -826,7 +826,7 @@ select.input { cursor: pointer; }
   gap: var(--space-1);
 }
 
-.chart__day[aria-current='date'] .label { color: var(--color-accent-text); }
+.chart__day[aria-current='date'] .label { color: var(--color-accent); }
 
 .chart__track {
   display: flex;
@@ -838,8 +838,8 @@ select.input { cursor: pointer; }
 
 .chart__fill {
   width: 100%;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--color-terracotta);
+  border-radius: var(--radius-top);
+  background: var(--color-accent);
 }
 
 .heatmap__grid {
@@ -870,10 +870,10 @@ select.input { cursor: pointer; }
 /* Shades of the accent over the surface; no new colours. */
 .heatmap__cell--none { background: transparent; outline: 1px solid var(--color-faint); outline-offset: -1px; }
 .heatmap__cell--0 { background: var(--color-faint); }
-.heatmap__cell--1 { background: color-mix(in srgb, var(--color-terracotta) 30%, var(--color-faint)); }
-.heatmap__cell--2 { background: color-mix(in srgb, var(--color-terracotta) 55%, var(--color-faint)); }
-.heatmap__cell--3 { background: color-mix(in srgb, var(--color-terracotta) 80%, var(--color-faint)); }
-.heatmap__cell--4 { background: var(--color-terracotta); }
+.heatmap__cell--1 { background: color-mix(in srgb, var(--color-accent) 30%, var(--color-faint)); }
+.heatmap__cell--2 { background: color-mix(in srgb, var(--color-accent) 55%, var(--color-faint)); }
+.heatmap__cell--3 { background: color-mix(in srgb, var(--color-accent) 80%, var(--color-faint)); }
+.heatmap__cell--4 { background: var(--color-accent); }
 
 .heatmap__caption {
   display: flex;
@@ -905,10 +905,10 @@ select.input { cursor: pointer; }
   gap: var(--space-1);
   padding: var(--space-3);
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
 }
 
-.badge__icon { color: var(--color-accent-text); }
+.badge__icon { color: var(--color-accent); }
 
 .badge__name { font-weight: 500; }
 
@@ -997,7 +997,7 @@ select.input { cursor: pointer; }
 
 .history__state { color: var(--color-mid); }
 .history__state--met,
-.history__state--done { color: var(--color-accent-text); }
+.history__state--done { color: var(--color-accent); }
 
 .history__more {
   width: 100%;

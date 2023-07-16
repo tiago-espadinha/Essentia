@@ -1,63 +1,99 @@
 /*
  * Essentia design tokens: the single source for colour, type, spacing,
- * radius, elevation and motion. Approved in docs/DESIGN_DIRECTION.md.
+ * radius, elevation, hand-drawn shapes and motion. Approved in
+ * docs/DESIGN_DIRECTION.md (direction D, light paper finish).
  *
  * Theme: set data-theme="dark" | "light" on <html>; without it the system
  * preference applies. The choice is stored under "essentia-theme" and is
  * shared by every app (same origin).
- * Accent: data-accent selects a curated suite palette. The legacy terracotta
- * token remains the selected fill so existing app controls follow the choice.
- * Contrast ratios in comments are against --color-sand / --color-paper.
+ * Accent: data-accent="cobalt" | "terracotta" | "violet" selects the suite
+ * accent (accent-init.js sets it before paint; Cobalt is the default).
+ * --color-accent is the fill, accent text, links and focus.
+ *
+ * Contrast ratios in comments are the lower of --color-bg and --color-side;
+ * in light they are measured with the grain at its darkest (#F3F0EB / #ECE7DF).
+ * packages/ui/src/tests/contrast.test.ts checks every pair below.
+ *
+ * Hand-drawn shapes are SVG data URIs, so each sketch colour is baked in per
+ * theme and accent: use them as border images, e.g.
+ *   border: 1px solid transparent;
+ *   border-image: var(--sketch-line) 9 / 9px stretch;
  */
 :root {
   /* Type */
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-serif: 'IBM Plex Serif', Georgia, serif;
   --font-hand: 'Caveat', cursive; /* 600, handwritten figures only, 20px and up */
-  --font-mono: ui-monospace, monospace;
   --font-reading: 'Lora', Georgia, serif; /* Folio editor body only */
+  --font-mono: ui-monospace, monospace;
+  --tracking-label: 0.08em;
 
-  --text-2xs: 11px;  /* mono labels, uppercase; the minimum size */
-  --text-xs: 12px;
+  --text-2xs: 11px;  /* the minimum: badge tags and week-chip captions */
+  --text-xs: 12px;   /* metadata and captions */
+  --text-label: 13px; /* field labels, secondary lines, label chips */
   --text-sm: 14px;   /* UI body */
-  --text-md: 16px;   /* reading body */
-  --text-lg: 18px;
-  --text-xl: 22px;
-  --text-2xl: 28px;
-  --text-3xl: 36px;
-  --text-4xl: 48px;  /* display, serif */
+  --text-base: 15px; /* pane tabs */
+  --text-md: 16px;   /* inputs and reading body */
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 22px;  /* dialog titles */
+  --text-3xl: 26px;  /* pane titles */
+  --text-4xl: 40px;  /* display, serif */
+
+  /* Caveat sets smaller than Plex at the same size: its own steps. */
+  --hand-xs: 20px;   /* sidebar streaks, "1 of 3 this week" */
+  --hand-sm: 21px;   /* week editor amounts */
+  --hand-md: 23px;   /* typed measure on Today */
+  --hand-lg: 25px;   /* row streaks on phone */
+  --hand-xl: 26px;   /* the all-done line */
+  --hand-2xl: 28px;  /* row streaks */
+  --hand-figure: 56px; /* the overview figure */
+  --leading-hand: 0.9;
 
   --leading-tight: 1.15;
   --leading-normal: 1.5;
   --leading-reading: 1.7;
-  --tracking-label: 0.08em;
 
-  /* Colour, light */
-  --color-sand: #F2EDE6;        /* background */
-  --color-paper: #EDE8E0;       /* surface */
-  --color-ink: #2A2520;         /* text, 13.0 */
-  --color-mid: #6F665D;         /* muted text, 4.8 / 4.6 */
-  --color-faint: #DDD8D0;       /* decorative lines only */
-  --color-line-strong: #8A8076; /* input and control borders, 3.3 / 3.2 */
-  --color-terracotta: #B8572A;  /* accent fill; white text on it 4.7 */
+  /* Colour, light paper (ratios: lower of bg and side, grain at its darkest) */
+  --color-bg: #FCFAF6; /* background, grain over it */
+  --color-side: #F5F1E9; /* sidebar surface, grain over it */
+  --color-raised: #FFFFFF; /* sheets and dialogs, no grain */
+  --color-ink: #1B1A18; /* text, 15.4 */
+  --color-mid: #5A564F; /* muted text, 6.4 */
+  --color-faint: #E7E1D6; /* decorative lines only */
+  --color-line-strong: #84807A; /* control borders, 3.3 */
   --color-on-accent: #FFFFFF;
-  --color-accent-text: #A24B23; /* accent text and links, 5.1 / 4.8 */
-  --color-success: #3F6B4C;     /* 5.3 / 5.0 */
-  --color-danger: #B23F3F;      /* 4.9 / 4.7 */
-
-  /* Category markers: decorative beside the category name, never the only
-   * cue. Hues avoid every accent and the status colours, and the accent
-   * preference leaves them alone. */
-  --color-category-1: #8A6412;  /* ochre, 4.6 / 4.4 */
-  --color-category-2: #1F6F6B;  /* teal, 5.1 / 4.9 */
-  --color-category-3: #A63D6B;  /* rose, 5.2 / 4.9 */
-  --color-category-4: #5E6B1E;  /* olive, 5.0 / 4.8 */
-  --color-category-5: #4F5D6E;  /* slate, 5.8 / 5.5 */
-  --color-category-6: #5E4330;  /* umber, 7.8 / 7.4 */
+  --color-success: #3F6B4C;
+  --color-danger: #B42318; /* text and outlines, 5.6 */
+  --color-danger-tint: #FEF3F2;
+  --color-danger-edge: #F2B8B5;
+  --color-heat-0: #ECE7DD;
+  --color-category-1: #876212;
+  --color-category-2: #1F6F6B;
+  --color-category-3: #A63D6B;
+  --color-category-4: #5E6B1E;
+  --color-category-5: #4F5D6E;
+  --color-category-6: #5E4330;
+  --color-scrim: rgba(27, 26, 24, 0.42);
+  --shadow-overlay: 0 8px 24px rgba(27, 26, 24, 0.14);
+  --paper-grain: url(./grain.png);
+  --rule-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='4' viewBox='0 0 1200 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2 Q30 1.4 60 1.6 Q90 1.8 120 1.7 Q150 1.0 180 1.9 Q210 2.9 240 2.3 Q270 2.6 300 1.7 Q330 2.1 360 1.8 Q390 1.3 420 1.6 Q450 1.4 480 2.4 Q510 2.7 540 2.3 Q570 2.7 600 1.7 Q630 1.6 660 2.1 Q690 2.5 720 2.4 Q750 2.8 780 1.6 Q810 2.2 840 2.2 Q870 2.0 900 1.7 Q930 1.9 960 1.6 Q990 3.0 1020 2.4 Q1050 2.1 1080 1.8 Q1110 2.9 1140 2.1 Q1170 2.8 1200 2.3' stroke='%23E7E1D6' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sketch-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%2384807A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sketch-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%231B1A18' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sketch-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23B42318' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  color-scheme: light;
   --color-category-neutral: var(--color-mid);
-
-  --color-accent: var(--color-terracotta);
-  --color-focus: var(--color-accent-text);
+  /* Heatmap: the empty colour mixed toward the accent (22, 45, 72, 100 %). */
+  --color-heat-1: color-mix(in srgb, var(--color-heat-0), var(--color-accent) 22%);
+  --color-heat-2: color-mix(in srgb, var(--color-heat-0), var(--color-accent) 45%);
+  --color-heat-3: color-mix(in srgb, var(--color-heat-0), var(--color-accent) 72%);
+  --color-heat-4: var(--color-accent);
+  --color-focus: var(--color-accent);
+  /* Accent: Cobalt, the default (6.3; white on it 7.6). */
+  --color-accent: #2C4DAE;
+  --color-part: #C9D2EE;
+  --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%232C4DAE' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%232C4DAE' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 
   /* Spacing, 4px base */
   --space-0-5: 2px;
@@ -75,106 +111,136 @@
   --width-column: 520px; /* Readable forms within app workspaces */
   --width-hub: 640px;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* Radius: one uneven, hand-cut radius for every control, cell, dialog and
+   * sheet; --radius-full only for category dots and the phone create pill.
+   * The partial forms keep the same corners for joined or docked shapes. */
+  --radius: 5px 3px 4px 2px / 3px 5px 2px 4px;
+  --radius-top: 5px 3px 0 0 / 3px 5px 0 0;
+  --radius-start: 5px 0 0 2px / 3px 0 0 4px;
+  --radius-end: 0 3px 4px 0 / 0 5px 2px 0;
   --radius-full: 9999px;
-
-  /* Elevation: flat by default; one shadow for popovers and dialogs */
-  --shadow-overlay: 0 8px 24px rgba(42, 37, 32, 0.14);
 
   /* Motion */
   --duration-fast: 150ms;
   --duration-normal: 250ms;
   --ease: ease;
-
-  /* Signature: paper grain, applied by body::before in every app */
-  --grain-opacity: 0.04;
-
-  color-scheme: light;
 }
 
+/* Warm charcoal. Ratios: ink 13.7, muted 6.6, borders 3.2, danger 5.9. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-sand: #1A1816;
-    --color-paper: #222019;
-    --color-ink: #E8E3DC;        /* 13.9 */
-    --color-mid: #9A9087;        /* 5.7 / 5.2 */
-    --color-faint: #2F2C28;
-    --color-line-strong: #7A7168; /* 3.7 / 3.4 */
-    --color-terracotta: #D4764A;
-    --color-on-accent: #1A1816;  /* 5.5 */
-    --color-accent-text: #D4764A; /* 5.5 / 5.0 */
-    --color-success: #6AAF7D;    /* 6.8 / 6.2 */
-    --color-danger: #E06060;     /* 5.1 / 4.7 */
-    --color-category-1: #D9A94A; /* 8.2 / 7.5 */
-    --color-category-2: #5BBDB5; /* 7.9 / 7.3 */
-    --color-category-3: #E58AB0; /* 7.2 / 6.7 */
-    --color-category-4: #AEBB5E; /* 8.5 / 7.8 */
-    --color-category-5: #A3B1C2; /* 8.1 / 7.5 */
-    --color-category-6: #9C7A66; /* 4.5 / 4.2 */
+    --color-bg: #1A1917;
+    --color-side: #201F1C;
+    --color-raised: #1C1C20;
+    --color-ink: #EDEAE4;
+    --color-mid: #A8A399;
+    --color-faint: #2E2C28;
+    --color-line-strong: #716C63;
+    --color-on-accent: #12151E;
+    --color-success: #6AAF7D;
+    --color-danger: #F97066;
+    --color-danger-tint: #2B1614;
+    --color-danger-edge: #7A2E28;
+    --color-heat-0: #272521;
+    --color-category-1: #D9A94A;
+    --color-category-2: #5BBDB5;
+    --color-category-3: #E58AB0;
+    --color-category-4: #AEBB5E;
+    --color-category-5: #A3B1C2;
+    --color-category-6: #A1816E;
+    --color-scrim: rgba(0, 0, 0, 0.6);
     --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
-    --grain-opacity: 0;
+    --paper-grain: none;
+    --rule-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='4' viewBox='0 0 1200 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2 Q30 1.4 60 1.6 Q90 1.8 120 1.7 Q150 1.0 180 1.9 Q210 2.9 240 2.3 Q270 2.6 300 1.7 Q330 2.1 360 1.8 Q390 1.3 420 1.6 Q450 1.4 480 2.4 Q510 2.7 540 2.3 Q570 2.7 600 1.7 Q630 1.6 660 2.1 Q690 2.5 720 2.4 Q750 2.8 780 1.6 Q810 2.2 840 2.2 Q870 2.0 900 1.7 Q930 1.9 960 1.6 Q990 3.0 1020 2.4 Q1050 2.1 1080 1.8 Q1110 2.9 1140 2.1 Q1170 2.8 1200 2.3' stroke='%232E2C28' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    --sketch-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23716C63' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    --sketch-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23EDEAE4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    --sketch-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23F97066' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     color-scheme: dark;
+    --color-accent: #8BA3EE;
+    --color-part: #33405F;
+    --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%238BA3EE' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%238BA3EE' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 }
 
 :root[data-theme="dark"] {
-  --color-sand: #1A1816;
-  --color-paper: #222019;
-  --color-ink: #E8E3DC;
-  --color-mid: #9A9087;
-  --color-faint: #2F2C28;
-  --color-line-strong: #7A7168;
-  --color-terracotta: #D4764A;
-  --color-on-accent: #1A1816;
-  --color-accent-text: #D4764A;
+  --color-bg: #1A1917;
+  --color-side: #201F1C;
+  --color-raised: #1C1C20;
+  --color-ink: #EDEAE4;
+  --color-mid: #A8A399;
+  --color-faint: #2E2C28;
+  --color-line-strong: #716C63;
+  --color-on-accent: #12151E;
   --color-success: #6AAF7D;
-  --color-danger: #E06060;
+  --color-danger: #F97066;
+  --color-danger-tint: #2B1614;
+  --color-danger-edge: #7A2E28;
+  --color-heat-0: #272521;
   --color-category-1: #D9A94A;
   --color-category-2: #5BBDB5;
   --color-category-3: #E58AB0;
   --color-category-4: #AEBB5E;
   --color-category-5: #A3B1C2;
-  --color-category-6: #9C7A66;
+  --color-category-6: #A1816E;
+  --color-scrim: rgba(0, 0, 0, 0.6);
   --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --grain-opacity: 0;
+  --paper-grain: none;
+  --rule-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='4' viewBox='0 0 1200 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2 Q30 1.4 60 1.6 Q90 1.8 120 1.7 Q150 1.0 180 1.9 Q210 2.9 240 2.3 Q270 2.6 300 1.7 Q330 2.1 360 1.8 Q390 1.3 420 1.6 Q450 1.4 480 2.4 Q510 2.7 540 2.3 Q570 2.7 600 1.7 Q630 1.6 660 2.1 Q690 2.5 720 2.4 Q750 2.8 780 1.6 Q810 2.2 840 2.2 Q870 2.0 900 1.7 Q930 1.9 960 1.6 Q990 3.0 1020 2.4 Q1050 2.1 1080 1.8 Q1110 2.9 1140 2.1 Q1170 2.8 1200 2.3' stroke='%232E2C28' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sketch-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23716C63' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sketch-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23EDEAE4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sketch-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23F97066' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   color-scheme: dark;
+  --color-accent: #8BA3EE;
+  --color-part: #33405F;
+  --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%238BA3EE' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%238BA3EE' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
-/* Palette contrast against sand / paper: links >= 4.83, fill >= 3.88.
- * On-accent text is white in light mode and ink-dark in dark mode. */
-:root[data-accent="blue"] {
-  --color-terracotta: #34689B;
-  --color-accent-text: #285A89;
+/* Alternate accents. Terracotta 4.7 / 6.4, Violet 5.4 / 6.0; the same
+ * on-accent colours pass on each (5.6 or better). */
+:root[data-accent="terracotta"] {
+  --color-accent: #A74D27;
+  --color-part: color-mix(in srgb, var(--color-bg), var(--color-accent) 24%);
+  --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23A74D27' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%23A74D27' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 :root[data-accent="violet"] {
-  --color-terracotta: #76549E;
-  --color-accent-text: #68458F;
+  --color-accent: #6B46C1;
+  --color-part: color-mix(in srgb, var(--color-bg), var(--color-accent) 24%);
+  --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%236B46C1' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%236B46C1' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-accent="blue"]:not([data-theme="light"]) {
-    --color-terracotta: #7AADE0;
-    --color-accent-text: #7AADE0;
+  :root[data-accent="terracotta"]:not([data-theme="light"]) {
+    --color-accent: #E58A5F;
+    --color-part: color-mix(in srgb, var(--color-bg), var(--color-accent) 24%);
+    --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23E58A5F' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%23E58A5F' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 
   :root[data-accent="violet"]:not([data-theme="light"]) {
-    --color-terracotta: #B99ADB;
-    --color-accent-text: #B99ADB;
+    --color-accent: #A88BF0;
+    --color-part: color-mix(in srgb, var(--color-bg), var(--color-accent) 24%);
+    --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23A88BF0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%23A88BF0' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 }
 
-:root[data-theme="dark"][data-accent="blue"] {
-  --color-terracotta: #7AADE0;
-  --color-accent-text: #7AADE0;
+:root[data-theme="dark"][data-accent="terracotta"] {
+  --color-accent: #E58A5F;
+  --color-part: color-mix(in srgb, var(--color-bg), var(--color-accent) 24%);
+  --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23E58A5F' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%23E58A5F' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"][data-accent="violet"] {
-  --color-terracotta: #B99ADB;
-  --color-accent-text: #B99ADB;
+  --color-accent: #A88BF0;
+  --color-part: color-mix(in srgb, var(--color-bg), var(--color-accent) 24%);
+  --sketch-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath d='M3.4 3.7C10.2 3.2 18.6 3.6 26.7 3.2M26.8 3.1C27.1 10.3 26.7 18.8 27 26.8M26.9 26.7C19.2 27.1 11.1 26.6 3.2 26.9M3.1 27C2.9 19 3.4 11.2 3.4 3.5' stroke='%23A88BF0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --underline-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='8' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 4.6C20 3.2 38 5.6 58 4.1C72 3.2 86 5 98 3.6' stroke='%23A88BF0' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {

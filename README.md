@@ -163,3 +163,7 @@ there is no data migration. Preview both paths before deploying.
 - Folio's saved versions stay on the device that saved them; only notes sync.
 - Deleting a shared note stops its link until the note is restored; the link itself is kept until sharing stops.
 - Keyboard use and automated accessibility checks are covered; screen readers (NVDA, VoiceOver) have not been tested.
+
+## Credits
+
+IBM Plex, Caveat and Lora are self-hosted under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

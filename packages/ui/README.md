@@ -24,9 +24,4 @@ import { applyStoredTheme, AppHeader } from '@essentia/ui'
 applyStoredTheme() // before the first render
 ```
 
-Each app's `index.html` adds the font preconnects:
-
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-```
+The fonts are self-hosted by `@essentia/tokens`, so apps need no font links.

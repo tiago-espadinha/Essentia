@@ -348,6 +348,31 @@
   color: var(--color-ink);
 }
 
+/* The reading face: Lora, Folio's editor body only, self-hosted. */
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/lora-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/lora-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/lora-400-italic.woff2') format('woff2');
+}
+
 /* The reading face: Lora, Folio's editor body only. */
 .editor__body {
   min-height: 240px;

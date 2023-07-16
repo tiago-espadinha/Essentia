@@ -11,9 +11,10 @@
  */
 :root {
   /* Type */
-  --font-sans: 'Instrument Sans', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-hand: 'Caveat', cursive; /* 600, handwritten figures only, 20px and up */
+  --font-mono: ui-monospace, monospace;
   --font-reading: 'Lora', Georgia, serif; /* Folio editor body only */
 
   --text-2xs: 11px;  /* mono labels, uppercase; the minimum size */

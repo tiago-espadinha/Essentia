@@ -49,6 +49,11 @@ describe('direction D leaves nothing of the old type and palette', () => {
     expect(hints.filter((name) => !new RegExp(`\\.${name} \\{[^}]*font-family: var\\(--font-sans\\)`).test(sheets))).toEqual([])
   })
 
+  // The build's minifier empties the shorthand 'border-image: none', so the browser drops it.
+  it('turns border images off through border-image-source', () => {
+    expect(offending(css, /border-image:\s*none/)).toEqual([])
+  })
+
   it('sets no mono or tracked label', () => {
     expect(offending(css, /--font-mono|--tracking-label|letter-spacing:\s*0?\.\d+em/)).toEqual([])
   })

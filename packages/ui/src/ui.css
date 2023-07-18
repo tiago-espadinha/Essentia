@@ -8,10 +8,13 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition: color var(--duration-fast) var(--ease);
 }
 
-.ui-icon-button:hover:not(:disabled) { border-color: var(--color-line-strong); }
+.ui-icon-button:hover:not(:disabled) { border-image: var(--sketch-line) 9 / 9px stretch; }
+/* Period arrows in the title row keep their outline; header buttons do not. */
+.ui-title-row__controls .ui-icon-button { border-image: var(--sketch-line) 9 / 9px stretch; }
+.ui-title-row__controls .ui-icon-button:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 .ui-icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Controls are 44 px on phone and 40 px from 768 px (Desk). */
@@ -33,12 +36,18 @@
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
-.ui-button--primary { background: var(--color-accent); color: var(--color-on-accent); }
+/* Primary: the accent fill inside an accent sketch drawn 3 px outside it. */
+.ui-button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+}
 .ui-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
-.ui-button--secondary { border-color: var(--color-line-strong); }
-.ui-button--secondary:hover:not(:disabled) { border-color: var(--color-ink); }
+.ui-button--secondary { border-image: var(--sketch-line) 9 / 9px stretch; }
+.ui-button--secondary:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 .ui-button--text { padding: 0 var(--space-3); }
 .ui-button--text:hover:not(:disabled) { background: var(--color-side); }
 .ui-button--danger { padding: 0 var(--space-3); color: var(--color-danger); }
@@ -54,7 +63,8 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-mid);
@@ -74,60 +84,72 @@
 .ui-field__input:focus { outline: none; }
 .ui-field:focus-within { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 
-/* Toggle filter: 32 px pill, ink fill when pressed; on phone a ::before widens the hit area to 44 px. */
+/* Toggle filter: 30 px, sketched; pressed = ink fill inside an ink sketch 2 px outside. On phone a ::before widens the hit area to 44 px. */
 .ui-chip {
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-label);
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
 }
-.ui-chip:hover:not([aria-pressed='true']) { border-color: var(--color-ink); }
-.ui-chip[aria-pressed='true'] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-bg); }
+.ui-chip:hover:not([aria-pressed='true']) { border-image-source: var(--sketch-ink); }
+.ui-chip[aria-pressed='true'] { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; background: var(--color-ink); color: var(--color-bg); }
 .ui-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 
-/* Checkbox: 18 px in rows, 16 px inline, 20 px on phone; done = accent fill with a tick. */
+/* Checkbox: a 24 px hand-drawn box (18 px inline); done = an accent tick that overshoots it, no fill. */
 .ui-checkbox {
-  --checkbox-size: 18px;
+  --checkbox-size: 24px;
   position: relative;
   display: inline-grid;
   place-items: center;
   flex: none;
   vertical-align: middle;
+  color: var(--color-line-strong);
   cursor: pointer;
 }
-.ui-checkbox--inline { --checkbox-size: 16px; }
+.ui-checkbox--inline { --checkbox-size: 18px; }
 .ui-checkbox__input {
   grid-area: 1 / 1;
   box-sizing: border-box;
   width: var(--checkbox-size);
   height: var(--checkbox-size);
   margin: 0;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 4px; /* Desk checkbox radius: radius-sm (6 px) is too round at 16-20 px */
-  background: var(--color-bg);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
   appearance: none;
   cursor: inherit;
 }
-.ui-checkbox__input:checked { border-color: var(--color-accent); background: var(--color-accent); }
-.ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+.ui-checkbox:has(:checked) { color: var(--color-accent); }
+/* Clears the strokes that overshoot the box by 2 px. */
+.ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-1); }
 .ui-checkbox:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
-.ui-checkbox > svg { grid-area: 1 / 1; color: var(--color-on-accent); pointer-events: none; visibility: hidden; }
-.ui-checkbox__input:checked + svg { visibility: visible; }
+/* The drawing is 28/24 of the box so its strokes overshoot the corners. */
+.ui-checkbox__mark {
+  grid-area: 1 / 1;
+  width: calc(var(--checkbox-size) * 7 / 6);
+  height: calc(var(--checkbox-size) * 7 / 6);
+  overflow: visible;
+  pointer-events: none;
+}
+.ui-checkbox__tick { visibility: hidden; }
+.ui-checkbox__input:checked + .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
 @media (max-width: 767px) {
-  .ui-checkbox { --checkbox-size: 20px; padding: var(--space-3); margin: calc(-1 * var(--space-3)); }
-  .ui-chip::before { content: ''; position: absolute; inset: -6px 0; }
+  .ui-checkbox:not(.ui-checkbox--inline) { padding: 10px; margin: -10px; } /* 44 px hit area */
+  .ui-chip::before { content: ''; position: absolute; inset: -7px 0; } /* 30 + 14 = 44 px */
 }
 
 @media (min-width: 768px) {
@@ -181,6 +203,9 @@
   justify-content: space-between;
   gap: var(--space-3);
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3)) var(--dialog-gap) 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 3px solid transparent;
+  border-image: var(--rule-image) 0 0 4 0 / 0 0 3px 0 stretch;
 }
 
 .ui-dialog__title {
@@ -265,7 +290,8 @@
 .ui-accent select {
   min-height: 44px;
   padding: var(--space-2);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-ink);
@@ -446,8 +472,8 @@
   align-items: center;
   column-gap: var(--space-2);
   padding: 0 var(--space-4);
-  box-shadow: inset 0 -1px 0 var(--color-faint); /* a hairline that keeps the rows at 60/64 px */
-  background: var(--color-bg);
+  /* The wavy hairline is drawn in the background, so the rows keep their 60/64 px. */
+  background: var(--rule-image) bottom / 100% 3px no-repeat, var(--color-bg);
 }
 .ui-app-header--home { grid-template-areas: 'name name actions'; }
 .ui-app-header--views { grid-template-areas: 'back name actions' 'views views views'; }
@@ -472,7 +498,7 @@
   grid-area: views;
   display: flex;
   margin: 0 calc(-1 * var(--space-4));
-  border-top: 1px solid var(--color-faint);
+  background: var(--rule-image) top / 100% 3px no-repeat;
 }
 .ui-view-tab {
   flex: 1;
@@ -490,7 +516,7 @@
   cursor: pointer;
 }
 .ui-view-tab:hover { color: var(--color-ink); }
-.ui-view-tab[aria-current='true'] { color: var(--color-ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--color-accent); }
+.ui-view-tab[aria-current='true'] { color: var(--color-ink); font-weight: 500; background: var(--underline-accent) bottom 2px center / calc(100% - 2 * var(--space-3)) 6px no-repeat; }
 .ui-view-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
 
 /* The one shadow outside overlays: the pill floats over scrolling content (owner decision). */
@@ -502,6 +528,7 @@
   min-height: 48px;
   padding: 0 var(--space-6) 0 var(--space-4);
   border-radius: var(--radius-full);
+  border-image-source: none; /* a border image ignores the pill's radius */
   box-shadow: var(--shadow-overlay);
 }
 
@@ -526,7 +553,7 @@
   .ui-app-header { padding: 0 var(--space-8); }
   .ui-app-header--views { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'back name views actions'; }
   .ui-app-header--home.ui-app-header--views { grid-template-areas: 'name name views actions'; }
-  .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); border-top: 0; }
+  .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); background: none; }
   .ui-view-tab { flex: none; min-height: 40px; }
 }
 
@@ -557,4 +584,11 @@
 /* Forced colours drop the fill; an outline keeps the dot in place. */
 @media (forced-colors: active) {
   .category-marker { border: 1px solid CanvasText; }
+}
+
+/* High contrast: the drawn images carry fixed colours, so fall back to system borders. */
+@media (forced-colors: active) {
+  /* !important outranks the hover, pressed and title-row rules that set their own image. */
+  .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-accent select, .ui-dialog__header { border-image-source: none !important; }
+  .ui-view-tab[aria-current='true'] { text-decoration: underline; }
 }

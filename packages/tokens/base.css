@@ -35,7 +35,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   outline-offset: 2px;
 }
 
-/* Mono metadata label. */
+/* Field and metadata label. */
 .label {
   font-size: var(--text-label);
   font-weight: 500;

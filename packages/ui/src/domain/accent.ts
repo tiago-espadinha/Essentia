@@ -1,18 +1,20 @@
 export const ACCENT_KEY = 'essentia-accent'
-export const accents = ['terracotta', 'blue', 'violet'] as const
+export const accents = ['cobalt', 'terracotta', 'violet'] as const
 export type Accent = typeof accents[number]
 
-function validAccent(value: unknown): Accent {
-  return accents.includes(value as Accent) ? value as Accent : 'terracotta'
+/** Maps a stored or requested value onto a palette; 'blue' is the old name for Cobalt. */
+export function resolveAccent(value: unknown): Accent {
+  if (value === 'blue') return 'cobalt'
+  return accents.includes(value as Accent) ? value as Accent : 'cobalt'
 }
 
 export function currentAccent(): Accent {
-  return validAccent(document.documentElement.dataset.accent)
+  return resolveAccent(document.documentElement.dataset.accent)
 }
 
 /** Returns whether the choice could be saved beyond this page. */
 export function setAccent(accent: Accent): boolean {
-  const value = validAccent(accent)
+  const value = resolveAccent(accent)
   document.documentElement.dataset.accent = value
   let saved = true
   try {

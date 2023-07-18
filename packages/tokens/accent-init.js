@@ -2,8 +2,9 @@
 // Public symlinks keep this startup behavior identical in every app.
 ;(function () {
   function applyAccent(value) {
+    // Stored 'blue' is the old name for Cobalt; anything unknown falls back to it.
     document.documentElement.dataset.accent =
-      value === 'blue' || value === 'violet' ? value : 'terracotta'
+      value === 'terracotta' || value === 'violet' ? value : 'cobalt'
   }
 
   try {

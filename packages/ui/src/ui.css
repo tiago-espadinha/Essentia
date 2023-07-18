@@ -148,10 +148,8 @@
   align-items: center;
   gap: var(--space-1);
   min-height: 44px;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
   text-decoration: none;
 }
@@ -300,7 +298,7 @@
 .ui-search__label { display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); }
 .ui-search__status, .ui-search__hint { margin: var(--space-3) 0; color: var(--color-mid); font-size: var(--text-sm); line-height: var(--leading-normal); }
 .ui-search__results { max-height: 40vh; overflow-y: auto; }
-.ui-search__heading { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--color-mid); }
+.ui-search__heading { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-label); font-weight: 500; color: var(--color-mid); }
 .ui-search__result {
   box-sizing: border-box;
   display: flex;
@@ -363,15 +361,13 @@
 .ui-hashtag-chip { margin: var(--space-1) 0 0; color: var(--color-mid); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .ui-hashtag-chip:empty { margin: 0; }
 
-/* Sidebar overview figure: mono label, serif number (48 px, 40 px on phone), caption, 6 px meter. */
-.ui-overview, .ui-stat-strip { --figure-number-small: 40px; /* Desk: between --text-4xl and --text-4xl */ }
+/* Sidebar overview figure: label, serif number (48 px, 40 px on phone), caption, 6 px meter. */
+.ui-overview, .ui-stat-strip { --figure-number-small: 40px; }
 .ui-overview { display: grid; gap: var(--space-1); }
 .ui-overview__label {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
 }
 .ui-overview__value {

@@ -28,10 +28,8 @@
   border: none;
   background: transparent;
   color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 

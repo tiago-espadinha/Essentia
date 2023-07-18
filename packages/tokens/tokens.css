@@ -25,8 +25,7 @@
   --font-serif: 'IBM Plex Serif', Georgia, serif;
   --font-hand: 'Caveat', cursive; /* 600, handwritten figures only, 20px and up */
   --font-reading: 'Lora', Georgia, serif; /* Folio editor body only */
-  --font-mono: ui-monospace, monospace;
-  --tracking-label: 0.08em;
+  --font-code: ui-monospace, monospace; /* code and markdown source only, never labels */
 
   --text-2xs: 11px;  /* the minimum: badge tags and week-chip captions */
   --text-xs: 12px;   /* metadata and captions */

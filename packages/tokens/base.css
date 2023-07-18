@@ -37,10 +37,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Mono metadata label. */
 .label {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
 }
 

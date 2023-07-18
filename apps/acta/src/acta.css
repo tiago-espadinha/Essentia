@@ -72,10 +72,8 @@
   border: none;
   background: transparent;
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease);
 }
@@ -100,10 +98,8 @@
   min-height: 44px;
   margin-top: var(--space-1);
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
 .add__priority-select {
@@ -131,10 +127,8 @@
   min-height: 44px;
   margin-top: var(--space-1);
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
 /* Sized like the priority select; a name longer than the box scrolls inside it. */
@@ -202,10 +196,8 @@
   border: none;
   background: transparent;
   color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -356,7 +348,6 @@
 
 /* Steps done out of all: technical metadata, so mono with even figures. */
 .task__steps {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -388,10 +379,8 @@
   border: none;
   background: transparent;
   color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -608,8 +597,8 @@
   flex: none;
   margin-top: var(--space-0-5);
   color: var(--color-mid);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 /* After .task__due, so an overdue day keeps its danger colour. */
@@ -623,7 +612,7 @@
 .day__title::first-letter { text-transform: uppercase; }
 
 /* Quick add: the shared field with a plus icon; Enter adds. */
-.add__key { flex: none; color: var(--color-mid); font-family: var(--font-mono); font-size: var(--text-2xs); }
+.add__key { flex: none; color: var(--color-mid); font-family: var(--font-sans); font-size: var(--text-xs); }
 
 .add__options-toggle {
   display: inline-flex;
@@ -687,11 +676,8 @@
 
 .acta-categories__title {
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
 }
 
 .acta-main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }

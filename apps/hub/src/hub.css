@@ -122,7 +122,7 @@
 .hub-sample--habits span { aspect-ratio: 1; border: 1px solid var(--color-line-strong); border-radius: var(--radius-full); }
 .hub-sample--habits .is-done { background: var(--color-accent); border-color: var(--color-accent); }
 
-.hub-sample--receipt { font-family: var(--font-mono); }
+.hub-sample--receipt { font-variant-numeric: tabular-nums; }
 .hub-sample--receipt div { display: flex; justify-content: space-between; gap: var(--space-2); }
 .hub-sample__total { margin-top: var(--space-1); border-top: 1px solid var(--color-ink); color: var(--color-ink); }
 

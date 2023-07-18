@@ -129,7 +129,6 @@
 
 .share__link .field-input {
   min-width: 0;
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 
@@ -172,10 +171,8 @@
   border: none;
   background: transparent;
   color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -215,8 +212,8 @@
 
 .note-row__date {
   color: var(--color-mid);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -802,7 +799,7 @@
 
 }
 
-/* A markdown note: its source in the mono face, as in Dictum, and the preview in
+/* A markdown note: its source in the code face, as in Dictum, and the preview in
    Folio's reading face; side by side from 1280 px, one at a time below. */
 .editor__format {
   margin-right: auto;
@@ -818,7 +815,7 @@
   background: transparent;
   resize: none;
   color: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: var(--text-sm);
   white-space: pre-wrap;
 }
@@ -959,7 +956,7 @@
 .prose img { max-width: 100%; }
 
 .prose code {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.875em;
 }
 
@@ -993,11 +990,8 @@
 }
 
 .prose th {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
 }
 

@@ -171,10 +171,8 @@
   border: none;
   background: transparent;
   color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -464,10 +462,8 @@
   border: none;
   background: transparent;
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease);
 }
@@ -527,10 +523,8 @@ select.input { cursor: pointer; }
   border: none;
   background: transparent;
   color: var(--color-mid);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -854,8 +848,8 @@ select.input { cursor: pointer; }
   grid-column: 1;
   padding-right: var(--space-1);
   color: var(--color-mid);
-  font-family: var(--font-mono);
   font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   align-self: center;
 }

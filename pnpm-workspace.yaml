@@ -2,8 +2,11 @@ packages:
   - apps/*
   - packages/*
 
+# Security floors for eslint's transitive cross-spawn and minimatch.
+# Drop each once eslint's own range excludes the vulnerable versions.
 overrides:
-  minimatch: ^11.0.1
+  cross-spawn: ^7.1.0
+  minimatch: ^11.0.7
 
 # picomatch <=4.0.7 (ReDoS, no patched release) reaches only build and lint
 # tooling through vite and typescript-eslint, never the shipped bundle.
@@ -34,7 +37,7 @@ catalog:
   eslint-plugin-react-refresh: ^0.5.2
   globals: ^17.6.0
   '@supabase/supabase-js': ^2.117.3
-  dompurify: ^3.4.16
+  dompurify: ^3.5.0
   react-markdown: ^10.1.0
   remark-gfm: ^4.0.1
   rehype-highlight: ^7.0.2

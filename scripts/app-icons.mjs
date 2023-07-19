@@ -1,5 +1,5 @@
 // Each app's favicon and home-screen tiles: its glyph in white on the default
-// terracotta. Static files cannot follow the chosen accent, so they keep the
+// cobalt. Static files cannot follow the chosen accent, so they keep the
 // suite's own colour. `node scripts/app-icons.mjs` rewrites the favicons. The
 // PNGs in each app's public/ are one-off exports of iconSvg (192, 512) and
 // maskableSvg (512) from a headless Chromium screenshot; re-export them when a
@@ -9,7 +9,7 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { appGlyphs } from '../packages/ui/src/domain/appGlyphs.ts'
 
-export const TILE = '#B8572A' // --color-terracotta; white on it is 4.7:1
+export const TILE = '#2C4DAE' // the light --color-accent (Cobalt); white on it is 6.5:1
 export const GLYPH = '#FFFFFF' // --color-on-accent in light mode
 
 // The app folder and the glyph it wears. Dictum points people to Folio, so it wears Folio's.

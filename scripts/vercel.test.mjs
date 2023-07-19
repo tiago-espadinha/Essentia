@@ -36,3 +36,9 @@ test('Dictum itself still opens Dictum, and other apps are neither rewritten nor
     assert.equal(headersOf(path)['X-Robots-Tag'], undefined, path)
   }
 })
+
+test('styles and fonts load only from the site itself', () => {
+  const policy = headersOf('/')['Content-Security-Policy']
+  assert.match(policy, /style-src 'self';/)
+  assert.match(policy, /font-src 'self';/)
+})

@@ -4,14 +4,17 @@
   min-width: 44px;
   min-height: 44px;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition: color var(--duration-fast) var(--ease);
 }
 
-.ui-icon-button:hover:not(:disabled) { border-color: var(--color-line-strong); }
+.ui-icon-button:hover:not(:disabled) { border-image: var(--sketch-line) 9 / 9px stretch; }
+/* Period arrows in the title row keep their outline; header buttons do not. */
+.ui-title-row__controls .ui-icon-button { border-image: var(--sketch-line) 9 / 9px stretch; }
+.ui-title-row__controls .ui-icon-button:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 .ui-icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Controls are 44 px on phone and 40 px from 768 px (Desk). */
@@ -24,7 +27,7 @@
   min-height: 44px;
   padding: 0 var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
@@ -33,14 +36,20 @@
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
-.ui-button--primary { background: var(--color-accent); color: var(--color-on-accent); }
+/* Primary: the accent fill inside an accent sketch drawn 3 px outside it. */
+.ui-button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+}
 .ui-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
-.ui-button--secondary { border-color: var(--color-line-strong); }
-.ui-button--secondary:hover:not(:disabled) { border-color: var(--color-ink); }
+.ui-button--secondary { border-image: var(--sketch-line) 9 / 9px stretch; }
+.ui-button--secondary:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 .ui-button--text { padding: 0 var(--space-3); }
-.ui-button--text:hover:not(:disabled) { background: var(--color-paper); }
+.ui-button--text:hover:not(:disabled) { background: var(--color-side); }
 .ui-button--danger { padding: 0 var(--space-3); color: var(--color-danger); }
 .ui-button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
 .ui-button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -54,9 +63,10 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  background: var(--color-bg);
   color: var(--color-mid);
 }
 .ui-field > svg { flex: none; }
@@ -74,60 +84,72 @@
 .ui-field__input:focus { outline: none; }
 .ui-field:focus-within { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 
-/* Toggle filter: 32 px pill, ink fill when pressed; on phone a ::before widens the hit area to 44 px. */
+/* Toggle filter: 30 px, sketched; pressed = ink fill inside an ink sketch 2 px outside. On phone a ::before widens the hit area to 44 px. */
 .ui-chip {
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 32px;
+  min-height: 30px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-label);
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
 }
-.ui-chip:hover:not([aria-pressed='true']) { border-color: var(--color-ink); }
-.ui-chip[aria-pressed='true'] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-sand); }
+.ui-chip:hover:not([aria-pressed='true']) { border-image-source: var(--sketch-ink); }
+.ui-chip[aria-pressed='true'] { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; background: var(--color-ink); color: var(--color-bg); }
 .ui-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 
-/* Checkbox: 18 px in rows, 16 px inline, 20 px on phone; done = accent fill with a tick. */
+/* Checkbox: a 24 px hand-drawn box (18 px inline); done = an accent tick that overshoots it, no fill. */
 .ui-checkbox {
-  --checkbox-size: 18px;
+  --checkbox-size: 24px;
   position: relative;
   display: inline-grid;
   place-items: center;
   flex: none;
   vertical-align: middle;
+  color: var(--color-line-strong);
   cursor: pointer;
 }
-.ui-checkbox--inline { --checkbox-size: 16px; }
+.ui-checkbox--inline { --checkbox-size: 18px; }
 .ui-checkbox__input {
   grid-area: 1 / 1;
   box-sizing: border-box;
   width: var(--checkbox-size);
   height: var(--checkbox-size);
   margin: 0;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 4px; /* Desk checkbox radius: radius-sm (6 px) is too round at 16-20 px */
-  background: var(--color-sand);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
   appearance: none;
   cursor: inherit;
 }
-.ui-checkbox__input:checked { border-color: var(--color-accent); background: var(--color-accent); }
-.ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+.ui-checkbox:has(:checked) { color: var(--color-accent); }
+/* Clears the strokes that overshoot the box by 2 px. */
+.ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-1); }
 .ui-checkbox:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
-.ui-checkbox > svg { grid-area: 1 / 1; color: var(--color-on-accent); pointer-events: none; visibility: hidden; }
-.ui-checkbox__input:checked + svg { visibility: visible; }
+/* The drawing is 28/24 of the box so its strokes overshoot the corners. */
+.ui-checkbox__mark {
+  grid-area: 1 / 1;
+  width: calc(var(--checkbox-size) * 7 / 6);
+  height: calc(var(--checkbox-size) * 7 / 6);
+  overflow: visible;
+  pointer-events: none;
+}
+.ui-checkbox__tick { visibility: hidden; }
+.ui-checkbox__input:checked + .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
 @media (max-width: 767px) {
-  .ui-checkbox { --checkbox-size: 20px; padding: var(--space-3); margin: calc(-1 * var(--space-3)); }
-  .ui-chip::before { content: ''; position: absolute; inset: -6px 0; }
+  .ui-checkbox:not(.ui-checkbox--inline) { padding: 10px; margin: -10px; } /* 44 px hit area */
+  .ui-chip::before { content: ''; position: absolute; inset: -7px 0; } /* 30 + 14 = 44 px */
 }
 
 @media (min-width: 768px) {
@@ -136,7 +158,7 @@
   .ui-field__input { min-height: 38px; }
 }
 
-.ui-icon-button[aria-pressed='true'] { color: var(--color-accent-text); }
+.ui-icon-button[aria-pressed='true'] { color: var(--color-accent); }
 
 /* Keep palette changes immediate: interpolated foreground/background pairs lose contrast. */
 .ui-theme-toggle { transition-property: border-color; }
@@ -148,10 +170,8 @@
   align-items: center;
   gap: var(--space-1);
   min-height: 44px;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
   text-decoration: none;
 }
@@ -167,13 +187,13 @@
   margin: var(--space-24) auto auto;
   padding: 0;
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-lg);
-  background: var(--color-paper);
+  border-radius: var(--radius);
+  background: var(--color-raised);
   color: var(--color-ink);
   box-shadow: var(--shadow-overlay);
 }
 
-.ui-dialog::backdrop { background: color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.ui-dialog::backdrop { background: var(--color-scrim); }
 
 .ui-dialog__panel { padding: var(--dialog-padding); }
 
@@ -183,12 +203,15 @@
   justify-content: space-between;
   gap: var(--space-3);
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3)) var(--dialog-gap) 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 4px solid transparent;
+  border-image: var(--rule-image) 0 0 6 0 / 0 0 4px 0 stretch;
 }
 
 .ui-dialog__title {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
@@ -210,7 +233,7 @@
     max-height: calc(100% - var(--space-12));
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-top);
   }
   .ui-dialog__panel { padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); }
   .ui-dialog__panel::before {
@@ -267,9 +290,10 @@
 .ui-accent select {
   min-height: 44px;
   padding: var(--space-2);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-sand);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  background: var(--color-bg);
   color: var(--color-ink);
   font: inherit;
 }
@@ -300,7 +324,7 @@
 .ui-search__label { display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); }
 .ui-search__status, .ui-search__hint { margin: var(--space-3) 0; color: var(--color-mid); font-size: var(--text-sm); line-height: var(--leading-normal); }
 .ui-search__results { max-height: 40vh; overflow-y: auto; }
-.ui-search__heading { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--color-mid); }
+.ui-search__heading { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-label); font-weight: 500; color: var(--color-mid); }
 .ui-search__result {
   box-sizing: border-box;
   display: flex;
@@ -321,7 +345,7 @@
   cursor: pointer;
 }
 .ui-search__result > svg { flex: none; align-self: center; color: var(--color-mid); }
-.ui-search__result[aria-selected='true'], .ui-search__result:hover { background: var(--color-sand); color: var(--color-accent-text); }
+.ui-search__result[aria-selected='true'], .ui-search__result:hover { background: var(--color-bg); color: var(--color-accent); }
 .ui-search :is(button, a):focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 @media (max-width: 767px) {
   .ui-search-trigger__label { display: none; }
@@ -344,8 +368,8 @@
   overflow-y: auto;
   list-style: none;
   border: 1px solid var(--color-faint);
-  border-radius: var(--radius-sm);
-  background: var(--color-paper);
+  border-radius: var(--radius);
+  background: var(--color-raised);
   box-shadow: var(--shadow-overlay);
 }
 .ui-hashtag__option {
@@ -359,19 +383,17 @@
   cursor: pointer;
 }
 .ui-hashtag__option > span { color: var(--color-mid); }
-.ui-hashtag__option[aria-selected='true'], .ui-hashtag__option:hover { background: var(--color-sand); color: var(--color-accent-text); }
+.ui-hashtag__option[aria-selected='true'], .ui-hashtag__option:hover { background: var(--color-bg); color: var(--color-accent); }
 .ui-hashtag-chip { margin: var(--space-1) 0 0; color: var(--color-mid); font-size: var(--text-sm); overflow-wrap: anywhere; }
 .ui-hashtag-chip:empty { margin: 0; }
 
-/* Sidebar overview figure: mono label, serif number (48 px, 40 px on phone), caption, 6 px meter. */
-.ui-overview, .ui-stat-strip { --figure-number-small: 40px; /* Desk: between --text-3xl and --text-4xl */ }
+/* Sidebar overview figure: label, serif number (48 px, 40 px on phone), caption, 6 px meter. */
+.ui-overview, .ui-stat-strip { --figure-number-small: 40px; }
 .ui-overview { display: grid; gap: var(--space-1); }
 .ui-overview__label {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
 }
 .ui-overview__value {
@@ -424,7 +446,7 @@
   margin: 0;
   min-width: 0;
   font-family: var(--font-serif);
-  font-size: var(--text-3xl);
+  font-size: var(--text-4xl);
   font-weight: 400;
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
@@ -450,8 +472,8 @@
   align-items: center;
   column-gap: var(--space-2);
   padding: 0 var(--space-4);
-  box-shadow: inset 0 -1px 0 var(--color-faint); /* a hairline that keeps the rows at 60/64 px */
-  background: var(--color-sand);
+  /* The wavy hairline is drawn in the background, so the rows keep their 60/64 px. */
+  background: var(--rule-image) bottom / 100% 4px no-repeat, var(--color-bg);
 }
 .ui-app-header--home { grid-template-areas: 'name name actions'; }
 .ui-app-header--views { grid-template-areas: 'back name actions' 'views views views'; }
@@ -464,10 +486,10 @@
   gap: var(--space-2);
   min-width: 0;
   font-family: var(--font-serif);
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   line-height: var(--leading-tight);
 }
-.ui-app-header__name > .ui-app-icon { flex: none; color: var(--color-accent-text); }
+.ui-app-header__name > .ui-app-icon { flex: none; color: var(--color-accent); }
 .ui-app-header__title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-app-header__actions { grid-area: actions; display: flex; align-items: center; gap: var(--space-2); }
 .ui-app-header__create { display: none; }
@@ -476,7 +498,7 @@
   grid-area: views;
   display: flex;
   margin: 0 calc(-1 * var(--space-4));
-  border-top: 1px solid var(--color-faint);
+  background: var(--rule-image) top / 100% 4px no-repeat;
 }
 .ui-view-tab {
   flex: 1;
@@ -494,7 +516,7 @@
   cursor: pointer;
 }
 .ui-view-tab:hover { color: var(--color-ink); }
-.ui-view-tab[aria-current='true'] { color: var(--color-ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--color-accent); }
+.ui-view-tab[aria-current='true'] { color: var(--color-ink); font-weight: 500; background: var(--underline-accent) bottom 2px center / calc(100% - 2 * var(--space-3)) 6px no-repeat; }
 .ui-view-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
 
 /* The one shadow outside overlays: the pill floats over scrolling content (owner decision). */
@@ -506,6 +528,7 @@
   min-height: 48px;
   padding: 0 var(--space-6) 0 var(--space-4);
   border-radius: var(--radius-full);
+  border-image-source: none; /* a border image ignores the pill's radius */
   box-shadow: var(--shadow-overlay);
 }
 
@@ -530,7 +553,7 @@
   .ui-app-header { padding: 0 var(--space-8); }
   .ui-app-header--views { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'back name views actions'; }
   .ui-app-header--home.ui-app-header--views { grid-template-areas: 'name name views actions'; }
-  .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); border-top: 0; }
+  .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); background: none; }
   .ui-view-tab { flex: none; min-height: 40px; }
 }
 
@@ -561,4 +584,11 @@
 /* Forced colours drop the fill; an outline keeps the dot in place. */
 @media (forced-colors: active) {
   .category-marker { border: 1px solid CanvasText; }
+}
+
+/* High contrast: the drawn images carry fixed colours, so fall back to system borders. */
+@media (forced-colors: active) {
+  /* !important outranks the hover, pressed and title-row rules that set their own image. */
+  .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-accent select, .ui-dialog__header { border-image-source: none !important; }
+  .ui-view-tab[aria-current='true'] { text-decoration: underline; }
 }

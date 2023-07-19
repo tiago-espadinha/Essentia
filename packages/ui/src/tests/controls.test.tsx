@@ -138,6 +138,14 @@ describe('Checkbox', () => {
     expect(box.checked).toBe(true)
   })
 
+  it('draws its own box and tick in the current colour', () => {
+    render(<Checkbox aria-label="Done" defaultChecked={false} />)
+    const paths = container.querySelectorAll('svg.ui-checkbox__mark path')
+    expect(paths).toHaveLength(2)
+    expect(paths[1]!.getAttribute('class')).toBe('ui-checkbox__tick')
+    expect(container.querySelector('svg')!.getAttribute('stroke')).toBe('currentColor')
+  })
+
   it('marks the inline size', () => {
     render(<Checkbox aria-label="Done" inline />)
     expect(container.querySelector('label')?.className).toBe('ui-checkbox ui-checkbox--inline')

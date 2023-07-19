@@ -302,10 +302,10 @@ describe('hub account panel', () => {
     expect(container.textContent).toContain('Account unavailable in this build.')
     const accent = container.querySelectorAll<HTMLSelectElement>('dialog select')[1]!
     act(() => {
-      accent.value = 'blue'
+      accent.value = 'violet'
       accent.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    expect(localStorage.getItem('essentia-accent')).toBe('blue')
+    expect(localStorage.getItem('essentia-accent')).toBe('violet')
     await click('Close')
     expect(container.querySelector('dialog')).toBeNull()
     expect(document.activeElement).toBe(button('Account'))

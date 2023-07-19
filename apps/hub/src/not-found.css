@@ -5,10 +5,8 @@
 }
 
 .not-found__label {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--text-label);
+  font-weight: 500;
   color: var(--color-mid);
 }
 
@@ -32,8 +30,8 @@
   min-height: 44px;
   margin-top: var(--space-8);
   padding: 0 var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-terracotta);
+  border-radius: var(--radius);
+  background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   text-decoration: none;
@@ -44,5 +42,5 @@
 
 @media (max-width: 480px) {
   .not-found { padding: var(--space-16) var(--space-4); }
-  .not-found__title { font-size: var(--text-3xl); }
+  .not-found__title { font-size: var(--text-4xl); }
 }

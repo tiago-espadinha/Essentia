@@ -3,8 +3,9 @@ function applyPreferences() {
   try {
     for (const key of ['theme', 'accent']) {
       const value = localStorage.getItem(`essentia-${key}`)
-      const choices = key === 'theme' ? ['light', 'dark'] : ['terracotta', 'blue', 'violet']
-      if (choices.includes(value)) document.documentElement.dataset[key] = value
+      const choices = key === 'theme' ? ['light', 'dark'] : ['cobalt', 'terracotta', 'violet']
+      const chosen = key === 'accent' && value === 'blue' ? 'cobalt' : value
+      if (choices.includes(chosen)) document.documentElement.dataset[key] = chosen
       else delete document.documentElement.dataset[key]
     }
     document.documentElement.lang = localStorage.getItem('essentia-locale') === 'pt-PT' ? 'pt-PT' : 'en-GB'

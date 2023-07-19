@@ -1,7 +1,7 @@
 .account__email { overflow-wrap: anywhere; }
 
 .account__apps { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.account__apps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent-text); }
+.account__apps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); }
 
 .account__sync {
   display: flex;
@@ -27,11 +27,9 @@
   padding: 0 var(--space-4);
   border: none;
   background: transparent;
-  color: var(--color-accent-text);
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-size: var(--text-label);
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -54,7 +52,7 @@
 .account__sign-out {
   min-height: 44px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -66,7 +64,7 @@
 
 .account__sign-out {
   border: none;
-  background: var(--color-terracotta);
+  background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   transition: opacity var(--duration-fast) var(--ease);

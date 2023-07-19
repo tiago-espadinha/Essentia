@@ -52,14 +52,14 @@ describe('AccentSelect', () => {
     const select = container.querySelector('select')!
     expect(container.querySelector('label')?.textContent).toBe('Accent')
     expect(container.querySelector('label')?.htmlFor).toBe(select.id)
-    expect(Array.from(select.options, (option) => option.text)).toEqual(['Terracotta', 'Blue', 'Violet'])
-    expect(select.value).toBe('terracotta')
+    expect(Array.from(select.options, (option) => option.text)).toEqual(['Cobalt', 'Terracotta', 'Violet'])
+    expect(select.value).toBe('cobalt')
     act(() => {
-      select.value = 'blue'
+      select.value = 'terracotta'
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    expect(select.value).toBe('blue')
-    expect(localStorage.getItem('essentia-accent')).toBe('blue')
+    expect(select.value).toBe('terracotta')
+    expect(localStorage.getItem('essentia-accent')).toBe('terracotta')
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
   })
 
@@ -75,10 +75,10 @@ describe('AccentSelect', () => {
     expect(select.getAttribute('aria-describedby')).toBe(container.querySelector('[role="status"]')?.id)
     expect(container.querySelector('[role="status"]')?.textContent).toContain('could not save')
     act(() => {
-      document.documentElement.dataset.accent = 'blue'
+      document.documentElement.dataset.accent = 'cobalt'
       window.dispatchEvent(new Event('essentia-accent-change'))
     })
-    expect(select.value).toBe('blue')
+    expect(select.value).toBe('cobalt')
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
     save.mockRestore()
     act(() => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { appIcons, faviconSvg, maskableSvg } from './app-icons.mjs'
+import { appIcons, faviconSvg, maskableSvg, TILE } from './app-icons.mjs'
 
 const publicFile = (app, file) => new URL(`../apps/${app}/public/${file}`, import.meta.url)
 
@@ -18,7 +18,7 @@ test('every app has a glyph, and Dictum wears Folio\'s', () => {
 })
 
 for (const [app, name] of Object.entries(appIcons)) {
-  test(`${app}'s favicon is its ${name} glyph on the terracotta tile, not a letter`, () => {
+  test(`${app}'s favicon is its ${name} glyph on the cobalt tile, not a letter`, () => {
     const favicon = readFileSync(publicFile(app, 'favicon.svg'), 'utf8')
     assert.equal(favicon, faviconSvg(name), 'run node scripts/app-icons.mjs')
     assert.doesNotMatch(favicon, /<text|<mask/)
@@ -30,6 +30,11 @@ for (const [app, name] of Object.entries(appIcons)) {
     assert.deepEqual(pngSize(publicFile(app, 'icon-maskable-512.png')), [512, 512])
   })
 }
+
+test('the tile is the default light accent from the tokens', () => {
+  const tokens = readFileSync(new URL('../packages/tokens/tokens.css', import.meta.url), 'utf8')
+  assert.equal(tokens.match(/^  --color-accent: (#[0-9A-F]{6});/m)?.[1], TILE)
+})
 
 test('the maskable glyph box sits inside the central 80% safe circle', () => {
   const [, x, y, size] = maskableSvg('folio').match(/<svg x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/).map(Number)

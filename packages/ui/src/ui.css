@@ -204,8 +204,8 @@
   gap: var(--space-3);
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3)) var(--dialog-gap) 0;
   padding-bottom: var(--space-3);
-  border-bottom: 3px solid transparent;
-  border-image: var(--rule-image) 0 0 4 0 / 0 0 3px 0 stretch;
+  border-bottom: 4px solid transparent;
+  border-image: var(--rule-image) 0 0 6 0 / 0 0 4px 0 stretch;
 }
 
 .ui-dialog__title {
@@ -473,7 +473,7 @@
   column-gap: var(--space-2);
   padding: 0 var(--space-4);
   /* The wavy hairline is drawn in the background, so the rows keep their 60/64 px. */
-  background: var(--rule-image) bottom / 100% 3px no-repeat, var(--color-bg);
+  background: var(--rule-image) bottom / 100% 4px no-repeat, var(--color-bg);
 }
 .ui-app-header--home { grid-template-areas: 'name name actions'; }
 .ui-app-header--views { grid-template-areas: 'back name actions' 'views views views'; }
@@ -498,7 +498,7 @@
   grid-area: views;
   display: flex;
   margin: 0 calc(-1 * var(--space-4));
-  background: var(--rule-image) top / 100% 3px no-repeat;
+  background: var(--rule-image) top / 100% 4px no-repeat;
 }
 .ui-view-tab {
   flex: 1;

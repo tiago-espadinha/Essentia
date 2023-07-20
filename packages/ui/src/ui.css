@@ -470,18 +470,19 @@
 }
 
 /*
- * Desk header: 60 px on phone, 64 px from 768 px. Views sit in the bar from 1024 px;
- * below that the same nav becomes a full-width tab row under the bar.
+ * Desk header: 64 px on phone, 68 px from 768 px. Apps not yet on the desk shell
+ * keep their views in the bar from 1024 px; below that the same nav becomes a
+ * full-width tab row under the bar.
  */
 .ui-app-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: 'back name actions';
-  grid-template-rows: minmax(60px, auto);
+  grid-template-rows: minmax(64px, auto);
   align-items: center;
   column-gap: var(--space-2);
   padding: 0 var(--space-4);
-  /* The wavy hairline is drawn in the background, so the rows keep their 60/64 px. */
+  /* The wavy hairline is drawn in the background, so the rows keep their 64/68 px. */
   background: var(--rule-image) bottom / 100% 4px no-repeat, var(--color-bg);
 }
 .ui-app-header--home { grid-template-areas: 'name name actions'; }
@@ -553,7 +554,7 @@
   }
 }
 @media (min-width: 768px) {
-  .ui-app-header { grid-template-rows: minmax(64px, auto); padding: 0 var(--space-6); column-gap: var(--space-4); }
+  .ui-app-header { grid-template-rows: minmax(68px, auto); padding: 0 var(--space-6); column-gap: var(--space-4); }
   .ui-app-header__views { margin: 0 calc(-1 * var(--space-6)); }
   .ui-app-header__create { display: contents; }
   .ui-create-pill { display: none; }

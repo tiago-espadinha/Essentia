@@ -20,4 +20,5 @@ export const MinusIcon = () => <LineIcon><path d="M3 8h10" /></LineIcon>
 export const PlusIcon = () => <LineIcon><path d="M8 3v10M3 8h10" /></LineIcon>
 export const SearchIcon = () => <LineIcon><circle cx="7" cy="7" r="4.25" /><path d="m10.25 10.25 3.25 3.25" /></LineIcon>
 export const TickIcon = () => <LineIcon size={12}><path d="m3.5 8.5 3 3 6-7" /></LineIcon>
+export const FilterIcon = () => <LineIcon><path d="M2.5 4h11M4.5 8h7M6.5 12h3" /></LineIcon>
 export const ExternalIcon = () => <LineIcon><path d="M6 4h6v6M12 4l-8 8" /></LineIcon>

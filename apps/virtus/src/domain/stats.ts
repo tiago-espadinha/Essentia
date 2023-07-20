@@ -1,7 +1,7 @@
 // Progress figures. Like streaks, they count the days a habit is due: a bonus
 // check-in on a day off adds to the totals but not to a rate, and today counts
 // against a rate only once it is done.
-import { addDays, categoriesOf, daysBetween, isDone, isNumeric, isScheduled, startOf, streaks, weekdayOf, weekOf, type Habit } from './habits'
+import { addDays, categoriesOf, daysBetween, isDone, isNumeric, isScheduled, progressOf, startOf, streaks, weekdayOf, weekOf, type Habit } from './habits'
 
 export interface Tally {
   done: number
@@ -135,11 +135,11 @@ export interface HeatDay {
   level: 0 | 1 | 2 | 3 | 4 | null
 }
 
-/** Twelve whole weeks, Monday to Sunday, ending with this one. */
-export function heatmap(habits: Habit[], today: string): HeatDay[] {
-  const first = weekOf(addDays(today, -7 * 11))[0]
+/** Whole weeks, Monday to Sunday, ending with this one: twelve in Stats, fifteen in the sidebar. */
+export function heatmap(habits: Habit[], today: string, weeks = 12): HeatDay[] {
+  const first = weekOf(addDays(today, -7 * (weeks - 1)))[0]
   const started = withStarts(habits)
-  return daysBetween(first, addDays(first, 83)).map((day) => {
+  return daysBetween(first, addDays(first, 7 * weeks - 1)).map((day) => {
     const dayTotal = day > today ? { done: 0, due: 0 } : dayTally(started, day, today)
     const share = dayTotal.due === 0 ? null : dayTotal.done / dayTotal.due
     return { day, tally: dayTotal, level: share === null ? null : (Math.ceil(share * 4) as HeatDay['level']) }
@@ -180,32 +180,27 @@ export function checkInsSince(habits: Habit[], from: string, today: string): num
   return habits.reduce((sum, habit) => sum + Object.keys(habit.log).filter((day) => day >= from && day <= today).length, 0)
 }
 
-/** Every habit's due and done days from `from` to `to`; days after today are left out. */
-export function rangeTally(habits: Habit[], from: string, to: string, today: string): Tally {
-  const started = withStarts(habits)
-  return sumTallies(daysBetween(from, to < today ? to : today).map((day) => dayTally(started, day, today)))
-}
-
 export interface TodayOverview {
-  /** Habits due today, and how many of them are done. */
+  /** Habits due today, how many of them are done, and how many have an amount short of their target. */
   due: number
   done: number
-  /** The longest current streak and its habit; null without habits. */
-  streak: { habit: Habit; days: number } | null
-  /** Monday to today, and the whole week before. */
-  thisWeek: Tally
-  lastWeek: Tally
+  partial: number
+  /** Up to three habits with a current streak, longest first. */
+  streaks: { habit: Habit; days: number }[]
 }
 
-/** The figures in Today's overview column, all read from the log. */
+/** The figures at the top of the sidebar, all read from the log. */
 export function todayOverview(habits: Habit[], today: string): TodayOverview {
   const due = habits.filter((habit) => isScheduled(habit, today))
-  const monday = weekOf(today)[0]
+  const longest = habits
+    .map((habit) => ({ habit, days: streaks(habit, today).current }))
+    .filter((item) => item.days > 0)
+    .sort((a, b) => b.days - a.days)
+    .slice(0, 3)
   return {
     due: due.length,
-    done: due.filter((habit) => isDone(habit, today)).length,
-    streak: bestStreaks(habits, today).current,
-    thisWeek: rangeTally(habits, monday, today, today),
-    lastWeek: rangeTally(habits, addDays(monday, -7), addDays(monday, -1), today),
+    done: due.filter((habit) => progressOf(habit, today) === 'done').length,
+    partial: due.filter((habit) => progressOf(habit, today) === 'partial').length,
+    streaks: longest,
   }
 }

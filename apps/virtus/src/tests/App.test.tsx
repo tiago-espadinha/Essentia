@@ -29,7 +29,9 @@ const checkbox = (name: string) =>
 
 // Today's overview figure as read: "1 of 2" then "done today".
 const figure = () => `${$('.ui-overview__value').textContent} ${$('.ui-overview__caption').textContent}`
-const openFilters = () => click(buttonNamed(/^Search and filter/))
+// A sidebar category row: its name, then the count.
+const categoryRow = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>('.category-list__row')].find((row) => row.querySelector('.category-list__name')?.textContent === name)!
 
 function store(habits: Partial<Habit>[]) {
   const base = { category: 'General', createdAt: '2022-08-01T08:00:00.000Z', days: [], unit: '', target: null, log: {} }
@@ -64,7 +66,7 @@ describe('Virtus', () => {
       expect(section('section-due')).toEqual(['Read', 'Stretch'])
       expect(document.querySelector('#add-habit')).toBeNull()
       expect(document.activeElement).toBe($('#new-habit'))
-      expect(figure()).toBe('0 of 2 done today')
+      expect(figure()).toBe('0 / 2 daily habits done')
       expect(saved().map((habit) => habit.name)).toEqual(['Read', 'Stretch'])
     })
 
@@ -138,7 +140,7 @@ describe('Virtus', () => {
       expect(checkbox('Stretch').checked).toBe(true)
       expect(document.activeElement).toBe(checkbox('Stretch'))
       expect(saved()[0].log).toEqual({ [TODAY]: 1 })
-      expect(figure()).toBe('1 of 1 done today')
+      expect(figure()).toBe('1 / 1 daily habits done')
 
       click(checkbox('Stretch'))
       expect(section('section-due')).toEqual(['Stretch'])
@@ -149,11 +151,11 @@ describe('Virtus', () => {
       store([{ name: 'Weekend run', days: [0, 6] }, { name: 'Daily' }])
       renderApp()
       expect(section('section-not-due')).toEqual(['Weekend run'])
-      expect(figure()).toBe('0 of 1 done today')
+      expect(figure()).toBe('0 / 1 daily habits done')
 
       click(checkbox('Weekend run'))
       expect(section('section-done')).toEqual(['Weekend run'])
-      expect(figure()).toBe('0 of 1 done today')
+      expect(figure()).toBe('0 / 1 daily habits done')
     })
 
     describe('amount habits', () => {
@@ -369,7 +371,6 @@ describe('finding and views', () => {
   it('searches names and categories, and clears a search with no match', () => {
     seed()
     renderApp()
-    openFilters()
     type($<HTMLInputElement>('#search'), 'mind')
     expect(habitNames()).toEqual(['Meditate', 'Journal'])
 
@@ -379,13 +380,12 @@ describe('finding and views', () => {
     expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
   })
 
-  it('filters by category chip and sorts', () => {
+  it('filters by category and sorts', () => {
     seed()
     renderApp()
-    openFilters()
-    click(buttonNamed('Fitness'))
+    click(categoryRow('Fitness'))
     expect(habitNames()).toEqual(['Run'])
-    click(buttonNamed('All'))
+    click(categoryRow('All habits'))
 
     choose($<HTMLSelectElement>('#sort'), 'name')
     expect(habitNames()).toEqual(['Journal', 'Meditate', 'Run'])
@@ -396,8 +396,7 @@ describe('finding and views', () => {
   it('drops a category filter once its last habit is gone', () => {
     seed()
     renderApp()
-    openFilters()
-    click(buttonNamed('Fitness'))
+    click(categoryRow('Fitness'))
     click(buttonNamed('Delete “Run”'))
     expect(habitNames()).toEqual(['Meditate', 'Journal'])
     expect(document.activeElement).toBe($('#new-habit'))
@@ -436,7 +435,6 @@ describe('finding and views', () => {
   it('keeps the search across views and focuses the New habit button when the last match goes', () => {
     seed()
     renderApp()
-    openFilters()
     type($<HTMLInputElement>('#search'), 'run')
     click(buttonNamed('Week'))
     click(buttonNamed('Today'))
@@ -446,7 +444,7 @@ describe('finding and views', () => {
   })
 })
 
-describe('search and filter toggle', () => {
+describe('desk sidebar', () => {
   function seed() {
     store([
       { name: 'Run', category: 'Fitness', createdAt: '2022-08-03T08:00:00.000Z' },
@@ -454,146 +452,105 @@ describe('search and filter toggle', () => {
       { name: 'Journal', category: 'Mindfulness', createdAt: '2022-08-01T08:00:00.000Z' },
     ])
   }
-  const toggle = () => $('#filters-toggle')
-  const panel = () => $('#filters-panel')
-  const escape = (target: Element) => {
-    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-    act(() => { target.dispatchEvent(event) })
-    return event
-  }
+  const side = () => $('aside.ui-desk__side')
 
-  it('starts closed and names the panel it controls', () => {
+  it('keeps the same sidebar, its scroll and its filters across tabs, and the category applies on every tab', () => {
     seed()
     renderApp()
-    expect(toggle().textContent).toBe('Search and filter')
-    expect(toggle().getAttribute('aria-expanded')).toBe('false')
-    expect(toggle().getAttribute('aria-controls')).toBe('filters-panel')
-    expect(panel().hidden).toBe(true)
-    expect(panel().getAttribute('role')).toBe('search')
-    openFilters()
-    expect(toggle().getAttribute('aria-expanded')).toBe('true')
-    expect(panel().hidden).toBe(false)
-  })
-
-  it('keeps values and the filtered list while closed, and counts the search but not the chip or sort', () => {
-    seed()
-    renderApp()
-    openFilters()
+    const sidebar = side()
+    sidebar.scrollTop = 120
+    click(categoryRow('Mindfulness'))
     choose($<HTMLSelectElement>('#sort'), 'name')
-    expect(toggle().textContent).toBe('Search and filter')
-    click(buttonNamed('Mindfulness'))
-    expect(toggle().textContent).toBe('Search and filter')
-    type($<HTMLInputElement>('#search'), 'med')
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
+    expect(habitNames()).toEqual(['Journal', 'Meditate'])
 
-    click(toggle())
-    expect(panel().hidden).toBe(true)
-    expect(habitNames()).toEqual(['Meditate'])
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
-
-    click(toggle())
-    expect($<HTMLInputElement>('#search').value).toBe('med')
-    expect(buttonNamed('Mindfulness').getAttribute('aria-pressed')).toBe('true')
-    expect($<HTMLSelectElement>('#sort').value).toBe('name')
-
-    type($<HTMLInputElement>('#search'), '   ')
-    expect(toggle().textContent).toBe('Search and filter')
-  })
-
-  it('closes on Escape from inside the panel, returns focus to the toggle and keeps the search', () => {
-    seed()
-    renderApp()
-    openFilters()
-    const search = $<HTMLInputElement>('#search')
-    type(search, 'run')
-    search.focus()
-    const event = escape(search)
-    expect(event.defaultPrevented).toBe(true)
-    expect(panel().hidden).toBe(true)
-    expect(document.activeElement).toBe(toggle())
-    expect(search.value).toBe('run')
-    expect(habitNames()).toEqual(['Run'])
-  })
-
-  it('stays as it was across views', () => {
-    seed()
-    renderApp()
-    openFilters()
     click(buttonNamed('Week'))
-    click(buttonNamed('Today'))
-    expect(panel().hidden).toBe(false)
-    click(toggle())
+    expect(side()).toBe(sidebar)
+    expect(sidebar.scrollTop).toBe(120)
+    expect(categoryRow('Mindfulness').getAttribute('aria-pressed')).toBe('true')
+    expect([...document.querySelectorAll('.week__name')].map((name) => name.firstChild?.textContent)).toEqual(['Journal', 'Meditate'])
+
     click(buttonNamed('Stats'))
+    expect(side()).toBe(sidebar)
+    expect([...document.querySelectorAll('.categories__row')].map((row) => row.querySelector('.categories__name')?.textContent)).toEqual(['Mindfulness'])
+
     click(buttonNamed('Today'))
-    expect(panel().hidden).toBe(true)
+    expect($<HTMLSelectElement>('#sort').value).toBe('name')
+    expect(habitNames()).toEqual(['Journal', 'Meditate'])
   })
 
-  it('focuses the New habit button when the last match goes while it is closed', () => {
+  it('goes header, sidebar, tabs, then rows in Tab order', () => {
     seed()
     renderApp()
-    openFilters()
-    type($<HTMLInputElement>('#search'), 'run')
-    click(toggle())
+    const order = [...document.querySelectorAll('header, aside.ui-desk__side, .ui-pane-tabs, .habit')]
+    expect(order.map((element) => element.className.split(' ')[0])).toEqual(['ui-app-header', 'ui-desk__side', 'ui-pane-tabs', 'habit', 'habit', 'habit'])
+    expect($('header').querySelector('.ui-view-tab, #new-habit')).toBeNull()
+  })
+
+  it('marks the current tab, names the filters in a chip and clears them from it', () => {
+    seed()
+    renderApp()
+    expect($('.ui-pane-tabs .ui-view-tab[aria-current="true"]').textContent).toBe('Today')
+    expect(document.querySelector('.ui-filter-chip')).toBeNull()
+    click(categoryRow('Mindfulness'))
+    type($<HTMLInputElement>('#search'), 'med')
+    expect($('.ui-filter-chip').textContent).toBe('Showing Mindfulness and “med”')
+    click($('.ui-filter-chip'))
+    expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
+    expect(categoryRow('All habits').getAttribute('aria-pressed')).toBe('true')
+    expect($<HTMLInputElement>('#search').value).toBe('')
+  })
+
+  it('shows a category row per category, with counts, only with two or more', () => {
+    seed()
+    renderApp()
+    expect([...document.querySelectorAll('.category-list__row')].map((row) => row.textContent)).toEqual(['All habits, 3', 'Fitness, 1', 'Mindfulness, 2'])
     click(buttonNamed('Delete “Run”'))
-    expect(document.activeElement).toBe($('#new-habit'))
-    expect(toggle().textContent).toBe('Search and filter, 1 active')
+    expect(document.querySelector('.category-list')).toBeNull()
   })
 })
 
 describe('Today on Desk', () => {
-  const fact = (name: string) =>
-    [...document.querySelectorAll('.virtus-facts__row')].find((row) => row.querySelector('dt')?.textContent === name)?.querySelector('dd')?.textContent
+  const streakRows = () => [...document.querySelectorAll('.side-streaks__row')].map((row) => row.textContent)
 
-  it('shows a figure, streak, week rates and bars that agree with the rows', () => {
+  it('shows a figure, the longest streaks and the last 15 weeks that agree with the rows', () => {
     // Monday 15 August; every habit started on 1 August.
     store([
       { name: 'Read', log: { '2022-08-12': 1, '2022-08-13': 1, '2022-08-14': 1, [TODAY]: 1 } },
       { name: 'Walk', log: { '2022-08-14': 1 } },
       { name: 'Gym', days: [3] },
+      { name: 'Water', unit: 'glasses', target: 8, log: { [TODAY]: 3 } },
     ])
     renderApp()
 
     expect($('.ui-title-row__title').textContent).toBe('Today')
     expect(section('section-done')).toEqual(['Read'])
-    expect(section('section-due')).toEqual(['Walk'])
+    expect(section('section-due')).toEqual(['Walk', 'Water'])
     expect(section('section-not-due')).toEqual(['Gym'])
-    // Due today: Read and Walk; done: Read.
-    expect(figure()).toBe('1 of 2 done today')
-    expect($<HTMLElement>('.ui-overview__meter > span').style.width).toBe('50%')
-    expect(fact('Longest streak')).toBe('Read · 4 days')
-    // This week is today alone: Read done, Walk still open.
-    expect(fact('This week')).toBe('100%')
-    // Mon 8 to Sun 14: Read 3 of 7, Walk 1 of 7, Gym 0 of 1 (Wednesday) = 4 of 15.
-    expect(fact('Last week')).toBe('27%')
-    expect($('.virtus-side .chart__day[aria-current="date"] .visually-hidden').textContent).toBe('Monday: 1 of 1 done')
+    // Due today: Read, Walk and Water; done: Read; under way: Water.
+    expect($('.ui-overview__label').textContent).toBe('Today, Monday 15 August')
+    expect(figure()).toBe('1 / 3 daily habits done, 1 under way')
+    expect($<HTMLElement>('.ui-overview__meter > span').style.width).toMatch(/^33\.33/)
+    expect(streakRows()).toEqual(['Read4 days', 'Walk1 day'])
+    const heat = $('#side-weeks').closest('section')!
+    expect(heat.querySelectorAll('.heatmap__grid .heatmap__cell')).toHaveLength(105)
+    expect(heat.querySelector('.heatmap__cell--today')).toBeTruthy()
+    expect(heat.querySelector('table caption')!.textContent).toBe('Due habits done each week')
+    expect(heat.querySelectorAll('tbody tr')).toHaveLength(15)
 
     click(checkbox('Walk'))
-    expect(figure()).toBe('2 of 2 done today')
+    expect(figure()).toBe('2 / 3 daily habits done, 1 under way')
     expect(section('section-done')).toEqual(['Read', 'Walk'])
   })
 
-  it('reads 0 due today without a meter when nothing is due, and has no column outside Today', () => {
+  it('reads 0 due today without a meter when nothing is due, and keeps the sidebar outside Today', () => {
     store([{ name: 'Gym', days: [3] }])
     renderApp()
     expect(figure()).toBe('0 due today')
     expect(document.querySelector('.ui-overview__meter')).toBeNull()
-    expect(fact('Longest streak')).toBe('—')
+    expect($('.side-note').textContent).toBe('No streaks yet.')
     click(buttonNamed('Week'))
-    expect(document.querySelector('.virtus-side')).toBeNull()
+    expect(document.querySelector('.ui-desk__side')).toBeTruthy()
     expect($('.ui-title-row__title').textContent).toBe('Week')
-  })
-
-  it('shows category chips without opening Search and filter', () => {
-    store([{ name: 'Run', category: 'Fitness' }, { name: 'Read', category: 'Learning' }])
-    renderApp()
-    const chips = $('[role="group"][aria-label="Category"]')
-    expect([...chips.querySelectorAll('button')].map((chip) => chip.textContent)).toEqual(['All', 'Fitness', 'Learning'])
-    expect($('#filters-panel').hidden).toBe(true)
-    expect($('#filters-panel').querySelector('[aria-label="Category"]')).toBeNull()
-    click(buttonNamed('Fitness'))
-    expect(habitNames()).toEqual(['Run'])
-    expect(buttonNamed('Fitness').getAttribute('aria-pressed')).toBe('true')
-    expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('false')
   })
 
   describe('amount steppers', () => {
@@ -614,7 +571,7 @@ describe('Today on Desk', () => {
       // Reaching the target moves the row to Done; focus follows it.
       expect(section('section-done')).toEqual(['Water'])
       expect(document.activeElement).toBe(more())
-      expect(figure()).toBe('1 of 1 done today')
+      expect(figure()).toBe('1 / 1 daily habits done')
 
       click(less())
       expect(saved()[0].log).toEqual({ [TODAY]: 7.5 })
@@ -642,11 +599,11 @@ describe('category colours', () => {
   const rowMarker = (name: string) => row(name)?.querySelector('.category-marker')
   // The dot leads the row; the category it stands for is the first part of the meta line.
   const rowCategory = (name: string) => row(name)?.querySelector('.habit__meta > span')?.textContent
-  const chipMarker = (category: string) => buttonNamed(category).querySelector('.category-marker')
+  const chipMarker = (category: string) => categoryRow(category).querySelector('.category-marker')
   const statsFill = (category: string) =>
     [...document.querySelectorAll('.categories__row')].find((row) => row.querySelector('.categories__name')?.textContent === category)
 
-  it('marks a category with the same tone in its rows, its chip and its stats bar, beside the name', () => {
+  it('marks a category with the same tone in its rows, its sidebar row and its stats bar, beside the name', () => {
     // Fitness and Health both prefer hue 3; Health, the later name, moves to the next free one.
     store([
       { name: 'Run', category: 'Fitness' },
@@ -655,7 +612,6 @@ describe('category colours', () => {
       { name: 'Read' },
     ])
     renderApp()
-    openFilters()
 
     expect([tone(rowMarker('Run')), tone(rowMarker('Stretch')), tone(rowMarker('Meditate')), tone(rowMarker('Read'))]).toEqual(['3', '4', '5', '0'])
     expect(tone(chipMarker('Fitness'))).toBe('3')
@@ -684,9 +640,8 @@ describe('category colours', () => {
 
     expect(tone(rowMarker('Run'))).toBe('5')
     expect(rowCategory('Run')).toBe('mindfulness')
-    openFilters()
     expect(tone(chipMarker('mindfulness'))).toBe('5')
-    expect(() => buttonNamed('Fitness')).toThrow()
+    expect(categoryRow('Fitness')).toBeUndefined()
     click(buttonNamed('Stats'))
     expect(tone(statsFill('mindfulness'))).toBe('5')
   })
@@ -777,9 +732,9 @@ describe('stats view', () => {
     expect([...document.querySelectorAll('.categories__row')].map((row) => row.textContent)).toEqual(['Health33%', 'Social100%'])
     expect(document.querySelectorAll('.chart__day')).toHaveLength(7)
     expect($('.chart__day:nth-child(7) .visually-hidden').textContent).toBe('Monday: 0 of 0 done')
-    expect(document.querySelectorAll('.heatmap__grid .heatmap__cell')).toHaveLength(84)
+    expect(document.querySelectorAll('.stats .heatmap__grid .heatmap__cell')).toHaveLength(84)
     expect($('.heatmap__caption').textContent).toContain('3 of 16 due days done; every habit done on 2 days.')
-    const rows = [...document.querySelectorAll('.heatmap tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))
+    const rows = [...document.querySelectorAll('.stats .heatmap tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))
     expect(rows).toHaveLength(12)
     expect(rows.slice(-3)).toEqual([
       ['1 Aug', '0 of 8', '0'],

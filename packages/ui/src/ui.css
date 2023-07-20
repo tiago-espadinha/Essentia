@@ -133,7 +133,16 @@
   appearance: none;
   cursor: inherit;
 }
-.ui-checkbox:has(:checked) { color: var(--color-accent); }
+.ui-checkbox:has(:checked), .ui-checkbox--partial { color: var(--color-accent); }
+/* Fine diagonal hatching in the part colour, as tall as the share of the goal. */
+.ui-checkbox__fill {
+  grid-area: 1 / 1;
+  align-self: end;
+  width: var(--checkbox-size);
+  height: calc(var(--checkbox-size) * var(--checkbox-progress));
+  background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 4px);
+  pointer-events: none;
+}
 /* Clears the strokes that overshoot the box by 2 px. */
 .ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-1); }
 .ui-checkbox:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
@@ -146,7 +155,7 @@
   pointer-events: none;
 }
 .ui-checkbox__tick { visibility: hidden; }
-.ui-checkbox__input:checked + .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
+.ui-checkbox__input:checked ~ .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
 @media (max-width: 767px) {
   .ui-checkbox:not(.ui-checkbox--inline) { padding: 10px; margin: -10px; } /* 44 px hit area */
   .ui-chip::before { content: ''; position: absolute; inset: -7px 0; } /* 30 + 14 = 44 px */

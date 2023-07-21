@@ -102,12 +102,17 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   (24 px padding, 32 px on the outer edge, hairline on its right) beside the pane
   (36 px side padding). The pane opens with a 58 px tab bar: the app's views as
   15 px tabs with a sketched accent underline on the current one, then on the right the
-  active-filter chip and the "New …" button. Tabs swap only the pane; the sidebar,
-  its scroll position and its filters stay. Filters apply in every tab and stay set
-  when you switch. Below 1024 px the summary sits above the pane and the filters go
-  behind the Filter button, as on phones (768–1023 px is not drawn yet; confirm it in
-  the rendered review). Acta and Merces move to this shell when the shared sidebar
-  reaches them; until then their 320 px layouts below still hold.
+  active-filter chip, the Filter button (below 1024 px only) and the "New …" button.
+  Tabs swap only the pane; the sidebar, its scroll position and its filters stay.
+  Filters apply in every tab and stay set when you switch. Below 1024 px the summary
+  sits above the pane and the filters go behind the Filter button, which shows a
+  small accent badge counting the active filters and opens a sheet (the filters as
+  in the sidebar, rows 44 px tall, applied as they change; Clear all on the left,
+  Done on the right). 768–1023 px (confirmed in the rendered review): the summary's
+  blocks sit side by side in a band on the sidebar surface above a 58 px tab bar;
+  on phones the band keeps only the figure and the tab bar is 52 px, with the chip
+  hidden and the badge standing in for it. Acta and Merces move to this shell when
+  the shared sidebar reaches them; until then their 320 px layouts below still hold.
 - Acta (Desk): from 1024 px a 320 px sidebar (overview figure, the Today,
   Upcoming, Someday and Done lists, then categories) beside a workspace of at most
   720 px, with a 48 px gap, hairline divider and 32 px outer gutters. Below 1024 px

@@ -542,6 +542,39 @@ describe('desk sidebar', () => {
     expect($<HTMLInputElement>('#search').value).toBe('')
   })
 
+  it('offers the filters in a sheet from the Filter button, counting the active ones', () => {
+    seed()
+    renderApp()
+    const filter = $<HTMLButtonElement>('#filter-button')
+    expect(filter.closest('.ui-pane-tabs')).not.toBeNull()
+    expect(filter.textContent).toBe('Filter')
+    click(filter)
+    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
+    expect(sheet.open).toBe(true)
+    expect(document.activeElement).toBe($('#sheet-search'))
+
+    click([...sheet.querySelectorAll<HTMLButtonElement>('.category-list__row')].find((row) => row.textContent?.startsWith('Mindfulness'))!)
+    type($<HTMLInputElement>('#sheet-search'), 'med')
+    expect(habitNames()).toEqual(['Meditate'])
+    // The sidebar shows the same filters, set from the sheet.
+    expect($<HTMLInputElement>('#search').value).toBe('med')
+    expect(filter.textContent).toBe('Filter, 2 active')
+
+    click(buttonNamed('Clear all'))
+    expect(sheet.open).toBe(true)
+    expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
+    expect(filter.textContent).toBe('Filter')
+
+    click(buttonNamed('Done'))
+    expect(document.querySelector('dialog[aria-labelledby="filter-sheet-title"]')).toBeNull()
+    expect(document.activeElement).toBe($('#filter-button'))
+  })
+
+  it('leaves out the Filter button with no habits', () => {
+    renderApp()
+    expect(document.querySelector('#filter-button')).toBeNull()
+  })
+
   it('shows a category row per category, with counts, only with two or more', () => {
     seed()
     renderApp()

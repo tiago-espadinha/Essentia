@@ -184,7 +184,9 @@ export const messages: Record<string, string> = {
   "Categories": "Categorias",
   "Search and sort": "Pesquisar e ordenar",
   "Showing {filters}": "A mostrar {filters}",
-  "and": "e"
+  "and": "e",
+  "Filter": "Filtrar",
+  "active": "em uso"
 }
 
 export const t = createTranslator(messages)

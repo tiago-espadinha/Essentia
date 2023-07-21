@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CloseIcon, CreatePill, DeskLayout, formatDate, PaneTabs, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CloseIcon, CreatePill, DeskLayout, FilterIcon, formatDate, formatNumber, PaneTabs, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/Account'
@@ -10,8 +10,9 @@ import { HabitRow } from './components/HabitRow'
 import { HabitSection } from './components/HabitSection'
 import { HabitStatsDialog } from './components/HabitStatsDialog'
 import { LogDialog } from './components/LogDialog'
+import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
-import { addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -50,6 +51,7 @@ export default function App() {
   const [view, setView] = useState<View>('today')
   const [query, setQuery] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
+  const [filtering, setFiltering] = useState(false)
   const [deleted, setDeleted] = useState<{ habit: Habit; beforeId: string | null } | null>(null)
   // The control to focus once the list has re-rendered: rows remount when they
   // change section, and a delete or an undo moves focus to another row.
@@ -215,6 +217,18 @@ export default function App() {
               <CloseIcon />
             </button>
           )}
+          {habits.length > 0 && (
+            <Button id={FILTER_BUTTON_ID} className="ui-pane-tabs__filter" icon={<FilterIcon />} aria-haspopup="dialog" onClick={() => setFiltering(true)}>
+              {t('Filter')}
+              {activeFilters(query) > 0 && (
+                <span className="ui-pane-tabs__count">
+                  <span className="visually-hidden">, </span>
+                  {formatNumber(activeFilters(query))}
+                  <span className="visually-hidden"> {t('active')}</span>
+                </span>
+              )}
+            </Button>
+          )}
           <span className="ui-pane-tabs__create">
             <Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>
           </span>
@@ -253,6 +267,11 @@ export default function App() {
           }}
           onClose={closeNew}
         />
+      )}
+
+      {filtering && (
+        <HabitFilterSheet habits={habits} categories={categories} query={query} onQueryChange={setQuery}
+          onClear={() => setQuery(NO_FILTER)} onClose={() => setFiltering(false)} />
       )}
 
       {unclaimed > 0 && auth.status === 'signed-in' && (

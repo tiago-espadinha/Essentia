@@ -1,9 +1,15 @@
-import type { InputHTMLAttributes, Ref } from 'react'
+import type { CSSProperties, InputHTMLAttributes, Ref } from 'react'
 import '../ui.css'
 
 type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /** 18 px inside running text; rows use the 24 px box. */
   inline?: boolean
+  /**
+   * Share of an amount's goal logged today, 0 to 1: above 0 and short of being
+   * checked, accent hatching rises from the bottom. Decorative: the caller's name
+   * states the amount.
+   */
+  progress?: number
   ref?: Ref<HTMLInputElement>
 }
 
@@ -13,14 +19,16 @@ const TICK = 'M7.6 14.8C9.2 16 10.6 17.8 11.9 20.2C14.6 14.3 18.6 8.7 25.8 2.9'
 
 /**
  * A native checkbox drawn by hand: the box in the line colour, accent when done,
- * with an accent tick and no fill. The caller names it (aria-label or a
+ * with an accent tick and no fill, or accent hatching for part of an amount. The caller names it (aria-label or a
  * <label htmlFor>); the wrapping label only widens the touch target to 44 px on
  * phone and adds nothing to the name.
  */
-export function Checkbox({ inline = false, className, ref, ...props }: CheckboxProps) {
+export function Checkbox({ inline = false, progress = 0, className, ref, ...props }: CheckboxProps) {
+  const partial = !props.checked && progress > 0
   return (
-    <label className={['ui-checkbox', inline && 'ui-checkbox--inline', className].filter(Boolean).join(' ')}>
+    <label className={['ui-checkbox', inline && 'ui-checkbox--inline', partial && 'ui-checkbox--partial', className].filter(Boolean).join(' ')}>
       <input ref={ref} {...props} type="checkbox" className="ui-checkbox__input" />
+      {partial && <span className="ui-checkbox__fill" style={{ '--checkbox-progress': Math.min(progress, 1) } as CSSProperties} />}
       <svg className="ui-checkbox__mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={BOX} strokeWidth="1.5" />
         <path className="ui-checkbox__tick" d={TICK} strokeWidth="2.4" />

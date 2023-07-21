@@ -1,83 +1,66 @@
 /* Virtus: responsive working space on the shared tokens. */
 
-/* Virtus on Desk: Today's overview column beside the list from 1024 px;
-   Week and Stats take the full width. */
+/* Virtus on the desk shell: the sidebar is shared; the pane holds the tab bar
+   and the current tab, its list at most 780 px. */
 .virtus {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-6) var(--space-6) var(--space-16);
+  padding-top: var(--space-6);
 }
 
-.workspace { min-width: 0; }
+.workspace { min-width: 0; max-width: 780px; }
 
-.virtus-side { display: grid; gap: var(--space-6); align-content: start; }
+.side-note { margin: 0; color: var(--color-mid); font-size: var(--text-sm); }
 
-.virtus-facts { margin: 0; }
-
-.virtus-facts__row {
+.side-streaks { display: grid; margin: 0; padding: 0; list-style: none; }
+.side-streaks__row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-faint);
+  min-height: 32px;
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-faint);
 }
+.side-streaks__name { min-width: 0; overflow-wrap: anywhere; }
+.side-streaks__days { font-family: var(--font-hand); font-size: var(--hand-xs); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); white-space: nowrap; }
 
-.virtus-facts__row:last-child { border-bottom: 1px solid var(--color-faint); }
-.virtus-facts dt { color: var(--color-mid); }
-.virtus-facts dd { margin: 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
-
-.virtus-side__week .ui-overview__label { margin: 0 0 var(--space-3); }
-.virtus-side .chart__track { height: 64px; }
-/* Past days quiet, today in the accent, as on the board. */
-.virtus-side .chart__fill { background: var(--color-faint); }
-.virtus-side .chart__day[aria-current='date'] .chart__fill { background: var(--color-accent); }
-
-.virtus-chips {
+.category-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.category-list__row {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-4);
+  width: calc(100% + 2 * var(--space-2));
+  min-height: 32px;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.category-list__row:hover { background: var(--color-faint); }
+.category-list__row[aria-pressed='true'] { font-weight: 600; background: var(--color-faint); border-image: var(--sketch-accent) 9 / 9px stretch; }
+.category-list__row .category-marker { margin-right: 0; }
+.category-list__spacer { width: 8px; flex: none; }
+.category-list__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.category-list__count { color: var(--color-mid); font-variant-numeric: tabular-nums; }
 
-.virtus-chips .category-marker { margin-right: 0; }
+.find { display: grid; gap: var(--space-2); }
 
-/* Phone: 44 px controls, the figure on one line and nothing else in the column,
-   no visible title (the tab row names the view), room for the create pill. */
+/* The filter sheet below 1024 px: the sidebar's groups, rows tall enough to tap. */
+.filter-sheet__group { display: grid; gap: var(--space-2); }
+.filter-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
+.filter-sheet__group .category-list__row { min-height: 44px; }
+
+/* Phone: room for the create pill; the tab bar names the view, so the title row is hidden. */
 @media (max-width: 767px) {
-  .virtus { padding: var(--space-4) var(--space-4) var(--space-24); gap: var(--space-4); }
-  .virtus-facts, .virtus-side__week { display: none; }
-  .virtus-side .ui-overview { grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--space-2); }
-  .virtus-side .ui-overview > :not(.ui-overview__value, .ui-overview__caption) { grid-column: 1 / -1; }
+  .virtus { gap: var(--space-4); padding-bottom: var(--space-24); }
   .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .virtus-chips { margin-top: 0; }
-}
-
-/* Tablet: the figure beside this week's rates, the last 7 days under both. */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .virtus-side { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
-  .virtus-side__week { grid-column: 1 / -1; }
-}
-
-@media (min-width: 1024px) {
-  .virtus { padding: var(--space-8); }
-
-  .virtus--today {
-    display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: var(--space-12);
-    align-items: start;
-  }
-
-  .virtus--today .virtus-side {
-    gap: var(--space-8);
-    align-self: stretch;
-    margin-right: calc(-1 * var(--space-6));
-    padding-right: var(--space-6);
-    border-right: 1px solid var(--color-faint);
-  }
-
-  .virtus--today .workspace { max-width: 720px; }
 }
 
 /* Buttons */
@@ -178,30 +161,6 @@
 
 .undo__button:hover { color: var(--color-ink); }
 
-/* Search, category and sort, behind a toggle */
-.filters { margin-top: var(--space-4); }
-
-.filters__panel {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-
-.filters__panel[hidden] { display: none; }
-
-/* Spaced as a word from the label; a flex item would drop a leading space. */
-.filters__count { margin-left: var(--space-1); color: var(--color-accent); }
-
-.filters__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.filters__search { flex: 1 1 12rem; min-width: 0; }
-
-.filters__sort { flex: 0 1 auto; width: auto; max-width: 100%; }
-
 /* List */
 .section-row {
   display: flex;
@@ -218,27 +177,138 @@
   background: var(--color-faint);
 }
 
+/* Today's groups: a serif heading with its count, ruled underneath. */
+.habit-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-faint);
+}
+.habit-group__title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
+.habit-group__count { color: var(--color-mid); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
+/* Muted by colour, not opacity, so the rows keep their contrast; they can still be checked in. */
+.habit-group--not-due .habit__name { color: var(--color-mid); }
+
 .habits { list-style: none; }
 
+/* Check, name and meta, the amount between its steppers, the streak. */
 .habit {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 56px;
   align-items: center;
   gap: var(--space-3);
-  min-height: 60px;
-  padding: var(--space-3) var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-2);
   margin: 0 calc(-1 * var(--space-2));
-  border-top: 1px solid var(--color-faint);
+  border-bottom: 1px solid var(--color-faint);
   transition: background var(--duration-fast) var(--ease);
 }
-
-.habit:last-child { border-bottom: 1px solid var(--color-faint); }
 
 .habit:hover,
 .habit:focus-within { background: var(--color-side); }
 
-.habit__dot { flex: none; display: flex; }
-.habit__dot .category-marker { margin-right: 0; }
+.habit__body { position: relative; grid-column: 2; min-width: 0; }
+
+.habit__name {
+  max-width: 65ch;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.habit__name:hover { color: var(--color-accent); }
+.habit--done .habit__name { color: var(--color-mid); }
+
+.habit__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  margin-top: var(--space-0-5);
+  color: var(--color-mid);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.habit__meta .category-marker { margin-right: var(--space-0-5); }
+.habit__meta > span:not(.category-marker):not(:last-child)::after { content: ' ·'; }
+
+/* An amount: one less, the typed figure (it opens the log dialog), one more. */
+.habit__stepper { grid-column: 3; display: flex; align-items: center; gap: var(--space-1); }
+
+.habit__step {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.habit__step:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
+.habit__step:disabled { opacity: 0.4; cursor: default; }
+.habit__step svg { width: 14px; height: 14px; }
+
+.habit__log {
+  min-width: 96px;
+  min-height: 32px;
+  padding: 0 var(--space-1);
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-md);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.habit__log:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.habit__streak {
+  grid-column: 4;
+  text-align: right;
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-2xl);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+  font-variant-numeric: lining-nums;
+}
+.habit__streak-unit { margin-left: 2px; color: var(--color-mid); font-size: var(--hand-xs); }
+
+:is(.habit__step, .habit__log, .habit__name):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.all-done {
+  margin-top: var(--space-6);
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-xl);
+  font-weight: 600;
+  line-height: var(--leading-hand);
+}
+
+.title-note { color: var(--color-mid); font-size: var(--text-label); }
+
+/* Phone: the amount drops under the name, steppers grow to 44 px. */
+@media (max-width: 767px) {
+  .habit { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: var(--space-2); }
+  .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
+  .habit__stepper { grid-column: 2 / -1; grid-row: 2; }
+  .habit__step { width: 44px; height: 44px; }
+  .habit__log { min-height: 44px; }
+}
 
 /* Week's 20 px marks (--mark-size is set on .week). */
 .habit__mark {
@@ -254,7 +324,6 @@
   transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
 }
 
-.habit__streak { color: var(--color-accent); }
 
 /* The small circle keeps a 44 px hit area. */
 .habit__mark.habit__check { position: relative; }
@@ -280,134 +349,8 @@
   transform: translateY(-1px) rotate(-45deg);
 }
 
-/* Today's check: a 40 px circle (44 px on phone), filled with a tick when done. */
-.habit__toggle {
-  position: relative;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-}
-
-.habit__toggle .habit__check {
-  appearance: none;
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  border: 1.5px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
-  background: transparent;
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
-}
-
-.habit__toggle .habit__check:hover { border-color: var(--color-accent); }
-.habit__toggle .habit__check:checked { border-color: var(--color-accent); background: var(--color-accent); }
-.habit__toggle .habit__check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-
-.habit__toggle svg {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  color: var(--color-on-accent);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.habit__toggle .habit__check:checked + svg { opacity: 1; }
-
-@media (forced-colors: active) {
-  .habit__toggle .habit__check:checked { background: Highlight; }
-  .habit__toggle svg { color: HighlightText; }
-}
-
-/* An amount: one less, today's figure (it opens the log dialog), one more. */
-.habit__stepper {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.habit__step {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-ink);
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
-}
-
-.habit__step:hover:not(:disabled) { border-color: var(--color-ink); }
-.habit__step:disabled { opacity: 0.4; cursor: default; }
-
-.habit__log {
-  min-width: 44px;
-  height: 40px;
-  padding: 0 var(--space-2);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-full);
-  background: none;
-  color: inherit;
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), background var(--duration-fast) var(--ease);
-}
-
-.habit__log:hover { border-color: var(--color-line-strong); }
-.habit__log--partial { border-color: var(--color-accent); }
-.habit__log--done { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
-
-@media (forced-colors: active) {
-  .habit__log--partial { border-color: Highlight; }
-  .habit__log--done { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-}
-
-@media (max-width: 767px) {
-  .habit__toggle,
-  .habit__step { width: 44px; height: 44px; }
-  .habit__log { height: 44px; }
-}
-
-.habit__body {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-
-.habit__name {
-  font-size: var(--text-md);
-  overflow-wrap: anywhere;
-}
-
-.habit--done .habit__name {
-  color: var(--color-mid);
-}
-
-.habit__meta {
-  display: flex;
-  overflow-wrap: anywhere;
-  flex-wrap: wrap;
-  gap: 0 var(--space-1);
-  margin-top: var(--space-0-5);
-  color: var(--color-mid);
-  /* 13 px per the List row spec; the type scale has no 13 px step. */
-  font-size: 13px;
-}
-
-.habit__meta > :not(:last-child)::after { content: ' ·'; color: var(--color-mid); }
-
-/* With a pointer, the actions float over the row's end so hidden ones take no
-   width from the habit name. */
+/* With a pointer, the actions float over the end of the name so hidden ones
+   take no width from it. */
 .habit__actions {
   position: absolute;
   top: 0;
@@ -514,24 +457,6 @@ select.input { cursor: pointer; }
   background: var(--color-side);
   color: var(--color-ink);
 }
-
-.filters__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 44px;
-  border: none;
-  background: transparent;
-  color: var(--color-mid);
-  font-size: var(--text-label);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.filters__toggle:hover { color: var(--color-ink); }
-
-.filters__toggle svg { transition: transform var(--duration-fast) var(--ease); }
-.filters__toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 
 /* Amount log dialog */
 .amount__today { color: var(--color-mid); }
@@ -887,6 +812,11 @@ select.input { cursor: pointer; }
 
 .heatmap__legend .heatmap__cell { width: 10px; }
 
+/* The sidebar's: fifteen 11 px columns, today outlined. */
+.heatmap--compact .heatmap__grid { grid-template-columns: repeat(15, 11px); gap: 3px; }
+.heatmap--compact .heatmap__cell { width: 11px; min-width: 0; }
+.heatmap--compact .heatmap__cell--today { outline: 1.5px solid var(--color-ink); outline-offset: -1.5px; }
+
 .badges {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -915,14 +845,7 @@ select.input { cursor: pointer; }
 .badge--locked .badge__icon,
 .badge--locked .badge__name { color: var(--color-mid); }
 
-/* Align the header and working canvas at each viewport size. */
-@media (min-width: 1024px) {
-  .virtus { padding-inline: var(--space-8); }
-}
-
 .workspace { container-type: inline-size; }
-.filters { max-width: var(--width-column); }
-.habit__name { max-width: 65ch; }
 .heatmap { max-width: var(--width-column); }
 .empty__text { max-width: 65ch; margin-inline: auto; }
 

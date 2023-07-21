@@ -1,19 +1,18 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CloseIcon, CreatePill, DeskLayout, FilterIcon, formatDate, formatNumber, PaneTabs, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/Account'
 import { CategoryToneContext } from './hooks/useCategoryTone'
 import { categoryTones } from './domain/category'
 import { EditDialog } from './components/EditDialog'
-import { Filters } from './components/Filters'
 import { HabitRow } from './components/HabitRow'
 import { HabitSection } from './components/HabitSection'
 import { HabitStatsDialog } from './components/HabitStatsDialog'
 import { LogDialog } from './components/LogDialog'
-import { TodayOverview } from './components/TodayOverview'
-import { CategoryChips } from './components/CategoryChips'
-import { addAmount, categoriesOf, controlId, isNumeric, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
+import { VirtusSidebar } from './components/VirtusSidebar'
+import { activeFilters, addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -26,6 +25,13 @@ const NO_FILTER: ListQuery = { search: '', category: null, sort: 'newest' }
 // Null without a configured project: no sign-in, and habits stay on this device.
 const client = getSupabase()
 const NEW_HABIT_ID = 'new-habit'
+
+/** "Showing Fitness and “run”", or null with no category or search set. */
+function filterSummary(query: ListQuery): string | null {
+  const search = query.search.trim()
+  const parts = [query.category, search && `“${search}”`].filter(Boolean)
+  return parts.length ? t('Showing {filters}', { filters: parts.join(` ${t('and')} `) }) : null
+}
 
 export default function App() {
   const locale = useLocale()
@@ -44,8 +50,8 @@ export default function App() {
   if (logHabitId !== null && !logFor) setLogHabitId(null)
   const [view, setView] = useState<View>('today')
   const [query, setQuery] = useState(NO_FILTER)
-  const [filtersOpen, setFiltersOpen] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [filtering, setFiltering] = useState(false)
   const [deleted, setDeleted] = useState<{ habit: Habit; beforeId: string | null } | null>(null)
   // The control to focus once the list has re-rendered: rows remount when they
   // change section, and a delete or an undo moves focus to another row.
@@ -59,7 +65,7 @@ export default function App() {
     // view's tab then keeps focus in the page.
     const target = document.getElementById(focusNext.current) ?? document.querySelector<HTMLElement>('.ui-view-tab[aria-current]')
     target?.focus()
-    // Below 768 px the header button is hidden and the pill takes over.
+    // Below 768 px the tab bar's button is hidden and the pill takes over.
     if (document.activeElement !== target && target?.id === NEW_HABIT_ID) document.querySelector<HTMLElement>('.ui-create-pill')?.focus()
     focusNext.current = null
   })
@@ -71,10 +77,14 @@ export default function App() {
   const today = todayKey()
   const categories = categoriesOf(habits)
   const tones = useMemo(() => categoryTones(habits), [habits])
-  // A category filter lapses once its chip is gone: its last habit was removed or
-  // recategorized, or only one category is left and the chips are hidden.
+  // A category filter lapses once its row is gone: its last habit was removed or
+  // recategorized, or only one category is left and the rows are hidden.
   const category = categories.length > 1 && query.category !== null && categories.includes(query.category) ? query.category : null
   if (category !== query.category) setQuery({ ...query, category })
+  // The filters apply in every tab; Week and Stats read the same habits as Today.
+  const filtered = queryHabits(habits, query, today)
+  const filterNote = filterSummary(query)
+  const filteredOut = habits.length > 0 && filtered.length === 0
   const sections = view === 'today' ? sectionsFor(habits, query, today) : []
   const shown = sections.flatMap((section) => section.habits)
 
@@ -100,12 +110,12 @@ export default function App() {
     setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? controlId(deleted.habit) : NEW_HABIT_ID)
   }
 
-  // One unit on today's total; focus stays on the stepper, or moves to the log
-  // button once there is nothing left to take away.
+  // One unit on today's total; focus stays on the stepper, or moves to the typed
+  // amount once there is nothing left to take away.
   function stepHabit(habit: Habit, step: 1 | -1) {
     const next = Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
     log(habit.id, today, next)
-    setFocusId(step < 0 && next === 0 ? controlId(habit) : stepId(habit, step))
+    setFocusId(step < 0 && next === 0 ? logId(habit) : stepId(habit, step))
   }
 
   const row = (habit: Habit) => (
@@ -113,8 +123,10 @@ export default function App() {
       key={habit.id}
       habit={habit}
       today={today}
-      onToggle={(id) => {
-        toggle(id, today)
+      onToggle={(habit) => {
+        // An amount fills to its goal (one unit without one) or clears.
+        if (isNumeric(habit)) log(habit.id, today, isDone(habit, today) ? 0 : (habit.target ?? 1))
+        else toggle(habit.id, today)
         setFocusId(controlId(habit))
       }}
       onOpenLog={(habit) => setLogHabitId(habit.id)}
@@ -126,7 +138,8 @@ export default function App() {
   )
 
   function list() {
-    if (view === 'stats') return <StatsView habits={habits} today={today} />
+    if (filteredOut) return noMatch()
+    if (view === 'stats') return <StatsView habits={filtered} today={today} />
     if (habits.length === 0) {
       return (
         <section className="empty" aria-labelledby="empty-title">
@@ -140,32 +153,36 @@ export default function App() {
     if (view === 'week') {
       return (
         <WeekView
-          habits={queryHabits(habits, NO_FILTER, today)}
+          habits={filtered}
           today={today}
           onToggle={(id) => toggle(id, today)}
           onShowStats={(habit) => setStatsHabitId(habit.id)}
         />
       )
     }
+    const [due, done] = sections
     return (
       <>
-        <CategoryChips categories={categories} category={query.category} onChange={(next) => setQuery({ ...query, category: next })} />
-        <Filters query={query} open={filtersOpen} onOpenChange={setFiltersOpen} onChange={setQuery} />
-        {shown.length === 0 ? (
-          <section className="empty empty--filtered" aria-labelledby="empty-title">
-            <h2 id="empty-title" className="empty__title">{t("No habits match.")}</h2>
-            <button type="button" className="button-ghost" onClick={() => setQuery({ ...NO_FILTER, sort: query.sort })}>{t("Clear search and category")}</button>
-          </section>
-        ) : (
-          sections.map((section) => (
-            <HabitSection key={section.id} id={section.id} title={t(section.title)} count={section.habits.length}>
-              {section.habits.map(row)}
-            </HabitSection>
-          ))
-        )}
+        {sections.map((section) => (
+          <HabitSection key={section.id} id={section.id} title={t(section.title)} count={section.habits.length}>
+            {section.habits.map(row)}
+          </HabitSection>
+        ))}
+        {due.habits.length === 0 && done.habits.length > 0 && <p className="all-done">{t('Everything due today is done.')}</p>}
       </>
     )
   }
+
+  function noMatch() {
+    return (
+      <section className="empty empty--filtered" aria-labelledby="empty-title">
+        <h2 id="empty-title" className="empty__title">{t("No habits match.")}</h2>
+        <button type="button" className="button-ghost" onClick={clearFilters}>{t("Clear search and category")}</button>
+      </section>
+    )
+  }
+
+  const clearFilters = () => setQuery({ ...NO_FILTER, sort: query.sort })
 
   const searchSession = auth.status === 'signed-in' ? auth.userId : auth.status
 
@@ -174,13 +191,6 @@ export default function App() {
       <AppHeader
         name="Virtus"
         icon="virtus"
-        views={{
-          label: t('Views'),
-          items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) })),
-          current: view,
-          onSelect: (id) => setView(id as View),
-        }}
-        create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
         actions={<Search key={searchSession} sessionKey={searchSession}
           sourceLabel={t('Your Habits')}
           sourceState={auth.status === 'loading' ? 'loading' : syncState === 'failed' && habits.length === 0 ? 'unavailable' : 'ready'}
@@ -193,11 +203,41 @@ export default function App() {
           }} />}
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
+      <DeskLayout sidebar={<VirtusSidebar habits={habits} categories={categories} today={today} query={query} onQueryChange={setQuery} />}>
       <main className={`virtus virtus--${view}`} ref={mainRef}>
-        {view === 'today' && <TodayOverview habits={habits} today={today} />}
+        <PaneTabs
+          label={t('Views')}
+          items={(Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) }))}
+          current={view}
+          onSelect={(id) => setView(id as View)}
+        >
+          {filterNote && (
+            <button type="button" className="ui-filter-chip" aria-label={`${filterNote}. ${t('Clear search and category')}`} onClick={clearFilters}>
+              <span className="ui-filter-chip__text">{filterNote}</span>
+              <CloseIcon />
+            </button>
+          )}
+          {habits.length > 0 && (
+            <Button id={FILTER_BUTTON_ID} className="ui-pane-tabs__filter" icon={<FilterIcon />} aria-haspopup="dialog" onClick={() => setFiltering(true)}>
+              {t('Filter')}
+              {activeFilters(query) > 0 && (
+                <span className="ui-pane-tabs__count">
+                  <span className="visually-hidden">, </span>
+                  {formatNumber(activeFilters(query))}
+                  <span className="visually-hidden"> {t('active')}</span>
+                </span>
+              )}
+            </Button>
+          )}
+          <span className="ui-pane-tabs__create">
+            <Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>
+          </span>
+        </PaneTabs>
         <div className="workspace">
           {/* Stats has its own, with the range beside it. */}
-          {view !== 'stats' && <TitleRow title={t(VIEW_LABELS[view])} />}
+          {view === 'today'
+            ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
+            : (view !== 'stats' || filteredOut) && <TitleRow title={t(VIEW_LABELS[view])} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (
@@ -214,6 +254,7 @@ export default function App() {
           {list()}
         </div>
       </main>
+      </DeskLayout>
 
       <CreatePill label={t('New habit')} onClick={() => setCreating(true)} />
       {creating && (
@@ -228,6 +269,11 @@ export default function App() {
         />
       )}
 
+      {filtering && (
+        <HabitFilterSheet habits={habits} categories={categories} query={query} onQueryChange={setQuery}
+          onClear={() => setQuery(NO_FILTER)} onClose={() => setFiltering(false)} />
+      )}
+
       {unclaimed > 0 && auth.status === 'signed-in' && (
         <ClaimDialog count={unclaimed} noun={[t('habit'), t('habits')]} email={auth.email} onAnswer={answer} />
       )}
@@ -240,7 +286,7 @@ export default function App() {
           onLog={(value) => {
             log(logFor.id, today, value)
             // Backstop: reaching or leaving the target moves the row to another section, remounting it.
-            setFocusId(controlId(logFor))
+            setFocusId(logId(logFor))
           }}
           onClose={() => setLogHabitId(null)}
         />

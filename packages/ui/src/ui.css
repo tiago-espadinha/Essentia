@@ -133,7 +133,16 @@
   appearance: none;
   cursor: inherit;
 }
-.ui-checkbox:has(:checked) { color: var(--color-accent); }
+.ui-checkbox:has(:checked), .ui-checkbox--partial { color: var(--color-accent); }
+/* Fine diagonal hatching in the part colour, as tall as the share of the goal. */
+.ui-checkbox__fill {
+  grid-area: 1 / 1;
+  align-self: end;
+  width: var(--checkbox-size);
+  height: calc(var(--checkbox-size) * var(--checkbox-progress));
+  background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 4px);
+  pointer-events: none;
+}
 /* Clears the strokes that overshoot the box by 2 px. */
 .ui-checkbox__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-1); }
 .ui-checkbox:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
@@ -146,7 +155,7 @@
   pointer-events: none;
 }
 .ui-checkbox__tick { visibility: hidden; }
-.ui-checkbox__input:checked + .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
+.ui-checkbox__input:checked ~ .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
 @media (max-width: 767px) {
   .ui-checkbox:not(.ui-checkbox--inline) { padding: 10px; margin: -10px; } /* 44 px hit area */
   .ui-chip::before { content: ''; position: absolute; inset: -7px 0; } /* 30 + 14 = 44 px */
@@ -461,18 +470,19 @@
 }
 
 /*
- * Desk header: 60 px on phone, 64 px from 768 px. Views sit in the bar from 1024 px;
- * below that the same nav becomes a full-width tab row under the bar.
+ * Desk header: 64 px on phone, 68 px from 768 px. Apps not yet on the desk shell
+ * keep their views in the bar from 1024 px; below that the same nav becomes a
+ * full-width tab row under the bar.
  */
 .ui-app-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: 'back name actions';
-  grid-template-rows: minmax(60px, auto);
+  grid-template-rows: minmax(64px, auto);
   align-items: center;
   column-gap: var(--space-2);
   padding: 0 var(--space-4);
-  /* The wavy hairline is drawn in the background, so the rows keep their 60/64 px. */
+  /* The wavy hairline is drawn in the background, so the rows keep their 64/68 px. */
   background: var(--rule-image) bottom / 100% 4px no-repeat, var(--color-bg);
 }
 .ui-app-header--home { grid-template-areas: 'name name actions'; }
@@ -544,7 +554,7 @@
   }
 }
 @media (min-width: 768px) {
-  .ui-app-header { grid-template-rows: minmax(64px, auto); padding: 0 var(--space-6); column-gap: var(--space-4); }
+  .ui-app-header { grid-template-rows: minmax(68px, auto); padding: 0 var(--space-6); column-gap: var(--space-4); }
   .ui-app-header__views { margin: 0 calc(-1 * var(--space-6)); }
   .ui-app-header__create { display: contents; }
   .ui-create-pill { display: none; }
@@ -555,6 +565,117 @@
   .ui-app-header--home.ui-app-header--views { grid-template-areas: 'name name views actions'; }
   .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); background: none; }
   .ui-view-tab { flex: none; min-height: 40px; }
+}
+
+/*
+ * Desk shell: from 1024 px a 280 px sidebar on the sidebar surface (24 px padding,
+ * 32 px on the outer edge, hairline on its right), sticky with its own scroll,
+ * beside the pane (36 px side padding). Below 1024 px the summary sits above the
+ * pane and the filters leave for the app's Filter sheet.
+ */
+.ui-desk { --desk-pane-gutter: 36px; /* the drawn pane's side padding */ }
+.ui-desk__side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-side) var(--paper-grain);
+}
+.ui-desk__summary { display: grid; gap: var(--space-6); align-content: start; }
+.ui-desk__filters { display: none; }
+/* On phone the summary keeps only its first block, the figure. */
+.ui-desk__summary > :not(:first-child) { display: none; }
+.ui-desk__pane { min-width: 0; padding: 0 var(--space-4) var(--space-12); }
+.ui-desk .ui-overview__value { font-family: var(--font-hand); font-size: var(--hand-figure); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
+/* A drawn 4 px stroke on a hairline track; it repeats the text, so it stays decorative. */
+.ui-desk .ui-overview__meter { height: 6px; border-radius: 0; background: var(--rule-image) center / 100% 4px no-repeat; }
+.ui-desk .ui-overview__meter > span { border-radius: 0; background: var(--underline-accent) left center / 100% 6px no-repeat; }
+
+.ui-desk-section { display: grid; gap: var(--space-2); padding-top: var(--space-3); background: var(--rule-image) top / 100% 4px no-repeat; }
+.ui-desk-section__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.ui-desk-section__title { margin: 0; font-family: var(--font-serif); font-size: var(--text-lg); }
+.ui-desk-section__note { margin: 0; color: var(--color-mid); font-size: var(--text-xs); }
+
+.ui-pane-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  min-height: 52px;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4);
+  background: var(--rule-image) bottom / 100% 4px no-repeat;
+}
+.ui-pane-tabs__views { display: flex; align-items: stretch; min-width: 0; flex: 1; }
+.ui-pane-tabs .ui-view-tab { flex: 1; min-height: 52px; font-size: var(--text-base); }
+.ui-pane-tabs__end { display: flex; align-items: center; gap: var(--space-3); }
+/* "Showing …" with a cross: the active filters, and one press to clear them. */
+.ui-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  max-width: 24ch;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: none;
+  color: var(--color-mid);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.ui-filter-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-filter-chip:hover { color: var(--color-ink); border-image-source: var(--sketch-ink); }
+.ui-filter-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+@media (max-width: 767px) { .ui-filter-chip { display: none; } }
+/* The pane's "New …": hidden on phone, where the create pill takes over. */
+.ui-pane-tabs__create { display: none; }
+/* Filter: opens the app's filter sheet below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */
+.ui-pane-tabs__filter { min-height: 40px; padding: 0 var(--space-3); }
+.ui-pane-tabs__count {
+  min-width: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.ui-filter-sheet { display: grid; gap: var(--space-6); }
+/* Clear all sits left of Done, like a danger action. */
+.ui-dialog__footer > .ui-filter-sheet__clear { margin-right: auto; margin-left: calc(-1 * var(--space-3)); }
+
+@media (min-width: 768px) {
+  .ui-desk__side { padding: var(--space-6) var(--space-8); }
+  /* 768–1023 px: the summary's blocks side by side above the pane. */
+  .ui-desk__summary { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); column-gap: var(--space-8); }
+  .ui-desk__summary > :not(:first-child) { display: grid; }
+  .ui-desk__pane { padding: 0 var(--space-8) var(--space-12); }
+  .ui-pane-tabs { min-height: 58px; margin: 0 calc(-1 * var(--space-8)); padding: 0 var(--space-8); }
+  .ui-pane-tabs__views { flex: none; gap: var(--space-6); }
+  .ui-pane-tabs .ui-view-tab { flex: none; min-height: 58px; padding: 0 var(--space-1); }
+  .ui-pane-tabs__end { margin-left: auto; }
+  .ui-pane-tabs__create { display: contents; }
+}
+@media (min-width: 1024px) {
+  .ui-desk { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  .ui-desk__side {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    min-height: calc(100dvh - 68px);
+    padding: var(--space-6) var(--space-6) var(--space-8) var(--space-8);
+    border-right: 1px solid var(--color-faint);
+  }
+  .ui-desk__summary { grid-template-columns: none; }
+  .ui-desk__filters { display: grid; gap: var(--space-6); }
+  .ui-pane-tabs__filter { display: none; }
+  .ui-desk__pane { padding: 0 var(--desk-pane-gutter) var(--space-12); }
+  .ui-pane-tabs { margin: 0 calc(-1 * var(--desk-pane-gutter)); padding: 0 var(--desk-pane-gutter); }
 }
 
 /* A category's colour, chosen or from its name; the text beside it carries the meaning. */

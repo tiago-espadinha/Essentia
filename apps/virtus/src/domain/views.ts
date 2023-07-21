@@ -19,7 +19,7 @@ export function sectionsFor(habits: Habit[], query: ListQuery, today: string): L
   const groups = groupForToday(queryHabits(habits, query, today), today)
   return [
     { id: 'section-due', title: 'To do', habits: groups.due },
-    { id: 'section-done', title: 'Done today', habits: groups.done },
+    { id: 'section-done', title: 'Done', habits: groups.done },
     { id: 'section-not-due', title: 'Not due today', habits: groups.notDue },
   ]
 }

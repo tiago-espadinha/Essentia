@@ -26,6 +26,9 @@ export const messages = {
   "Dark theme": "Tema escuro",
   "Back to ": "Voltar a ",
   "Close": "Fechar",
+  "Filter": "Filtrar",
+  "Clear all": "Limpar tudo",
+  "Done": "Concluir",
   "Categories": "Categorias",
   "Category: {category}": "Categoria: {category}"
 }

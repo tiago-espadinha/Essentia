@@ -44,7 +44,7 @@ describe('Portuguese habits', () => {
     expect($('.metrics__item--lead dd').textContent).toBe('Ainda poucos dias')
   })
 
-  it('labels the habit settings and the search and filter toggle', () => {
+  it('labels the habit settings and the search in the sidebar', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([
       { id: 'a', name: 'Run', category: 'Fitness', createdAt: '2022-08-02T08:00:00.000Z', days: [], unit: '', target: null, log: {} },
       { id: 'b', name: 'Read', category: 'Learning', createdAt: '2022-08-01T08:00:00.000Z', days: [], unit: '', target: null, log: {} },
@@ -56,10 +56,9 @@ describe('Portuguese habits', () => {
     expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual(['Todos os dias', 'Nos dias escolhidos'])
     expect($('label[for="add-kind"]').textContent).toBe('Registar como')
     click(buttonNamed('Cancelar'))
-    expect($('#filters-toggle').textContent).toBe('Pesquisar e filtrar')
-    click($('#filters-toggle'))
+    expect($('#side-find').textContent).toBe('Pesquisar e ordenar')
     type($<HTMLInputElement>('#search'), 'run')
-    expect($('#filters-toggle').textContent).toBe('Pesquisar e filtrar, 1 em uso')
+    expect($('.ui-filter-chip').textContent).toBe('A mostrar “run”')
   })
 
   it('switches existing validation, Undo and editor labels without losing edits or focus', () => {

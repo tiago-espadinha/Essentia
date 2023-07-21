@@ -146,6 +146,22 @@ describe('Checkbox', () => {
     expect(container.querySelector('svg')!.getAttribute('stroke')).toBe('currentColor')
   })
 
+  it('hatches part of an amount in the accent, and not once it is checked', () => {
+    render(<Checkbox aria-label="Read: 20 of 30 min" checked={false} progress={2 / 3} onChange={() => {}} />)
+    const label = container.querySelector('label')!
+    expect(label.classList.contains('ui-checkbox--partial')).toBe(true)
+    const fill = container.querySelector<HTMLElement>('.ui-checkbox__fill')!
+    expect(fill.style.getPropertyValue('--checkbox-progress')).toBe(String(2 / 3))
+    render(<Checkbox aria-label="Read: 30 of 30 min" checked progress={1} onChange={() => {}} />)
+    expect(container.querySelectorAll('.ui-checkbox__fill')).toHaveLength(0)
+  })
+
+  it('draws no hatching with nothing logged', () => {
+    render(<Checkbox aria-label="Read" checked={false} progress={0} onChange={() => {}} />)
+    expect(container.querySelector('.ui-checkbox__fill')).toBeNull()
+    expect(container.querySelector('label')!.classList.contains('ui-checkbox--partial')).toBe(false)
+  })
+
   it('marks the inline size', () => {
     render(<Checkbox aria-label="Done" inline />)
     expect(container.querySelector('label')?.className).toBe('ui-checkbox ui-checkbox--inline')

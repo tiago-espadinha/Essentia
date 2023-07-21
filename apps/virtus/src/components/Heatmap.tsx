@@ -6,23 +6,26 @@ import { heatmap, heatWeeks, sumTallies } from '../domain/stats'
 interface HeatmapProps {
   habits: Habit[]
   today: string
+  weeks?: number
+  /** The sidebar's: 11 px squares, today outlined, no day labels, caption or legend. */
+  compact?: boolean
 }
 
 const ROW_LABELS = ['Monday', '', 'Wednesday', '', 'Friday', '', 'Sunday']
 
 /**
- * Twelve week columns, Monday at the top; the shade is the share of due habits done.
+ * One column per week, Monday at the top; the shade is the share of due habits done.
  * The grid is drawn for sight; screen readers get the same weeks as a table.
  */
-export function Heatmap({ habits, today }: HeatmapProps) {
-  const days = heatmap(habits, today)
+export function Heatmap({ habits, today, weeks, compact = false }: HeatmapProps) {
+  const days = heatmap(habits, today, weeks)
   const total = sumTallies(days.map((item) => item.tally))
   const full = days.filter((item) => item.level === 4).length
 
   return (
-    <figure className="heatmap">
+    <figure className={compact ? 'heatmap heatmap--compact' : 'heatmap'}>
       <div className="heatmap__grid" aria-hidden="true">
-        {ROW_LABELS.map((label, row) => (
+        {!compact && ROW_LABELS.map((label, row) => (
           <span key={`label-${row}`} className="heatmap__label" style={{ gridRow: row + 1 }}>
             {label ? t(label)[0]?.toUpperCase() : ''}
           </span>
@@ -30,7 +33,7 @@ export function Heatmap({ habits, today }: HeatmapProps) {
         {days.map((item) => (
           <span
             key={item.day}
-            className={`heatmap__cell heatmap__cell--${item.level ?? 'none'}`}
+            className={`heatmap__cell heatmap__cell--${item.level ?? 'none'}${item.day === today ? ' heatmap__cell--today' : ''}`}
             title={item.tally.due > 0 ? `${shortDate(item.day)}: ${t('{done} of {due}', { done: formatNumber(item.tally.done), due: formatNumber(item.tally.due) })}` : shortDate(item.day)}
           />
         ))}
@@ -59,7 +62,7 @@ export function Heatmap({ habits, today }: HeatmapProps) {
           </tbody>
         </table>
       </div>
-      <figcaption className="heatmap__caption">
+      {!compact && <figcaption className="heatmap__caption">
         <span>
           {t(full === 1 ? '{done} of {due} due days done; every habit done on {count} day.' : '{done} of {due} due days done; every habit done on {count} days.', { done: formatNumber(total.done), due: formatNumber(total.due), count: formatNumber(full) })}
         </span>
@@ -70,7 +73,7 @@ export function Heatmap({ habits, today }: HeatmapProps) {
           ))}
           {t('More')}
         </span>
-      </figcaption>
+      </figcaption>}
     </figure>
   )
 }

@@ -630,6 +630,22 @@
 @media (max-width: 767px) { .ui-filter-chip { display: none; } }
 /* The pane's "New …": hidden on phone, where the create pill takes over. */
 .ui-pane-tabs__create { display: none; }
+/* Filter: opens the app's filter sheet below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */
+.ui-pane-tabs__filter { min-height: 40px; padding: 0 var(--space-3); }
+.ui-pane-tabs__count {
+  min-width: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.ui-filter-sheet { display: grid; gap: var(--space-6); }
+/* Clear all sits left of Done, like a danger action. */
+.ui-dialog__footer > .ui-filter-sheet__clear { margin-right: auto; margin-left: calc(-1 * var(--space-3)); }
 
 @media (min-width: 768px) {
   .ui-desk__side { padding: var(--space-6) var(--space-8); }
@@ -657,6 +673,7 @@
   }
   .ui-desk__summary { grid-template-columns: none; }
   .ui-desk__filters { display: grid; gap: var(--space-6); }
+  .ui-pane-tabs__filter { display: none; }
   .ui-desk__pane { padding: 0 var(--desk-pane-gutter) var(--space-12); }
   .ui-pane-tabs { margin: 0 calc(-1 * var(--desk-pane-gutter)); padding: 0 var(--desk-pane-gutter); }
 }

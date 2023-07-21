@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
+import { t } from '../locale'
 import type { HeaderViews } from './AppHeader'
+import { Button } from './Button'
+import { Dialog } from './Dialog'
 import '../ui.css'
 
 /**
@@ -69,5 +72,25 @@ export function PaneTabs({ label, items, current, onSelect, children }: HeaderVi
       </nav>
       {children && <div className="ui-pane-tabs__end">{children}</div>}
     </div>
+  )
+}
+
+/**
+ * The sidebar's filters below 1024 px, opened from the tab bar's Filter button
+ * (returnFocusId). The app's controls apply as they change; Clear all keeps the
+ * sheet open, Done, Esc or the backdrop close it.
+ */
+export function FilterSheet({ returnFocusId, onClear, onClose, children }: { returnFocusId: string; onClear: () => void; onClose: () => void; children: ReactNode }) {
+  return (
+    <Dialog title={t('Filter')} titleId="filter-sheet-title" returnFocusId={returnFocusId} onClose={onClose}
+      footer={
+        <>
+          <Button variant="text" className="ui-filter-sheet__clear" onClick={onClear}>{t('Clear all')}</Button>
+          <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
+        </>
+      }
+    >
+      <div className="ui-filter-sheet">{children}</div>
+    </Dialog>
   )
 }

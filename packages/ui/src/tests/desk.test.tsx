@@ -1,12 +1,14 @@
 import { act, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { DeskLayout, DeskSection, DeskSidebar, PaneTabs } from '../components/Desk'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DeskLayout, DeskSection, DeskSidebar, FilterSheet, PaneTabs } from '../components/Desk'
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
+// jsdom has <dialog> without showModal.
+HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true }
 
 let container: HTMLElement
 let root: Root
@@ -82,5 +84,22 @@ describe('Desk shell', () => {
   it('renders the sidebar without filters', () => {
     render(<DeskSidebar label="Overview" summary={<p>0</p>} />)
     expect(container.querySelector('.ui-desk__filters')).toBeNull()
+  })
+
+  it('frames the app\'s filters in a titled sheet with Clear all and Done', () => {
+    const onClear = vi.fn()
+    const onClose = vi.fn()
+    render(<FilterSheet returnFocusId="filter" onClear={onClear} onClose={onClose}><input aria-label="Search" /></FilterSheet>)
+    const dialog = container.querySelector('dialog')!
+    expect(dialog.open).toBe(true)
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Filter')
+    expect(document.activeElement).toBe(dialog.querySelector('input'))
+    const footer = [...dialog.querySelectorAll<HTMLButtonElement>('.ui-dialog__footer button')]
+    expect(footer.map(button => button.textContent)).toEqual(['Clear all', 'Done'])
+    act(() => footer[0]!.click())
+    expect(onClear).toHaveBeenCalledOnce()
+    expect(onClose).not.toHaveBeenCalled()
+    act(() => footer[1]!.click())
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })

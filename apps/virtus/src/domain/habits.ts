@@ -127,6 +127,8 @@ export const controlId = (habit: Habit) => `habit-${habit.id}-control`
 
 export const editId = (habit: Habit) => `habit-${habit.id}-edit`
 export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
+/** The typed amount between the steppers; it opens the log dialog. */
+export const logId = (habit: Habit) => `habit-${habit.id}-log`
 /** The amount steppers either side of a numeric habit's log button. */
 export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step > 0 ? 'more' : 'less'}`
 

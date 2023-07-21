@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CloseIcon, CreatePill, DeskLayout, PaneTabs, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CloseIcon, CreatePill, DeskLayout, formatDate, PaneTabs, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/Account'
@@ -11,7 +11,7 @@ import { HabitSection } from './components/HabitSection'
 import { HabitStatsDialog } from './components/HabitStatsDialog'
 import { LogDialog } from './components/LogDialog'
 import { VirtusSidebar } from './components/VirtusSidebar'
-import { addAmount, categoriesOf, controlId, isNumeric, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -108,12 +108,12 @@ export default function App() {
     setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? controlId(deleted.habit) : NEW_HABIT_ID)
   }
 
-  // One unit on today's total; focus stays on the stepper, or moves to the log
-  // button once there is nothing left to take away.
+  // One unit on today's total; focus stays on the stepper, or moves to the typed
+  // amount once there is nothing left to take away.
   function stepHabit(habit: Habit, step: 1 | -1) {
     const next = Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
     log(habit.id, today, next)
-    setFocusId(step < 0 && next === 0 ? controlId(habit) : stepId(habit, step))
+    setFocusId(step < 0 && next === 0 ? logId(habit) : stepId(habit, step))
   }
 
   const row = (habit: Habit) => (
@@ -121,8 +121,10 @@ export default function App() {
       key={habit.id}
       habit={habit}
       today={today}
-      onToggle={(id) => {
-        toggle(id, today)
+      onToggle={(habit) => {
+        // An amount fills to its goal (one unit without one) or clears.
+        if (isNumeric(habit)) log(habit.id, today, isDone(habit, today) ? 0 : (habit.target ?? 1))
+        else toggle(habit.id, today)
         setFocusId(controlId(habit))
       }}
       onOpenLog={(habit) => setLogHabitId(habit.id)}
@@ -156,11 +158,17 @@ export default function App() {
         />
       )
     }
-    return sections.map((section) => (
-      <HabitSection key={section.id} id={section.id} title={t(section.title)} count={section.habits.length}>
-        {section.habits.map(row)}
-      </HabitSection>
-    ))
+    const [due, done] = sections
+    return (
+      <>
+        {sections.map((section) => (
+          <HabitSection key={section.id} id={section.id} title={t(section.title)} count={section.habits.length}>
+            {section.habits.map(row)}
+          </HabitSection>
+        ))}
+        {due.habits.length === 0 && done.habits.length > 0 && <p className="all-done">{t('Everything due today is done.')}</p>}
+      </>
+    )
   }
 
   function noMatch() {
@@ -213,7 +221,9 @@ export default function App() {
         </PaneTabs>
         <div className="workspace">
           {/* Stats has its own, with the range beside it. */}
-          {(view !== 'stats' || filteredOut) && <TitleRow title={t(VIEW_LABELS[view])} />}
+          {view === 'today'
+            ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
+            : (view !== 'stats' || filteredOut) && <TitleRow title={t(VIEW_LABELS[view])} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (
@@ -257,7 +267,7 @@ export default function App() {
           onLog={(value) => {
             log(logFor.id, today, value)
             // Backstop: reaching or leaving the target moves the row to another section, remounting it.
-            setFocusId(controlId(logFor))
+            setFocusId(logId(logFor))
           }}
           onClose={() => setLogHabitId(null)}
         />

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { addDays, type Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
-import { $, buttonNamed, click, renderApp, setupApp, TODAY, unmount } from './testing'
+import { $, click, renderApp, setupApp, TODAY, unmount } from './testing'
 
 setupApp()
 afterEach(() => setLocale('en-GB'))
@@ -17,7 +17,7 @@ function store(habit: Partial<Habit>) {
 const days = (count: number, value: (i: number) => number = () => 1) =>
   Object.fromEntries(Array.from({ length: count }, (_, i) => [addDays(TODAY, -i), value(i)]))
 
-const openHistory = () => click(buttonNamed(/^Stats for/))
+const openHistory = () => click($('.habit__name'))
 const shownDays = () => [...document.querySelectorAll('.history__entry time')].map((time) => time.getAttribute('datetime'))
 const months = () => [...document.querySelectorAll('.history__month-title')].map((title) => title.textContent)
 

@@ -17,7 +17,7 @@ describe('habit search', () => {
     type($<HTMLInputElement>('dialog input'), query)
     click($('dialog button[role="option"]'))
     expect(habitNames()).toContain('Hidden habit')
-    expect(document.activeElement).toBe($('.habit__check'))
+    expect(document.activeElement).toBe($('.habit input[type="checkbox"]'))
     expect(buttonNamed('Today').getAttribute('aria-current')).toBeTruthy()
   })
 })

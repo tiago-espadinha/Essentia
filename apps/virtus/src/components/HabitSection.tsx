@@ -9,17 +9,14 @@ interface HabitSectionProps {
   children: ReactNode
 }
 
-/** A titled list of habit rows; renders nothing when the list is empty. */
+/** A titled group of Today's rows; renders nothing when the group is empty. */
 export function HabitSection({ id, title, count, children }: HabitSectionProps) {
   if (count === 0) return null
   return (
-    <section aria-labelledby={id}>
-      <div className="section-row">
-        <h2 id={id} className="label">
-          {t(title)}
-        </h2>
-        <span className="section-row__rule" />
-        <span className="label">
+    <section className={`habit-group habit-group--${id.replace('section-', '')}`} aria-labelledby={id}>
+      <div className="habit-group__head">
+        <h2 id={id} className="habit-group__title">{t(title)}</h2>
+        <span className="habit-group__count">
           {formatNumber(count)}
           <span className="visually-hidden"> {count === 1 ? t('habit') : t('habits')}</span>
         </span>

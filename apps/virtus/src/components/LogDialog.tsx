@@ -1,7 +1,7 @@
 import { t } from '../locale'
 import { Dialog, formatNumber } from '@essentia/ui'
 import { useState, type FormEvent } from 'react'
-import { addAmount, controlId, formatHabitAmount, MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
+import { addAmount, formatHabitAmount, logId, MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
 
 interface LogDialogProps {
   habit: Habit
@@ -28,7 +28,7 @@ export function LogDialog({ habit, today, onLog, onClose }: LogDialogProps) {
   }
 
   return (
-    <Dialog title={t('Log “{name}”', { name: habit.name })} titleId="log-title" returnFocusId={controlId(habit)} onClose={onClose}>
+    <Dialog title={t('Log “{name}”', { name: habit.name })} titleId="log-title" returnFocusId={logId(habit)} onClose={onClose}>
       <form className="dialog__body" onSubmit={submit} noValidate>
         <p className="amount__today">
           <span className="amount__value">{formatHabitAmount(logged)}</span>

@@ -92,6 +92,13 @@ export function habitNames(): string[] {
   return [...container.querySelectorAll('.habit__name')].map((element) => element.textContent ?? '')
 }
 
+/** Opens a habit's stats from its name on Today. */
+export function openStats(name: string) {
+  const button = [...container.querySelectorAll<HTMLButtonElement>('.habit__name')].find((item) => item.textContent === name)
+  if (!button) throw new Error(`No row named ${name}`)
+  click(button)
+}
+
 /** Opens the New habit dialog from the header button. */
 export function openNewHabit() {
   click($('#new-habit'))

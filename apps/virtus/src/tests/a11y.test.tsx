@@ -2,7 +2,7 @@ import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addHabit, buttonNamed, click, openNewHabit, renderApp, setupApp, submit, type } from './testing'
+import { $, addHabit, buttonNamed, click, openNewHabit, openStats, renderApp, setupApp, submit, type } from './testing'
 
 setupApp()
 
@@ -61,7 +61,7 @@ describe('accessibility', () => {
   it('has no serious violations in a habit’s stats', async () => {
     seed()
     renderApp()
-    click(buttonNamed('Stats for “Read”'))
+    openStats('Read')
     expect(await seriousViolations()).toEqual([])
   })
 

@@ -21,13 +21,14 @@ four-app destination is specified separately below; it is not yet delivered.
   panel shows that app's sync with Try again; Sign out sends the latest changes
   first and, when it cannot (failed or offline), warns and offers Sign out anyway.
   In the hub, signed in, the panel links to each app to
-  check sync before sign-out. Sign out opens a separate discard warning; Cancel
-  or Escape keeps the session and work. Confirming clears account-owned device
-  copies, including unsynced changes and Dictum versions, while preserving work
-  made signed out and other devices’ sessions. Pending feedback prevents repeated
-  requests; failure keeps the dialog open with retry.
-- Choose Accent in any account panel (Terracotta, Blue or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
-- Switch theme in any app; the choice applies to every app (`essentia-theme`).
+  check sync before sign-out. The hub's Sign out first shows a discard warning in
+  the sheet with Sign out and discard and Cancel; Cancel or Escape keeps the session
+  and work. Confirming clears account-owned device copies, including unsynced
+  changes and saved note versions, while preserving work made signed out and other
+  devices’ sessions. Pending feedback prevents repeated requests; failure keeps the
+  sheet open with retry. Change password and Sign in open inside the sheet with Back.
+- Choose Accent in any account panel (Cobalt, Terracotta or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
+- Choose Theme (Light, Dark or Match system) under On this device in any account panel; the choice applies to every app and open tab (`essentia-theme`), and Match system follows the operating system.
 - Folio: share a note and open the link at `/folio/shared/<id>` while signed out; older `/dictum/shared/<id>` links open the same view.
 - Merces: recurring items post when the app syncs, catching up any missed periods.
 - Merces: a weekly item names its weekday and first payment; a first payment on another weekday is refused, with the next matching day offered, and the form previews the first dates it will post.
@@ -54,9 +55,9 @@ four-app destination is specified separately below; it is not yet delivered.
 |---|---|---|---|
 | Add item (any app) | Appears at once, input clears and keeps focus | Enter submits; labelled input | Inline validation; nothing lost |
 | Delete item | Removed at once with an Undo notice (Acta, Folio, Virtus, Merces); in Folio, Undo reopens the note, a shared note asks first because its link stops working, and its Undo says the link works again and offers Stop sharing; in Acta, deletion and Undo are each synced as a new version | Undo notice is a status region, so the deletion is announced | Save failure shown as an alert; the change lasts until the page closes |
-| Theme toggle | Switches all apps | Button with pressed state | Falls back to system preference |
+| Theme | Light, Dark or Match system in the account panel; switches all apps and tabs | Segmented radio group with named options | Falls back to system preference |
 | Sign in | One form, session shared across apps | Labelled fields, errors announced | Plain error, retry; local mode still usable (except Merces) |
-| Sync | Background; status in the account dialog | Status text, not only colour | Notice with Try again on the page; local copy kept |
+| Sync | Background; status in the account panel | Status text, not only colour | Notice with Try again on the page; local copy kept |
 | Share (Folio) | Generates link, copy button, stop sharing | Copy confirmed in a status region | Error with retry; if copying fails the link is selected for Ctrl+C |
 
 ## Empty, error, and no-permission content
@@ -82,7 +83,7 @@ four-app destination is specified separately below; it is not yet delivered.
    continue until separately reviewed sync work is delivered.
 3. Use the shared header for account access, appearance and search. It has the same
    parts in the same order everywhere: back to the hub, the app name, the app's views,
-   one "New …" action, the theme toggle and the account button. On phone the views
+   one "New …" action and the account button, which holds Theme, Language and Accent. On phone the views
    become a tab row under the header and "New …" a pill at the bottom right of list
    screens. Ctrl+K/Cmd+K
    is recommended for navigation/actions and active-app records. The visible
@@ -96,7 +97,7 @@ four-app destination is specified separately below; it is not yet delivered.
 
 | Surface | Agreed direction | Remaining decision |
 | --- | --- | --- |
-| Hub | Four app cards with a sample, name and catchphrase, each opening its app; the shared header with Search, the theme toggle and the account button; Language and Accent in the account panel | Implemented on the shared header. Dictum left the hub and `/dictum/` points to Folio; custom app creation excluded |
+| Hub | Four app cards with a sample, name and catchphrase, each opening its app; the shared header with Search and the account button; Theme, Language and Accent in the account panel | Implemented on the shared header. Dictum left the hub and `/dictum/` points to Folio; custom app creation excluded |
 | Shared header and controls | One header, button set, icon field, chip, checkbox, overview figure, stat strip, title row and dialog for every app; dialogs are bottom sheets on phone; Acta keeps quick add beside its header "New task", which opens the full editor | Each app adopts them with its own layout; until then app headers keep their current layout |
 | Folio | Dictum writing/preview patterns; collapsible library aside with single-level folders above the tag filter; explicit rich-text/markdown control | Syncing folders and notes to the account |
 | Acta, Virtus, Merces | Use wide desktop space with comfortable reading regions, 24–32 px outer gutters and meaningful list/detail or summary areas; collapse on mobile | Exact density, pane arrangement and breakpoints require rendered review |

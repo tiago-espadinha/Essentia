@@ -135,15 +135,18 @@ export interface HeatDay {
   level: 0 | 1 | 2 | 3 | 4 | null
 }
 
+/** One day across every habit, shaded: nothing due for a later day. */
+export function heatDay(started: Started[], day: string, today: string): HeatDay {
+  const dayTotal = day > today ? { done: 0, due: 0 } : dayTally(started, day, today)
+  const share = dayTotal.due === 0 ? null : dayTotal.done / dayTotal.due
+  return { day, tally: dayTotal, level: share === null ? null : (Math.ceil(share * 4) as HeatDay['level']) }
+}
+
 /** Whole weeks, Monday to Sunday, ending with this one: twelve in Stats, fifteen in the sidebar. */
 export function heatmap(habits: Habit[], today: string, weeks = 12): HeatDay[] {
   const first = weekOf(addDays(today, -7 * (weeks - 1)))[0]
   const started = withStarts(habits)
-  return daysBetween(first, addDays(first, 7 * weeks - 1)).map((day) => {
-    const dayTotal = day > today ? { done: 0, due: 0 } : dayTally(started, day, today)
-    const share = dayTotal.due === 0 ? null : dayTotal.done / dayTotal.due
-    return { day, tally: dayTotal, level: share === null ? null : (Math.ceil(share * 4) as HeatDay['level']) }
-  })
+  return daysBetween(first, addDays(first, 7 * weeks - 1)).map((day) => heatDay(started, day, today))
 }
 
 /** The heatmap's weeks, for its table: done of due, and days with every habit done. */

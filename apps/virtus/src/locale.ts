@@ -201,6 +201,16 @@ export const messages: Record<string, string> = {
   "Later": "Seguinte",
   "Use a number from {min} to {max}. The saved amount was kept.": "Use um número de {min} a {max}. A quantidade guardada foi mantida.",
   "Every cell can be changed, in past weeks too. Type amounts; Tab moves along the week.": "Pode alterar qualquer célula, também em semanas anteriores. Escreva as quantidades; Tab avança na semana.",
+  "Month": "Mês",
+  "This month": "Este mês",
+  "nothing due": "nada previsto",
+  "{open} still open": "{open} ainda por fazer",
+  "{done} of {due} done": "{done} de {due} concluídos",
+  "done in {categories}": "concluídos em {categories}",
+  "Due habits done each day, {month}": "Hábitos previstos concluídos por dia, {month}",
+  "Dots mark the categories with a habit done.": "Os pontos assinalam as categorias com um hábito concluído.",
+  "Habits by day": "Hábitos por dia",
+  "Due days done per habit, {month}": "Dias previstos concluídos por hábito, {month}",
 }
 
 export const t = createTranslator(messages)

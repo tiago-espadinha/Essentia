@@ -1,0 +1,102 @@
+import { act } from 'react'
+import { describe, expect, it } from 'vitest'
+import type { Habit } from '../domain/habits'
+import { STORAGE_KEY } from '../data/storage'
+import { $, buttonNamed, click, renderApp, setupApp, TODAY, type } from './testing'
+
+setupApp()
+
+// TODAY is Monday 15 August 2022; the habits started on 1 August.
+function store(habits: Partial<Habit>[]) {
+  const base = { category: 'General', createdAt: '2022-08-01T08:00:00.000Z', days: [], unit: '', target: null, log: {} }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(habits.map((habit, index) => ({ ...base, id: `h${index}`, name: `Habit ${index}`, ...habit }))))
+}
+
+const saved = (name: string): Record<string, number> =>
+  (JSON.parse(localStorage.getItem(STORAGE_KEY)!) as Habit[]).find((habit) => habit.name === name)!.log
+const days = () => [...document.querySelectorAll<HTMLButtonElement>('.month-cal button')]
+const editorCell = (label: string) => $<HTMLElement>(`.day-editor [aria-label="${label}"]`)
+const leave = (input: HTMLElement) => act(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+
+describe('month view', () => {
+  it('opens on this month with today picked; every past and current day is a button, later days are not', () => {
+    store([{ name: 'Stretch', category: 'Health', log: { '2022-08-02': 1 } }])
+    renderApp()
+    click(buttonNamed('Month'))
+
+    expect($('h1').textContent).toBe('August 2022')
+    expect(days()).toHaveLength(15)
+    expect(document.querySelectorAll('.month-day--later')).toHaveLength(16)
+    expect(days().at(-1)!.getAttribute('aria-pressed')).toBe('true')
+    expect(days().filter((day) => day.getAttribute('aria-current') === 'date')).toEqual([days().at(-1)])
+    expect(days()[1].getAttribute('aria-label')).toBe('Tuesday 2 August, 1 of 1 done, done in Health')
+    expect(days()[2].getAttribute('aria-label')).toBe('Wednesday 3 August, 0 of 1 done')
+    // Stats leaves today's open habits out of its tally; the label still names them.
+    expect(days().at(-1)!.getAttribute('aria-label')).toBe('Monday 15 August, 1 still open')
+    expect($('#day-editor-title').textContent).toBe('Monday 15 August')
+    expect(buttonNamed('Later').disabled).toBe(true)
+    expect(buttonNamed('Earlier').disabled).toBe(true)
+  })
+
+  it('edits the picked day with the same cells and records as Week', () => {
+    store([
+      { name: 'Stretch' },
+      { name: 'Read', unit: 'pages', target: 20 },
+    ])
+    renderApp()
+    click(buttonNamed('Month'))
+    click(days()[2])
+    expect($('#day-editor-title').textContent).toBe('Wednesday 3 August')
+
+    click(editorCell('Stretch, Wednesday 3 August'))
+    expect(saved('Stretch')).toEqual({ '2022-08-03': 1 })
+    const pages = editorCell('Read, Wednesday 3 August (pages)') as HTMLInputElement
+    type(pages, '12,5')
+    leave(pages)
+    expect(saved('Read')).toEqual({ '2022-08-03': 12.5 })
+
+    // Week shows the same records on the same day.
+    click(buttonNamed('Week'))
+    click(buttonNamed('Earlier'))
+    click(buttonNamed('Earlier'))
+    expect($<HTMLElement>('.week [aria-label="Stretch, Wednesday 3 August"]').getAttribute('aria-pressed')).toBe('true')
+    expect($('.week [aria-label="Read, Wednesday 3 August (pages)"]')).toHaveProperty('value', '12.5')
+  })
+
+  it('keeps the saved amount on a bad entry and says so', () => {
+    store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 4 } }])
+    renderApp()
+    click(buttonNamed('Month'))
+    const pages = editorCell('Read, Monday 15 August (pages)') as HTMLInputElement
+    type(pages, 'lots')
+    leave(pages)
+    expect(saved('Read')).toEqual({ [TODAY]: 4 })
+    expect(pages.getAttribute('aria-invalid')).toBe('true')
+    expect($('#day-error').getAttribute('role')).toBe('alert')
+  })
+
+  it('steps back to the oldest habit’s first month, picking its last day', () => {
+    store([{ name: 'Stretch', log: { '2022-06-20': 1 } }])
+    renderApp()
+    click(buttonNamed('Month'))
+    click(buttonNamed('Earlier'))
+    expect($('h1').textContent).toBe('July 2022')
+    expect($('#day-editor-title').textContent).toBe('Sunday 31 July')
+    expect(days()).toHaveLength(31)
+    click(buttonNamed('Earlier'))
+    expect($('h1').textContent).toBe('June 2022')
+    expect(buttonNamed('Earlier').disabled).toBe(true)
+    expect(document.activeElement).toBe(buttonNamed('Later'))
+    click(buttonNamed('This month'))
+    expect($('h1').textContent).toBe('August 2022')
+    expect(document.activeElement).toBe(buttonNamed('Earlier'))
+  })
+
+  it('lists each habit across the month with its due days done', () => {
+    store([{ name: 'Stretch', log: { '2022-08-02': 1, '2022-08-03': 1 } }])
+    renderApp()
+    click(buttonNamed('Month'))
+    expect($('.habit-days tbody tr').textContent).toBe('Stretch2 of 14')
+    expect(document.querySelectorAll('.habit-days__day')).toHaveLength(31)
+  })
+})

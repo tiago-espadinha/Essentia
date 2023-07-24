@@ -10,6 +10,8 @@
 }
 
 .workspace { min-width: 0; max-width: 780px; }
+/* Month: the calendar and its day editor side by side, each at a readable width. */
+.workspace--month { max-width: calc(36rem + 28rem + var(--space-8)); }
 
 .side-note { margin: 0; color: var(--color-mid); font-size: var(--text-sm); }
 
@@ -58,10 +60,10 @@
 .filter-sheet__group .category-list__row { min-height: 44px; }
 
 /* Phone: room for the create pill; the tab bar names the view, so the title row is hidden,
-   except on Week, where it carries the week's dates and arrows. */
+   except on Week and Month, where it carries the period and its arrows. */
 @media (max-width: 767px) {
   .virtus { gap: var(--space-4); padding-bottom: var(--space-24); }
-  .virtus:not(.virtus--week) .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .virtus:not(.virtus--week):not(.virtus--month) .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Buttons */
@@ -580,7 +582,7 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
 :root[data-theme='dark'] .week-cell--done .week-cell__input { color: var(--color-ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .week-cell--done .week-cell__input { color: var(--color-ink); } }
 
-.week__error { margin-top: var(--space-2); }
+.amount-error { margin-top: var(--space-2); }
 .week-scroll:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* The last ten weeks: chips from 72 px that fill the row, each with a drawn completion meter. */
@@ -627,6 +629,104 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
   .week-cell { border: 1px solid CanvasText; border-image-source: none; }
   .week-cell--done { background: Highlight; color: HighlightText; }
   .week-cell--off { border-style: dashed; }
+}
+
+/* Month: the calendar in the heatmap's shades, the picked day's editor beside it from
+   1024 px (under it below, where picking a day scrolls to it), then each habit across the month. */
+.month { display: grid; gap: var(--space-6); align-items: start; }
+.month__calendar { max-width: 30rem; }
+@media (min-width: 1024px) {
+  .month { grid-template-columns: minmax(0, 36rem) minmax(16rem, 28rem); gap: var(--space-8); }
+  .month__calendar { max-width: none; }
+}
+.month__editor { scroll-margin-top: var(--space-4); }
+
+.month-cal { width: 100%; border-collapse: separate; border-spacing: var(--space-1); table-layout: fixed; margin-inline: calc(-1 * var(--space-1)); }
+.month-cal th { padding-bottom: var(--space-1); font-size: var(--text-xs); font-weight: 400; color: var(--color-mid); }
+.month-cal abbr { text-decoration: none; }
+.month-cal td { padding: 0; }
+
+.month-day {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  justify-items: start;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  aspect-ratio: 7 / 6;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+}
+button.month-day { cursor: pointer; }
+button.month-day:hover { box-shadow: inset 0 0 0 1px var(--color-line-strong); }
+button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* The picked ring sits outside the cell, in the calendar's spacing, clear of the date. */
+button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0 0 0 3px var(--color-ink); }
+.month-day__date { align-self: start; font-size: var(--text-sm); font-weight: 500; line-height: 1; }
+/* Today: its date on a paper chip, legible on every shade. */
+.month-day[aria-current='date'] .month-day__date { margin: calc(-1 * var(--space-0-5)) 0 0 calc(-1 * var(--space-0-5)); padding: var(--space-0-5) var(--space-1); border-radius: var(--radius); background: var(--color-bg); color: var(--color-accent); font-weight: 700; }
+.month-day__dots { display: flex; gap: 3px; min-height: 8px; }
+.month-day__dots .category-marker { margin: 0; box-shadow: 0 0 0 1.5px var(--color-bg); }
+
+.month-day--none { outline: 1px solid var(--color-faint); outline-offset: -1px; }
+.month-day--0 { background: var(--color-heat-0); }
+.month-day--1 { background: var(--color-heat-1); }
+.month-day--2 { background: var(--color-heat-2); }
+.month-day--3 { background: var(--color-heat-3); color: var(--color-on-accent); }
+.month-day--4 { background: var(--color-heat-4); color: var(--color-on-accent); }
+.month-day--later { color: var(--color-mid); }
+
+.month-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-mid); }
+.month-legend__swatch { width: 10px; height: 10px; border-radius: 2px; }
+.month-legend__note { flex-basis: 100%; margin-top: var(--space-1); }
+
+.day-editor__title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 600; }
+.day-editor__list { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.day-editor__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 50px;
+  border-bottom: 1px solid var(--color-faint);
+}
+
+.habit-days { margin-top: var(--space-8); }
+.habit-days__title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 600; }
+.habit-days__table { width: 100%; border-collapse: collapse; }
+.habit-days__table th, .habit-days__table td { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); }
+.habit-days__habit { width: 12rem; padding-inline-end: var(--space-3); font-weight: 500; text-align: left; overflow-wrap: anywhere; }
+.habit-days__habit .category-marker { margin-right: var(--space-2); }
+.habit-days__days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+.habit-days__day { height: 14px; border-radius: 2px; }
+.habit-days__day--done { background: var(--color-heat-4); }
+.habit-days__day--missed { background: var(--color-heat-0); }
+.habit-days__day--open { background: var(--color-heat-0); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.habit-days__day--off { box-shadow: inset 0 0 0 1px var(--color-faint); }
+.habit-days__day--later { box-shadow: inset 0 0 0 1px var(--color-faint); opacity: 0.4; }
+.habit-days__count { width: 6rem; padding-inline-start: var(--space-3); text-align: right; font-family: var(--font-hand); font-size: var(--hand-sm); font-weight: 600; line-height: var(--leading-hand); white-space: nowrap; }
+
+/* Phone: each habit's name above its month. */
+@media (max-width: 767px) {
+  .habit-days__table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--color-faint); }
+  .habit-days__table th, .habit-days__table td { border-bottom: 0; }
+  .habit-days__habit { grid-column: 1 / -1; width: auto; padding-bottom: 0; }
+  .habit-days__count { width: auto; }
+}
+
+@media (forced-colors: active) {
+  .month-day { border: 1px solid CanvasText; }
+  button.month-day[aria-pressed='true'] { outline: 3px solid Highlight; }
+  .month-day[aria-current='date'] .month-day__date { border: 1px solid CanvasText; }
+  .habit-days__day { border: 1px solid CanvasText; }
+  .habit-days__day--done { background: Highlight; }
 }
 
 /* Habit stats dialog */

@@ -10,13 +10,17 @@ interface Props {
   userId: string
   recovery?: boolean
   onPending: (pending: boolean) => void
+  /** False where the caller moves focus itself, such as the account sheet's sub-view heading. */
+  focusFirst?: boolean
+  /** Takes over the success message, for a caller that confirms the change elsewhere. */
+  onChanged?: () => void
 }
 
 type Fields = 'current' | 'new' | 'confirm' | 'code'
 type Errors = Partial<Record<Fields, string>>
 
 /** Secrets belong only to this mounted form; identity changes invalidate outstanding work. */
-export function PasswordForm({ client, userId, recovery = false, onPending }: Props) {
+export function PasswordForm({ client, userId, recovery = false, onPending, focusFirst = true, onChanged }: Props) {
   useLocale()
   const [eligibility, setEligibility] = useState('loading')
   const [current, setCurrent] = useState('')
@@ -49,8 +53,8 @@ export function PasswordForm({ client, userId, recovery = false, onPending }: Pr
 
   useEffect(() => { onPending(pending); return () => onPending(false) }, [pending, onPending])
   useEffect(() => {
-    if (eligibility === 'supported') document.getElementById(recovery ? 'password-new' : 'password-current')?.focus()
-  }, [eligibility, recovery])
+    if (focusFirst && eligibility === 'supported') document.getElementById(recovery ? 'password-new' : 'password-current')?.focus()
+  }, [eligibility, recovery, focusFirst])
 
   function show(result: PasswordResult) {
     if (result.status === 'reauthenticate') {
@@ -95,7 +99,9 @@ export function PasswordForm({ client, userId, recovery = false, onPending }: Pr
       }, recovery)
       if (!active.current) return
       if (result.status === 'success') {
-        setCurrent(''); setPassword(''); setConfirm(''); setCode(''); setSuccess(true)
+        setCurrent(''); setPassword(''); setConfirm(''); setCode('')
+        if (onChanged) onChanged()
+        else setSuccess(true)
       } else show(result)
     } finally {
       busy.current = false

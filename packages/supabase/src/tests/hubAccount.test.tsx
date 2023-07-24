@@ -108,11 +108,11 @@ describe('hub suite account', () => {
     expect(server.signOut).not.toHaveBeenCalled()
     expect({ ...localStorage }).toEqual(before)
     await click('Cancel')
-    expect(container.querySelector('dialog')).toBeNull()
-    expect({ ...localStorage }).toEqual(before)
-    expect(document.activeElement).toBe(button('Account'))
-    await click('Account')
+    expect(container.querySelector('dialog')).not.toBeNull()
     expect(container.querySelector('[role="alert"]')).toBeNull()
+    expect({ ...localStorage }).toEqual(before)
+    expect(document.activeElement).toBe(button('Sign out'))
+    expect(server.signOut).not.toHaveBeenCalled()
   })
 
   it('signs out this device and clears every owned app cache, including closed Dictum versions', async () => {
@@ -181,6 +181,7 @@ describe('hub suite account', () => {
     })
     expect(server.signOut).toHaveBeenCalledTimes(1)
     expect(button('Cancel').disabled).toBe(true)
+    expect(container.querySelector('dialog button[title="Close"]')).toBeNull()
     expect(button('Signing out…').getAttribute('aria-disabled')).toBe('true')
     const cancel = new Event('cancel', { bubbles: false, cancelable: true })
     act(() => { container.querySelector('dialog')!.dispatchEvent(cancel) })
@@ -279,7 +280,7 @@ describe('hub account panel', () => {
     await click('Account')
     expect(container.textContent).toContain('ana@example.com')
     expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
-    expect(document.activeElement).toBe(button('Change password'))
+    expect(document.activeElement).toBe(button('Change'))
     const section = container.querySelector('dialog section')!
     expect(section.compareDocumentPosition(button('Sign out')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

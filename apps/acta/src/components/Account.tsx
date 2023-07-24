@@ -26,6 +26,7 @@ interface AccountProps {
 export function Account({ auth, client, syncState, onSync }: AccountProps) {
   useLocale()
   const sync: AppSync = {
+    app: 'Acta',
     state: syncState,
     onSync,
     text: { off: t(TEXT.sync.off), syncing: t(TEXT.sync.syncing), synced: t(TEXT.sync.synced), failed: t(TEXT.sync.failed) },

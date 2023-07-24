@@ -5,6 +5,8 @@ export type SyncState = 'off' | 'syncing' | 'synced' | 'failed'
 
 /** An app's own sync, shown in the account panel and run before signing out. */
 export interface AppSync {
+  /** The app's name, as in its header. */
+  app: string
   state: SyncState
   /** Sends the latest changes; resolves false when they could not be sent. */
   onSync: () => Promise<boolean>

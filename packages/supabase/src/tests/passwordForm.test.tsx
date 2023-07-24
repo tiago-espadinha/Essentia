@@ -2,7 +2,6 @@ import { AuthApiError, AuthRetryableFetchError, type AuthChangeEvent, type Sessi
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PasswordDialog } from '../components/PasswordDialog'
 import { PasswordForm } from '../components/PasswordForm'
 import { SuiteAccountPanel } from '../components/SuiteAccountPanel'
 
@@ -101,22 +100,27 @@ describe('shared password form', () => {
     expect(container.textContent).not.toContain(' new password λ ')
   })
 
-  it('blocks duplicate submissions and dialog dismissal while a request is pending', async () => {
+  it('blocks duplicate submissions and sheet dismissal while a request is pending, then returns to the account', async () => {
     const { client, auth } = fakeClient()
     let finish!: (result: { error: null }) => void
     auth.updateUser.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
-    const close = vi.fn()
-    await render(<PasswordDialog client={client} userId="ana" onClose={close} />)
+    await render(<SuiteAccountPanel client={client} auth={{ status: 'signed-in', userId: 'ana', email: USER.email! }} intro="" />)
+    await click('Account'); await click('Change')
     fill()
     await act(async () => { $<HTMLFormElement>('form').requestSubmit(); $<HTMLFormElement>('form').requestSubmit() })
     expect(auth.updateUser).toHaveBeenCalledOnce()
-    expect(button('Close').disabled).toBe(true)
+    expect([...container.querySelectorAll('button')].some(element => element.textContent?.trim() === 'Close')).toBe(false)
     expect($('#password-current').hasAttribute('disabled')).toBe(true)
     expect(container.querySelector('a[href="/?recover=password"]')).toBeNull()
     const cancel = new Event('cancel', { cancelable: true })
     act(() => $('dialog').dispatchEvent(cancel))
-    expect(cancel.defaultPrevented).toBe(true); expect(close).not.toHaveBeenCalled()
+    expect(cancel.defaultPrevented).toBe(true)
+    await click('Back to account')
+    expect($('#account-title').textContent).toBe('Change password')
     await act(async () => finish({ error: null }))
+    expect($('#account-title').textContent).toBe('Account')
+    expect($('[role="status"]').textContent).toBe('Your password has been changed. Use the new password next time you sign in.')
+    expect(document.activeElement).toBe(button('Change'))
     expect(button('Close').disabled).toBe(false)
   })
 
@@ -220,12 +224,12 @@ describe('shared password form', () => {
   it.each(['suite', 'app'] as const)('opens the same password form from %s account settings and clears on close', async scope => {
     const { client } = fakeClient()
     const common = { client, auth: { status: 'signed-in' as const, userId: 'ana', email: USER.email! } }
-    const sync = { state: 'synced' as const, onSync: async () => true, text: { off: '', syncing: '', synced: '', failed: '' }, signOut: '' }
+    const sync = { app: 'Virtus', state: 'synced' as const, onSync: async () => true, text: { off: '', syncing: '', synced: '', failed: '' }, signOut: '' }
     await render(<SuiteAccountPanel {...common} intro="" sync={scope === 'app' ? sync : undefined} />)
-    await click('Account'); await click('Change password')
+    await click('Account'); await click('Change')
     fill(); await click('Close')
     expect(container.querySelector('dialog')).toBeNull()
-    await click('Account'); await click('Change password')
+    await click('Account'); await click('Change')
     expect($<HTMLInputElement>('#password-new').value).toBe('')
   })
 })

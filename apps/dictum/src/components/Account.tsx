@@ -30,6 +30,7 @@ interface AccountProps {
 export function Account({ auth, client, syncState, onSync, movedToFolio = false }: AccountProps) {
   useLocale()
   const sync: AppSync = {
+    app: 'Dictum',
     state: syncState,
     onSync,
     text: { off: t(movedToFolio ? MOVED : TEXT.sync.off), syncing: t(TEXT.sync.syncing), synced: t(TEXT.sync.synced), failed: t(TEXT.sync.failed) },

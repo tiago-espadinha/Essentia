@@ -1,6 +1,13 @@
 import { createTranslator } from '@essentia/ui'
 
 export const messages = {
+  "Back to account": "Voltar à conta",
+  "Signed in as": "Sessão iniciada como",
+  "One password for every Essentia app.": "Uma palavra-passe para todas as aplicações Essentia.",
+  "Change": "Alterar",
+  "Sync in {app}": "Sincronização no {app}",
+  "Sync now": "Sincronizar agora",
+  "Sync": "Sincronização",
   "Current-password verification could not be confirmed. A temporary sign-in may remain active. No password change was submitted.": "Não foi possível confirmar a verificação da palavra-passe atual. Pode manter-se uma sessão temporária ativa. Não foi enviada nenhuma alteração de palavra-passe.",
   "The temporary verification session could not be closed. No password change was submitted. Try again later.": "Não foi possível terminar a sessão temporária de verificação. Não foi enviada nenhuma alteração de palavra-passe. Tente novamente mais tarde.",
   "Current-password verification requires a CAPTCHA. Use your usual sign-in flow before trying again.": "A verificação da palavra-passe atual exige um CAPTCHA. Use o seu processo habitual de início de sessão antes de tentar novamente.",

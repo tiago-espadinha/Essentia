@@ -12,7 +12,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 HTMLDialogElement.prototype.showModal = function () { this.open = true }
 
 const signOut = vi.fn(async (): Promise<{ error: Error | null }> => ({ error: null }))
-const client = { auth: { signOut } } as unknown as SupabaseClient
+const client = { auth: {
+  signOut,
+  onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+} } as unknown as SupabaseClient
 const ANA: Auth = { status: 'signed-in', userId: 'ana', email: 'ana@example.com' }
 
 const TEXT: Record<SyncState, string> = {
@@ -26,7 +29,7 @@ let container: HTMLElement
 let root: Root
 
 function render(auth: Auth, { state = 'synced' as SyncState, onSync = vi.fn(async () => true), withClient = true } = {}) {
-  const sync: AppSync = { state, onSync, text: TEXT, signOut: 'Signing out removes your habits from this device.' }
+  const sync: AppSync = { app: 'Virtus', state, onSync, text: TEXT, signOut: 'Signing out removes your habits from this device.' }
   act(() => root.render(<SuiteAccountPanel auth={auth} client={withClient ? client : null} intro="Keep your habits on every device." sync={sync} />))
   return onSync
 }
@@ -75,9 +78,14 @@ describe('SuiteAccountPanel with an app sync', () => {
     render({ status: 'signed-out' })
     await click('Account')
     await click('Sign in')
-    expect(container.querySelector('#sign-in-title')?.textContent).toBe('Sign in')
+    expect(container.querySelector('#account-title')?.textContent).toBe('Sign in')
+    expect(document.activeElement).toBe(container.querySelector('#account-title'))
     expect(container.textContent).toContain('Keep your habits on every device.')
     expect(container.querySelector('#auth-email')).not.toBeNull()
+    await click('Back to account')
+    expect(container.querySelector('#account-title')?.textContent).toBe('Account')
+    expect(document.activeElement).toBe(button('Sign in'))
+    await click('Sign in')
 
     render(ANA)
     expect(container.querySelector('dialog')).toBeNull()
@@ -87,21 +95,50 @@ describe('SuiteAccountPanel with an app sync', () => {
   it('shows the app sync, its sign-out note and the preferences, starting on the first account action', async () => {
     render(ANA)
     await click('Account')
-    expect(container.textContent).toContain('Signed in as ana@example.com.')
+    expect(container.querySelector('.account__address')?.textContent).toBe('ana@example.com')
+    expect([...container.querySelectorAll('dialog h3')].map((heading) => heading.textContent)).toEqual(['Sync in Virtus', 'On this device', 'Sign out'])
     expect(container.querySelector('[role="status"]')?.textContent).toBe(TEXT.synced)
     expect(container.textContent).toContain('Signing out removes your habits from this device.')
     expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
-    expect(document.activeElement).toBe(button('Change password'))
+    expect(document.activeElement).toBe(button('Change'))
     expect(container.textContent).not.toContain('Sign out and discard')
   })
 
-  it('retries a failed sync from the panel', async () => {
+  it('syncs now on request, and not while a sync is running', async () => {
+    const onSync = render(ANA)
+    await click('Account')
+    await click('Sync now')
+    expect(onSync).toHaveBeenCalledOnce()
+    render(ANA, { state: 'syncing', onSync })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(TEXT.syncing)
+    expect(button('Sync now').disabled).toBe(true)
+  })
+
+  it('shows a failed sync as an alert with Try again, and Sign out becomes Sign out anyway', async () => {
     const onSync = render(ANA, { state: 'failed' })
     await click('Account')
-    expect(container.querySelector('[role="status"]')?.textContent).toContain(TEXT.failed)
+    expect(alert()).toContain(TEXT.failed)
+    expect(alert()).toContain('sign out anyway and lose them.')
     await click('Try again')
     expect(onSync).toHaveBeenCalledOnce()
     expect(signOut).not.toHaveBeenCalled()
+    expect(button('Sign out')).toBeUndefined()
+    await click('Sign out anyway')
+    expect(onSync).toHaveBeenCalledOnce()
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
+  it('moves focus to the password sub-view heading, back to Change on Back, and to the account button on close', async () => {
+    render(ANA)
+    await click('Account')
+    await click('Change')
+    expect(container.querySelector('#account-title')?.textContent).toBe('Change password')
+    expect(document.activeElement).toBe(container.querySelector('#account-title'))
+    await click('Back to account')
+    expect(document.activeElement).toBe(button('Change'))
+    act(() => { container.querySelector('dialog')!.dispatchEvent(new Event('close')) })
+    expect(container.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(container.querySelector('#account-button'))
   })
 
   it('syncs before signing out', async () => {
@@ -114,7 +151,7 @@ describe('SuiteAccountPanel with an app sync', () => {
   })
 
   it('warns when the latest changes could not be sent, and can sign out anyway', async () => {
-    const onSync = render(ANA, { state: 'failed', onSync: vi.fn(async () => false) })
+    const onSync = render(ANA, { onSync: vi.fn(async () => false) })
     await click('Account')
     await click('Sign out')
     expect(signOut).not.toHaveBeenCalled()
@@ -153,7 +190,7 @@ describe('SuiteAccountPanel with an app sync', () => {
     await click('Account')
     await click('Sign out')
     expect(button('Signing out…').getAttribute('aria-disabled')).toBe('true')
-    expect(button('Close').disabled).toBe(true)
+    expect(button('Close')).toBeUndefined()
     await click('Signing out…')
     expect(onSync).toHaveBeenCalledOnce()
     await act(async () => finish(true))

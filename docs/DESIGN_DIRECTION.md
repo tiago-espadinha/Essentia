@@ -134,7 +134,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     do, the To do group gives way to the handwritten line "Everything due today is
     done." The pane's list is at most 780 px.
   - Week: title row with the week's dates, Earlier and Later arrows and This week
-    (kept on phone, unlike the other views), then a strip of the last ten weeks
+    (kept on phone, as is Month's; the other views hide it), then a strip of the last ten weeks
     (chips from 72 px that grow to fill the row, each with a 3 px completion meter;
     the shown one outlined in the accent and scrolled into view). The editor is a table: habit (dot, name, schedule), seven 64 px day
     columns (today's header in the accent), and a 96 px Week total ("3 of 3 this
@@ -150,9 +150,13 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     cell takes a danger border and the message sits between the strip and the table.
     Below 768 px cells are 44 × 44 px in 56 px columns, the habit column narrows and
     stays in place, and the days and the Week total scroll under it.
-  - Month: a calendar of daily completion in the heatmap steps (category dots per
-    day); picking a day opens its editor beside the calendar, where changes save to
-    that day; below, a habit-by-day strip for the month.
+  - Month: title row with the month, Earlier and Later arrows and This month (kept
+    on phone), then a calendar of daily completion in the heatmap steps (up to three
+    category dots per day; today's date on a paper chip; the picked day ringed
+    outside its cell; later days drawn but not pickable). Picking a day opens its
+    editor beside the calendar from 1024 px (calendar up to 36rem, editor up to
+    28rem), where Week's cells save to that day; below 1024 px the editor sits under
+    the calendar and a pick scrolls to it. Below, a habit-by-day strip for the month.
   - Year: the calendar year (January to December, arrows for earlier years), first
     one heatmap for all habits, then one per habit; amount habits shade by amount
     ("darker means more pages; pale squares are partial days").

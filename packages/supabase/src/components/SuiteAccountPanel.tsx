@@ -21,6 +21,8 @@ interface Props {
   client: SupabaseClient | null
   /** Above the sign-in fields. */
   intro: string
+  /** Signed out: what the app does without an account. */
+  signedOut?: string
   /** An app's sync: signed in, the panel shows it and syncs before signing out. The hub has none. */
   sync?: AppSync
   /** False when the page itself shows the sign-in form, so the panel doesn't open a second one. */
@@ -39,7 +41,7 @@ interface Open {
  * this app's sync, this device's preferences and signing out, with Change password and Sign in as
  * sub-views that lead back to it.
  */
-export function SuiteAccountPanel({ auth, client, intro, sync, signIn = true }: Props) {
+export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn = true }: Props) {
   useLocale()
   const identity = auth.status === 'signed-in' ? auth.userId : auth.status
   const [open, setOpen] = useState<Open | null>(null)
@@ -79,7 +81,7 @@ export function SuiteAccountPanel({ auth, client, intro, sync, signIn = true }: 
   } else if (open && auth.status !== 'signed-in') {
     body = <>
       <section className="account__section">
-        <AccountState auth={auth} onSignIn={signIn && client ? () => go('sign-in', TITLE_ID) : undefined} />
+        <AccountState auth={auth} explanation={signedOut} onSignIn={signIn && client ? () => go('sign-in', TITLE_ID) : undefined} />
       </section>
       <Preferences />
     </>
@@ -103,11 +105,14 @@ export function SuiteAccountPanel({ auth, client, intro, sync, signIn = true }: 
   )
 }
 
-function AccountState({ auth, onSignIn }: { auth: Exclude<Auth, { status: 'signed-in' }>; onSignIn?: () => void }) {
+function AccountState({ auth, explanation, onSignIn }: {
+  auth: Exclude<Auth, { status: 'signed-in' }>; explanation?: string; onSignIn?: () => void
+}) {
   if (auth.status === 'loading') return <p role="status">{t('Loading account…')}</p>
   if (auth.status === 'disabled') return <p>{t('Account unavailable in this build.')}</p>
   return <>
     <p className="account__lead">{t('Not signed in.')}</p>
+    {explanation && <p>{explanation}</p>}
     {onSignIn && <div><Button id={SIGN_IN_ID} variant="primary" data-autofocus onClick={onSignIn}>{t('Sign in')}</Button></div>}
   </>
 }
@@ -218,7 +223,7 @@ function SignedIn({ email, client, sync, changed, onPending, onPassword }: Signe
 
     <section className="account__section">
       <h3 className="account__heading">{t('Sign out')}</h3>
-      <p className="account__hint">{sync ? sync.signOut : t('Signing out clears this device’s account data in Folio, Acta, Virtus and Merces, including saved note versions, which are not synced. Work made while signed out stays; other devices stay signed in.')}</p>
+      <p className="account__hint">{sync ? [t('Sends your latest {app} changes first, then clears this device’s account data in Folio, Acta, Virtus and Merces. Work made while signed out stays; your other devices stay signed in.', { app: sync.app }), sync.signOut].filter(Boolean).join(' ') : t('Signing out clears this device’s account data in Folio, Acta, Virtus and Merces, including saved note versions, which are not synced. Work made while signed out stays; other devices stay signed in.')}</p>
       {unsynced && !failed && (
         <p className="account__alert" role="alert">{t('Your latest changes haven’t reached your account yet. Try again, or sign out anyway and lose them.')}</p>
       )}

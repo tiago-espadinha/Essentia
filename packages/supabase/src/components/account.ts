@@ -12,6 +12,6 @@ export interface AppSync {
   onSync: () => Promise<boolean>
   /** What each sync state means for this app's data. */
   text: Record<SyncState, string>
-  /** What signing out does to this app's data on this device. */
-  signOut: string
+  /** Anything signing out does to this app's data beyond what every app does. */
+  signOut?: string
 }

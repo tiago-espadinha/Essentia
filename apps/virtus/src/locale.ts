@@ -1,6 +1,7 @@
 import { createTranslator } from '@essentia/ui'
 
 export const messages: Record<string, string> = {
+  "Virtus keeps your habits on this device only. Sign in to sync them and use them on your other devices.": "O Virtus guarda os seus hábitos apenas neste dispositivo. Inicie sessão para os sincronizar e usar nos seus outros dispositivos.",
   "Your Habits": "Os seus hábitos",
   "habits": "hábitos",
   "Today": "Hoje",
@@ -161,7 +162,6 @@ export const messages: Record<string, string> = {
   "Not synced yet.": "Ainda não sincronizado.",
   "Syncing…": "A sincronizar…",
   "Your habits are up to date in your account.": "Os hábitos da sua conta estão atualizados.",
-  "Signing out removes your habits from this device. They stay in your account.": "Ao terminar sessão, os hábitos são removidos deste dispositivo. Permanecem na sua conta.",
   "History": "Histórico",
   "{count} day logged": "{count} dia registado",
   "{count} days logged": "{count} dias registados",

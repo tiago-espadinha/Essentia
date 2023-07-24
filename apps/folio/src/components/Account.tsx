@@ -4,7 +4,7 @@ import { SuiteAccountPanel, type AppSync, type Auth, type SyncState } from '@ess
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { SYNC_FAILED } from '../hooks/useNotes'
 
-const TEXT: { intro: string; sync: AppSync['text']; signOut: string } = {
+const TEXT: { intro: string; sync: AppSync['text'] } = {
   intro: 'Keep your notes and folders on every device. If this device already has notes, you choose whether they join your account or stay on this device only.',
   sync: {
     off: 'Not synced yet.',
@@ -12,7 +12,6 @@ const TEXT: { intro: string; sync: AppSync['text']; signOut: string } = {
     synced: 'Your notes are up to date in your account.',
     failed: SYNC_FAILED,
   },
-  signOut: 'Signing out removes your notes, folders and their versions from this device. The notes and folders stay in your account; versions are not synced.',
 }
 
 interface AccountProps {
@@ -30,7 +29,7 @@ export function Account({ auth, client, syncState, onSync }: AccountProps) {
     state: syncState,
     onSync,
     text: { off: t(TEXT.sync.off), syncing: t(TEXT.sync.syncing), synced: t(TEXT.sync.synced), failed: t(TEXT.sync.failed) },
-    signOut: t(TEXT.signOut),
+    signOut: t('Saved note versions aren’t synced and are removed too.'),
   }
-  return <SuiteAccountPanel auth={auth} client={client} intro={t(TEXT.intro)} sync={sync} />
+  return <SuiteAccountPanel auth={auth} client={client} intro={t(TEXT.intro)} signedOut={t('Folio keeps your notes on this device only. Sign in to sync them and use them on your other devices.')} sync={sync} />
 }

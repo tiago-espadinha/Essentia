@@ -1,6 +1,8 @@
 import { createTranslator } from '@essentia/ui'
 
 export const messages = {
+  "Dictum keeps your documents on this device only. Sign in to sync them and use them on your other devices.": "O Dictum guarda os seus documentos apenas neste dispositivo. Inicie sessão para os sincronizar e usar nos seus outros dispositivos.",
+  "Saved note versions aren’t synced and are removed too.": "As versões guardadas das notas não são sincronizadas e também são removidas.",
   "Your documents are in Folio now.": "Os seus documentos estão agora no Folio.",
   "Write and edit them there; they sync with your account.": "Escreva e edite-os lá; são sincronizados com a sua conta.",
   "Open Folio": "Abrir o Folio",
@@ -70,7 +72,6 @@ export const messages = {
   "Sharing stopped. The old link no longer works.": "Partilha interrompida. A ligação anterior já não funciona.",
   "Show": "Mostrar",
   "Sign in to share. A shared document is read from your account, and the documents on this device are added to it.": "Inicie sessão para partilhar. Um documento partilhado é lido da sua conta e os documentos deste dispositivo são adicionados à mesma.",
-  "Signing out removes your documents and their versions from this device. The documents stay in your account; versions are not synced.": "Terminar sessão remove os seus documentos e respetivas versões deste dispositivo. Os documentos mantêm-se na sua conta; as versões não são sincronizadas.",
   "Start a document and it stays on this device.": "Crie um documento e ele ficará neste dispositivo.",
   "Stop sharing": "Interromper partilha",
   "Stopping…": "A interromper…",

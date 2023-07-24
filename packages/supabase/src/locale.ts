@@ -1,6 +1,7 @@
 import { createTranslator } from '@essentia/ui'
 
 export const messages = {
+  "Sends your latest {app} changes first, then clears this device’s account data in Folio, Acta, Virtus and Merces. Work made while signed out stays; your other devices stay signed in.": "Envia primeiro as alterações mais recentes no {app} e depois limpa os dados da conta deste dispositivo no Folio, Acta, Virtus e Merces. O trabalho feito sem sessão iniciada mantém-se; os seus outros dispositivos mantêm a sessão iniciada.",
   "Back to account": "Voltar à conta",
   "Signed in as": "Sessão iniciada como",
   "One password for every Essentia app.": "Uma palavra-passe para todas as aplicações Essentia.",

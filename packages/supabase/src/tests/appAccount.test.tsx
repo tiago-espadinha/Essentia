@@ -29,8 +29,8 @@ let container: HTMLElement
 let root: Root
 
 function render(auth: Auth, { state = 'synced' as SyncState, onSync = vi.fn(async () => true), withClient = true } = {}) {
-  const sync: AppSync = { app: 'Virtus', state, onSync, text: TEXT, signOut: 'Signing out removes your habits from this device.' }
-  act(() => root.render(<SuiteAccountPanel auth={auth} client={withClient ? client : null} intro="Keep your habits on every device." sync={sync} />))
+  const sync: AppSync = { app: 'Virtus', state, onSync, text: TEXT, signOut: 'Saved note versions aren’t synced and are removed too.' }
+  act(() => root.render(<SuiteAccountPanel auth={auth} client={withClient ? client : null} intro="Keep your habits on every device." signedOut="Virtus keeps your habits on this device only." sync={sync} />))
   return onSync
 }
 
@@ -77,6 +77,7 @@ describe('SuiteAccountPanel with an app sync', () => {
   it('opens the sign-in form from the panel, and closes it once signed in with focus on the account button', async () => {
     render({ status: 'signed-out' })
     await click('Account')
+    expect(container.textContent).toContain('Not signed in.Virtus keeps your habits on this device only.')
     await click('Sign in')
     expect(container.querySelector('#account-title')?.textContent).toBe('Sign in')
     expect(document.activeElement).toBe(container.querySelector('#account-title'))
@@ -98,7 +99,7 @@ describe('SuiteAccountPanel with an app sync', () => {
     expect(container.querySelector('.account__address')?.textContent).toBe('ana@example.com')
     expect([...container.querySelectorAll('dialog h3')].map((heading) => heading.textContent)).toEqual(['Sync in Virtus', 'On this device', 'Sign out'])
     expect(container.querySelector('[role="status"]')?.textContent).toBe(TEXT.synced)
-    expect(container.textContent).toContain('Signing out removes your habits from this device.')
+    expect(container.textContent).toContain('Sends your latest Virtus changes first, then clears this device’s account data in Folio, Acta, Virtus and Merces. Work made while signed out stays; your other devices stay signed in. Saved note versions aren’t synced and are removed too.')
     expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
     expect(document.activeElement).toBe(button('Change'))
     expect(container.textContent).not.toContain('Sign out and discard')

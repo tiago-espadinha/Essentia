@@ -138,6 +138,13 @@ function SignedIn({ email, client, sync, changed, onPending, onPassword }: Signe
   const failed = sync?.state === 'failed'
   const anyway = Boolean(sync) && (failed || unsynced)
 
+  // A later sync that succeeds has sent those changes, so sign-out syncs first again.
+  const [syncState, setSyncState] = useState(sync?.state)
+  if (sync?.state !== syncState) {
+    setSyncState(sync?.state)
+    if (sync?.state === 'synced') setUnsynced(false)
+  }
+
   useEffect(() => { onPending(pending); return () => onPending(false) }, [pending, onPending])
 
   async function leave() {

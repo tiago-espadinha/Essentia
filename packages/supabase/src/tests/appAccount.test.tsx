@@ -163,6 +163,19 @@ describe('SuiteAccountPanel with an app sync', () => {
     expect(signOut).toHaveBeenCalledOnce()
   })
 
+  it('drops the warning once a later sync succeeds, and syncs first again', async () => {
+    render(ANA, { onSync: vi.fn(async () => false) })
+    await click('Account')
+    await click('Sign out')
+    render(ANA, { state: 'failed' })
+    const onSync = render(ANA, { state: 'synced' })
+    expect(alert()).toBeUndefined()
+
+    await click('Sign out')
+    expect(onSync).toHaveBeenCalledOnce()
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
   it('offline, warns at once instead of waiting on a sync that cannot finish', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     const onSync = render(ANA)

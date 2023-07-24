@@ -28,7 +28,6 @@ export const messages = {
   "Dark": "Escuro",
   "Match system": "Igual ao sistema",
   "Theme changed for this page. Your browser could not save it.": "Tema alterado nesta página. O navegador não conseguiu guardá-lo.",
-  "Dark theme": "Tema escuro",
   "Back to ": "Voltar a ",
   "Close": "Fechar",
   "Filter": "Filtrar",

@@ -3,7 +3,6 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { Dialog } from '../components/Dialog'
 import { HubLink } from '../components/HubLink'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { AccentSelect } from '../components/AccentSelect'
 import { Preferences } from '../components/Preferences'
 import { THEME_KEY } from '../domain/theme'
@@ -87,50 +86,6 @@ describe('AccentSelect', () => {
     })
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
     expect(select.hasAttribute('aria-describedby')).toBe(false)
-  })
-})
-
-describe('ThemeToggle', () => {
-  it('is a labelled toggle button that switches and stores the theme', () => {
-    render(<ThemeToggle />)
-    const button = container.querySelector('button')!
-    expect(button.textContent).toBe('Dark theme')
-    expect(button.getAttribute('aria-pressed')).toBe('false')
-    const moon = button.querySelector('svg')!.innerHTML
-    expect(button.querySelector('circle')).toBeNull()
-    expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
-
-    act(() => button.click())
-    expect(button.getAttribute('aria-pressed')).toBe('true')
-    expect(localStorage.getItem(THEME_KEY)).toBe('dark')
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(button.querySelector('circle')).not.toBeNull()
-    expect(button.querySelector('svg')!.innerHTML).not.toBe(moon)
-    expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
-    expect(button.textContent).toBe('Dark theme')
-
-    act(() => button.click())
-    expect(button.getAttribute('aria-pressed')).toBe('false')
-    expect(localStorage.getItem(THEME_KEY)).toBe('light')
-    expect(button.querySelector('svg')!.innerHTML).toBe(moon)
-  })
-
-  it('starts from the stored choice', () => {
-    localStorage.setItem(THEME_KEY, 'dark')
-    render(<ThemeToggle />)
-    expect(container.querySelector('button')!.getAttribute('aria-pressed')).toBe('true')
-    expect(container.querySelector('svg circle')).not.toBeNull()
-  })
-
-  it('shows the sun when the system prefers dark and there is no stored choice', () => {
-    vi.stubGlobal('matchMedia', () => ({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-    render(<ThemeToggle />)
-    expect(container.querySelector('button')!.getAttribute('aria-pressed')).toBe('true')
-    expect(container.querySelector('svg circle')).not.toBeNull()
   })
 })
 

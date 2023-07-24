@@ -40,7 +40,7 @@ describe('AppHeader', () => {
     expect(link.textContent).toBe('Back to Essentia')
     expect(header.querySelector('.ui-app-header__name')?.textContent).toBe('Acta')
     expect(header.querySelector('h1, h2')).toBeNull()
-    expect(names(header.querySelectorAll('button'))).toEqual(['New task', 'Dark theme', 'Account'])
+    expect(names(header.querySelectorAll('button'))).toEqual(['New task', 'Account'])
   })
 
   it('on the hub has no back link and puts Search before the theme toggle', () => {
@@ -48,7 +48,7 @@ describe('AppHeader', () => {
     const header = container.querySelector('header')!
     expect(header.querySelector('a')).toBeNull()
     expect(header.className).toBe('ui-app-header ui-app-header--home')
-    expect(names(header.querySelectorAll('button'))).toEqual(['Search', 'Dark theme', 'Account'])
+    expect(names(header.querySelectorAll('button'))).toEqual(['Search', 'Account'])
   })
 
   it('shows views as a named navigation that marks and changes the current view', () => {
@@ -76,7 +76,7 @@ describe('AppHeader', () => {
       create={<button type="button">New habit</button>} account={<button type="button">Account</button>} />)
     const focusable = [...container.querySelectorAll<HTMLElement>('a, button')]
     expect(focusable.every(element => element.tabIndex === 0)).toBe(true)
-    expect(names(focusable)).toEqual(['Back to Essentia', 'Today', 'New habit', 'Dark theme', 'Account'])
+    expect(names(focusable)).toEqual(['Back to Essentia', 'Today', 'New habit', 'Account'])
   })
 
   it('has no nav without views and no create box without a create action', () => {

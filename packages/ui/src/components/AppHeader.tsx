@@ -3,7 +3,6 @@ import type { AppGlyphName } from '../domain/appGlyphs'
 import { AppIcon } from './AppIcon'
 import { HubLink } from './HubLink'
 import { PlusIcon } from './icons'
-import { ThemeToggle } from './ThemeToggle'
 import '../ui.css'
 
 export interface HeaderViews {
@@ -45,7 +44,6 @@ export function AppHeader({ name, icon, backLink = true, views, create, actions,
       <div className="ui-app-header__actions">
         {create && <div className="ui-app-header__create">{create}</div>}
         {actions}
-        <ThemeToggle />
         {account}
       </div>
     </header>

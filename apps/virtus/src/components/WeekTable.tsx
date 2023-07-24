@@ -1,9 +1,11 @@
-import { formatDate, formatNumber } from '@essentia/ui'
-import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { formatNumber } from '@essentia/ui'
+import { useState } from 'react'
 import { t } from '../locale'
-import { describeDays, formatHabitAmount, isNumeric, MAX_AMOUNT, parseAmount, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../domain/habits'
-import { dailyDone, weekCell, weekPercent, weekTotal, type WeekCell } from '../domain/week'
+import { describeDays, formatHabitAmount, isNumeric, MAX_AMOUNT, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../domain/habits'
+import { dailyDone, weekCell, weekPercent, weekTotal } from '../domain/week'
 import { CategoryMarker } from './CategoryMarker'
+import { AmountCell, CheckCell } from './DayCells'
+import { cellLabel, longDay, stateClass } from './cellText'
 
 interface WeekTableProps {
   habits: Habit[]
@@ -15,88 +17,6 @@ interface WeekTableProps {
 }
 
 const WEEK_ERROR_ID = 'week-error'
-const TICK = 'M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2'
-
-const longDay = (day: string) => formatDate(new Date(`${day}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })
-/** An amount as it is typed back: no grouping, so parseAmount reads it again. */
-const typed = (value: number) => formatNumber(value, { useGrouping: false, maximumFractionDigits: 2 })
-
-function cellLabel(habit: Habit, cell: WeekCell) {
-  const parts = [t('{name}, {day}', { name: habit.name, day: longDay(cell.day) })]
-  if (isNumeric(habit)) parts.push(`(${habit.unit})`)
-  if (cell.later) parts.push(t('upcoming'))
-  else if (cell.off) parts.push(t('not scheduled'))
-  return parts.join(' ')
-}
-
-function stateClass(cell: WeekCell) {
-  return ['week-cell', `week-cell--${cell.later ? 'later' : cell.progress}`, cell.off && 'week-cell--off'].filter(Boolean).join(' ')
-}
-
-interface AmountCellProps {
-  habit: Habit
-  cell: WeekCell
-  label: string
-  invalid: boolean
-  onLog: (value: number) => void
-  onInvalid: (invalid: boolean) => void
-}
-
-/** Typed in place: Enter or leaving the cell saves, Escape puts the saved amount back, empty clears the day. */
-function AmountCell({ habit, cell, label, invalid, onLog, onInvalid }: AmountCellProps) {
-  const saved = habit.log[cell.day] ?? 0
-  const [draft, setDraft] = useState<string | null>(null)
-  const share = habit.target === null ? 0 : Math.min(saved / habit.target, 1)
-
-  function save() {
-    if (draft === null) return
-    setDraft(null)
-    const text = draft.trim()
-    const value = text === '' ? 0 : parseAmount(text)
-    onInvalid(value === null)
-    if (value !== null && value !== saved) onLog(value)
-  }
-
-  function key(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter') save()
-    if (event.key === 'Escape' && draft !== null) {
-      event.stopPropagation()
-      setDraft(null)
-      onInvalid(false)
-    }
-  }
-
-  return (
-    <span className={stateClass(cell)} style={cell.progress === 'partial' ? { '--week-share': share } as CSSProperties : undefined}>
-      <input
-        className="week-cell__input"
-        value={draft ?? (saved > 0 ? typed(saved) : '')}
-        placeholder={cell.off ? '–' : undefined}
-        inputMode="decimal"
-        autoComplete="off"
-        aria-label={label}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? WEEK_ERROR_ID : undefined}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={save}
-        onKeyDown={key}
-      />
-    </span>
-  )
-}
-
-function CheckCell({ cell, label, onToggle }: { cell: WeekCell; label: string; onToggle: () => void }) {
-  const done = cell.progress === 'done'
-  return (
-    <button type="button" className={stateClass(cell)} aria-label={label} aria-pressed={done} onClick={onToggle}>
-      {done ? (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d={TICK} stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      ) : cell.off && <span aria-hidden="true">–</span>}
-    </button>
-  )
-}
 
 function totalText(habit: Habit, days: string[], start: string): [string, string] {
   const total = weekTotal(habit, days, start)
@@ -146,7 +66,7 @@ function WeekRow({ habit, days, today, invalidDay, onToggle, onLog, onInvalid, o
             {cell.later ? (
               <span className={stateClass(cell)}><span className="visually-hidden">{label}</span></span>
             ) : isNumeric(habit) ? (
-              <AmountCell habit={habit} cell={cell} label={label} invalid={invalidDay === day}
+              <AmountCell habit={habit} cell={cell} label={label} invalid={invalidDay === day} errorId={WEEK_ERROR_ID}
                 onLog={(value) => onLog(day, value)} onInvalid={(bad) => onInvalid(day, bad)} />
             ) : (
               <CheckCell cell={cell} label={label} onToggle={() => onToggle(day)} />

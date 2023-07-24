@@ -57,10 +57,11 @@
 .filter-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
 .filter-sheet__group .category-list__row { min-height: 44px; }
 
-/* Phone: room for the create pill; the tab bar names the view, so the title row is hidden. */
+/* Phone: room for the create pill; the tab bar names the view, so the title row is hidden,
+   except on Week, where it carries the week's dates and arrows. */
 @media (max-width: 767px) {
   .virtus { gap: var(--space-4); padding-bottom: var(--space-24); }
-  .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .virtus:not(.virtus--week) .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Buttons */
@@ -310,45 +311,6 @@
   .habit__log { min-height: 44px; }
 }
 
-/* Week's 20 px marks (--mark-size is set on .week). */
-.habit__mark {
-  flex: none;
-  appearance: none;
-  display: grid;
-  place-items: center;
-  width: var(--mark-size);
-  height: var(--mark-size);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
-}
-
-
-/* The small circle keeps a 44 px hit area. */
-.habit__mark.habit__check { position: relative; }
-.habit__mark.habit__check::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-}
-
-.habit__mark.habit__check:hover { border-color: var(--color-accent); }
-
-.habit__mark.habit__check:checked {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-}
-
-.habit__mark.habit__check:checked::after {
-  content: '';
-  width: 9px;
-  height: 5px;
-  border-left: 1.5px solid var(--color-on-accent);
-  border-bottom: 1.5px solid var(--color-on-accent);
-  transform: translateY(-1px) rotate(-45deg);
-}
-
 /* With a pointer, the actions float over the end of the name so hidden ones
    take no width from it. */
 .habit__actions {
@@ -520,85 +482,152 @@ select.input { cursor: pointer; }
 
 .ui-dialog .button-ghost { border-color: var(--color-line-strong); }
 
-/* Week */
+/* Week editor: habit, seven 64 px days, a 96 px total. */
 .week {
-  --mark-size: 20px;
   width: 100%;
-  margin-top: var(--space-8);
+  min-width: 44rem;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
 .week th,
 .week td {
-  padding: var(--space-2) 0;
+  height: 50px;
+  padding: var(--space-1) 0;
   border-bottom: 1px solid var(--color-faint);
   text-align: center;
-}
-
-.week thead th { border-bottom-color: var(--color-line-strong); }
-
-.week__day {
-  width: 10%;
   font-weight: 400;
 }
 
+.week thead th { height: auto; padding-bottom: var(--space-2); border-bottom-color: var(--color-line-strong); font-size: var(--text-xs); color: var(--color-mid); vertical-align: bottom; }
+.week tfoot th, .week tfoot td { height: 40px; border-bottom: 0; font-size: var(--text-xs); color: var(--color-mid); }
+
+.week__day { width: 64px; line-height: 1.3; }
 .week__day abbr { text-decoration: none; }
-
-.week__day[aria-current='date'] { color: var(--color-accent); }
-
-.week__date {
-  display: block;
-  margin-top: var(--space-0-5);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  letter-spacing: normal;
-}
+.week__day[aria-current='date'] { color: var(--color-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-accent); }
+.week__date { display: block; font-size: var(--text-md); font-weight: 500; color: var(--color-ink); }
+.week__day[aria-current='date'] .week__date { color: var(--color-accent); }
 
 .week .week__habit { text-align: left; }
-
+.week__habit-inner { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.week__who { display: grid; min-width: 0; }
 .week__name {
-  min-height: 44px;
-  width: 100%;
-  padding: 0 var(--space-2) 0 0;
+  min-height: 24px;
+  padding: 0;
   border: none;
   background: transparent;
-  font-weight: 400;
+  font-weight: 500;
   text-align: left;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
-
 .week__name:hover { color: var(--color-accent); }
+.week__schedule { font-size: var(--text-xs); color: var(--color-mid); }
 
-.week__cell .habit__mark { margin: 0 auto; }
+.week .week__total { width: 96px; text-align: right; }
+.week__figure { font-family: var(--font-hand); font-size: var(--hand-sm); font-weight: 600; line-height: var(--leading-hand); color: var(--color-ink); }
+.week__total .week__figure { display: block; }
+.week__sub { display: block; font-size: var(--text-xs); color: var(--color-mid); }
+.week tfoot .week__figure { color: var(--color-mid); }
+.week tfoot .week__total { color: var(--color-ink); }
 
-.week__mark {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-full);
+/* A 48 x 36 cell: sketched line (not done), sketched accent with rising hatching (part),
+   part fill (done), dashed faint with a dash (not scheduled). */
+.week-cell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
   vertical-align: middle;
 }
+button.week-cell { cursor: pointer; }
+button.week-cell:hover { border-image-source: var(--sketch-ink); }
+.week-cell--partial,
+.week-cell--done { border-image-source: var(--sketch-accent); }
+.week-cell--partial { background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 5px) bottom / 100% calc(var(--week-share, 0.5) * 100%) no-repeat; }
+.week-cell--done { background: var(--color-part); color: var(--color-accent); }
+.week-cell--off { border: 1.5px dashed var(--color-faint); border-image-source: none; color: var(--color-mid); }
+.week-cell--later { border: 1px solid var(--color-faint); border-image-source: none; opacity: 0.6; }
+.week-cell:focus-within, button.week-cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
-.week__mark--done { background: var(--color-accent); }
-.week__mark--missed,
-.week__mark--open { border: 1px solid var(--color-line-strong); }
-.week__mark--off,
-.week__mark--later { width: 6px; height: 6px; background: var(--color-faint); }
+.week-cell__input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-hand);
+  font-size: var(--hand-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+}
+.week-cell__input:focus { outline: none; }
+.week-cell__input::placeholder { color: var(--color-mid); font-family: var(--font-sans); font-size: var(--text-base); }
+.week-cell__input[aria-invalid='true'] { color: var(--color-danger); }
+.week-cell:has(.week-cell__input[aria-invalid='true']) { border: 2px solid var(--color-danger); border-image-source: none; }
+:root[data-theme='dark'] .week-cell--done .week-cell__input { color: var(--color-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .week-cell--done .week-cell__input { color: var(--color-ink); } }
 
-/* A numeric day shows its amount instead of a mark. */
-.week__mark--amount {
-  width: auto;
-  height: auto;
-  border: none;
-  background: none;
+.week__error { margin-top: var(--space-2); }
+.week-scroll:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* The last ten weeks: chips from 72 px that fill the row, each with a drawn completion meter. */
+/* Relative, so the chips' visually hidden text scrolls inside the strip instead of widening the page. */
+.week-strip { position: relative; display: flex; gap: var(--space-1); overflow-x: auto; padding: var(--space-3) var(--space-1) var(--space-1); margin-inline: calc(-1 * var(--space-1)); }
+.week-strip__chip {
+  flex: 1 0 72px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-faint);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
   font-size: var(--text-xs);
-  color: var(--color-mid);
+  text-align: left;
+  cursor: pointer;
+}
+.week-strip__chip:hover { border-color: var(--color-line-strong); }
+.week-strip__chip[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-side); font-weight: 600; }
+.week-strip__chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.week-strip__label { display: block; white-space: nowrap; }
+.week-strip__meter { display: block; width: 100%; height: 10px; margin-top: 2px; overflow: visible; }
+.week-strip__track, .week-strip__fill { fill: none; stroke-width: 3; stroke-linecap: round; }
+.week-strip__track { stroke: var(--color-faint); }
+.week-strip__fill { stroke: var(--color-accent); }
+.week-strip__rate { display: block; margin-top: var(--space-0-5); font-size: var(--text-2xs); color: var(--color-mid); }
+
+.week-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-mid); }
+.week-legend__states { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; }
+.week-legend__states li { display: flex; align-items: center; gap: var(--space-1); }
+.week-legend__swatch.week-cell { width: 14px; height: 14px; border-image-width: 5px; }
+.week-legend__note { flex-grow: 1; text-align: right; }
+
+/* Phone: a narrower habit column stays in place while the days scroll under it. */
+@media (max-width: 767px) {
+  .week { min-width: 37rem; }
+  .week-cell { height: 44px; width: 44px; }
+  .week__day { width: 56px; }
+  .week .week__habit { position: sticky; left: 0; z-index: 1; padding-inline-end: var(--space-2); background: var(--color-bg); }
+  .week-legend__note { text-align: left; }
 }
 
-.week__mark--amount.week__mark--done { color: var(--color-accent); }
+@media (forced-colors: active) {
+  .week-cell { border: 1px solid CanvasText; border-image-source: none; }
+  .week-cell--done { background: Highlight; color: HighlightText; }
+  .week-cell--off { border-style: dashed; }
+}
 
 /* Habit stats dialog */
 .metrics {
@@ -852,21 +881,8 @@ select.input { cursor: pointer; }
 .week-scroll {
   position: relative;
   overflow-x: auto;
-  scroll-padding-inline: var(--space-1);
-  margin-inline: calc(-1 * var(--space-1));
+  margin: var(--space-2) calc(-1 * var(--space-1)) 0;
   padding: var(--space-1);
-}
-.week-scroll .week { min-width: 36rem; margin-top: 0; }
-.week-scroll-hint {
-  margin-top: var(--space-8);
-  margin-bottom: var(--space-2);
-  color: var(--color-mid);
-  font-size: var(--text-xs);
-}
-
-@container (min-width: 36rem) {
-  .week-scroll-hint { display: none; }
-  .week-scroll { margin-top: var(--space-8); }
 }
 
 /* Habit history, in the stats dialog */

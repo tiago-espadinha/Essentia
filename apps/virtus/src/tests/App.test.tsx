@@ -462,7 +462,7 @@ describe('finding and views', () => {
     expect(document.activeElement).toBe($('#new-habit'))
     click(buttonNamed('Week'))
     click(buttonNamed('Undo'))
-    expect(document.activeElement).toBe($('#habit-h0-control'))
+    expect(document.activeElement).toBe($('#habit-h0-stats'))
   })
 
   it('keeps focus on the current tab after an undo from Stats', () => {
@@ -626,7 +626,7 @@ describe('Today on Desk', () => {
     expect($('.side-note').textContent).toBe('No streaks yet.')
     click(buttonNamed('Week'))
     expect(document.querySelector('.ui-desk__side')).toBeTruthy()
-    expect($('.ui-title-row__title').textContent).toBe('Week')
+    expect($('.ui-title-row__title').textContent).toBe('15\u2009–\u200921 Aug 2022')
   })
 
   describe('amount steppers', () => {
@@ -724,22 +724,119 @@ describe('category colours', () => {
 })
 
 describe('week and habit stats', () => {
-  it('shows this week per habit and checks in today from the week', () => {
+  const cell = (label: string) => $<HTMLElement>(`.week [aria-label="${label}"]`)
+  const key = (input: HTMLElement, name: string) => act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true })))
+  const leave = (input: HTMLElement) => act(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+
+  it('lays the week out as a table with a label on every cell', () => {
     store([
       { name: 'Stretch', log: { '2022-08-14': 1 } },
-      { name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 12 } },
+      { name: 'Read', unit: 'pages', target: 20, days: [1, 3], log: { [TODAY]: 12 } },
     ])
     renderApp()
     click(buttonNamed('Week'))
 
-    const rows = [...document.querySelectorAll('.week tbody tr')]
-    expect(rows.map((row) => row.querySelector('.week__name')?.textContent)).toEqual(['Stretch, show stats', 'Read, show stats'])
-    expect(document.querySelectorAll('.week thead th[scope="col"]').length).toBe(8)
-    expect(rows[1].textContent).toContain('Monday: not yet, 12 pages')
-    expect(rows[1].querySelector('input')).toBeNull()
+    expect($('h1').textContent).toBe('15\u2009–\u200921 Aug 2022')
+    expect([...document.querySelectorAll('.week thead th[scope="col"]')].map((th) => th.textContent)).toEqual(['Habit', 'Mon15', 'Tue16', 'Wed17', 'Thu18', 'Fri19', 'Sat20', 'Sun21', 'Week'])
+    expect([...document.querySelectorAll('.week tbody th[scope="row"]')].map((th) => th.textContent)).toEqual(['Stretch, show statsEvery day', 'Read, show statsMon, Wed'])
+    expect(cell('Stretch, Monday 15 August').getAttribute('aria-pressed')).toBe('false')
+    expect(cell('Read, Monday 15 August (pages)')).toHaveProperty('value', '12')
+    expect([...document.querySelectorAll('.week-cell--later')].at(-1)!.textContent).toBe('Read, Sunday 21 August (pages) upcoming')
+    expect(document.querySelectorAll('.week tbody input, .week tbody button.week-cell').length).toBe(2)
+    expect([...document.querySelectorAll('.week tbody .week__total')].map((td) => td.textContent)).toEqual(['0/7days done', '12 pagesgoal 20 a day'])
+    expect([...document.querySelectorAll('.week tfoot td')].map((td) => td.textContent)).toEqual(['0/2', '', '', '', '', '', '', '—'])
+  })
 
-    click($('#habit-h0-control'))
-    expect(saved()[0].log).toEqual({ '2022-08-14': 1, [TODAY]: 1 })
+  it('edits any past week: toggles, types, clears and keeps the amount on a bad entry', () => {
+    store([
+      { name: 'Stretch', log: { '2022-08-14': 1 } },
+      { name: 'Read', unit: 'pages', target: 20, days: [1], log: { '2022-08-09': 4 } },
+    ])
+    renderApp()
+    click(buttonNamed('Week'))
+    expect(buttonNamed('Later').disabled).toBe(true)
+    click(buttonNamed('Earlier'))
+    expect($('h1').textContent).toBe('8\u2009–\u200914 Aug 2022')
+
+    click(cell('Stretch, Sunday 14 August'))
+    click(cell('Stretch, Wednesday 10 August'))
+    expect(saved()[0].log).toEqual({ '2022-08-10': 1 })
+
+    const monday = cell('Read, Monday 8 August (pages)') as HTMLInputElement
+    type(monday, '12,5')
+    key(monday, 'Enter')
+    expect(saved()[1].log).toEqual({ '2022-08-08': 12.5, '2022-08-09': 4 })
+
+    const tuesday = cell('Read, Tuesday 9 August (pages) not scheduled') as HTMLInputElement
+    type(tuesday, 'abc')
+    leave(tuesday)
+    expect(tuesday.value).toBe('4')
+    expect(tuesday.getAttribute('aria-invalid')).toBe('true')
+    expect($('#week-error').textContent).toContain('The saved amount was kept.')
+    type(tuesday, '')
+    leave(tuesday)
+    expect(saved()[1].log).toEqual({ '2022-08-08': 12.5 })
+    expect(document.querySelector('#week-error')).toBeNull()
+
+    type(monday, '99')
+    key(monday, 'Escape')
+    expect(monday.value).toBe('12.5')
+
+    click(buttonNamed('This week'))
+    expect($('h1').textContent).toBe('15\u2009–\u200921 Aug 2022')
+  })
+
+  it('clears a bad-entry message on Escape and on another week', () => {
+    store([{ name: 'Read', unit: 'pages', target: 20, log: { '2022-08-08': 4 } }])
+    renderApp()
+    click(buttonNamed('Week'))
+    click(buttonNamed('Earlier'))
+    const monday = () => cell('Read, Monday 8 August (pages)') as HTMLInputElement
+
+    type(monday(), 'abc')
+    key(monday(), 'Enter')
+    expect($('#week-error')).not.toBeNull()
+    type(monday(), 'x')
+    key(monday(), 'Escape')
+    expect(monday().value).toBe('4')
+    expect(monday().getAttribute('aria-invalid')).toBeNull()
+    expect(document.querySelector('#week-error')).toBeNull()
+
+    type(monday(), 'abc')
+    key(monday(), 'Enter')
+    click(buttonNamed('Earlier'))
+    expect(document.querySelector('#week-error')).toBeNull()
+  })
+
+  it('stops Earlier at the oldest week and hands focus between the arrows at either end', () => {
+    store([{ name: 'Stretch' }])
+    renderApp()
+    click(buttonNamed('Week'))
+    for (let i = 0; i < 9; i++) click(buttonNamed('Earlier'))
+    expect($('h1').textContent).toBe('13 – 19 Jun 2022')
+    expect(buttonNamed('Earlier').disabled).toBe(true)
+    expect(document.activeElement).toBe(buttonNamed('Later'))
+
+    click(buttonNamed('This week'))
+    expect($('h1').textContent).toBe('15 – 21 Aug 2022')
+    expect(document.activeElement).toBe(buttonNamed('Earlier'))
+
+    click(buttonNamed('Earlier'))
+    click(buttonNamed('Later'))
+    expect(document.activeElement).toBe(buttonNamed('Earlier'))
+  })
+
+  it('picks a week from the strip of the last ten', () => {
+    store([{ name: 'Stretch', log: { '2022-08-08': 1, '2022-08-09': 1 } }])
+    renderApp()
+    click(buttonNamed('Week'))
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.week-strip__chip')]
+    expect(chips).toHaveLength(10)
+    expect(chips.at(-1)!.getAttribute('aria-pressed')).toBe('true')
+    expect(chips.at(-2)!.textContent).toBe('Week of 8 Aug29% done')
+    click(chips.at(-2)!)
+    expect($('h1').textContent).toBe('8\u2009–\u200914 Aug 2022')
+    expect(chips.at(-2)!.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('opens a habit’s stats from its row and returns focus on close', () => {

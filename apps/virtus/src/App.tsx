@@ -12,7 +12,7 @@ import { HabitStatsDialog } from './components/HabitStatsDialog'
 import { LogDialog } from './components/LogDialog'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
-import { activeFilters, addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -107,7 +107,9 @@ export default function App() {
     if (!deleted) return
     motion(() => restore(deleted.habit, deleted.beforeId))
     setDeleted(null)
-    setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? controlId(deleted.habit) : NEW_HABIT_ID)
+    // Week has no check-in for the row; its name, which opens the stats, takes focus.
+    const rowControl = view === 'week' ? statsId(deleted.habit) : controlId(deleted.habit)
+    setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? rowControl : NEW_HABIT_ID)
   }
 
   // One unit on today's total; focus stays on the stepper, or moves to the typed
@@ -155,7 +157,8 @@ export default function App() {
         <WeekView
           habits={filtered}
           today={today}
-          onToggle={(id) => toggle(id, today)}
+          onToggle={toggle}
+          onLog={log}
           onShowStats={(habit) => setStatsHabitId(habit.id)}
         />
       )
@@ -234,10 +237,10 @@ export default function App() {
           </span>
         </PaneTabs>
         <div className="workspace">
-          {/* Stats has its own, with the range beside it. */}
+          {/* Stats has its own, with the range beside it, and Week its own, with the arrows. */}
           {view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
-            : (view !== 'stats' || filteredOut) && <TitleRow title={t(VIEW_LABELS[view])} />}
+            : (filteredOut || (view === 'week' && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (

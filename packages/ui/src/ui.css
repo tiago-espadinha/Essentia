@@ -689,6 +689,12 @@ dialog.ui-dialog--sheet:modal {
 .ui-filter-chip:hover { color: var(--color-ink); border-image-source: var(--sketch-ink); }
 .ui-filter-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 @media (max-width: 767px) { .ui-filter-chip { display: none; } }
+/* Phone: tabs keep their whole one-word label; a row that runs out of room scrolls instead of cutting words. */
+@media (max-width: 767px) {
+  .ui-pane-tabs__views { overflow-x: auto; scrollbar-width: none; }
+  .ui-pane-tabs .ui-view-tab { flex: none; padding: 0 var(--space-2); overflow: visible; }
+  .ui-pane-tabs .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-2)) 6px; }
+}
 /* The pane's "New …": hidden on phone, where the create pill takes over. */
 .ui-pane-tabs__create { display: none; }
 /* Filter: opens the app's filter sheet below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */

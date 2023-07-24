@@ -1,7 +1,8 @@
 import { formatNumber } from '@essentia/ui'
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { parseAmount, type Habit } from '../domain/habits'
+import { MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
 import type { WeekCell } from '../domain/week'
+import { t } from '../locale'
 import { stateClass } from './cellText'
 
 // One habit on one day, as Week edits it: a yes/no cell toggles, an amount cell is typed in place.
@@ -75,5 +76,14 @@ export function CheckCell({ cell, label, onToggle }: { cell: WeekCell; label: st
         </svg>
       ) : cell.off && <span aria-hidden="true">–</span>}
     </button>
+  )
+}
+
+/** Why a typed amount was not saved; an AmountCell names it with `errorId`. */
+export function AmountError({ id }: { id: string }) {
+  return (
+    <p id={id} className="field-error amount-error" role="alert">
+      {t('Use a number from {min} to {max}. The saved amount was kept.', { min: formatNumber(0.01), max: formatNumber(MAX_AMOUNT) })}
+    </p>
   )
 }

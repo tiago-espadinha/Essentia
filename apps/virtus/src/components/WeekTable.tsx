@@ -1,10 +1,10 @@
 import { formatNumber } from '@essentia/ui'
 import { useState } from 'react'
 import { t } from '../locale'
-import { describeDays, formatHabitAmount, isNumeric, MAX_AMOUNT, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../domain/habits'
+import { describeDays, formatHabitAmount, isNumeric, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../domain/habits'
 import { dailyDone, weekCell, weekPercent, weekTotal } from '../domain/week'
 import { CategoryMarker } from './CategoryMarker'
-import { AmountCell, CheckCell } from './DayCells'
+import { AmountCell, AmountError, CheckCell } from './DayCells'
 import { cellLabel, longDay, stateClass } from './cellText'
 
 interface WeekTableProps {
@@ -110,11 +110,7 @@ export function WeekTable({ habits, days, today, onToggle, onLog, onShowStats }:
   return (
     <>
       {/* Above the table, so it shows on a phone too, where the table runs past the screen. */}
-      {invalid && (
-        <p id={WEEK_ERROR_ID} className="field-error week__error" role="alert">
-          {t('Use a number from {min} to {max}. The saved amount was kept.', { min: formatNumber(0.01), max: formatNumber(MAX_AMOUNT) })}
-        </p>
-      )}
+      {invalid && <AmountError id={WEEK_ERROR_ID} />}
       <div className="week-scroll" role="region" aria-label={t('Week editor')} tabIndex={0}>
         <table className="week">
           <caption className="visually-hidden">{t('Habits by day, {start} to {end}', { start: longDay(days[0]), end: longDay(days[6]) })}</caption>

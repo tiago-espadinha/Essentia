@@ -1,10 +1,11 @@
 import { groupForToday, queryHabits, type Habit, type ListQuery } from './habits'
 
-export type View = 'today' | 'week' | 'stats'
+export type View = 'today' | 'week' | 'month' | 'stats'
 
 export const VIEW_LABELS: Record<View, string> = {
   today: 'Today',
   week: 'Week',
+  month: 'Month',
   stats: 'Stats',
 }
 

@@ -134,10 +134,10 @@ describe('Portuguese habits', () => {
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)[0].log[key]).toBe(1e-30)
   })
 
-  it('names the three view tabs in Portuguese', () => {
+  it('names the view tabs in Portuguese', () => {
     renderApp()
     locale('pt-PT')
-    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Estatísticas'])
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Mês', 'Estatísticas'])
   })
 
   it('keeps finite extreme values compact and nonzero', () => {

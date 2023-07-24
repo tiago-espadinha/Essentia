@@ -19,6 +19,7 @@ import { StatsView } from './components/StatsView'
 import { NewHabitDialog } from './components/NewHabitDialog'
 import { sectionsFor, VIEW_LABELS, type View } from './domain/views'
 import { WeekView } from './components/WeekView'
+import { MonthView } from './components/MonthView'
 
 const NO_FILTER: ListQuery = { search: '', category: null, sort: 'newest' }
 
@@ -85,6 +86,7 @@ export default function App() {
   const filtered = queryHabits(habits, query, today)
   const filterNote = filterSummary(query)
   const filteredOut = habits.length > 0 && filtered.length === 0
+  const periodView = view === 'week' || view === 'month'
   const sections = view === 'today' ? sectionsFor(habits, query, today) : []
   const shown = sections.flatMap((section) => section.habits)
 
@@ -107,8 +109,8 @@ export default function App() {
     if (!deleted) return
     motion(() => restore(deleted.habit, deleted.beforeId))
     setDeleted(null)
-    // Week has no check-in for the row; its name, which opens the stats, takes focus.
-    const rowControl = view === 'week' ? statsId(deleted.habit) : controlId(deleted.habit)
+    // Week and Month have no check-in for the row; its name, which opens the stats, takes focus.
+    const rowControl = periodView ? statsId(deleted.habit) : controlId(deleted.habit)
     setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? rowControl : NEW_HABIT_ID)
   }
 
@@ -152,9 +154,10 @@ export default function App() {
         </section>
       )
     }
-    if (view === 'week') {
+    if (periodView) {
+      const Editor = view === 'week' ? WeekView : MonthView
       return (
-        <WeekView
+        <Editor
           habits={filtered}
           today={today}
           onToggle={toggle}
@@ -236,11 +239,11 @@ export default function App() {
             <Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>
           </span>
         </PaneTabs>
-        <div className="workspace">
-          {/* Stats has its own, with the range beside it, and Week its own, with the arrows. */}
+        <div className={view === 'month' ? 'workspace workspace--month' : 'workspace'}>
+          {/* Stats has its own, with the range beside it, and Week and Month theirs, with the arrows. */}
           {view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
-            : (filteredOut || (view === 'week' && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
+            : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {syncState === 'failed' && (

@@ -133,9 +133,10 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     handwritten figure with "d" or "wk" (25 px on phone). When nothing is left to
     do, the To do group gives way to the handwritten line "Everything due today is
     done." The pane's list is at most 780 px.
-  - Week: title row with the week's dates and arrows, then a strip of the last ten
-    weeks (76 px chips with a 3 px completion meter; the current one outlined in the
-    accent). The editor is a table: habit (dot, name, schedule), seven 64 px day
+  - Week: title row with the week's dates, Earlier and Later arrows and This week
+    (kept on phone, unlike the other views), then a strip of the last ten weeks
+    (chips from 72 px that grow to fill the row, each with a 3 px completion meter;
+    the shown one outlined in the accent and scrolled into view). The editor is a table: habit (dot, name, schedule), seven 64 px day
     columns (today's header in the accent), and a 96 px Week total ("3 of 3 this
     week", "142 min / goal 30 a day", "5/7 days done"). Every cell is 48 × 36 px and
     editable in any week, past ones too: yes/no cells toggle; amount cells take a
@@ -144,7 +145,11 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     and rising part hatching), done (tick, or the number on the part fill), not
     scheduled (dashed faint border, a dash). Typed amounts, totals, daily counts and
     the week's percentage are handwritten. A footer row counts daily habits done per day and for the week; a legend
-    names the four states.
+    names the four states. A log on a day the habit is not scheduled keeps the dashed
+    border and shows its value. An amount that cannot be read keeps the saved one: the
+    cell takes a danger border and the message sits between the strip and the table.
+    Below 768 px cells are 44 × 44 px in 56 px columns, the habit column narrows and
+    stays in place, and the days and the Week total scroll under it.
   - Month: a calendar of daily completion in the heatmap steps (category dots per
     day); picking a day opens its editor beside the calendar, where changes save to
     that day; below, a habit-by-day strip for the month.

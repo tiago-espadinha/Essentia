@@ -2,7 +2,7 @@ import { t } from '../locale'
 import { useLocale } from '../domain/locale'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { IconButton } from './Button'
-import { CloseIcon } from './icons'
+import { BackIcon, CloseIcon } from './icons'
 import '../ui.css'
 
 interface DialogProps {
@@ -15,21 +15,26 @@ interface DialogProps {
   children: ReactNode
   /** The action row: a danger action first sits on the left, Cancel and the primary on the right. */
   footer?: ReactNode
+  /** A full-height panel from the right (full screen on phones) instead of a centred dialog. */
+  sheet?: boolean
+  /** A sub-view's way back, drawn before the title. */
+  back?: { label: string; onClick: () => void }
 }
 
 /**
  * A modal on the native <dialog>: the browser traps focus, makes the page inert
  * and closes on Esc. Opened on mount; focus goes back on unmount.
  */
-export function Dialog({ title, titleId, returnFocusId, onClose, children, footer }: DialogProps) {
+export function Dialog({ title, titleId, returnFocusId, onClose, children, footer, sheet = false, back }: DialogProps) {
   useLocale()
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     const dialog = ref.current!
     if (!dialog.open) dialog.showModal()
-    // A form dialog starts in its first field rather than on the close button; a question, on its marked answer.
-    dialog.querySelector<HTMLElement>('input, select, textarea, [data-autofocus]')?.focus()
+    // A form dialog starts in its first field rather than on the close button; a question, on its marked answer;
+    // a radio group, as the browser's Tab does, on its checked option.
+    dialog.querySelector<HTMLElement>('input:not([type="radio"]:not(:checked)), select, textarea, [data-autofocus]')?.focus()
     return () => document.getElementById(returnFocusId)?.focus()
   }, [returnFocusId])
 
@@ -37,7 +42,7 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
     <dialog
       ref={ref}
       // A question has no grip on phone: it cannot be dismissed.
-      className={onClose ? 'ui-dialog' : 'ui-dialog ui-dialog--question'}
+      className={['ui-dialog', !onClose && 'ui-dialog--question', sheet && 'ui-dialog--sheet'].filter(Boolean).join(' ')}
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return
@@ -64,7 +69,9 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
     >
       <div className="ui-dialog__panel">
         <div className="ui-dialog__header">
-          <h2 id={titleId} className="ui-dialog__title">
+          {back && <IconButton label={back.label} icon={<BackIcon />} className="ui-dialog__back" onClick={back.onClick} />}
+          {/* Focusable from script only, so a sheet's sub-view can announce itself by its heading. */}
+          <h2 id={titleId} className="ui-dialog__title" tabIndex={-1}>
             {title}
           </h2>
           {onClose && <IconButton label={t('Close')} icon={<CloseIcon />} onClick={onClose} />}

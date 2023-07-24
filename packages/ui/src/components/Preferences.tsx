@@ -3,18 +3,20 @@ import { useLocale } from '../domain/locale'
 import { t } from '../locale'
 import { AccentSelect } from './AccentSelect'
 import { LocaleSelect } from './LocaleSelect'
+import { ThemeSelect } from './ThemeSelect'
 import '../ui.css'
 
-/** Language and Accent, kept in this browser only; no account sync. */
+/** Theme, Language and Accent, kept in this browser only; no account sync. */
 export function Preferences() {
   useLocale()
   const id = useId()
   return (
     <section className="ui-preferences" aria-labelledby={id}>
-      <h3 id={id} className="ui-preferences__title">{t('Preferences')}</h3>
+      <h3 id={id} className="ui-preferences__title">{t('On this device')}</h3>
+      <p className="ui-preferences__note">{t('Applies to every app in this browser.')}</p>
+      <ThemeSelect />
       <LocaleSelect />
       <AccentSelect />
-      <p className="ui-preferences__note">{t('These choices stay on this device.')}</p>
     </section>
   )
 }

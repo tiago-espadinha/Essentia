@@ -69,7 +69,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 ## Components and patterns
 | Component | Purpose | Rules and states |
 |---|---|---|
-| App header | Back link to Essentia, serif app name, then on the right Search and the account button | 68 px from 768 px, 64 px on phone, hairline below. The theme toggle leaves the header for the account panel (Theme under On this device). Views and the "New …" button move into the pane's tab bar. On phone the back link shows only its icon. The hub uses the same header without the back link |
+| App header | Back link to Essentia, serif app name, then on the right Search and the account button | 68 px from 768 px, 64 px on phone, hairline below. Theme lives in the account sheet under On this device, not in the header. Views and the "New …" button move into the pane's tab bar. On phone the back link shows only its icon. The hub uses the same header without the back link |
 | Buttons | Primary: the one main action. Secondary, text, danger and danger-outline: everything else | 40 px on desktop, 44 px on phone, the uneven radius, 14 px Plex Sans 600 (primary) or 500. Primary: accent fill with `--color-on-accent` text and the accent sketch 3 px outside; secondary: sketched `--color-line-strong` outline; text: no border; danger-outline: danger text and a sketched danger outline (Delete account…); the destructive confirm is a danger fill. One filled accent button per screen. Focus ring, disabled at half opacity |
 | Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), sketched `--color-line-strong` outline for period arrows, the timer and the amount steppers, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
 | Create action | "New note", "New task", "New habit", "New transaction" | An accent button with a plus icon at the right end of the pane's tab bar on desktop; on phone list screens a bottom-right accent pill with a plus icon and the label |
@@ -199,7 +199,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   four from 1280 px. Each card shows a small sample of its app, its name and
   catchphrase, and the whole card opens the app through one link named after it.
   Cards sit flat and slightly tilted; on hover or focus they straighten and lift
-  with `--shadow-overlay`. The hub uses the shared header: Search, theme and account.
+  with `--shadow-overlay`. The hub uses the shared header: Search and account.
 - Folio: Dictum-inspired writing/preview workspace and collapsible library aside;
   rich-text/markdown mode control. The aside holds search, All notes, Unfiled and
   single-level folders with counts, then the tag filter; from 1024 px a list-header
@@ -227,11 +227,6 @@ Loading / Empty / Error and retry / Success / Disabled / Validation / Permission
 
 ## Deferred design choices
 
-Until the account panel takes over Theme (Light, Dark, Match system), the header
-toggle stays as it is: a moon in light mode and a sun in dark mode, offering the other
-theme, with the stable Dark accessible name and pressed state (pressed means dark);
-decorative SVGs use currentColor and are hidden from assistive technology.
-
 Item create/delete means records inside each app (owner clarification): tasks, notes,
 habits, documents and transactions. Brief motion is approved; it must preserve
 existing storage, sync, deletion, Undo and focus behavior. Custom app creation or
@@ -258,25 +253,40 @@ close button. Sections are separated by hairlines with 17 px serif headings:
    "Forgot your password?", and the primary Change password; success returns to the
    panel with "Your password has been changed. Use the new password next time you
    sign in."
-2. **Sync in {app}.** "Up to date" or "Last synced today at 14:02" with Sync now. When
+2. **Sync in {app}.** The app's own sync status line with Sync now,
+   which waits while a sync runs; a last-synced time is planned. When
    sync fails, an alert on the danger tint: "Couldn't sync with your account. Your
    latest changes haven't reached your account yet. Try again, or sign out anyway and
    lose them.", with Try again; Sign out then becomes Sign out anyway.
 3. **On this device.** Theme (Light, Dark, Match system), Language, Accent (Cobalt,
    Terracotta, Violet), each a segmented control or native select, with "Applies to
-   every app in this browser." The theme toggle leaves the header for this group.
+   every app in this browser." Theme is a segmented radio group; Match system follows
+   the operating system. There is no theme toggle in the header.
 4. **Sign out**, with what it does: "Sends your latest {app} changes first, then clears
    this device's account data in Folio, Acta, Virtus and Merces. Work made while
-   signed out stays; your other devices stay signed in."
+   signed out stays; your other devices stay signed in." Folio and Dictum add "Saved note
+   versions aren't synced and are removed too." Offline, or when the latest changes
+   can't be sent, the section says so and the button becomes Sign out anyway.
 5. **Delete account…** last and apart, as a danger-outline button: "Permanently
-   deletes your account and everything synced to it in every app."
+   deletes your account and everything synced to it in every app." Not shown until
+   account deletion exists (see below).
+
+In the hub, which has no sync of its own, section 2 is **Sync**: "One account connects
+Folio, Acta, Virtus and Merces. Open an app to check or retry its sync.", with a link
+to each app. Its Sign out asks first, in place: an alert that the hub can't check every
+app's sync and that signing out discards unsynced changes and device-only versions,
+with Sign out and discard and Cancel. Cancel keeps the session and returns focus to
+Sign out; the sheet stays open.
 
 Signed out, the panel shows "Not signed in", what the app does without an account
 ("Virtus keeps your habits on this device only. Sign in to sync them and use them on
-your other devices."), Sign in, then On this device. Loading and "unavailable in this
-build" keep their current wording. Focus starts on the first account action, or on
-Theme when there is none, moves to the sub-view's heading and back to Change on Back,
-and returns to the account button on close.
+your other devices."), Sign in, then On this device. Sign in opens as a sub-view with
+Back, like Change password; Merces leaves it out because its page already shows the
+sign-in form, and the hub shows no app sentence. Loading and "unavailable in this build" keep their current
+wording. Focus starts on the first account action, or on Theme when there is none,
+moves to the sub-view's heading and back to Change (or Sign in) on Back, and returns to
+the account button on close. Escape closes the sheet and focus stays inside it while
+open; Back does nothing while a request is pending.
 
 ### Deleting an account (design only)
 

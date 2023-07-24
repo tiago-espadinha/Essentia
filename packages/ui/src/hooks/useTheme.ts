@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { currentTheme, setTheme, subscribeTheme, type Theme } from '../domain/theme'
+import { currentTheme, currentThemeChoice, subscribeTheme, type Theme, type ThemeChoice } from '../domain/theme'
 
-export function useTheme(): { theme: Theme; toggle: () => void } {
+export function useTheme(): { theme: Theme; choice: ThemeChoice } {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme)
-  return { theme, toggle: () => setTheme(theme === 'dark' ? 'light' : 'dark') }
+  const choice = useSyncExternalStore(subscribeTheme, currentThemeChoice)
+  return { theme, choice }
 }

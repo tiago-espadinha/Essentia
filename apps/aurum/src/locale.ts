@@ -1,6 +1,7 @@
 import { createTranslator } from '@essentia/ui'
 
 export const messages = {
+  "Merces keeps your transactions in your account. Sign in to see and add them on any device.": "O Merces guarda as suas transações na sua conta. Inicie sessão para as ver e adicionar em qualquer dispositivo.",
   "Badges": "Distintivos",
   "{value} of {goal}": "{value} de {goal}",
   "{value} of {goal} months": "{value} de {goal} meses",
@@ -208,7 +209,6 @@ export const messages = {
   "Syncing…": "A sincronizar…",
   "Your transactions are up to date in your account.": "As transações estão atualizadas na sua conta.",
   "Couldn’t sync with your account. Your changes are kept on this device.": "Não foi possível sincronizar com a sua conta. As alterações mantêm-se neste dispositivo.",
-  "Signing out removes your transactions from this device. They stay in your account.": "Terminar sessão remove as transações deste dispositivo. Mantêm-se na sua conta.",
   "Overview": "Resumo",
   "Left in {month}": "Disponível em {month}",
   "Over in {month}": "Excedido em {month}",

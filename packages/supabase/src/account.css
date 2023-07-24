@@ -1,50 +1,70 @@
+/* The account sheet: sections under hairlines with serif headings, as On this device. */
+.account__sheet {
+  display: grid;
+  gap: var(--space-6);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.account__section {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-faint);
+}
+
+.account__section:first-child { padding-top: 0; border-top: none; }
+
+.account__heading {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
 .account__email { overflow-wrap: anywhere; }
+.account__address { overflow-wrap: anywhere; font-size: var(--text-md); font-weight: 600; }
+.account__lead { font-size: var(--text-md); font-weight: 600; }
+.account__label { font-weight: 500; }
+.account__hint { color: var(--color-mid); font-size: var(--text-label); }
 
-.account__apps { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.account__apps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); }
-
-.account__sync {
+/* A label and its explanation on the left, the action on the right. */
+.account__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 44px;
-  color: var(--color-mid);
 }
 
-/* Signing out clears the device, so this is body text, not fine print. */
-.account__note { color: var(--color-ink); }
+.account__row > .ui-button { flex: none; }
 
+.account__alert {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-danger-edge);
+  border-radius: var(--radius);
+  background: var(--color-danger-tint);
+  color: var(--color-ink);
+}
+
+.account__apps { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.account__apps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); }
+
+/* The claim and recovery dialogs. */
 .account__body {
   display: grid;
   gap: var(--space-3);
   margin-top: var(--space-3);
 }
 
-.account__retry {
-  flex: none;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: none;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: var(--text-label);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.account__retry:hover { color: var(--color-ink); }
-
-.account__error {
-  margin-top: var(--space-1);
-  color: var(--color-danger);
-  font-size: var(--text-xs);
-}
-
 .account__actions {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.account__body .account__actions {
+  justify-content: flex-end;
   margin-top: var(--space-3);
 }
 
@@ -73,7 +93,7 @@
 .account__sign-out:hover { opacity: 0.9; }
 
 /* Still readable while a request is out; the label says what is happening. */
-.account__sign-out[aria-disabled='true'] { opacity: 0.7; cursor: default; }
+:is(.account__sign-out, .ui-button)[aria-disabled='true'] { opacity: 0.7; cursor: default; }
 
 /* Two long answers: stacked on a phone, the suggested one first. */
 @media (max-width: 480px) {

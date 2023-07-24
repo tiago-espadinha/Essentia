@@ -1,79 +1,245 @@
-import { Dialog, Preferences, useLocale } from '@essentia/ui'
+import { Button, Dialog, Preferences, useLocale } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { signOut } from '../data/auth'
 import type { Auth } from '../hooks/useAuth'
 import { t } from '../locale'
 import '../account.css'
 import { BUTTON_ID, type AppSync } from './account'
-import { AppAccountDialog } from './AppAccountDialog'
 import { AuthForm } from './AuthForm'
-import { PasswordDialog } from './PasswordDialog'
-import { SuiteAccountDialog } from './SuiteAccountDialog'
+import { PasswordForm } from './PasswordForm'
 
 type View = 'panel' | 'sign-in' | 'password'
+
+const TITLE_ID = 'account-title'
+const CHANGE_ID = 'account-change'
+const SIGN_IN_ID = 'account-sign-in'
+const SIGN_OUT_ID = 'account-sign-out'
 
 interface Props {
   auth: Auth
   client: SupabaseClient | null
   /** Above the sign-in fields. */
   intro: string
+  /** Signed out: what the app does without an account. */
+  signedOut?: string
   /** An app's sync: signed in, the panel shows it and syncs before signing out. The hub has none. */
   sync?: AppSync
   /** False when the page itself shows the sign-in form, so the panel doesn't open a second one. */
   signIn?: boolean
 }
 
-/** The suite's one account button: there in every session state, opening the account and this device's preferences. */
-export function SuiteAccountPanel({ auth, client, intro, sync, signIn = true }: Props) {
+interface Open {
+  view: View
+  identity: string
+  /** The password was just changed in this sheet. */
+  changed: boolean
+}
+
+/**
+ * The suite's one account button, there in every session state. It opens one sheet: the account,
+ * this app's sync, this device's preferences and signing out, with Change password and Sign in as
+ * sub-views that lead back to it.
+ */
+export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn = true }: Props) {
   useLocale()
   const identity = auth.status === 'signed-in' ? auth.userId : auth.status
-  const [open, setOpen] = useState<{ view: View; identity: string } | null>(null)
+  const [open, setOpen] = useState<Open | null>(null)
+  const [pending, setPending] = useState(false)
+  const focus = useRef<string | null>(null)
   // Signing in or out closes what belonged to the old state; a panel opened while loading stays for the session that arrives.
   if (open && open.identity !== identity) setOpen(open.identity === 'loading' && open.view === 'panel' ? { ...open, identity } : null)
-  const show = (view: View) => setOpen({ view, identity })
+
+  // A sub-view announces itself by its heading; Back returns to the action that opened it.
+  useEffect(() => {
+    if (!focus.current) return
+    document.getElementById(focus.current)?.focus()
+    focus.current = null
+  }, [open?.view])
+
+  const go = (view: View, target: string, changed = false) => {
+    focus.current = target
+    setOpen(current => current && { ...current, view, changed })
+  }
   const close = () => setOpen(null)
+  const view = open?.view ?? 'panel'
+  const back = view === 'panel' ? undefined : {
+    label: t('Back to account'),
+    onClick: () => { if (!pending) go('panel', view === 'password' ? CHANGE_ID : SIGN_IN_ID) },
+  }
+  const title = view === 'password' ? t('Change password') : view === 'sign-in' ? t('Sign in') : t('Account')
+
+  let body: ReactNode = null
+  if (open && auth.status === 'signed-in' && client) {
+    body = view === 'password'
+      ? <PasswordForm client={client} userId={auth.userId} onPending={setPending} focusFirst={false}
+          onChanged={() => go('panel', CHANGE_ID, true)} />
+      : <SignedIn email={auth.email} client={client} sync={sync} changed={open.changed} onPending={setPending}
+          onPassword={() => go('password', TITLE_ID)} />
+  } else if (open && view === 'sign-in' && auth.status === 'signed-out' && client && signIn) {
+    body = <AuthForm client={client} intro={intro} />
+  } else if (open && auth.status !== 'signed-in') {
+    body = <>
+      <section className="account__section">
+        <AccountState auth={auth} explanation={signedOut} onSignIn={signIn && client ? () => go('sign-in', TITLE_ID) : undefined} />
+      </section>
+      <Preferences />
+    </>
+  }
 
   return (
     <>
-      <button id={BUTTON_ID} type="button" className="ui-icon-button" aria-haspopup="dialog" aria-expanded={open !== null} title={t('Account')} onClick={() => show('panel')}>
+      <button id={BUTTON_ID} type="button" className="ui-icon-button" aria-haspopup="dialog" aria-expanded={open !== null} title={t('Account')} onClick={() => setOpen({ view: 'panel', identity, changed: false })}>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <circle cx="10" cy="7" r="3.25" stroke="currentColor" strokeWidth="1.5" />
           <path d="M3.75 16.5a6.25 6.25 0 0 1 12.5 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
         <span className="visually-hidden">{t('Account')}</span>
       </button>
-      {open && client && auth.status === 'signed-in' && (open.view === 'password'
-        ? <PasswordDialog client={client} userId={auth.userId} onClose={close} />
-        : sync
-          ? <AppAccountDialog email={auth.email} client={client} sync={sync} onClose={close} onPassword={() => show('password')}><Preferences /></AppAccountDialog>
-          : <SuiteAccountDialog email={auth.email} client={client} onClose={close} onPassword={() => show('password')}><Preferences /></SuiteAccountDialog>)}
-      {open && client && signIn && auth.status === 'signed-out' && open.view === 'sign-in' && (
-        <Dialog title={t('Sign in')} titleId="sign-in-title" returnFocusId={BUTTON_ID} onClose={close}>
-          <div className="account__body"><AuthForm client={client} intro={intro} /></div>
-        </Dialog>
-      )}
-      {open && auth.status !== 'signed-in' && open.view === 'panel' && (
-        <Dialog title={t('Account')} titleId="account-title" returnFocusId={BUTTON_ID} onClose={close}>
-          <div className="account__body">
-            <AccountState auth={auth} onSignIn={signIn ? () => show('sign-in') : undefined} />
-            <Preferences />
-            <div className="account__actions">
-              <button type="button" className="account__close" onClick={close}>{t('Close')}</button>
-            </div>
-          </div>
+      {open && (
+        <Dialog sheet title={title} titleId={TITLE_ID} returnFocusId={BUTTON_ID} onClose={pending ? undefined : close} back={back}>
+          <div className="account__sheet">{body}</div>
         </Dialog>
       )}
     </>
   )
 }
 
-function AccountState({ auth, onSignIn }: { auth: Exclude<Auth, { status: 'signed-in' }>; onSignIn?: () => void }) {
+function AccountState({ auth, explanation, onSignIn }: {
+  auth: Exclude<Auth, { status: 'signed-in' }>; explanation?: string; onSignIn?: () => void
+}) {
   if (auth.status === 'loading') return <p role="status">{t('Loading account…')}</p>
   if (auth.status === 'disabled') return <p>{t('Account unavailable in this build.')}</p>
-  return (
-    <div className="account__sync">
-      <span>{t('Not signed in.')}</span>
-      {onSignIn && <button type="button" className="account__retry" data-autofocus onClick={onSignIn}>{t('Sign in')}</button>}
-    </div>
-  )
+  return <>
+    <p className="account__lead">{t('Not signed in.')}</p>
+    {explanation && <p>{explanation}</p>}
+    {onSignIn && <div><Button id={SIGN_IN_ID} variant="primary" data-autofocus onClick={onSignIn}>{t('Sign in')}</Button></div>}
+  </>
+}
+
+interface SignedInProps {
+  email: string
+  client: SupabaseClient
+  sync?: AppSync
+  changed: boolean
+  onPending: (pending: boolean) => void
+  onPassword: () => void
+}
+
+/** Account, then this app's sync (or, in the hub, the apps), On this device and Sign out. */
+function SignedIn({ email, client, sync, changed, onPending, onPassword }: SignedInProps) {
+  // Set once a sign-out found the latest changes couldn't be sent; the next press signs out anyway.
+  const [unsynced, setUnsynced] = useState(false)
+  // The hub can't check the apps' sync, so its sign-out asks first.
+  const [confirm, setConfirm] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
+  const busy = useRef(false)
+  const failed = sync?.state === 'failed'
+  const anyway = Boolean(sync) && (failed || unsynced)
+
+  // A later sync that succeeds has sent those changes, so sign-out syncs first again.
+  const [syncState, setSyncState] = useState(sync?.state)
+  if (sync?.state !== syncState) {
+    setSyncState(sync?.state)
+    if (sync?.state === 'synced') setUnsynced(false)
+  }
+
+  useEffect(() => { onPending(pending); return () => onPending(false) }, [pending, onPending])
+
+  async function leave() {
+    if (busy.current) return
+    if (!sync && !confirm) {
+      setConfirm(true)
+      return
+    }
+    busy.current = true
+    setPending(true)
+    setFailure(null)
+    try {
+      // Signing out clears this device, so the latest changes go up first. Offline they can't, so it says so at once.
+      if (sync && !anyway && !(navigator.onLine && (await sync.onSync()))) {
+        setUnsynced(true)
+        return
+      }
+      const error = await signOut(client)
+      if (error) setFailure(error)
+    } catch {
+      setFailure('Something went wrong. Try again.')
+    } finally {
+      busy.current = false
+      setPending(false)
+    }
+  }
+
+  function cancel() {
+    setConfirm(false)
+    setFailure(null)
+    document.getElementById(SIGN_OUT_ID)?.focus()
+  }
+
+  const leaveLabel = pending ? t('Signing out…')
+    : sync ? (anyway ? t('Sign out anyway') : t('Sign out'))
+      : failure ? t('Try again') : confirm ? t('Sign out and discard') : t('Sign out')
+
+  return <>
+    <section className="account__section">
+      <div>
+        <p className="account__hint">{t('Signed in as')}</p>
+        <p className="account__address">{email}</p>
+      </div>
+      {changed && <p role="status">{t('Your password has been changed. Use the new password next time you sign in.')}</p>}
+      <div className="account__row">
+        <div>
+          <p className="account__label">{t('Password')}</p>
+          <p className="account__hint">{t('One password for every Essentia app.')}</p>
+        </div>
+        <Button id={CHANGE_ID} disabled={pending} data-autofocus onClick={onPassword}>{t('Change')}</Button>
+      </div>
+    </section>
+
+    {sync ? (
+      <section className="account__section">
+        <h3 className="account__heading">{t('Sync in {app}', { app: sync.app })}</h3>
+        {failed ? (
+          <div className="account__alert" role="alert">
+            <p>{sync.text.failed} {t('Your latest changes haven’t reached your account yet. Try again, or sign out anyway and lose them.')}</p>
+            <div><Button disabled={pending} onClick={() => void sync.onSync()}>{t('Try again')}</Button></div>
+          </div>
+        ) : (
+          <div className="account__row">
+            <p role="status">{sync.text[sync.state]}</p>
+            <Button disabled={pending || sync.state === 'syncing'} onClick={() => void sync.onSync()}>{t('Sync now')}</Button>
+          </div>
+        )}
+      </section>
+    ) : (
+      <section className="account__section">
+        <h3 className="account__heading">{t('Sync')}</h3>
+        <p>{t('One account connects Folio, Acta, Virtus and Merces. Open an app to check or retry its sync.')}</p>
+        <nav className="account__apps" aria-label={t('Check app sync')}>
+          <a href="/folio/">Folio</a>
+          <a href="/acta/">Acta</a>
+          <a href="/virtus/">Virtus</a>
+          <a href="/merces/">Merces</a>
+        </nav>
+      </section>
+    )}
+
+    <Preferences />
+
+    <section className="account__section">
+      <h3 className="account__heading">{t('Sign out')}</h3>
+      <p className="account__hint">{sync ? [t('Sends your latest {app} changes first, then clears this device’s account data in Folio, Acta, Virtus and Merces. Work made while signed out stays; your other devices stay signed in.', { app: sync.app }), sync.signOut].filter(Boolean).join(' ') : t('Signing out clears this device’s account data in Folio, Acta, Virtus and Merces, including saved note versions, which are not synced. Work made while signed out stays; other devices stay signed in.')}</p>
+      {unsynced && !failed && (
+        <p className="account__alert" role="alert">{t('Your latest changes haven’t reached your account yet. Try again, or sign out anyway and lose them.')}</p>
+      )}
+      {confirm && <p className="account__alert" role="alert">{t('The hub cannot check whether every app has synced. Signing out will discard any unsynced account changes and device-only versions. Open the apps above to check first, or confirm to discard them.')}</p>}
+      {failure && <p className="account__alert" role="alert">{t(failure)}</p>}
+      <div className="account__actions">
+        <Button id={SIGN_OUT_ID} aria-disabled={pending} onClick={() => void leave()}>{leaveLabel}</Button>
+        {confirm && <Button variant="text" disabled={pending} onClick={cancel}>{t('Cancel')}</Button>}
+      </div>
+    </section>
+  </>
 }

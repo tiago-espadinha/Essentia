@@ -3,7 +3,6 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { Dialog } from '../components/Dialog'
 import { HubLink } from '../components/HubLink'
-import { ThemeToggle } from '../components/ThemeToggle'
 import { AccentSelect } from '../components/AccentSelect'
 import { Preferences } from '../components/Preferences'
 import { THEME_KEY } from '../domain/theme'
@@ -87,50 +86,6 @@ describe('AccentSelect', () => {
     })
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
     expect(select.hasAttribute('aria-describedby')).toBe(false)
-  })
-})
-
-describe('ThemeToggle', () => {
-  it('is a labelled toggle button that switches and stores the theme', () => {
-    render(<ThemeToggle />)
-    const button = container.querySelector('button')!
-    expect(button.textContent).toBe('Dark theme')
-    expect(button.getAttribute('aria-pressed')).toBe('false')
-    const moon = button.querySelector('svg')!.innerHTML
-    expect(button.querySelector('circle')).toBeNull()
-    expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
-
-    act(() => button.click())
-    expect(button.getAttribute('aria-pressed')).toBe('true')
-    expect(localStorage.getItem(THEME_KEY)).toBe('dark')
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(button.querySelector('circle')).not.toBeNull()
-    expect(button.querySelector('svg')!.innerHTML).not.toBe(moon)
-    expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
-    expect(button.textContent).toBe('Dark theme')
-
-    act(() => button.click())
-    expect(button.getAttribute('aria-pressed')).toBe('false')
-    expect(localStorage.getItem(THEME_KEY)).toBe('light')
-    expect(button.querySelector('svg')!.innerHTML).toBe(moon)
-  })
-
-  it('starts from the stored choice', () => {
-    localStorage.setItem(THEME_KEY, 'dark')
-    render(<ThemeToggle />)
-    expect(container.querySelector('button')!.getAttribute('aria-pressed')).toBe('true')
-    expect(container.querySelector('svg circle')).not.toBeNull()
-  })
-
-  it('shows the sun when the system prefers dark and there is no stored choice', () => {
-    vi.stubGlobal('matchMedia', () => ({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-    render(<ThemeToggle />)
-    expect(container.querySelector('button')!.getAttribute('aria-pressed')).toBe('true')
-    expect(container.querySelector('svg circle')).not.toBeNull()
   })
 })
 
@@ -243,22 +198,40 @@ describe('Dialog', () => {
     act(() => dialog.dispatchEvent(new Event('close')))
     expect(dialog.open).toBe(true)
   })
+
+  it('as a sheet, draws a named Back before the title, whose heading can take focus', () => {
+    const onBack = vi.fn()
+    render(<Dialog title="Change password" titleId="sub-title" returnFocusId="opener" onClose={vi.fn()} sheet
+      back={{ label: 'Back to account', onClick: onBack }}><p>Body</p></Dialog>)
+    const dialog = container.querySelector('dialog')!
+    expect(dialog.classList).toContain('ui-dialog--sheet')
+    const [back, close] = dialog.querySelectorAll<HTMLButtonElement>('.ui-dialog__header button')
+    expect([back!.textContent, close!.textContent]).toEqual(['Back to account', 'Close'])
+    act(() => back!.click())
+    expect(onBack).toHaveBeenCalledOnce()
+    const heading = document.getElementById('sub-title')!
+    heading.focus()
+    expect(document.activeElement).toBe(heading)
+  })
 })
 
 describe('Preferences', () => {
-  it('groups Language and Accent under a heading and says they stay on this device', () => {
+  it('groups Theme, Language and Accent under On this device and says where they apply', () => {
     render(<Preferences />)
     const section = container.querySelector('section')!
     expect(section.getAttribute('aria-labelledby')).toBe(container.querySelector('h3')?.id)
-    expect(container.querySelector('h3')?.textContent).toBe('Preferences')
-    expect([...container.querySelectorAll('label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
-    expect(container.textContent).toContain('These choices stay on this device.')
+    expect(container.querySelector('h3')?.textContent).toBe('On this device')
+    expect(container.querySelector('legend')?.textContent).toBe('Theme')
+    expect([...container.querySelectorAll('label')].map((label) => label.textContent))
+      .toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(container.textContent).toContain('Applies to every app in this browser.')
   })
 
-  it('keeps both choices for the page and shows each save failure', () => {
+  it('keeps every choice for the page and shows each save failure', () => {
     render(<Preferences />)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     const [language, accent] = container.querySelectorAll('select')
+    act(() => container.querySelector<HTMLInputElement>('input[value="dark"]')!.click())
     act(() => {
       accent!.value = 'violet'
       accent!.dispatchEvent(new Event('change', { bubbles: true }))
@@ -269,11 +242,29 @@ describe('Preferences', () => {
     })
     expect(accent!.value).toBe('violet')
     expect(language!.value).toBe('pt-PT')
+    expect(document.documentElement.dataset.theme).toBe('dark')
     const messages = [...container.querySelectorAll('[role="status"]')].map((status) => status.textContent)
     expect(messages).toEqual([
+      'Tema alterado nesta página. O navegador não conseguiu guardá-lo.',
       'Idioma alterado nesta página. O navegador não conseguiu guardá-lo.',
       'Cor alterada nesta página. O navegador não conseguiu guardá-la.',
     ])
-    expect(container.textContent).toContain('Estas escolhas ficam neste dispositivo.')
+    expect(container.textContent).toContain('Aplica-se a todas as aplicações neste navegador.')
+  })
+})
+
+describe('ThemeSelect', () => {
+  it('checks the stored choice, Match system without one, and marks it for first focus', () => {
+    render(<Preferences />)
+    const checked = () => container.querySelector<HTMLInputElement>('input[type="radio"]:checked')!
+    expect(checked().value).toBe('system')
+    expect(checked().hasAttribute('data-autofocus')).toBe(true)
+    act(() => container.querySelector<HTMLInputElement>('input[value="light"]')!.click())
+    expect(localStorage.getItem(THEME_KEY)).toBe('light')
+    expect(checked().value).toBe('light')
+    act(() => container.querySelector<HTMLInputElement>('input[value="system"]')!.click())
+    expect(localStorage.getItem(THEME_KEY)).toBeNull()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(container.querySelectorAll('[data-autofocus]')).toHaveLength(1)
   })
 })

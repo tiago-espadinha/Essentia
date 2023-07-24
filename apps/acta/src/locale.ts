@@ -1,6 +1,7 @@
 import { createTranslator } from '@essentia/ui'
 
 export const messages = {
+  "Acta keeps your tasks on this device only. Sign in to sync them and use them on your other devices.": "O Acta guarda as suas tarefas apenas neste dispositivo. Inicie sessão para as sincronizar e usar nos seus outros dispositivos.",
   "Your Tasks": "As suas tarefas",
   "tasks": "tarefas",
   "All": "Todas",
@@ -49,7 +50,6 @@ export const messages = {
   "Not synced yet.": "Ainda não sincronizado.",
   "Syncing…": "A sincronizar…",
   "Synced with your account. A task changed on another device waits on its row for your choice.": "Sincronizado com a sua conta. Uma tarefa alterada noutro dispositivo aguarda a sua escolha na própria linha.",
-  "Signing out removes your account’s tasks from this device. They stay in your account.": "Terminar sessão remove deste dispositivo as tarefas da sua conta. Continuam na sua conta.",
   "Sync conflict": "Conflito de sincronização",
   "Changed on another device.": "Alterada noutro dispositivo.",
   "Deleted on another device.": "Eliminada noutro dispositivo.",

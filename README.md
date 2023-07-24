@@ -66,7 +66,7 @@ apps/          hub at /; folio, acta, virtus, dictum under /<app>/
 packages/
   config/      shared TypeScript and ESLint configs
   tokens/      design tokens, fonts and base styles
-  ui/          theme, theme toggle, back-to-hub link, dialog
+  ui/          theme selector, back-to-hub link, dialog
   supabase/    the Supabase client, sign-in form and account panel
 scripts/
   assemble.mjs combines every app build into one dist/

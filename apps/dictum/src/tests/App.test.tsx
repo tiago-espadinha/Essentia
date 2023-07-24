@@ -34,7 +34,7 @@ describe('Dictum', () => {
     newDoc('Local')
     act(() => document.querySelector<HTMLButtonElement>('#account-button')!.click())
     expect(document.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
-    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
     expect(page.querySelector('.sync-notice')).toBeNull()
     expect(savedDocs().map((doc: { title: string }) => doc.title)).toEqual(['Local'])
   })

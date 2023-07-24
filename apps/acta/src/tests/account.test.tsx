@@ -55,7 +55,7 @@ describe('Acta signed in', () => {
     click($('#account-button'))
     expect($('dialog [role="status"]').textContent).toContain('Synced with your account.')
     expect($('dialog').textContent).toContain('Signing out removes your account’s tasks from this device.')
-    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
   })
 
   it('offers to keep signed-out tasks on this device, apart from the account', async () => {

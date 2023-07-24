@@ -262,8 +262,8 @@ describe('hub account panel', () => {
     expect(button('Account').getAttribute('aria-expanded')).toBe('true')
     expect(container.querySelector('dialog h2')?.textContent).toBe('Account')
     expect(container.textContent).toContain('Not signed in.')
-    expect(labels()).toEqual(['Language', 'Accent'])
-    expect(container.textContent).toContain('These choices stay on this device.')
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(container.textContent).toContain('Applies to every app in this browser.')
     expect(document.activeElement).toBe(button('Sign in'))
     await click('Sign in')
     expect(container.querySelector('dialog h2')?.textContent).toBe('Sign in')
@@ -278,7 +278,7 @@ describe('hub account panel', () => {
   it('shows the preferences above the sign-out answers while signed in, starting on the first account action', async () => {
     await click('Account')
     expect(container.textContent).toContain('ana@example.com')
-    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
     expect(document.activeElement).toBe(button('Change password'))
     const section = container.querySelector('dialog section')!
     expect(section.compareDocumentPosition(button('Sign out')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -289,11 +289,11 @@ describe('hub account panel', () => {
     remount(server.client)
     await click('Account')
     expect(container.querySelector('dialog [role="status"]')?.textContent).toBe('Loading account…')
-    expect(document.activeElement).toBe(container.querySelector('dialog select'))
+    expect(document.activeElement).toBe(container.querySelector('dialog input[type="radio"]:checked'))
     act(() => server.emit('INITIAL_SESSION', null))
     expect(container.querySelector('dialog')).not.toBeNull()
     expect(container.textContent).toContain('Not signed in.')
-    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
   })
 
   it('works in a build without accounts and hands focus back on close', async () => {

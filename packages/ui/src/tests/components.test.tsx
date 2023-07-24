@@ -243,22 +243,40 @@ describe('Dialog', () => {
     act(() => dialog.dispatchEvent(new Event('close')))
     expect(dialog.open).toBe(true)
   })
+
+  it('as a sheet, draws a named Back before the title, whose heading can take focus', () => {
+    const onBack = vi.fn()
+    render(<Dialog title="Change password" titleId="sub-title" returnFocusId="opener" onClose={vi.fn()} sheet
+      back={{ label: 'Back to account', onClick: onBack }}><p>Body</p></Dialog>)
+    const dialog = container.querySelector('dialog')!
+    expect(dialog.classList).toContain('ui-dialog--sheet')
+    const [back, close] = dialog.querySelectorAll<HTMLButtonElement>('.ui-dialog__header button')
+    expect([back!.textContent, close!.textContent]).toEqual(['Back to account', 'Close'])
+    act(() => back!.click())
+    expect(onBack).toHaveBeenCalledOnce()
+    const heading = document.getElementById('sub-title')!
+    heading.focus()
+    expect(document.activeElement).toBe(heading)
+  })
 })
 
 describe('Preferences', () => {
-  it('groups Language and Accent under a heading and says they stay on this device', () => {
+  it('groups Theme, Language and Accent under On this device and says where they apply', () => {
     render(<Preferences />)
     const section = container.querySelector('section')!
     expect(section.getAttribute('aria-labelledby')).toBe(container.querySelector('h3')?.id)
-    expect(container.querySelector('h3')?.textContent).toBe('Preferences')
-    expect([...container.querySelectorAll('label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
-    expect(container.textContent).toContain('These choices stay on this device.')
+    expect(container.querySelector('h3')?.textContent).toBe('On this device')
+    expect(container.querySelector('legend')?.textContent).toBe('Theme')
+    expect([...container.querySelectorAll('label')].map((label) => label.textContent))
+      .toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(container.textContent).toContain('Applies to every app in this browser.')
   })
 
-  it('keeps both choices for the page and shows each save failure', () => {
+  it('keeps every choice for the page and shows each save failure', () => {
     render(<Preferences />)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
     const [language, accent] = container.querySelectorAll('select')
+    act(() => container.querySelector<HTMLInputElement>('input[value="dark"]')!.click())
     act(() => {
       accent!.value = 'violet'
       accent!.dispatchEvent(new Event('change', { bubbles: true }))
@@ -269,11 +287,29 @@ describe('Preferences', () => {
     })
     expect(accent!.value).toBe('violet')
     expect(language!.value).toBe('pt-PT')
+    expect(document.documentElement.dataset.theme).toBe('dark')
     const messages = [...container.querySelectorAll('[role="status"]')].map((status) => status.textContent)
     expect(messages).toEqual([
+      'Tema alterado nesta página. O navegador não conseguiu guardá-lo.',
       'Idioma alterado nesta página. O navegador não conseguiu guardá-lo.',
       'Cor alterada nesta página. O navegador não conseguiu guardá-la.',
     ])
-    expect(container.textContent).toContain('Estas escolhas ficam neste dispositivo.')
+    expect(container.textContent).toContain('Aplica-se a todas as aplicações neste navegador.')
+  })
+})
+
+describe('ThemeSelect', () => {
+  it('checks the stored choice, Match system without one, and marks it for first focus', () => {
+    render(<Preferences />)
+    const checked = () => container.querySelector<HTMLInputElement>('input[type="radio"]:checked')!
+    expect(checked().value).toBe('system')
+    expect(checked().hasAttribute('data-autofocus')).toBe(true)
+    act(() => container.querySelector<HTMLInputElement>('input[value="light"]')!.click())
+    expect(localStorage.getItem(THEME_KEY)).toBe('light')
+    expect(checked().value).toBe('light')
+    act(() => container.querySelector<HTMLInputElement>('input[value="system"]')!.click())
+    expect(localStorage.getItem(THEME_KEY)).toBeNull()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(container.querySelectorAll('[data-autofocus]')).toHaveLength(1)
   })
 })

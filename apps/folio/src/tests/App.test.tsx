@@ -30,7 +30,7 @@ describe('first use', () => {
     const app = renderApp()
     click(app.querySelector<HTMLButtonElement>('#account-button')!)
     expect(app.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
-    expect([...app.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Language', 'Accent'])
+    expect([...app.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
   })
 })
 

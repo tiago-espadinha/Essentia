@@ -58,7 +58,7 @@ describe('SuiteAccountPanel with an app sync', () => {
     render(auth, { withClient })
     await click('Account')
     expect(container.textContent).toContain(says)
-    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
     expect(container.querySelector('.account__sync [role="status"], [role="status"].account__sync')).toBeNull()
     expect(container.textContent).not.toContain(TEXT.synced)
   })
@@ -68,7 +68,7 @@ describe('SuiteAccountPanel with an app sync', () => {
     await click('Account')
     expect(container.textContent).toContain('Not signed in.')
     expect(button('Sign in')).toBeUndefined()
-    expect(document.activeElement).toBe(container.querySelector('dialog select'))
+    expect(document.activeElement).toBe(container.querySelector('dialog input[type="radio"]:checked'))
   })
 
   it('opens the sign-in form from the panel, and closes it once signed in with focus on the account button', async () => {
@@ -90,7 +90,7 @@ describe('SuiteAccountPanel with an app sync', () => {
     expect(container.textContent).toContain('Signed in as ana@example.com.')
     expect(container.querySelector('[role="status"]')?.textContent).toBe(TEXT.synced)
     expect(container.textContent).toContain('Signing out removes your habits from this device.')
-    expect(labels()).toEqual(['Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
     expect(document.activeElement).toBe(button('Change password'))
     expect(container.textContent).not.toContain('Sign out and discard')
   })

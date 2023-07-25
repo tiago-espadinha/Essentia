@@ -137,7 +137,7 @@ describe('Portuguese habits', () => {
   it('names the view tabs in Portuguese', () => {
     renderApp()
     locale('pt-PT')
-    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Mês', 'Estatísticas'])
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Mês', 'Ano', 'Estatísticas'])
   })
 
   it('keeps finite extreme values compact and nonzero', () => {

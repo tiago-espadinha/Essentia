@@ -444,11 +444,11 @@ describe('finding and views', () => {
     expect(document.activeElement).toBe($('#new-habit'))
   })
 
-  it('offers Today, Week, Month and Stats, opens on Today and shows no best-streak label on rows', () => {
+  it('offers Today, Week, Month, Year and Stats, opens on Today and shows no best-streak label on rows', () => {
     seed()
     renderApp()
 
-    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Month', 'Stats'])
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Month', 'Year', 'Stats'])
     expect($('.ui-view-tab[aria-current="true"]').textContent).toBe('Today')
     const rows = [...document.querySelectorAll('.habit')].map((line) => line.textContent)
     expect(rows.some((line) => line?.includes('2 day streak'))).toBe(true)

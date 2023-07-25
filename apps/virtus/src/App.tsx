@@ -20,6 +20,7 @@ import { NewHabitDialog } from './components/NewHabitDialog'
 import { sectionsFor, VIEW_LABELS, type View } from './domain/views'
 import { WeekView } from './components/WeekView'
 import { MonthView } from './components/MonthView'
+import { YearView } from './components/YearView'
 
 const NO_FILTER: ListQuery = { search: '', category: null, sort: 'newest' }
 
@@ -86,7 +87,7 @@ export default function App() {
   const filtered = queryHabits(habits, query, today)
   const filterNote = filterSummary(query)
   const filteredOut = habits.length > 0 && filtered.length === 0
-  const periodView = view === 'week' || view === 'month'
+  const periodView = view === 'week' || view === 'month' || view === 'year'
   const sections = view === 'today' ? sectionsFor(habits, query, today) : []
   const shown = sections.flatMap((section) => section.habits)
 
@@ -109,7 +110,7 @@ export default function App() {
     if (!deleted) return
     motion(() => restore(deleted.habit, deleted.beforeId))
     setDeleted(null)
-    // Week and Month have no check-in for the row; its name, which opens the stats, takes focus.
+    // Week, Month and Year have no check-in for the row; its name, which opens the stats, takes focus.
     const rowControl = periodView ? statsId(deleted.habit) : controlId(deleted.habit)
     setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? rowControl : NEW_HABIT_ID)
   }
@@ -154,6 +155,7 @@ export default function App() {
         </section>
       )
     }
+    if (view === 'year') return <YearView habits={filtered} today={today} onShowStats={(habit) => setStatsHabitId(habit.id)} />
     if (periodView) {
       const Editor = view === 'week' ? WeekView : MonthView
       return (
@@ -240,7 +242,7 @@ export default function App() {
           </span>
         </PaneTabs>
         <div className={view === 'month' ? 'workspace workspace--month' : 'workspace'}>
-          {/* Stats has its own, with the range beside it, and Week and Month theirs, with the arrows. */}
+          {/* Stats has its own, with the range beside it, and Week, Month and Year theirs, with the arrows. */}
           {view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
             : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}

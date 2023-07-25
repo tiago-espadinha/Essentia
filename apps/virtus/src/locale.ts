@@ -211,6 +211,18 @@ export const messages: Record<string, string> = {
   "Dots mark the categories with a habit done.": "Os pontos assinalam as categorias com um hábito concluído.",
   "Habits by day": "Hábitos por dia",
   "Due days done per habit, {month}": "Dias previstos concluídos por hábito, {month}",
+  "Year": "Ano",
+  "This year": "Este ano",
+  "Share of due habits done each day": "Parte dos hábitos previstos concluída por dia",
+  "Due habits done each month, {year}": "Hábitos previstos concluídos por mês, {year}",
+  "{name} by month, {year}": "{name} por mês, {year}",
+  "Total": "Total",
+  "Each habit": "Cada hábito",
+  "{count} day done": "{count} dia concluído",
+  "{count} days done": "{count} dias concluídos",
+  "Nothing due": "Nada previsto",
+  "{rate}% of due days": "{rate}% dos dias previstos",
+  "For amounts, darker means more logged.": "Nas quantidades, mais escuro significa mais registado.",
 }
 
 export const t = createTranslator(messages)

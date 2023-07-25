@@ -60,10 +60,10 @@
 .filter-sheet__group .category-list__row { min-height: 44px; }
 
 /* Phone: room for the create pill; the tab bar names the view, so the title row is hidden,
-   except on Week and Month, where it carries the period and its arrows. */
+   except on Week, Month and Year, where it carries the period and its arrows. */
 @media (max-width: 767px) {
   .virtus { gap: var(--space-4); padding-bottom: var(--space-24); }
-  .virtus:not(.virtus--week):not(.virtus--month) .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .virtus:not(.virtus--week):not(.virtus--month):not(.virtus--year) .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Buttons */
@@ -712,6 +712,48 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .habit-days__day--off { box-shadow: inset 0 0 0 1px var(--color-faint); }
 .habit-days__day--later { box-shadow: inset 0 0 0 1px var(--color-faint); opacity: 0.4; }
 .habit-days__count { width: 6rem; padding-inline-start: var(--space-3); text-align: right; font-family: var(--font-hand); font-size: var(--hand-sm); font-weight: 600; line-height: var(--leading-hand); white-space: nowrap; }
+
+/* Year: the calendar year as week columns, Monday at the top, in the heatmap's shades;
+   then each habit as a thin strip of the same weeks. */
+.year { margin-top: var(--space-4); }
+.year + .year { margin-top: var(--space-8); }
+.year__header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-2); }
+.year__title { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.year__title--ruled { padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-faint); }
+
+.year-months { display: grid; gap: 3px; height: 1rem; font-size: var(--text-2xs); color: var(--color-mid); white-space: nowrap; }
+.year-grid { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.year-grid--small { grid-template-rows: repeat(7, 5px); gap: 1px; }
+
+.year-cell { display: block; border-radius: 2px; }
+.year-grid--small .year-cell { border-radius: 1px; }
+.year-cell--none { box-shadow: inset 0 0 0 1px var(--color-faint); }
+.year-grid--small .year-cell--none { box-shadow: none; }
+.year-cell--later { opacity: 0.4; }
+.year-cell--0 { background: var(--color-heat-0); }
+.year-cell--1 { background: var(--color-heat-1); }
+.year-cell--2 { background: var(--color-heat-2); }
+.year-cell--3 { background: var(--color-heat-3); }
+.year-cell--4 { background: var(--color-heat-4); }
+
+.year-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--color-mid); }
+.year-legend .year-cell { width: 10px; height: 10px; }
+.year-legend__note { margin-right: auto; }
+
+.year-habits { list-style: none; margin: 0; padding: 0; }
+.year-habit { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 7rem; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); }
+.year-habit .week__name { display: flex; align-items: center; gap: var(--space-2); text-align: left; overflow-wrap: anywhere; }
+.year-habit .category-marker { margin: 0; flex: none; }
+.year-habit__count { display: grid; text-align: right; font-variant-numeric: tabular-nums; }
+.year-habit__lead { font-weight: 500; }
+
+/* Phone: thinner squares so the year still fits, and each habit's name above its strip. */
+@media (max-width: 767px) {
+  .year-months, .year-grid { gap: 1px; }
+  .year-grid:not(.year-grid--small) { grid-template-rows: repeat(7, 8px); }
+  .year-habit { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); }
+  .year-habit .year-grid { grid-column: 1 / -1; grid-row: 2; }
+}
 
 /* Phone: each habit's name above its month. */
 @media (max-width: 767px) {

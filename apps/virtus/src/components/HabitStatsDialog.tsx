@@ -7,12 +7,14 @@ import { DAY_STATE_LABELS, dayState, percent, strength, summarize } from '../dom
 interface HabitStatsDialogProps {
   habit: Habit
   today: string
+  onToggle: (id: string, day: string) => void
+  onLog: (id: string, day: string, value: number) => void
   onClose: () => void
 }
 
 const format = (value: number) => formatNumber(value, { maximumFractionDigits: 1 })
 
-export function HabitStatsDialog({ habit, today, onClose }: HabitStatsDialogProps) {
+export function HabitStatsDialog({ habit, today, onToggle, onLog, onClose }: HabitStatsDialogProps) {
   const summary = summarize(habit, today)
   const rate = percent(summary.last30)
   const score = strength(habit, today)
@@ -92,7 +94,7 @@ export function HabitStatsDialog({ habit, today, onClose }: HabitStatsDialogProp
         </ol>
       </section>
 
-      <HabitHistory habit={habit} />
+      <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} />
     </Dialog>
   )
 }

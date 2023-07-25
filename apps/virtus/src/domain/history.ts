@@ -1,19 +1,26 @@
-// A habit's full history: every logged day it keeps, newest first. Only what
-// the log holds is listed; a cleared day was never kept, so it never shows.
+// A habit's full history: every day it was due, and every day with something
+// logged, from its start to today, newest first. A due day left empty reads as
+// missed (or open, for today); a day off with nothing logged is left out.
 
-import { isNumeric, type Habit } from './habits'
+import { daysBetween, isNumeric, isScheduled, startOf, type Habit } from './habits'
 
-/** 'done' for a yes/no check-in; an amount with a target is 'met' or 'below' it, and one without has no state. */
-export type EntryState = 'done' | 'met' | 'below'
+/**
+ * 'done' for a yes/no check-in; an amount with a target is 'met' or 'below' it, and a logged one
+ * without a target has no state. A due day with nothing logged is 'missed', or 'open' while it is today.
+ */
+export type EntryState = 'done' | 'met' | 'below' | 'missed' | 'open'
 
 export const ENTRY_STATE_LABELS: Record<EntryState, string> = {
   done: 'Checked in',
   met: 'target met',
   below: 'below target',
+  missed: 'missed',
+  open: 'not yet',
 }
 
 export interface HistoryEntry {
   day: string
+  /** What the log holds that day; 0 when nothing. */
   value: number
   state: EntryState | null
 }
@@ -21,7 +28,7 @@ export interface HistoryEntry {
 export interface HistoryMonth {
   /** 'YYYY-MM', taken from the day keys. */
   month: string
-  /** Logged days in the whole month, not only the ones revealed so far. */
+  /** Days listed in the whole month, not only the ones revealed so far. */
   total: number
   entries: HistoryEntry[]
 }
@@ -29,18 +36,30 @@ export interface HistoryMonth {
 /** Entries revealed at first and with each "Show older". */
 export const HISTORY_BATCH = 60
 
-function stateOf(habit: Habit, value: number): EntryState | null {
+const kept = (value: number | undefined): value is number => value !== undefined && value > 0 && Number.isFinite(value)
+
+function stateOf(habit: Habit, day: string, today: string): EntryState | null {
+  const value = habit.log[day]
+  if (!kept(value)) return day === today ? 'open' : 'missed'
   if (!isNumeric(habit)) return 'done'
   if (habit.target === null) return null
   return value >= habit.target ? 'met' : 'below'
 }
 
-/** Every kept log entry, newest day first. Day keys sort as strings, so no date conversion is needed. */
-export function historyOf(habit: Habit): HistoryEntry[] {
-  return Object.entries(habit.log)
-    .filter(([, value]) => value > 0 && Number.isFinite(value))
-    .sort(([a], [b]) => b.localeCompare(a))
-    .map(([day, value]) => ({ day, value, state: stateOf(habit, value) }))
+/**
+ * Every due or logged day from the habit's start to today, newest first. `also` keeps days listed
+ * that no longer would be (a day off just cleared), so a row being edited does not vanish under it;
+ * such a day has no state.
+ */
+export function historyOf(habit: Habit, today: string, also: ReadonlySet<string> = new Set()): HistoryEntry[] {
+  const entries: HistoryEntry[] = []
+  for (const day of daysBetween(startOf(habit), today).reverse()) {
+    const value = habit.log[day]
+    const due = isScheduled(habit, day)
+    if (!due && !kept(value) && !also.has(day)) continue
+    entries.push({ day, value: kept(value) ? value : 0, state: due || kept(value) ? stateOf(habit, day, today) : null })
+  }
+  return entries
 }
 
 /** The first `shown` entries, grouped by month in order; each month counts all of its entries. */

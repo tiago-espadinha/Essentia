@@ -284,7 +284,7 @@ export default function App() {
         <ClaimDialog count={unclaimed} noun={[t('habit'), t('habits')]} email={auth.email} onAnswer={answer} />
       )}
 
-      {statsFor && <HabitStatsDialog habit={statsFor} today={today} onClose={() => setStatsHabitId(null)} />}
+      {statsFor && <HabitStatsDialog habit={statsFor} today={today} onToggle={toggle} onLog={log} onClose={() => setStatsHabitId(null)} />}
       {logFor && (
         <LogDialog
           habit={logFor}

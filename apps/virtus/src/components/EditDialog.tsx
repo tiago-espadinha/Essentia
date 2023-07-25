@@ -11,10 +11,12 @@ interface EditDialogProps {
   categories: string[]
   onSave: (draft: HabitDraft) => void
   onClose: () => void
+  /** Defaults to the habit's Edit button in its row. */
+  returnFocusId?: string
 }
 
 /** Edits a habit's settings; its check-ins are kept. */
-export function EditDialog({ habit, categories, onSave, onClose }: EditDialogProps) {
+export function EditDialog({ habit, categories, onSave, onClose, returnFocusId = editId(habit) }: EditDialogProps) {
   const [form, setForm] = useState(() => formOf(habit))
   const [errors, setErrors] = useState<FormErrors>({})
 
@@ -29,7 +31,7 @@ export function EditDialog({ habit, categories, onSave, onClose }: EditDialogPro
   }
 
   return (
-    <Dialog title={t("Edit habit")} titleId="edit-title" returnFocusId={editId(habit)} onClose={onClose}>
+    <Dialog title={t("Edit habit")} titleId="edit-title" returnFocusId={returnFocusId} onClose={onClose}>
       <form className="dialog__body" onSubmit={submit} noValidate>
         <div className="field">
           <label className="label" htmlFor="edit-name">{t("Name")}</label>

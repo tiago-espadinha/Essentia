@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { addDays, daysBetween, streaks } from '../domain/habits'
-import { amountLevel, bestStreaks, categoryTallies, checkInsSince, dayState, dayTally, firstYear, habitHeat, heatmap, heatMonths, heatWeeks, percent, strength, summarize, tally, todayOverview, weeklyTrend, withStarts, yearDays, yearHeat, yearWeeks } from '../domain/stats'
+import { amountLevel, bestStreaks, categoryTallies, checkInsSince, dayState, dayTally, firstYear, habitHeat, heatmap, heatMonths, heatWeeks, percent, strength, tally, todayOverview, weeklyTrend, withStarts, yearDays, yearHeat, yearWeeks } from '../domain/stats'
 
 // 2022-08-15 is a Monday.
 const today = '2022-08-15'
@@ -46,20 +46,6 @@ describe('tally', () => {
   it('rounds to a percent, or null with nothing due', () => {
     expect(percent({ done: 2, due: 3 })).toBe(67)
     expect(percent({ done: 0, due: 0 })).toBeNull()
-  })
-})
-
-describe('summarize', () => {
-  it('collects streaks, check-ins, the last 30 days and weekday counts', () => {
-    const summary = summarize(habit({ log: checked('2022-08-13', '2022-08-14', today) }), today)
-    expect(summary).toMatchObject({ current: 3, longest: 3, checkIns: 3, last30: { done: 3, due: 8 }, amounts: null })
-    // Saturday, Sunday and Monday.
-    expect(summary.byWeekday).toEqual([1, 1, 0, 0, 0, 0, 1])
-  })
-
-  it('adds amounts for a numeric habit', () => {
-    const summary = summarize(habit({ unit: 'pages', log: { '2022-08-13': 10, '2022-08-14': 25 } }), today)
-    expect(summary.amounts).toEqual({ total: 35, average: 17.5, best: 25 })
   })
 })
 

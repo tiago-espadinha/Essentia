@@ -41,18 +41,18 @@ export function HabitHistory({ habit, today, onToggle, onLog }: HabitHistoryProp
   const remaining = Math.max(0, entries.length - shown)
 
   return (
-    <section className="history" aria-labelledby="history-title">
-      <div className="strip__header">
-        <h3 id="history-title" className="label">{t('History')}</h3>
+    <section className="detail__section history" aria-labelledby="history-title">
+      <div className="detail__head">
+        <h2 id="history-title" className="detail__title">{t('History')}</h2>
         <span className="label">{logged === 0 ? t('No check-ins yet.') : t(logged === 1 ? '{count} day logged' : '{count} days logged', { count: formatNumber(logged) })}</span>
       </div>
       {invalid && <AmountError id={HISTORY_ERROR_ID} />}
       {months.map(({ month, total, entries: rows }) => (
         <section key={month} className="history__month" aria-labelledby={`history-month-${month}`}>
-          <h4 id={`history-month-${month}`} className="history__month-title">
+          <h3 id={`history-month-${month}`} className="history__month-title">
             {monthName(month)}{' '}
             <span className="label">{t(total === 1 ? '{count} day' : '{count} days', { count: formatNumber(total) })}</span>
-          </h4>
+          </h3>
           <ol className="history__entries">
             {rows.map(({ day, state }) => {
               const cell = weekCell(habit, day, today)

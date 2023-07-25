@@ -51,34 +51,6 @@ export function percent({ done, due }: Tally): number | null {
   return due === 0 ? null : Math.round((done / due) * 100)
 }
 
-export interface HabitSummary {
-  current: number
-  longest: number
-  /** Days with anything logged, bonus days included. */
-  checkIns: number
-  last30: Tally
-  /** Check-ins per weekday, Sunday first. */
-  byWeekday: number[]
-  /** Numeric habits only: total, average per logged day and best day. */
-  amounts: { total: number; average: number; best: number } | null
-}
-
-export function summarize(habit: Habit, today: string): HabitSummary {
-  const byWeekday = [0, 0, 0, 0, 0, 0, 0]
-  for (const day of Object.keys(habit.log)) byWeekday[weekdayOf(day)]++
-  const values = Object.values(habit.log)
-  const total = values.reduce((sum, value) => sum + value, 0)
-
-  return {
-    ...streaks(habit, today),
-    checkIns: values.length,
-    last30: tally(habit, addDays(today, -29), today),
-    byWeekday,
-    amounts:
-      isNumeric(habit) && values.length > 0 ? { total, average: total / values.length, best: Math.max(...values) } : null,
-  }
-}
-
 /** Due days a habit needs before its strength means anything. */
 export const STRENGTH_MIN_DUE = 7
 
@@ -112,20 +84,12 @@ export function strength(habit: Habit, today: string): number | null {
 
 export type DayState = 'done' | 'missed' | 'open' | 'off' | 'later'
 
-/** How a day reads in the week view and the 30-day strip. */
+/** How a day reads in the month view. */
 export function dayState(habit: Habit, day: string, today: string): DayState {
   if (day > today) return 'later'
   if (isDone(habit, day)) return 'done'
   if (!isScheduled(habit, day) || day < startOf(habit)) return 'off'
   return day === today ? 'open' : 'missed'
-}
-
-export const DAY_STATE_LABELS: Record<DayState, string> = {
-  done: 'done',
-  missed: 'missed',
-  open: 'not yet',
-  off: 'not due',
-  later: 'upcoming',
 }
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4

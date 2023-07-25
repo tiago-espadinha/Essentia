@@ -63,7 +63,7 @@ describe('year view', () => {
     renderApp()
     openYear()
     const [stretch, read] = habitRows()
-    expect(stretch.querySelector('.week__name')!.textContent).toBe('Stretch, show stats')
+    expect(stretch.querySelector('.week__name')!.textContent).toBe('Stretch, open its page')
     expect(stretch.querySelector('.week__schedule')!.textContent).toBe('Mon')
     expect(stretch.querySelector('.year-habit__count')!.textContent).toBe('2 days done100% of due days')
     expect(read.querySelector('.year-habit__count')!.textContent).toBe('16 pages7% of due days')
@@ -76,7 +76,7 @@ describe('year view', () => {
     expect(stretch.querySelectorAll('thead th')).toHaveLength(2)
 
     click(stretch.querySelector<HTMLButtonElement>('.week__name')!)
-    expect($('#stats-title').textContent).toBe('Stretch')
+    expect($('h1').textContent).toBe('Stretch')
   })
 
   it('goes back a year to the oldest habit’s first, handing focus between the arrows', () => {
@@ -101,6 +101,6 @@ describe('year view', () => {
     openYear()
     expect(habitRows()).toHaveLength(2)
     click([...document.querySelectorAll<HTMLButtonElement>('.category-list__row')].find((row) => row.textContent?.includes('Mind'))!)
-    expect(habitRows().map((row) => row.querySelector('.week__name')!.textContent)).toEqual(['Read, show stats'])
+    expect(habitRows().map((row) => row.querySelector('.week__name')!.textContent)).toEqual(['Read, open its page'])
   })
 })

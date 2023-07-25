@@ -58,7 +58,7 @@ describe('accessibility', () => {
     expect(await seriousViolations()).toEqual([])
   })
 
-  it('has no serious violations in a habit’s stats', async () => {
+  it('has no serious violations on a habit’s page', async () => {
     seed()
     renderApp()
     openStats('Read')

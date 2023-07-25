@@ -40,7 +40,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           : { 'aria-labelledby': statsId(habit) })}
       />
       <div className="habit__body">
-        <button id={statsId(habit)} type="button" className="habit__name" aria-haspopup="dialog" onClick={() => onShowStats(habit)}>
+        <button id={statsId(habit)} type="button" className="habit__name" onClick={() => onShowStats(habit)}>
           {habit.name}
         </button>
         <p className="habit__meta">

@@ -63,7 +63,7 @@
    except on Week, Month and Year, where it carries the period and its arrows. */
 @media (max-width: 767px) {
   .virtus { gap: var(--space-4); padding-bottom: var(--space-24); }
-  .virtus:not(.virtus--week):not(.virtus--month):not(.virtus--year) .workspace > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .virtus:not(.virtus--week):not(.virtus--month):not(.virtus--year) :is(.workspace, .workspace__view) > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* Buttons */
@@ -739,6 +739,8 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .year-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--color-mid); }
 .year-legend .year-cell { width: 10px; height: 10px; }
 .year-legend__note { margin-right: auto; }
+/* The shades and their two words wrap as one, never apart from each other. */
+.year-legend__scale { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 
 .year-habits { list-style: none; margin: 0; padding: 0; }
 .year-habit { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 7rem; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); }
@@ -750,7 +752,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 /* Phone: thinner squares so the year still fits, and each habit's name above its strip. */
 @media (max-width: 767px) {
   .year-months, .year-grid { gap: 1px; }
-  .year-grid:not(.year-grid--small) { grid-template-rows: repeat(7, 8px); }
+  .year .year-grid:not(.year-grid--small) { grid-template-rows: repeat(7, 8px); }
   .year-habit { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); }
   .year-habit .year-grid { grid-column: 1 / -1; grid-row: 2; }
 }
@@ -771,81 +773,65 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   .habit-days__day--done { background: Highlight; }
 }
 
-/* Habit stats dialog */
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-4) var(--space-3);
-  margin-top: var(--space-6);
+/* Habit page: breadcrumb, name and Edit, four figures, the trend, then the
+   26-week heatmap beside the history from 1024 px. */
+.detail__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-mid); }
+.detail__back {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-
-.metrics__value {
-  font-family: var(--font-serif);
-  font-size: var(--text-4xl);
-  line-height: var(--leading-tight);
-}
-
-/* Strength leads on its own row, above the three-column figures. */
-.metrics__item--lead { grid-column: 1 / -1; }
-
-.metrics__scale {
-  font-family: var(--font-sans);
-  font-size: var(--text-md);
-  color: var(--color-mid);
-}
-
-.metrics__note { color: var(--color-mid); }
-
-.strip,
-.by-day { margin-top: var(--space-6); }
-
-.strip__header {
+.detail__back:hover { color: var(--color-ink); }
+.detail__back:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.detail__top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-3);
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  padding-bottom: var(--space-4);
 }
+.detail__who { min-width: 0; overflow-wrap: anywhere; }
+.detail__who h1:focus { outline: none; }
+.detail__who h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.detail__meta { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-mid); }
+.detail__meta .category-marker { margin: 0; flex: none; }
+.detail__section { margin-top: var(--space-6); }
+.detail__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-2); }
+.detail__title { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.detail__lower { display: grid; gap: 0 var(--space-8); }
+/* About 12 px squares for the 26 weeks; wider, they would stretch into bars. */
+.detail__lower > :first-child { max-width: 25rem; }
 
-.strip__days {
-  display: grid;
-  grid-template-columns: repeat(15, 1fr);
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-  list-style: none;
+.trend { display: grid; grid-template-columns: 3rem minmax(0, 1fr); grid-template-rows: 140px auto; column-gap: var(--space-2); }
+.trend__axis { position: relative; font-size: var(--text-2xs); color: var(--color-mid); font-variant-numeric: tabular-nums; }
+.trend__axis span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.trend__plot { display: block; width: 100%; height: 100%; overflow: visible; }
+.trend__base, .trend__goal, .trend__line, .trend__dots { fill: none; vector-effect: non-scaling-stroke; }
+.trend__base { stroke: var(--color-faint); }
+.trend__goal { stroke: var(--color-mid); stroke-dasharray: 4 4; }
+.trend__line { stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; }
+.trend__dots { stroke: var(--color-accent); stroke-width: 6; stroke-linecap: round; }
+.trend__ticks { grid-column: 2; position: relative; height: 1.5em; margin-top: var(--space-1); font-size: var(--text-2xs); color: var(--color-mid); }
+.trend__ticks span { position: absolute; top: 0; white-space: nowrap; }
+
+@media (min-width: 768px) {
+  .detail__back { min-height: 40px; }
 }
-
-.strip__day {
-  aspect-ratio: 1;
-  border-radius: var(--radius);
-  background: var(--color-faint);
+@media (min-width: 1024px) {
+  .detail__lower { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); align-items: start; }
+  /* The heatmap stays in view beside a long history. */
+  .detail__lower > :first-child { position: sticky; top: var(--space-6); }
 }
-
-.strip__day--done { background: var(--color-accent); }
-.strip__day--missed,
-.strip__day--open { background: transparent; border: 1px solid var(--color-line-strong); }
-
-.by-day__bars {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--space-2);
-  height: 72px;
-  margin-top: var(--space-2);
-  list-style: none;
-}
-
-.by-day__bar {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.by-day__fill {
-  width: 100%;
-  min-height: 2px;
-  max-height: calc(100% - 20px);
-  border-radius: var(--radius-top);
-  background: var(--color-accent);
+@media (forced-colors: active) {
+  .trend__line, .trend__dots { stroke: CanvasText; }
+  .trend__goal, .trend__base { stroke: GrayText; }
 }
 
 /* Stats */
@@ -1028,7 +1014,6 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 }
 
 /* Habit history, on the habit's page */
-.history { margin-top: var(--space-6); }
 
 .history__month { margin-top: var(--space-4); }
 

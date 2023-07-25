@@ -1,37 +1,17 @@
-import { Button, ChevronLeftIcon, ChevronRightIcon, formatDate, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { Button, ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, TitleRow } from '@essentia/ui'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../locale'
-import { describeDays, formatHabitAmount, isNumeric, shortDate, statsId, type Habit } from '../domain/habits'
-import { firstYear, habitHeat, heatMonths, percent, sumTallies, yearDays, yearHeat, yearWeeks, type HabitHeatDay, type HeatDay } from '../domain/stats'
+import { describeDays, formatHabitAmount, isNumeric, statsId, type Habit } from '../domain/habits'
+import { firstYear, habitHeat, percent, sumTallies, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../domain/stats'
 import { CategoryMarker } from './CategoryMarker'
+import { HeatGrid, Legend, MonthTable } from './HeatGrid'
+import { amountExtra, monthName } from './heatText'
 
 interface YearViewProps {
   habits: Habit[]
   today: string
   onShowStats: (habit: Habit) => void
-}
-
-const monthName = (month: string, style: 'short' | 'long') => formatDate(new Date(`${month}-01T12:00:00`), { month: style })
-
-function cellTitle(item: HeatDay) {
-  const { done, due } = item.tally
-  return due > 0 ? `${shortDate(item.day)}: ${t('{done} of {due}', { done: formatNumber(done), due: formatNumber(due) })}` : shortDate(item.day)
-}
-
-/** The year's days in Monday-first week columns, shaded as the heatmap shades them; drawn for sight only. */
-function YearGrid({ year, days, today, small = false }: { year: number; days: HeatDay[]; today: string; small?: boolean }) {
-  const byDay = new Map(days.map((item) => [item.day, item]))
-  return (
-    <div className={small ? 'year-grid year-grid--small' : 'year-grid'} aria-hidden="true">
-      {yearWeeks(year).flat().map((day, index) => {
-        const item = day && byDay.get(day)
-        if (!item) return <span key={`pad-${index}`} className="year-grid__pad" />
-        const later = item.day > today ? ' year-cell--later' : ''
-        return <span key={item.day} className={`year-cell year-cell--${item.level ?? 'none'}${later}`} title={small ? undefined : cellTitle(item)} />
-      })}
-    </div>
-  )
 }
 
 /** Short month names over the week column holding each month's first day. */
@@ -44,54 +24,6 @@ function MonthLabels({ year }: { year: number }) {
         return first ? <span key={first} style={{ gridColumn: column + 1 }}>{monthName(first.slice(0, 7), 'short')}</span> : null
       })}
     </div>
-  )
-}
-
-type MonthRow = ReturnType<typeof heatMonths>[number]
-
-/** The grid's text alternative: each month's due days done, and one more figure if given. */
-function MonthTable({ days, caption, extra }: { days: HeatDay[]; caption: string; extra?: { label: string; cell: (row: MonthRow) => string } }) {
-  return (
-    // Tables ignore the hidden class's size and overflow, so a wrapper hides it.
-    <div className="visually-hidden">
-      <table>
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t('Month')}</th>
-            <th scope="col">{t('Done')}</th>
-            {extra && <th scope="col">{extra.label}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {heatMonths(days).map((row) => (
-            <tr key={row.month}>
-              <th scope="row">{monthName(row.month, 'long')}</th>
-              <td>{t('{done} of {due}', { done: formatNumber(row.tally.done), due: formatNumber(row.tally.due) })}</td>
-              {extra && <td>{extra.cell(row)}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-/** An amount's total in each month of the given days. */
-function amountExtra(habit: Habit, days: HabitHeatDay[]) {
-  const totals = new Map<string, number>()
-  for (const { day, value } of days) totals.set(day.slice(0, 7), (totals.get(day.slice(0, 7)) ?? 0) + value)
-  return { label: t('Total'), cell: ({ month }: MonthRow) => `${formatHabitAmount(totals.get(month) ?? 0)} ${habit.unit}` }
-}
-
-function Legend({ note }: { note?: string }) {
-  return (
-    <p className="year-legend" aria-hidden="true">
-      {note && <span className="year-legend__note">{note}</span>}
-      {t('Less')}
-      {([0, 1, 2, 3, 4] as const).map((level) => <span key={level} className={`year-cell year-cell--${level}`} />)}
-      {t('More')}
-    </p>
   )
 }
 
@@ -114,11 +46,11 @@ function HabitYear({ habit, year, today, onShowStats }: { habit: Habit; year: nu
         <button id={statsId(habit)} type="button" className="week__name" onClick={() => onShowStats(habit)}>
           <CategoryMarker category={habit.category} />
           {habit.name}
-          <span className="visually-hidden">{t(', show stats')}</span>
+          <span className="visually-hidden">{t(', open its page')}</span>
         </button>
         <span className="week__schedule">{describeDays(habit.days)}</span>
       </span>
-      <YearGrid year={year} days={days} today={today} small />
+      <HeatGrid weeks={yearWeeks(year)} days={days} today={today} small />
       <MonthTable days={days} caption={t('{name} by month, {year}', { name: habit.name, year: String(year) })}
         extra={isNumeric(habit) ? amountExtra(habit, days) : undefined} />
       <span className="year-habit__count">
@@ -159,7 +91,7 @@ export function YearView({ habits, today, onShowStats }: YearViewProps) {
         </div>
         <div className="year__map">
           <MonthLabels year={year} />
-          <YearGrid year={year} days={all} today={today} />
+          <HeatGrid weeks={yearWeeks(year)} days={all} today={today} />
         </div>
         <MonthTable days={all} caption={t('Due habits done each month, {year}', { year: String(year) })} extra={{ label: t('Days with every habit done'), cell: ({ full }) => formatNumber(full) }} />
         <Legend />

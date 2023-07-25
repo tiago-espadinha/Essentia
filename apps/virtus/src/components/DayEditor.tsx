@@ -37,7 +37,7 @@ export function DayEditor({ habits, day, today, onToggle, onLog, onShowStats }: 
               <span className="week__who">
                 <button id={statsId(habit)} type="button" className="week__name" onClick={() => onShowStats(habit)}>
                   {habit.name}
-                  <span className="visually-hidden">{t(', show stats')}</span>
+                  <span className="visually-hidden">{t(', open its page')}</span>
                 </button>
                 <span className="week__schedule">{describeDays(habit.days)}</span>
               </span>

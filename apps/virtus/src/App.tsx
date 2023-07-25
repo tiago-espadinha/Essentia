@@ -8,7 +8,7 @@ import { categoryTones } from './domain/category'
 import { EditDialog } from './components/EditDialog'
 import { HabitRow } from './components/HabitRow'
 import { HabitSection } from './components/HabitSection'
-import { HabitStatsDialog } from './components/HabitStatsDialog'
+import { DETAIL_EDIT_ID, DETAIL_TITLE_ID, HabitDetail } from './components/HabitDetail'
 import { LogDialog } from './components/LogDialog'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
@@ -41,11 +41,9 @@ export default function App() {
   const auth = useAuth(client)
   const { habits, unclaimed, answer, saveFailed, syncState, sync, add, update, toggle, log, remove, restore } = useHabits(client)
   const [editing, setEditing] = useState<Habit | null>(null)
-  // By id, so the dialog shows the habit as it is now, after a sync or an edit.
-  const [statsHabitId, setStatsHabitId] = useState<string | null>(null)
-  const statsFor = habits.find((habit) => habit.id === statsHabitId)
-  // A habit removed while its stats are open (by a sync or a sign-out elsewhere) closes them for good.
-  if (statsHabitId !== null && !statsFor) setStatsHabitId(null)
+  // By id, so the habit's page shows it as it is now, after a sync or an edit.
+  const [detailHabitId, setDetailHabitId] = useState<string | null>(null)
+  const detailFor = habits.find((habit) => habit.id === detailHabitId)
   // The amount log dialog is held the same way, and also closes if a synced edit makes the habit yes/no.
   const [logHabitId, setLogHabitId] = useState<string | null>(null)
   const logFor = habits.find((habit) => habit.id === logHabitId && isNumeric(habit))
@@ -74,6 +72,20 @@ export default function App() {
 
   const setFocusId = (id: string) => {
     focusNext.current = id
+  }
+
+  // A habit removed while its page is open (by a sync or a sign-out elsewhere) closes it for good.
+  if (detailHabitId !== null && !detailFor) setDetailHabitId(null)
+
+  function openDetail(habit: Habit) {
+    setDetailHabitId(habit.id)
+    setFocusId(DETAIL_TITLE_ID)
+  }
+
+  // Back to the tab, on the name that opened the page; if a filter now hides it, on the tab.
+  function closeDetail(habit: Habit) {
+    setDetailHabitId(null)
+    setFocusId(statsId(habit))
   }
 
   const today = todayKey()
@@ -136,7 +148,7 @@ export default function App() {
       }}
       onOpenLog={(habit) => setLogHabitId(habit.id)}
       onStep={stepHabit}
-      onShowStats={(habit) => setStatsHabitId(habit.id)}
+      onShowStats={openDetail}
       onEdit={setEditing}
       onDelete={deleteHabit}
     />
@@ -155,7 +167,7 @@ export default function App() {
         </section>
       )
     }
-    if (view === 'year') return <YearView habits={filtered} today={today} onShowStats={(habit) => setStatsHabitId(habit.id)} />
+    if (view === 'year') return <YearView habits={filtered} today={today} onShowStats={openDetail} />
     if (periodView) {
       const Editor = view === 'week' ? WeekView : MonthView
       return (
@@ -164,7 +176,7 @@ export default function App() {
           today={today}
           onToggle={toggle}
           onLog={log}
-          onShowStats={(habit) => setStatsHabitId(habit.id)}
+          onShowStats={openDetail}
         />
       )
     }
@@ -206,18 +218,22 @@ export default function App() {
           onSelect={(id) => {
             setQuery(NO_FILTER)
             setView('today')
+            setDetailHabitId(null)
             const habit = habits.find((item) => item.id === id)
             if (habit) setFocusId(controlId(habit))
           }} />}
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <DeskLayout sidebar={<VirtusSidebar habits={habits} categories={categories} today={today} query={query} onQueryChange={setQuery} />}>
-      <main className={`virtus virtus--${view}`} ref={mainRef}>
+      <main className={`virtus virtus--${detailFor ? 'detail' : view}`} ref={mainRef}>
         <PaneTabs
           label={t('Views')}
           items={(Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) }))}
           current={view}
-          onSelect={(id) => setView(id as View)}
+          onSelect={(id) => {
+            setView(id as View)
+            setDetailHabitId(null)
+          }}
         >
           {filterNote && (
             <button type="button" className="ui-filter-chip" aria-label={`${filterNote}. ${t('Clear search and category')}`} onClick={clearFilters}>
@@ -241,9 +257,9 @@ export default function App() {
             <Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>
           </span>
         </PaneTabs>
-        <div className={view === 'month' ? 'workspace workspace--month' : 'workspace'}>
-          {/* Stats has its own, with the range beside it, and Week, Month and Year theirs, with the arrows. */}
-          {view === 'today'
+        <div className={view === 'month' && !detailFor ? 'workspace workspace--month' : 'workspace'}>
+          {/* Stats has its own, with the range beside it, Week, Month and Year theirs, with the arrows, and a habit's page its name. */}
+          {detailFor ? null : view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
             : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
@@ -259,7 +275,20 @@ export default function App() {
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
           )}
 
-          {list()}
+          {detailFor && (
+            <HabitDetail
+              key={detailFor.id}
+              habit={detailFor}
+              today={today}
+              from={t(VIEW_LABELS[view])}
+              onBack={() => closeDetail(detailFor)}
+              onEdit={() => setEditing(detailFor)}
+              onToggle={toggle}
+              onLog={log}
+            />
+          )}
+          {/* Kept while a habit's page is open, so going back finds the same week, month or year. */}
+          <div className="workspace__view" hidden={detailFor !== undefined}>{list()}</div>
         </div>
       </main>
       </DeskLayout>
@@ -286,7 +315,6 @@ export default function App() {
         <ClaimDialog count={unclaimed} noun={[t('habit'), t('habits')]} email={auth.email} onAnswer={answer} />
       )}
 
-      {statsFor && <HabitStatsDialog habit={statsFor} today={today} onToggle={toggle} onLog={log} onClose={() => setStatsHabitId(null)} />}
       {logFor && (
         <LogDialog
           habit={logFor}
@@ -304,6 +332,7 @@ export default function App() {
         <EditDialog
           habit={editing}
           categories={categories}
+          returnFocusId={detailFor ? DETAIL_EDIT_ID : undefined}
           onSave={(draft) => {
             update(editing.id, draft)
             setEditing(null)

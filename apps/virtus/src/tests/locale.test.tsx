@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { EMPTY_FORM, readForm } from '../domain/habitForm'
-import { addDays, describeDays, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
+import { describeDays, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
 import { messages } from '../locale'
 import { STORAGE_KEY } from '../data/storage'
 import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type } from './testing'
@@ -36,12 +36,13 @@ describe('Portuguese habits', () => {
     ]))
     locale('pt-PT')
     renderApp()
+    const strengthFigure = () => document.querySelectorAll('.ui-stat-strip__figure')[2].textContent
     click($('#habit-a-stats'))
-    expect($('.metrics__item--lead dt').textContent).toBe('Força')
-    expect($('.metrics__item--lead dd').textContent).toMatch(/^\d+ \/ 100 de 100$/)
-    click(buttonNamed('Fechar'))
+    expect(strengthFigure()).toMatch(/^Força\d+de 100$/)
+    expect($('.detail__back').getAttribute('aria-label')).toBe('Voltar a Hoje')
+    click($('.detail__back'))
     click($('#habit-b-stats'))
-    expect($('.metrics__item--lead dd').textContent).toBe('Ainda poucos dias')
+    expect(strengthFigure()).toBe('Força–Ainda poucos dias')
   })
 
   it('labels the habit settings and the search in the sidebar', () => {
@@ -129,8 +130,7 @@ describe('Portuguese habits', () => {
     locale('pt-PT')
     click(buttonNamed('Hoje'))
     click($('#habit-small-stats'))
-    expect($('.strip__day').getAttribute('title')).not.toMatch(/^\d{4}-\d{2}-\d{2}:/)
-    expect($('.strip__day').getAttribute('title')).toBe(`${shortDate(addDays(key, -29))}: não previsto`)
+    expect($('.detail .year-cell[title]').getAttribute('title')).not.toMatch(/^\d{4}-\d{2}-\d{2}:/)
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)[0].log[key]).toBe(1e-30)
   })
 

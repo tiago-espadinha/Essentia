@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { addDays, daysBetween, streaks } from '../domain/habits'
-import { bestStreaks, categoryTallies, checkInsSince, dayState, dayTally, heatmap, heatWeeks, percent, strength, summarize, tally, todayOverview, withStarts } from '../domain/stats'
+import { amountLevel, bestStreaks, categoryTallies, checkInsSince, dayState, dayTally, firstYear, habitHeat, heatmap, heatMonths, heatWeeks, percent, strength, summarize, tally, todayOverview, weeklyTrend, withStarts, yearDays, yearHeat, yearWeeks } from '../domain/stats'
 
 // 2022-08-15 is a Monday.
 const today = '2022-08-15'
@@ -222,5 +222,117 @@ describe('todayOverview', () => {
   it('has nothing due and no streaks without habits, and leaves out a habit with no current streak', () => {
     expect(todayOverview([], today)).toEqual({ due: 0, done: 0, partial: 0, streaks: [] })
     expect(todayOverview([habit({ log: checked('2022-08-10') })], today).streaks).toEqual([])
+  })
+})
+
+describe('year', () => {
+  it('lays out a leap year in Monday-first weeks, padded either side', () => {
+    expect(yearDays(2020)).toHaveLength(366)
+    expect(yearDays(2022)).toHaveLength(365)
+    expect(yearDays(2020)).toContain('2020-02-29')
+    // 1 January 2020 was a Wednesday and 31 December a Thursday.
+    const weeks = yearWeeks(2020)
+    expect(weeks).toHaveLength(53)
+    expect(weeks[0]).toEqual([null, null, '2020-01-01', '2020-01-02', '2020-01-03', '2020-01-04', '2020-01-05'])
+    expect(weeks.at(-1)).toEqual(['2020-12-28', '2020-12-29', '2020-12-30', '2020-12-31', null, null, null])
+    expect(weeks.flat().filter(Boolean)).toEqual(yearDays(2020))
+  })
+
+  it('starts a year on a Monday with no padding', () => {
+    // 1 January 2024 was a Monday.
+    expect(yearWeeks(2024)[0][0]).toBe('2024-01-01')
+  })
+
+  it('shades every day of the year as the heatmap does, later days blank', () => {
+    const daily = habit({ log: checked('2022-08-13', '2022-08-14') })
+    const days = yearHeat([daily], 2022, today)
+    expect(days).toHaveLength(365)
+    const level = (day: string) => days.find((item) => item.day === day)!.level
+    expect(level('2022-08-01')).toBeNull()
+    expect(level('2022-08-09')).toBe(0)
+    expect(level('2022-08-13')).toBe(4)
+    expect(level('2022-12-01')).toBeNull()
+    expect(days.find((item) => item.day === '2022-08-13')).toEqual(heatmap([daily], today).find((item) => item.day === '2022-08-13'))
+  })
+
+  it('reaches back to the oldest habit’s start year', () => {
+    expect(firstYear([], today)).toBe(2022)
+    expect(firstYear([habit(), habit({ log: checked('2020-12-31') })], today)).toBe(2020)
+  })
+
+  it('sums a heatmap by month, for its table', () => {
+    const months = heatMonths(yearHeat([habit({ log: checked('2022-08-13', '2022-08-14') })], 2022, today))
+    expect(months).toHaveLength(12)
+    expect(months[0]).toEqual({ month: '2022-01', tally: { done: 0, due: 0 }, full: 0 })
+    // Created on 8 August: due 8 to 14 August, an open today left out.
+    expect(months[7]).toEqual({ month: '2022-08', tally: { done: 2, due: 7 }, full: 2 })
+  })
+})
+
+describe('habit heatmap', () => {
+  it('leaves the days before a habit created mid-year blank, not missed', () => {
+    const late = habit({ createdAt: new Date(2022, 5, 15, 9).toISOString(), log: checked('2022-06-16') })
+    const days = habitHeat(late, yearDays(2022), today)
+    const level = (day: string) => days.find((item) => item.day === day)!.level
+    expect(level('2022-06-14')).toBeNull()
+    expect(level('2022-06-15')).toBe(0)
+    expect(level('2022-06-16')).toBe(4)
+    expect(level(today)).toBeNull()
+    expect(level('2022-08-16')).toBeNull()
+    expect(days.filter((item) => item.level !== null)).toHaveLength(61)
+  })
+
+  it('shows days off blank and a bonus log on one shaded', () => {
+    const weekdays = habit({ days: [1, 2, 3, 4, 5], log: checked('2022-08-13') })
+    const days = habitHeat(weekdays, daysBetween('2022-08-08', '2022-08-14'), today)
+    expect(days.map((item) => item.level)).toEqual([0, 0, 0, 0, 0, 4, null])
+    expect(days[5].tally).toEqual({ done: 0, due: 0 })
+  })
+
+  it('shades an amount with a goal in steps of it', () => {
+    expect([0, 4, 5, 9.99, 10, 14.99, 15, 40].map((value) => amountLevel(value, 10, 40))).toEqual([0, 1, 2, 2, 3, 3, 4, 4])
+  })
+
+  it('shades an amount without a goal by its share of the largest one shown', () => {
+    expect([0, 0.5, 10, 11, 20, 21, 30, 40].map((value) => amountLevel(value, null, 40))).toEqual([0, 1, 1, 2, 2, 3, 3, 4])
+    const pages = habit({ unit: 'pages', log: { '2022-08-12': 5, '2022-08-13': 20, '2022-08-14': 10 } })
+    expect(habitHeat(pages, ['2022-08-11', '2022-08-12', '2022-08-13', '2022-08-14'], today).map((item) => [item.level, item.value])).toEqual([
+      [0, 0],
+      [1, 5],
+      [4, 20],
+      [2, 10],
+    ])
+  })
+
+  it('shades a part day pale and a day over the goal darkest', () => {
+    const pages = habit({ unit: 'pages', target: 20, log: { '2022-08-12': 5, '2022-08-13': 20, '2022-08-14': 30 } })
+    expect(habitHeat(pages, ['2022-08-11', '2022-08-12', '2022-08-13', '2022-08-14'], today).map((item) => item.level)).toEqual([0, 1, 3, 4])
+  })
+})
+
+describe('weeklyTrend', () => {
+  it('averages an amount a day per week, from the start, leaving an open today out', () => {
+    const pages = habit({ unit: 'pages', target: 20, log: { '2022-08-09': 10, '2022-08-10': 31, '2022-08-14': 15 } })
+    const trend = weeklyTrend(pages, today)
+    expect(trend).toHaveLength(16)
+    expect(trend[0].start).toBe('2022-05-02')
+    expect(trend.at(-1)!.start).toBe(today)
+    expect(trend.at(-3)!.value).toBeNull()
+    // 8 to 14 August: 56 pages over 7 days.
+    expect(trend.at(-2)!.value).toBe(8)
+    expect(trend.at(-1)!.value).toBeNull()
+    expect(weeklyTrend(habit({ unit: 'pages', log: { [today]: 12 } }), today).at(-1)!.value).toBe(12)
+  })
+
+  it('averages a habit not due every day over its due or logged days only', () => {
+    // Due Monday, Wednesday and Friday at 20 a day: 48 pages over the three due days and Saturday's bonus.
+    const pages = habit({ days: [1, 3, 5], unit: 'pages', target: 20, log: { '2022-08-08': 20, '2022-08-10': 20, '2022-08-13': 8 } })
+    expect(weeklyTrend(pages, today, 2)).toEqual([{ start: '2022-08-08', value: 12 }, { start: today, value: null }])
+  })
+
+  it('gives a yes/no habit its percent of due days done', () => {
+    const trend = weeklyTrend(habit({ days: [1, 3, 5], log: checked('2022-08-08', '2022-08-13') }), today, 2)
+    // Due Monday, Wednesday and Friday: Monday done; Saturday is a bonus day.
+    expect(trend).toEqual([{ start: '2022-08-08', value: 33 }, { start: today, value: null }])
   })
 })

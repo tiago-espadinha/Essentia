@@ -23,6 +23,8 @@ export interface HabitForm {
   unit: string
   /** As typed; '' means no target. For a weekly amount, the week's goal. */
   target: string
+  /** Ask for a note when I check in. */
+  askNote: boolean
 }
 
 export type FormErrors = Partial<Record<'name' | 'tags' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target', string>>
@@ -42,6 +44,7 @@ export const EMPTY_FORM: HabitForm = {
   numeric: false,
   unit: '',
   target: '',
+  askNote: false,
 }
 
 function repeatOf(habit: Habit): Repeat {
@@ -75,6 +78,7 @@ export function formOf(habit: Habit): HabitForm {
     numeric: habit.unit !== '',
     unit: habit.unit,
     target: habit.target === null ? '' : String(habit.target),
+    askNote: habit.askNote === true,
   }
 }
 
@@ -154,6 +158,7 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
       ...(read.schedule.kind !== 'days' && { schedule: read.schedule }),
       unit: form.numeric ? form.unit : '',
       target: form.numeric ? target : null,
+      ...(form.askNote && { askNote: true }),
     },
   }
 }

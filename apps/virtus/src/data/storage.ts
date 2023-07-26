@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY, isDay, keepTags, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
 import { NO_STAMPS, type Stamps } from './sync'
 
 export const STORAGE_KEY = 'essentia-virtus-habits'
@@ -40,6 +40,12 @@ function cleanLog(log: Record<string, unknown>): Record<string, number> {
   >
 }
 
+/** Notes that keep to the rules on plausible days; any day may hold one, logged or not. */
+function cleanNotes(notes: unknown): Record<string, string> {
+  const today = todayKey()
+  return Object.fromEntries(Object.entries(keepNotes(notes)).filter(([day]) => day >= FIRST_DAY && day <= today))
+}
+
 /**
  * A saved schedule other than set weekdays, keeping only its own fields; undefined for
  * 'days'. One that cannot be kept (tampered, or a weekly amount with no goal) reads as
@@ -62,12 +68,14 @@ export function loadHabits(): Habit[] {
   if (!Array.isArray(saved)) return []
 
   const seen = new Set<string>()
-  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, unit, target, log }) => {
+  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, unit, target, log, notes: savedNotes }) => {
     if (seen.has(id)) return []
     seen.add(id)
     const kept = readSchedule(schedule, unit, target)
     // Habits saved before tags have none; tags that break the rules are dropped.
     const tags = keepTags(savedTags)
+    // Habits saved before notes have none and do not ask for one.
+    const notes = cleanNotes(savedNotes)
     return [
       {
         id,
@@ -77,9 +85,11 @@ export function loadHabits(): Habit[] {
         days: kept ? [] : days,
         ...(kept ? { schedule: kept } : {}),
         ...(tags.length > 0 && { tags }),
+        ...(askNote === true && { askNote }),
         unit,
         target,
         log: cleanLog(log),
+        ...(Object.keys(notes).length > 0 && { notes }),
       },
     ]
   })

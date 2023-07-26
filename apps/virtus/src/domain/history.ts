@@ -48,7 +48,7 @@ function stateOf(habit: Habit, day: string, today: string): EntryState | null {
 }
 
 /**
- * Every due or logged day from the habit's start to today, newest first. `also` keeps days listed
+ * Every due, logged or noted day from the habit's start to today, newest first. `also` keeps days listed
  * that no longer would be (a day off just cleared), so a row being edited does not vanish under it;
  * such a day has no state.
  */
@@ -57,7 +57,7 @@ export function historyOf(habit: Habit, today: string, also: ReadonlySet<string>
   for (const day of daysBetween(startOf(habit), today).reverse()) {
     const value = habit.log[day]
     const due = isScheduled(habit, day)
-    if (!due && !kept(value) && !also.has(day)) continue
+    if (!due && !kept(value) && !habit.notes?.[day] && !also.has(day)) continue
     entries.push({ day, value: kept(value) ? value : 0, state: due || kept(value) ? stateOf(habit, day, today) : null })
   }
   return entries

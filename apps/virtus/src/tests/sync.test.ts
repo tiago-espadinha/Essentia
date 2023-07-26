@@ -27,6 +27,7 @@ function row(overrides: Partial<HabitRow> = {}): HabitRow {
     start_day: null,
     month_day: null,
     tags: [],
+    ask_note: false,
     created_at: '2022-09-19T08:00:00+00:00',
     updated_at: T0,
     deleted_at: null,
@@ -34,10 +35,11 @@ function row(overrides: Partial<HabitRow> = {}): HabitRow {
   }
 }
 
-const checkIn = (day: string, value: number, at: string, habitId = ID): CheckInRow => ({
+const checkIn = (day: string, value: number, at: string, habitId = ID, note: string | null = null): CheckInRow => ({
   habit_id: habitId,
   day,
   value,
+  note,
   updated_at: at,
 })
 

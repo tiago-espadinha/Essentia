@@ -48,6 +48,12 @@ describe('historyOf', () => {
     ])
   })
 
+  it('keeps a day off with nothing logged when it has a note, so the note can be read and edited', () => {
+    const notes = { '2022-08-13': 'Rest day' }
+    const entries = historyOf(habit({ createdAt: new Date(2022, 7, 8, 12).toISOString(), days: [1, 3], notes }), TODAY)
+    expect(entries).toContainEqual({ day: '2022-08-13', value: 0, state: null })
+  })
+
   it('starts at the oldest log when it is older than the creation day, beyond any 30-day window', () => {
     const log = { '2021-01-05': 1 }
     const entries = historyOf(habit({ log }), TODAY)

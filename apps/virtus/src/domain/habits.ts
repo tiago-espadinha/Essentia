@@ -56,6 +56,10 @@ export interface Habit {
   target: number | null
   /** Logged value per day: 1 for a yes/no check-in, the amount for a numeric one. */
   log: Record<string, number>
+  /** A day's note, as NOTE_LIMIT and cleanNote keep it; absent when the habit has none. Kept when a check-in is cleared. */
+  notes?: Record<string, string>
+  /** Checking in on Today asks for a note; absent when off. */
+  askNote?: true
 }
 
 export interface HabitDraft {
@@ -66,6 +70,8 @@ export interface HabitDraft {
   schedule?: Schedule
   /** Absent means none. */
   tags?: string[]
+  /** Absent means off. */
+  askNote?: boolean
   unit: string
   target: number | null
 }
@@ -111,6 +117,55 @@ export function keepTags(saved: unknown): string[] {
 
 export function tagsOf(habit: Pick<Habit, 'tags'>): string[] {
   return habit.tags ?? []
+}
+
+/** A note's length counts characters as the table does, so an emoji is one. */
+export const NOTE_LIMIT = 280
+
+/**
+ * A typed or stored note as it is kept: one line, single spaces, trimmed, composed. Control
+ * characters fold like spaces, as the table refuses them (\s misses U+0085 and U+0000–U+001F).
+ */
+export function cleanNote(text: string): string {
+  return text.replace(/[\s\p{Cc}]+/gu, ' ').trim().normalize('NFC')
+}
+
+/** Whether a note, once cleaned, keeps to NOTE_LIMIT. An empty one does: it clears the day's note. */
+export function fitsNote(text: string): boolean {
+  return [...cleanNote(text)].length <= NOTE_LIMIT
+}
+
+/** Stored notes on well-formed days that keep to the rules, cleaned; anything else is dropped. */
+export function keepNotes(saved: unknown): Record<string, string> {
+  if (typeof saved !== 'object' || saved === null || Array.isArray(saved)) return {}
+  const notes: Record<string, string> = {}
+  for (const [day, note] of Object.entries(saved)) {
+    if (!isDay(day) || typeof note !== 'string' || !fitsNote(note)) continue
+    const clean = cleanNote(note)
+    if (clean) notes[day] = clean
+  }
+  return notes
+}
+
+/** The day's note, or ''. */
+export function noteOf(habit: Pick<Habit, 'notes'>, day: string): string {
+  return habit.notes?.[day] ?? ''
+}
+
+/**
+ * Sets a day's note; an empty one clears it. A note over NOTE_LIMIT is refused and the
+ * habit comes back unchanged, so callers check fitsNote first to say why.
+ */
+export function setNote(habit: Habit, day: string, text: string): Habit {
+  if (!fitsNote(text)) return habit
+  const note = cleanNote(text)
+  if (note === noteOf(habit, day)) return habit
+  const notes = { ...habit.notes }
+  if (note) notes[day] = note
+  else delete notes[day]
+  const next: Habit = { ...habit, notes }
+  if (Object.keys(notes).length === 0) delete next.notes
+  return next
 }
 
 /** '#morning #focus', or '' without tags. */
@@ -461,7 +516,7 @@ export function normalizeSchedule(schedule: Schedule = BY_DAYS, unit: string, ta
  * Weekdays only mean something for a 'days' schedule; the others store none. A 'days'
  * schedule is left out, so such a habit is stored exactly as before schedules.
  */
-function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt' | 'log'> {
+function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt' | 'log' | 'notes'> {
   const target = normalizeTarget(draft)
   const schedule = normalizeSchedule(draft.schedule, draft.unit, target)
   const tags = keepTags(draft.tags)
@@ -470,6 +525,7 @@ function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt'
     days: schedule.kind === 'days' ? normalizeDays(draft.days) : [],
     ...(schedule.kind === 'days' ? {} : { schedule }),
     ...(tags.length > 0 && { tags }),
+    ...(draft.askNote && { askNote: true as const }),
     unit: draft.unit.trim(),
     target,
   }
@@ -481,7 +537,7 @@ export function createHabit(draft: HabitDraft, now: Date = new Date(), id: strin
   return { id, name, createdAt: now.toISOString(), ...draftFields(draft), log: {} }
 }
 
-/** Applies an edit; returns null when the draft has no name to save. The log is kept. */
+/** Applies an edit; returns null when the draft has no name to save. The log and notes are kept. */
 export function applyDraft(habit: Habit, draft: HabitDraft): Habit | null {
   const name = draft.name.trim()
   if (!name) return null
@@ -489,6 +545,7 @@ export function applyDraft(habit: Habit, draft: HabitDraft): Habit | null {
   const next: Habit = { ...habit, name, ...fields }
   if (!fields.schedule) delete next.schedule
   if (!fields.tags) delete next.tags
+  if (!fields.askNote) delete next.askNote
   return next
 }
 

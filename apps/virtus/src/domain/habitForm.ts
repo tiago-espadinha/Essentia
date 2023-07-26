@@ -1,57 +1,143 @@
 // What the add and edit forms hold, and how it becomes a draft or field errors.
-import type { Habit, HabitDraft, Weekday } from './habits'
+import { isDay, scheduleOf, SCHEDULE_LIMITS, todayKey, type Habit, type HabitDraft, type Schedule, type Weekday } from './habits'
+
+/** The six ways a habit can repeat, as the form offers them; 'monthly' holds both monthly kinds. */
+export type Repeat = 'every_day' | 'some' | 'times_week' | 'every_few' | 'amount_week' | 'monthly'
 
 export interface HabitForm {
   name: string
   category: string
-  everyDay: boolean
+  repeat: Repeat
   days: Weekday[]
+  /** Each kind's settings, as typed; each keeps its value while another kind is picked. */
+  timesWeek: string
+  every: string
+  /** The day an every-few-days habit starts counting from; '' means today. */
+  from: string
+  monthly: 'times' | 'day'
+  timesMonth: string
+  monthDay: string
   numeric: boolean
   unit: string
-  /** As typed; '' means no target. */
+  /** As typed; '' means no target. For a weekly amount, the week's goal. */
   target: string
 }
 
-export type FormErrors = Partial<Record<'name' | 'days' | 'unit' | 'target', string>>
+export type FormErrors = Partial<Record<'name' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target', string>>
 
 export const EMPTY_FORM: HabitForm = {
   name: '',
   category: '',
-  everyDay: true,
+  repeat: 'every_day',
   days: [],
+  timesWeek: '3',
+  every: '2',
+  from: '',
+  monthly: 'times',
+  timesMonth: '4',
+  monthDay: '1',
   numeric: false,
   unit: '',
   target: '',
 }
 
+function repeatOf(habit: Habit): Repeat {
+  const schedule = scheduleOf(habit)
+  switch (schedule.kind) {
+    case 'days':
+      return habit.days.length === 0 ? 'every_day' : 'some'
+    case 'every':
+      return 'every_few'
+    case 'times_month':
+    case 'month_day':
+      return 'monthly'
+    default:
+      return schedule.kind
+  }
+}
+
 export function formOf(habit: Habit): HabitForm {
+  const schedule = scheduleOf(habit)
   return {
+    ...EMPTY_FORM,
     name: habit.name,
     category: habit.category,
-    everyDay: habit.days.length === 0,
+    repeat: repeatOf(habit),
     days: habit.days,
+    ...(schedule.kind === 'times_week' && { timesWeek: String(schedule.times) }),
+    ...(schedule.kind === 'every' && { every: String(schedule.every), from: schedule.from }),
+    ...(schedule.kind === 'times_month' && { monthly: 'times', timesMonth: String(schedule.times) }),
+    ...(schedule.kind === 'month_day' && { monthly: 'day', monthDay: String(schedule.day) }),
     numeric: habit.unit !== '',
     unit: habit.unit,
     target: habit.target === null ? '' : String(habit.target),
   }
 }
 
-export function readForm(form: HabitForm): { draft: HabitDraft; errors?: never } | { errors: FormErrors } {
+/** A whole number within the bounds, or null. */
+function count(text: string, { min, max }: { min: number; max: number }): number | null {
+  const value = Number(text.trim())
+  return text.trim() !== '' && Number.isInteger(value) && value >= min && value <= max ? value : null
+}
+
+/** Fixed texts, so each can be translated; they name SCHEDULE_LIMITS' bounds. */
+const OUT_OF_RANGE = {
+  timesWeek: 'Use a whole number from 1 to 6.',
+  every: 'Use a whole number from 2 to 365.',
+  month: 'Use a whole number from 1 to 31.',
+}
+
+/** The schedule the form describes, or the error to show where it cannot be read. */
+function readSchedule(form: HabitForm, today: string): { schedule: Schedule } | { field: keyof FormErrors; error: string } {
+  switch (form.repeat) {
+    case 'every_day':
+    case 'some':
+      return { schedule: { kind: 'days' } }
+    case 'times_week': {
+      const times = count(form.timesWeek, SCHEDULE_LIMITS.timesWeek)
+      return times === null ? { field: 'times', error: OUT_OF_RANGE.timesWeek } : { schedule: { kind: 'times_week', times } }
+    }
+    case 'every_few': {
+      const every = count(form.every, SCHEDULE_LIMITS.every)
+      if (every === null) return { field: 'every', error: OUT_OF_RANGE.every }
+      const from = form.from.trim() || today
+      if (!isDay(from) || from < '2000-01-01') return { field: 'from', error: 'Pick the day it starts.' }
+      return { schedule: { kind: 'every', every, from } }
+    }
+    case 'amount_week':
+      return form.numeric ? { schedule: { kind: 'amount_week' } } : { field: 'repeat', error: 'A weekly amount needs An amount under Log as.' }
+    case 'monthly': {
+      if (form.monthly === 'day') {
+        const day = count(form.monthDay, SCHEDULE_LIMITS.monthDay)
+        return day === null ? { field: 'month', error: OUT_OF_RANGE.month } : { schedule: { kind: 'month_day', day } }
+      }
+      const times = count(form.timesMonth, SCHEDULE_LIMITS.timesMonth)
+      return times === null ? { field: 'month', error: OUT_OF_RANGE.month } : { schedule: { kind: 'times_month', times } }
+    }
+  }
+}
+
+export function readForm(form: HabitForm, today: string = todayKey()): { draft: HabitDraft; errors?: never } | { errors: FormErrors } {
   const errors: FormErrors = {}
   if (!form.name.trim()) errors.name = 'Name the habit first.'
-  if (!form.everyDay && form.days.length === 0) errors.days = 'Pick at least one day.'
+  if (form.repeat === 'some' && form.days.length === 0) errors.days = 'Pick at least one day.'
+  const read = readSchedule(form, today)
+  if ('error' in read) errors[read.field] = read.error
   if (form.numeric && !form.unit.trim()) errors.unit = 'Name the unit, like pages or minutes.'
   const target = form.target.trim() === '' ? null : Number(form.target)
   if (form.numeric && target !== null && !(Number.isFinite(target) && target > 0)) {
     errors.target = 'Use a number above zero, or leave it empty.'
+  } else if (form.numeric && form.repeat === 'amount_week' && target === null) {
+    errors.target = 'Set the goal for the week.'
   }
-  if (Object.keys(errors).length > 0) return { errors }
+  if ('error' in read || Object.keys(errors).length > 0) return { errors }
 
   return {
     draft: {
       name: form.name,
       category: form.category,
-      days: form.everyDay ? [] : form.days,
+      days: form.repeat === 'some' ? form.days : [],
+      ...(read.schedule.kind !== 'days' && { schedule: read.schedule }),
       unit: form.numeric ? form.unit : '',
       target: form.numeric ? target : null,
     },

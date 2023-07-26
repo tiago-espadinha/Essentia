@@ -1,7 +1,7 @@
 import { formatNumber } from '@essentia/ui'
 import { useState } from 'react'
 import { t } from '../locale'
-import { describeDays, formatHabitAmount, isNumeric, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../domain/habits'
+import { describeSchedule, formatHabitAmount, isNumeric, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../domain/habits'
 import { dailyDone, weekCell, weekPercent, weekTotal } from '../domain/week'
 import { CategoryMarker } from './CategoryMarker'
 import { AmountCell, AmountError, CheckCell } from './DayCells'
@@ -61,7 +61,7 @@ function WeekRow({ habit, days, today, invalidDay, onToggle, onLog, onInvalid, o
               {habit.name}
               <span className="visually-hidden">{t(', open its page')}</span>
             </button>
-            <span className="week__schedule">{describeDays(habit.days)}</span>
+            <span className="week__schedule">{describeSchedule(habit)}</span>
           </span>
         </span>
       </th>

@@ -1,6 +1,6 @@
 import { formatNumber } from '@essentia/ui'
 import { useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
+import { dailyTarget, MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
 import type { WeekCell } from '../domain/week'
 import { t } from '../locale'
 import { stateClass } from './cellText'
@@ -27,7 +27,8 @@ interface AmountCellProps {
 export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: AmountCellProps) {
   const saved = habit.log[cell.day] ?? 0
   const [draft, setDraft] = useState<string | null>(null)
-  const share = habit.target === null ? 0 : Math.min(saved / habit.target, 1)
+  const target = dailyTarget(habit)
+  const share = target === null ? 0 : Math.min(saved / target, 1)
 
   function save() {
     if (draft === null) return

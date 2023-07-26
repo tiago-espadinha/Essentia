@@ -2,7 +2,7 @@ import { Button, ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, Ti
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../locale'
-import { describeDays, formatHabitAmount, isNumeric, statsId, type Habit } from '../domain/habits'
+import { describeSchedule, formatHabitAmount, isNumeric, statsId, type Habit } from '../domain/habits'
 import { firstYear, habitHeat, percent, tally as habitTally, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../domain/stats'
 import { CategoryMarker } from './CategoryMarker'
 import { HeatGrid, Legend, MonthTable } from './HeatGrid'
@@ -48,7 +48,7 @@ function HabitYear({ habit, year, today, onShowStats }: { habit: Habit; year: nu
           {habit.name}
           <span className="visually-hidden">{t(', open its page')}</span>
         </button>
-        <span className="week__schedule">{describeDays(habit.days)}</span>
+        <span className="week__schedule">{describeSchedule(habit)}</span>
       </span>
       <HeatGrid weeks={yearWeeks(year)} days={days} today={today} small />
       <MonthTable days={days} caption={t('{name} by month, {year}', { name: habit.name, year: String(year) })}

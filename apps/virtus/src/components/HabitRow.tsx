@@ -1,7 +1,34 @@
 import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon } from '@essentia/ui'
 import { t } from '../locale'
 import { CategoryMarker } from './CategoryMarker'
-import { controlId, describeDays, editId, formatHabitAmount, isDone, isNumeric, logId, MAX_AMOUNT, MILESTONES, progressOf, statsId, stepId, streaks, type Habit, type Progress } from '../domain/habits'
+import {
+  controlId,
+  dailyTarget,
+  describeSchedule,
+  editId,
+  formatHabitAmount,
+  isDone,
+  isNumeric,
+  logId,
+  MAX_AMOUNT,
+  MILESTONES,
+  periodOf,
+  periodProgress,
+  progressOf,
+  statsId,
+  stepId,
+  streaks,
+  streakUnit,
+  type Habit,
+  type Progress,
+} from '../domain/habits'
+
+/** What a streak counts, and how a screen reader says it (en-GB keeps the singular, "5 day streak"). */
+const STREAK_TEXT = {
+  d: { short: 'd', one: '{count} day streak', many: '{count} days streak' },
+  wk: { short: 'wk', one: '{count} week streak', many: '{count} weeks streak' },
+  mo: { short: 'mo', one: '{count} month streak', many: '{count} months streak' },
+} as const
 
 interface HabitRowProps {
   habit: Habit
@@ -26,6 +53,9 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   const numeric = isNumeric(habit)
   const progress = progressOf(habit, today)
   const logged = habit.log[today] ?? 0
+  const target = dailyTarget(habit)
+  const unit = streakUnit(habit)
+  const streakText = STREAK_TEXT[unit]
 
   return (
     <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id}>
@@ -33,7 +63,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
         id={controlId(habit)}
         className="habit__check"
         checked={done}
-        progress={numeric && habit.target ? logged / habit.target : 0}
+        progress={target ? logged / target : 0}
         onChange={() => onToggle(habit)}
         {...(numeric
           ? { 'aria-label': `${habit.name}, ${amountToday(habit, today)} ${t('today')}` }
@@ -46,7 +76,8 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
         <p className="habit__meta">
           <CategoryMarker category={habit.category} />
           <span>{habit.category}</span>
-          <span>{describeDays(habit.days)}</span>
+          <span>{describeSchedule(habit)}</span>
+          {periodOf(habit) !== 'day' && <span>{periodText(habit, today)}</span>}
         </p>
         <div className="habit__actions">
           <button id={editId(habit)} type="button" className="habit__action" onClick={() => onEdit(habit)}>{t("Edit")}<span className="visually-hidden"> “{habit.name}”</span>
@@ -74,9 +105,10 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
       <p className="habit__streak">
         {current > 0 && (
           <>
-            <span aria-hidden="true">{formatNumber(current)}<span className="habit__streak-unit">{t('d')}</span></span>
+            <span aria-hidden="true">{formatNumber(current)}<span className="habit__streak-unit">{t(streakText.short)}</span></span>
             <span className="visually-hidden">
-              {t(current === 1 || currentLocale() === 'en-GB' ? '{count} day streak' : '{count} days streak', { count: formatNumber(current) })}{MILESTONES.includes(current) && t(' · milestone')}
+              {t(current === 1 || currentLocale() === 'en-GB' ? streakText.one : streakText.many, { count: formatNumber(current) })}
+              {unit === 'd' && MILESTONES.includes(current) && t(' · milestone')}
             </span>
           </>
         )}
@@ -85,18 +117,24 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   )
 }
 
-/** "3 / 5 km", or "3 km" without a target. */
+/** "1 of 3 this week", "2 of 4 this month", or for a weekly amount "12 of 20 this week". */
+function periodText(habit: Habit, today: string): string {
+  const { done, goal } = periodProgress(habit, today)
+  const counts = { done: formatHabitAmount(done), due: formatHabitAmount(goal) }
+  return t(periodOf(habit) === 'month' ? '{done} of {due} this month' : '{done} of {due} this week', counts)
+}
+
+/** "3 / 5 km", or "3 km" without a daily target. */
 function amountToday(habit: Habit, today: string): string {
   const logged = formatHabitAmount(habit.log[today] ?? 0)
-  return habit.target === null
-    ? `${logged} ${habit.unit}`
-    : `${logged} / ${formatHabitAmount(habit.target)} ${habit.unit}`
+  const target = dailyTarget(habit)
+  return target === null ? `${logged} ${habit.unit}` : `${logged} / ${formatHabitAmount(target)} ${habit.unit}`
 }
 
 /** The log button's name states the habit and today's progress, so the state never rests on the glyph alone. */
 function logLabel(habit: Habit, today: string, progress: Progress): string {
   const action = t('Log {unit} for “{name}”', { unit: habit.unit, name: habit.name })
   if (progress === 'none') return `${action}, ${t('nothing logged today')}`
-  const state = habit.target === null ? t('logged') : t(progress === 'done' ? 'target met' : 'below target')
+  const state = dailyTarget(habit) === null ? t('logged') : t(progress === 'done' ? 'target met' : 'below target')
   return `${action}, ${amountToday(habit, today)} ${t('today')}, ${state}`
 }

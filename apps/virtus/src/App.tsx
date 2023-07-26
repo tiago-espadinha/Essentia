@@ -12,7 +12,7 @@ import { DETAIL_EDIT_ID, DETAIL_TITLE_ID, HabitDetail } from './components/Habit
 import { LogDialog } from './components/LogDialog'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
-import { activeFilters, addAmount, categoriesOf, controlId, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -142,7 +142,7 @@ export default function App() {
       today={today}
       onToggle={(habit) => {
         // An amount fills to its goal (one unit without one) or clears.
-        if (isNumeric(habit)) log(habit.id, today, isDone(habit, today) ? 0 : (habit.target ?? 1))
+        if (isNumeric(habit)) log(habit.id, today, isDone(habit, today) ? 0 : (dailyTarget(habit) ?? 1))
         else toggle(habit.id, today)
         setFocusId(controlId(habit))
       }}

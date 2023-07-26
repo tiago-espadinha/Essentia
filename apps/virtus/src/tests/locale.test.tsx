@@ -54,7 +54,14 @@ describe('Portuguese habits', () => {
     renderApp()
     click(buttonNamed('Novo hábito'))
     expect($('label[for="add-schedule"]').textContent).toBe('Repete-se')
-    expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual(['Todos os dias', 'Nos dias escolhidos'])
+    expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual([
+      'Todos os dias',
+      'Nos dias escolhidos',
+      'Um número de vezes por semana',
+      'A cada poucos dias',
+      'Uma quantidade semanal',
+      'Mensalmente',
+    ])
     expect($('label[for="add-kind"]').textContent).toBe('Registar como')
     click(buttonNamed('Cancelar'))
     expect($('#side-find').textContent).toBe('Pesquisar e ordenar')

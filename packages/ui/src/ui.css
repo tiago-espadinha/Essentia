@@ -669,13 +669,17 @@ dialog.ui-dialog--sheet:modal {
 .ui-pane-tabs__views { display: flex; align-items: stretch; min-width: 0; flex: 1; }
 .ui-pane-tabs .ui-view-tab { flex: 1; min-height: 52px; font-size: var(--text-base); }
 .ui-pane-tabs__end { display: flex; align-items: center; gap: var(--space-3); }
-/* "Showing …" with a cross: the active filters, and one press to clear them. */
+/* Filter and "New …" keep their size; only the filter chip gives up room. */
+.ui-pane-tabs__end > *, .ui-pane-tabs__create > * { flex-shrink: 0; }
+/* "Showing …" with a cross: the active filters, and one press to clear them. Shrinks (ellipsis) when the bar is full. */
 .ui-filter-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
+  flex-shrink: 1;
   min-height: 32px;
-  max-width: 24ch;
+  max-width: 100%;
   padding: var(--space-1) var(--space-2);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
@@ -686,6 +690,7 @@ dialog.ui-dialog--sheet:modal {
   cursor: pointer;
 }
 .ui-filter-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-filter-chip > svg { flex-shrink: 0; }
 .ui-filter-chip:hover { color: var(--color-ink); border-image-source: var(--sketch-ink); }
 .ui-filter-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 @media (max-width: 767px) { .ui-filter-chip { display: none; } }
@@ -723,7 +728,7 @@ dialog.ui-dialog--sheet:modal {
   .ui-pane-tabs { min-height: 58px; margin: 0 calc(-1 * var(--space-8)); padding: 0 var(--space-8); }
   .ui-pane-tabs__views { flex: none; gap: var(--space-6); }
   .ui-pane-tabs .ui-view-tab { flex: none; min-height: 58px; padding: 0 var(--space-1); }
-  .ui-pane-tabs__end { margin-left: auto; }
+  .ui-pane-tabs__end { margin-left: auto; min-width: 0; }
   .ui-pane-tabs__create { display: contents; }
 }
 @media (min-width: 1024px) {

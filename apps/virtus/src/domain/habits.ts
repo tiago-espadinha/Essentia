@@ -113,6 +113,11 @@ export function tagsOf(habit: Pick<Habit, 'tags'>): string[] {
   return habit.tags ?? []
 }
 
+/** '#morning #focus', or '' without tags. */
+export function describeTags(habit: Pick<Habit, 'tags'>): string {
+  return tagsOf(habit).map((tag) => `#${tag}`).join(' ')
+}
+
 export const DEFAULT_CATEGORY = 'General'
 
 /** Monday first, as the week view and the hero read. */

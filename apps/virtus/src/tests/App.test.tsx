@@ -417,6 +417,26 @@ describe('editing', () => {
     expect(document.activeElement).toBe($('#habit-h0-edit'))
   })
 
+  it('adds and edits tags, shows them in the row and refuses a broken one under the field', () => {
+    renderApp()
+    openNewHabit()
+    type($<HTMLInputElement>('#add-tags'), '#Morning, focus')
+    addHabit('Meditate')
+    expect(saved()[0].tags).toEqual(['morning', 'focus'])
+    expect(habitRow('Meditate').querySelector('.habit__meta')?.textContent).toContain('#morning #focus')
+
+    click(buttonNamed('Edit “Meditate”'))
+    expect($<HTMLInputElement>('#edit-tags').value).toBe('morning, focus')
+    type($<HTMLInputElement>('#edit-tags'), 'c#')
+    submit($<HTMLFormElement>('.dialog__body'))
+    expect($('#edit-tags-error').textContent).toBe('Use letters, digits, - or _ in a tag.')
+    expect($('#edit-tags').getAttribute('aria-invalid')).toBe('true')
+    type($<HTMLInputElement>('#edit-tags'), '')
+    submit($<HTMLFormElement>('.dialog__body'))
+    expect(dialog()).toBeNull()
+    expect(saved()[0]).not.toHaveProperty('tags')
+  })
+
   it('refuses an empty name and keeps the dialog open', () => {
     store([{ name: 'Read' }])
     renderApp()

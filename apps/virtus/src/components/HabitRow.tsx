@@ -5,6 +5,7 @@ import {
   controlId,
   dailyTarget,
   describeSchedule,
+  describeTags,
   editId,
   formatHabitAmount,
   isDone,
@@ -78,6 +79,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           <CategoryMarker category={habit.category} />
           <span>{habit.category}</span>
           <span>{describeSchedule(habit)}</span>
+          {describeTags(habit) && <span>{describeTags(habit)}</span>}
         </p>
         <div className="habit__actions">
           <button id={editId(habit)} type="button" className="habit__action" onClick={() => onEdit(habit)}>{t("Edit")}<span className="visually-hidden"> “{habit.name}”</span>

@@ -444,11 +444,11 @@ describe('finding and views', () => {
     expect(document.activeElement).toBe($('#new-habit'))
   })
 
-  it('offers Today, Week, Month and Stats, opens on Today and shows no best-streak label on rows', () => {
+  it('offers Today, Week, Month, Year and Stats, opens on Today and shows no best-streak label on rows', () => {
     seed()
     renderApp()
 
-    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Month', 'Stats'])
+    expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Today', 'Week', 'Month', 'Year', 'Stats'])
     expect($('.ui-view-tab[aria-current="true"]').textContent).toBe('Today')
     const rows = [...document.querySelectorAll('.habit')].map((line) => line.textContent)
     expect(rows.some((line) => line?.includes('2 day streak'))).toBe(true)
@@ -738,7 +738,7 @@ describe('week and habit stats', () => {
 
     expect($('h1').textContent).toBe('15\u2009–\u200921 Aug 2022')
     expect([...document.querySelectorAll('.week thead th[scope="col"]')].map((th) => th.textContent)).toEqual(['Habit', 'Mon15', 'Tue16', 'Wed17', 'Thu18', 'Fri19', 'Sat20', 'Sun21', 'Week'])
-    expect([...document.querySelectorAll('.week tbody th[scope="row"]')].map((th) => th.textContent)).toEqual(['Stretch, show statsEvery day', 'Read, show statsMon, Wed'])
+    expect([...document.querySelectorAll('.week tbody th[scope="row"]')].map((th) => th.textContent)).toEqual(['Stretch, open its pageEvery day', 'Read, open its pageMon, Wed'])
     expect(cell('Stretch, Monday 15 August').getAttribute('aria-pressed')).toBe('false')
     expect(cell('Read, Monday 15 August (pages)')).toHaveProperty('value', '12')
     expect([...document.querySelectorAll('.week-cell--later')].at(-1)!.textContent).toBe('Read, Sunday 21 August (pages) upcoming')
@@ -839,40 +839,36 @@ describe('week and habit stats', () => {
     expect(chips.at(-2)!.getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('opens a habit’s stats from its row and returns focus on close', () => {
+  it('opens a habit’s page from its row and goes back to it', () => {
     store([{ name: 'Stretch', log: { '2022-08-13': 1, '2022-08-14': 1 } }])
     renderApp()
     openStats('Stretch')
 
-    expect($('#stats-title').textContent).toBe('Stretch')
-    const metrics = [...document.querySelectorAll('.metrics__item')].map((item) => item.textContent)
-    expect(metrics).toEqual(['Strength19 / 100 out of 100', 'Current streak2', 'Best streak2', 'Check-ins2'])
-    expect($('.strip__header').textContent).toContain('2 of 14 due days · 14%')
-    const missed = Array.from({ length: 12 }, (_, i) => `${i + 1} Aug`).join(', ')
-    expect($('.strip .visually-hidden').textContent).toBe(`Missed: ${missed}.`)
+    expect($('h1').textContent).toBe('Stretch')
+    expect($('.detail__back').textContent).toBe('Today')
+    expect($('.habit').closest('[hidden]')).not.toBeNull()
 
-    click(buttonNamed('Close'))
-    expect(document.querySelector('dialog')).toBeNull()
+    click($('.detail__back'))
+    expect(document.querySelector('.detail')).toBeNull()
     expect(document.activeElement).toBe($('#habit-h0-stats'))
   })
 })
 
 describe('habit strength', () => {
+  const strengthFigure = () => document.querySelectorAll('.ui-stat-strip__figure')[2].textContent
+
   it('reads as a figure out of 100 once a habit has 7 due days', () => {
     store([{ name: 'Walk', createdAt: '2022-08-08T08:00:00.000Z', log: { '2022-08-08': 1, '2022-08-09': 1, '2022-08-10': 1, '2022-08-11': 1, '2022-08-12': 1, '2022-08-13': 1, '2022-08-14': 1 } }])
     renderApp()
     openStats('Walk')
-    const lead = $('.metrics__item--lead')
-    expect(lead.querySelector('dt')?.textContent).toBe('Strength')
-    expect(lead.querySelector('.metrics__scale')?.getAttribute('aria-hidden')).toBe('true')
-    expect(lead.querySelector('dd')?.textContent).toBe('100 / 100 out of 100')
+    expect(strengthFigure()).toBe('Strength100out of 100')
   })
 
   it('waits for 7 due days before showing a figure', () => {
     store([{ name: 'Walk', createdAt: '2022-08-10T08:00:00.000Z', log: { '2022-08-10': 1, '2022-08-11': 1 } }])
     renderApp()
     openStats('Walk')
-    expect($('.metrics__item--lead dd').textContent).toBe('Not enough days yet')
+    expect(strengthFigure()).toBe('Strength–Not enough days yet')
   })
 })
 

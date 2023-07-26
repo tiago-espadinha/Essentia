@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyDraft, createHabit, isReminderTime, type Habit, type HabitDraft } from '../domain/habits'
 import { EMPTY_FORM, formOf, readForm } from '../domain/habitForm'
+import { nextReminder, remindersDue } from '../domain/reminders'
 import { loadHabits, saveHabits, STORAGE_KEY } from '../data/storage'
 import { merge, NO_STAMPS, readRemote, stampChanges, type HabitRow, type Remote } from '../data/sync'
 
@@ -86,5 +87,55 @@ describe('the reminder time in sync', () => {
     for (const remind_at of ['7pm', '24:00', 5, undefined]) {
       expect(readRemote([{ ...row(), remind_at }], [], '2000-01-01', '2022-09-22').habits).toEqual([])
     }
+  })
+})
+
+describe('which reminders are owed', () => {
+  // Local times, so the results do not depend on the machine's time zone. 2022-09-22 is a Thursday.
+  const at = (hours: number, minutes = 0, date = 22) => new Date(2022, 8, date, hours, minutes)
+  const LOADED = () => at(6)
+  const reading = habit({ id: 'a', remindAt: '07:00' })
+
+  it('owes a due, not-done habit from its time, not the minute before', () => {
+    expect(remindersDue([reading], at(6, 59), LOADED, {})).toEqual([])
+    expect(remindersDue([reading], at(7), LOADED, {})).toEqual([reading])
+    expect(remindersDue([reading], at(7, 1), LOADED, {})).toEqual([reading])
+  })
+
+  it('owes nothing for a habit without a time, done today, or not due today', () => {
+    expect(remindersDue([habit()], at(7), LOADED, {})).toEqual([])
+    expect(remindersDue([{ ...reading, log: { '2022-09-22': 1 } }], at(7), LOADED, {})).toEqual([])
+    const pages = { ...reading, unit: 'pages', target: 20 }
+    expect(remindersDue([{ ...pages, log: { '2022-09-22': 20 } }], at(7), LOADED, {})).toEqual([])
+    expect(remindersDue([{ ...pages, log: { '2022-09-22': 5 } }], at(7), LOADED, {})).toHaveLength(1)
+    expect(remindersDue([{ ...reading, days: [1] }], at(7), LOADED, {})).toEqual([])
+  })
+
+  it('owes a weekly goal on any day until the week is met', () => {
+    const weekly: Habit = { ...reading, schedule: { kind: 'times_week', times: 2 } }
+    expect(remindersDue([weekly], at(7), LOADED, {})).toEqual([weekly])
+    expect(remindersDue([{ ...weekly, log: { '2022-09-19': 1 } }], at(7), LOADED, {})).toHaveLength(1)
+    expect(remindersDue([{ ...weekly, log: { '2022-09-19': 1, '2022-09-20': 1 } }], at(7), LOADED, {})).toEqual([])
+  })
+
+  it('owes each habit once a day, and again the next day', () => {
+    expect(remindersDue([reading], at(7), LOADED, { a: '2022-09-22' })).toEqual([])
+    expect(remindersDue([reading], at(7, 0, 23), LOADED, { a: '2022-09-22' })).toEqual([reading])
+  })
+
+  it('does not catch up on a time passed before the page saw it', () => {
+    expect(remindersDue([reading], at(9), () => at(8), {})).toEqual([])
+    const later = { ...reading, id: 'b' }
+    expect(remindersDue([reading, later], at(9), (h) => (h.id === 'b' ? at(8) : at(6)), {})).toEqual([reading])
+  })
+
+  it('finds the next time, today or tomorrow, among every habit with one', () => {
+    const late = habit({ id: 'b', remindAt: '21:30' })
+    expect(nextReminder([], at(6))).toBeNull()
+    expect(nextReminder([habit()], at(6))).toBeNull()
+    expect(nextReminder([late, reading], at(6))).toEqual(at(7))
+    expect(nextReminder([late, reading], at(7))).toEqual(at(21, 30))
+    expect(nextReminder([late, reading], at(23, 59))).toEqual(at(7, 0, 23))
+    expect(nextReminder([habit({ remindAt: '00:00' })], at(23, 59))).toEqual(at(0, 0, 23))
   })
 })

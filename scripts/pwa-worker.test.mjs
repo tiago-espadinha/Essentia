@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm'
 const source = readFileSync(new URL('./pwa-worker.js', import.meta.url), 'utf8')
 const origin = 'https://essentia.test'
 
-function worker({ base = '/virtus/', version = 'new', stores = new Map(), broken = false } = {}) {
+function worker({ base = '/virtus/', version = 'new', stores = new Map(), broken = false, windows = [] } = {}) {
   const prefix = base === '/virtus/' ? 'virtus-' : 'essentia-hub-'
   const files = [`${base}index.html`, `${base}assets/entry.js`, `${base}assets/lazy.js`, `${base}offline.html`]
   const integrity = Object.fromEntries(files.map((path) => [path, `sha256-${createHash('sha256').update(`static ${version}: ${origin + path}`).digest('base64')}`]))
@@ -44,7 +44,11 @@ function worker({ base = '/virtus/', version = 'new', stores = new Map(), broken
       registration: { scope: origin + base, unregister: async () => { takeovers.push('unregister'); return true } },
       addEventListener: (name, callback) => listeners.set(name, callback),
       skipWaiting: () => takeovers.push('skipWaiting'),
-      clients: { claim: () => takeovers.push('claim') },
+      clients: {
+        claim: () => takeovers.push('claim'),
+        matchAll: async () => windows,
+        openWindow: async (url) => takeovers.push(`open ${url}`),
+      },
     },
     caches, URL, Request, Response, Set,
     async fetch(request) {
@@ -60,6 +64,12 @@ function worker({ base = '/virtus/', version = 'new', stores = new Map(), broken
   return {
     stores, network, takeovers, files, cacheName: prefix + version,
     offline() { networkFails = true },
+    async click() {
+      let pending
+      const notification = { close: () => takeovers.push('close') }
+      listeners.get('notificationclick')({ notification, waitUntil(value) { pending = value } })
+      await pending
+    },
     async lifecycle(name) {
       let pending
       listeners.get(name)({ waitUntil(value) { pending = value } })
@@ -199,4 +209,17 @@ test('offline eviction cannot unregister a working registration or invent unavai
   w.offline()
   await assert.rejects(w.request('/virtus/', {mode:'navigate'}), /offline/)
   assert.deepEqual(w.takeovers, [])
+})
+
+test('a clicked notification focuses this app\'s open tab, or opens one', async () => {
+  const focused = []
+  const tab = (url) => ({ url, focus: async () => focused.push(url) })
+  const open = worker({ windows: [tab(`${origin}/folio/`), tab(`${origin}/virtus/?view=week`)] })
+  await open.click()
+  assert.deepEqual(focused, [`${origin}/virtus/?view=week`])
+  assert.deepEqual(open.takeovers, ['close'])
+
+  const closed = worker({ windows: [tab(`${origin}/folio/`)] })
+  await closed.click()
+  assert.deepEqual(closed.takeovers, ['close', 'open /virtus/'])
 })

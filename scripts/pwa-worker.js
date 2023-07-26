@@ -78,3 +78,14 @@ self.addEventListener('fetch', (event) => {
 
   if (staticPaths.has(url.pathname)) event.respondWith(cached(url.pathname))
 })
+
+// A reminder a page showed through this registration: bring that app's tab forward.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    const open = windows.find((client) => new URL(client.url).pathname.startsWith(config.base))
+    if (open) await open.focus()
+    else await self.clients.openWindow(config.base)
+  })())
+})

@@ -1,7 +1,7 @@
 // Merging this device's habits with the account's copy in Supabase. Each habit's
 // settings and each day's check-in carry the time they last changed; the newer
 // side wins, and the merge lists what the server is missing or has older.
-import { DEFAULT_CATEGORY, isDay, isValidSchedule, keepTags, scheduleOf, TAG_LIMITS, tagsOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
+import { cleanNote, DEFAULT_CATEGORY, fitsNote, isDay, isValidSchedule, keepTags, NOTE_LIMIT, scheduleOf, TAG_LIMITS, tagsOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
 
 /** When this device last changed each thing. */
 export interface Stamps {
@@ -10,7 +10,7 @@ export interface Stamps {
   /** Settings changed, or the habit was added or restored. */
   habits: Record<string, string>
   deleted: Record<string, string>
-  /** A day's check-in set, changed or cleared, per habit. */
+  /** A day's check-in or note set, changed or cleared, per habit. */
   days: Record<string, Record<string, string>>
 }
 
@@ -31,16 +31,23 @@ export interface HabitRow {
   month_day: number | null
   /** Lowercase tags, none when empty (supabase/tags.sql). */
   tags: string[]
+  /** Checking in asks for a note (supabase/notes.sql). */
+  ask_note: boolean
   created_at: string
   updated_at: string
   deleted_at: string | null
 }
 
-/** A cleared check-in is kept as value 0, so other devices see it go. */
+/**
+ * A cleared check-in is kept as value 0, so other devices see it go; a day with only a
+ * note is value 0 with the note.
+ */
 export interface CheckInRow {
   habit_id: string
   day: string
   value: number
+  /** The day's note, or null without one (supabase/notes.sql). */
+  note: string | null
   updated_at: string
 }
 
@@ -58,9 +65,9 @@ export interface Push {
 /**
  * The tables' length checks (supabase/migration.sql); the forms keep to them too. The
  * schedule checks (supabase/schedules.sql) are SCHEDULE_LIMITS in the domain, and
- * the tag checks (supabase/tags.sql) TAG_LIMITS.
+ * the tag checks (supabase/tags.sql) TAG_LIMITS and the note check (supabase/notes.sql) NOTE_LIMIT.
  */
-export const LIMITS = { name: 100, category: 50, unit: 30, tag: TAG_LIMITS.length, tags: TAG_LIMITS.count }
+export const LIMITS = { name: 100, category: 50, unit: 30, tag: TAG_LIMITS.length, tags: TAG_LIMITS.count, note: NOTE_LIMIT }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Ids from before sync, or tampered ones, cannot be stored as uuids; those habits stay on this device. */
@@ -124,6 +131,7 @@ function isHabitRow(row: Record<string, unknown>): boolean {
     isCount(row.month_day) &&
     Array.isArray(row.tags) &&
     row.tags.every((tag) => typeof tag === 'string') &&
+    typeof row.ask_note === 'boolean' &&
     scheduleOfRow(row as unknown as HabitRow) !== null &&
     isStamp(row.created_at) &&
     isStamp(row.updated_at) &&
@@ -140,18 +148,28 @@ export function readRemote(habits: unknown[], checkIns: unknown[], firstDay: str
     rows.filter((row): row is Record<string, unknown> => typeof row === 'object' && row !== null)
   return {
     habits: records(habits).filter(isHabitRow) as unknown as HabitRow[],
-    checkIns: records(checkIns).filter(
-      (row) =>
-        typeof row.habit_id === 'string' &&
-        typeof row.day === 'string' &&
-        isDay(row.day) &&
-        row.day >= firstDay &&
-        row.day <= today &&
-        isAmount(row.value, 0) &&
-        isStamp(row.updated_at),
-    ) as unknown as CheckInRow[],
+    checkIns: records(checkIns)
+      .filter(
+        (row) =>
+          typeof row.habit_id === 'string' &&
+          typeof row.day === 'string' &&
+          isDay(row.day) &&
+          row.day >= firstDay &&
+          row.day <= today &&
+          isAmount(row.value, 0) &&
+          isStamp(row.updated_at),
+      )
+      // A note that is not text or breaks the rules is read as none; the check-in is still kept.
+      .map((row) => ({ ...row, note: readNote(row.note) })) as unknown as CheckInRow[],
   }
 }
+
+function readNote(note: unknown): string | null {
+  if (typeof note !== 'string' || !fitsNote(note)) return null
+  return cleanNote(note) || null
+}
+
+const noteOn = (habit: Habit, day: string) => habit.notes?.[day]
 
 const settingsChanged = (a: Habit, b: Habit) =>
   a.name !== b.name ||
@@ -161,7 +179,8 @@ const settingsChanged = (a: Habit, b: Habit) =>
   a.createdAt !== b.createdAt ||
   a.days.join() !== b.days.join() ||
   JSON.stringify(scheduleOf(a)) !== JSON.stringify(scheduleOf(b)) ||
-  tagsOf(a).join() !== tagsOf(b).join()
+  tagsOf(a).join() !== tagsOf(b).join() ||
+  Boolean(a.askNote) !== Boolean(b.askNote)
 
 /** Stamps what a local change touched: settings, check-in days and deletions. */
 export function stampChanges(before: Habit[], after: Habit[], stamps: Stamps, at: string): Stamps {
@@ -176,8 +195,11 @@ export function stampChanges(before: Habit[], after: Habit[], stamps: Stamps, at
       delete next.deleted[habit.id]
     }
     if (!previous) continue
-    for (const day of new Set([...Object.keys(previous.log), ...Object.keys(habit.log)])) {
-      if (previous.log[day] !== habit.log[day]) next.days[habit.id] = { ...next.days[habit.id], [day]: at }
+    const days = [previous.log, habit.log, previous.notes ?? {}, habit.notes ?? {}].flatMap(Object.keys)
+    for (const day of new Set(days)) {
+      if (previous.log[day] !== habit.log[day] || noteOn(previous, day) !== noteOn(habit, day)) {
+        next.days[habit.id] = { ...next.days[habit.id], [day]: at }
+      }
     }
   }
   for (const id of gone.keys()) {
@@ -206,13 +228,14 @@ const toRow = (habit: Habit, updatedAt: string): HabitRow => ({
   target: habit.target,
   ...scheduleColumns(scheduleOf(habit)),
   tags: tagsOf(habit),
+  ask_note: habit.askNote === true,
   created_at: habit.createdAt,
   updated_at: updatedAt,
   deleted_at: null,
 })
 
-/** A 'days' habit gets no schedule key, so it reads exactly as before schedules. */
-function fromRow(row: HabitRow, log: Record<string, number>): Habit {
+/** A 'days' habit gets no schedule key, so it reads exactly as before schedules. Notes come with the check-ins. */
+function fromRow(row: HabitRow, log: Record<string, number>, notes: Habit['notes']): Habit {
   const schedule = scheduleOfRow(row) ?? { kind: 'days' }
   const tags = keepTags(row.tags)
   return {
@@ -223,9 +246,11 @@ function fromRow(row: HabitRow, log: Record<string, number>): Habit {
     days: schedule.kind === 'days' ? [...new Set(row.days)].sort() : [],
     ...(schedule.kind === 'days' ? {} : { schedule }),
     ...(tags.length > 0 && { tags }),
+    ...(row.ask_note && { askNote: true as const }),
     unit: row.unit.trim(),
     target: row.unit.trim() ? row.target : null,
     log,
+    ...(notes && { notes }),
   }
 }
 
@@ -255,7 +280,7 @@ export function merge(local: Habit[], stamps: Stamps, remote: Remote, now: strin
       next.habits[habit.id] = localAt
       kept.push(mergeDays(habit, checkIns.get(habit.id) ?? [], next, push, now))
     } else if (adopt(row, next)) {
-      kept.push(mergeDays(fromRow(row, habit.log), checkIns.get(habit.id) ?? [], next, push, now))
+      kept.push(mergeDays(fromRow(row, habit.log, habit.notes), checkIns.get(habit.id) ?? [], next, push, now))
     }
   }
 
@@ -271,12 +296,12 @@ export function merge(local: Habit[], stamps: Stamps, remote: Remote, now: strin
     if (time(at) > time(row.updated_at)) {
       if (!row.deleted_at) push.deletions.push({ id, at })
     } else if (adopt(row, next)) {
-      added.push(mergeDays(fromRow(row, {}), checkIns.get(id) ?? [], next, push, now))
+      added.push(mergeDays(fromRow(row, {}, undefined), checkIns.get(id) ?? [], next, push, now))
     }
   }
 
   for (const row of rows.values()) {
-    if (adopt(row, next)) added.push(mergeDays(fromRow(row, {}), checkIns.get(row.id) ?? [], next, push, now))
+    if (adopt(row, next)) added.push(mergeDays(fromRow(row, {}, undefined), checkIns.get(row.id) ?? [], next, push, now))
   }
 
   added.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -296,22 +321,25 @@ function adopt(row: HabitRow, stamps: Stamps): boolean {
   return true
 }
 
-/** Day by day, the newer of this device's check-in and the server's. */
+/** Day by day, the newer of this device's check-in and note and the server's. */
 function mergeDays(habit: Habit, rows: CheckInRow[], stamps: Stamps, push: Push, now: string): Habit {
   const log = { ...habit.log }
+  const notes = { ...habit.notes }
   const dayStamps = { ...stamps.days[habit.id] }
   const remote = new Map(rows.map((row) => [row.day, row]))
 
-  for (const day of new Set([...Object.keys(log), ...Object.keys(dayStamps), ...remote.keys()])) {
+  for (const day of new Set([...Object.keys(log), ...Object.keys(notes), ...Object.keys(dayStamps), ...remote.keys()])) {
     const row = remote.get(day)
     const localAt = dayStamps[day]
     if (row && (localAt === undefined || time(localAt) <= time(row.updated_at))) {
       if (row.value > 0) log[day] = row.value
       else delete log[day]
+      if (row.note) notes[day] = row.note
+      else delete notes[day]
       dayStamps[day] = row.updated_at
-    } else if (row || log[day] !== undefined) {
+    } else if (row || log[day] !== undefined || notes[day] !== undefined) {
       const at = localAt ?? now
-      push.checkIns.push({ habit_id: habit.id, day, value: log[day] ?? 0, updated_at: at })
+      push.checkIns.push({ habit_id: habit.id, day, value: log[day] ?? 0, note: notes[day] ?? null, updated_at: at })
       dayStamps[day] = at
     } else {
       // Cleared here and never uploaded: nothing to tell the server.
@@ -320,5 +348,7 @@ function mergeDays(habit: Habit, rows: CheckInRow[], stamps: Stamps, push: Push,
   }
 
   stamps.days[habit.id] = dayStamps
-  return { ...habit, log }
+  const next: Habit = { ...habit, log, notes }
+  if (Object.keys(notes).length === 0) delete next.notes
+  return next
 }

@@ -1,7 +1,7 @@
 import { storedUserId, type SyncState } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { applyDraft, createHabit, logValue, todayKey, toggleDay, type Habit, type HabitDraft } from '../domain/habits'
+import { applyDraft, createHabit, logValue, setNote, todayKey, toggleDay, type Habit, type HabitDraft } from '../domain/habits'
 import { fetchRemote, pushChanges } from '../data/remote'
 import { FIRST_DAY, loadHabits, loadStamps, saveHabits, saveStamps } from '../data/storage'
 import { merge, NO_STAMPS, readRemote, stampChanges, type Stamps } from '../data/sync'
@@ -178,6 +178,8 @@ export function useHabits(client: SupabaseClient | null = null) {
     update: (id: string, draft: HabitDraft) => change(id, (habit) => applyDraft(habit, draft) ?? habit),
     toggle: (id: string, day: string) => change(id, (habit) => toggleDay(habit, day)),
     log: (id: string, day: string, value: number) => change(id, (habit) => logValue(habit, day, value)),
+    /** Sets a day's note; empty clears it, and one over NOTE_LIMIT changes nothing. */
+    note: (id: string, day: string, text: string) => change(id, (habit) => setNote(habit, day, text)),
     remove: (id: string) => commit(habits.filter((habit) => habit.id !== id)),
     /** Puts a deleted habit back before the habit that followed it, or at the end. */
     restore: (habit: Habit, beforeId: string | null) => {

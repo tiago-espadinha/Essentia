@@ -158,8 +158,10 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     28rem), where Week's cells save to that day; below 1024 px the editor sits under
     the calendar and a pick scrolls to it. Below, a habit-by-day strip for the month.
   - Year: the calendar year (January to December, arrows for earlier years), first
-    one heatmap for all habits, then one per habit; amount habits shade by amount
-    ("darker means more pages; pale squares are partial days").
+    one heatmap for all habits (share of due habits done each day), then a thin strip
+    per habit with its total and share of due days; amount habits shade by amount
+    ("darker means more pages; pale squares are partial days"). A habit's name opens
+    its page.
   - Stats: the stat strip, Strength, last 30 days per habit (current and best streak,
     check-ins), and the badge shelf: each badge with its icon, name, what earns it,
     and "Earned 5 Dec 2026" or its progress ("3 of 4 weeks"). Fifteen badges: the
@@ -167,9 +169,13 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     target 4 weeks running; Full measure: reach a weekly amount target; Every other
     day: keep an every-few-days habit for a month; Month made: meet a monthly
     target; Perfect week: every habit due, every day of one week).
-  - Habit detail: a Read view with the trend (a weekly average line for amounts),
-    current and best streaks, a 26-week heatmap and the history as editable rows,
-    each with its note; Edit habit opens the form.
+  - Habit detail: a page in place of the tab (no URL), with a breadcrumb back to
+    the tab and the habit's name as its heading; Edit habit opens the form. Four
+    figures (current and best streak, Strength, this week), then the trend over 16
+    weeks (a weekly average line with the goal dashed for amounts, the weekly share
+    of due days done for yes or no), then a 26-week heatmap beside the history from
+    1024 px. The history lists due or logged days by month, 60 at a time, as
+    editable rows with Week's cells, each with its note.
   - Habit form (dialog, 720 px wide): Name; Kind as a two-part switch (Yes or no / An
     amount); for an amount, Goal a day and Unit; Category (select, with New
     category…) and Tags; Schedule as six options: Every day, On certain days

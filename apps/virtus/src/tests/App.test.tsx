@@ -677,6 +677,22 @@ describe('Today on Desk', () => {
     expect($('.ui-title-row__title').textContent).toBe('15\u2009–\u200921 Aug 2022')
   })
 
+  it("hand-writes a weekly or monthly goal's progress beside the row, a count stopping at its goal", () => {
+    store([
+      { name: 'Gym', schedule: { kind: 'times_week', times: 3 }, log: { [TODAY]: 1 } },
+      { name: 'Call', schedule: { kind: 'times_month', times: 2 }, log: { '2022-08-01': 1, '2022-08-05': 1, '2022-08-10': 1 } },
+      { name: 'Yoga', schedule: { kind: 'amount_week' }, unit: 'min', target: 150, log: { [TODAY]: 160 } },
+      { name: 'Read' },
+    ])
+    renderApp()
+    const period = (name: string) => habitRow(name).querySelector('.habit__period')?.textContent
+    expect(period('Gym')).toBe('1 of 3 this week')
+    expect(period('Call')).toBe('2 of 2 this month')
+    expect(period('Yoga')).toBe('160 of 150 this week')
+    expect(period('Read')).toBeUndefined()
+    expect(habitRow('Gym').querySelector('.habit__meta')!.textContent).not.toContain('this week')
+  })
+
   describe('amount steppers', () => {
     const more = () => $<HTMLButtonElement>('#habit-h0-more')
     const less = () => $<HTMLButtonElement>('#habit-h0-less')

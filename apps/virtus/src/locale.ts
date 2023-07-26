@@ -43,7 +43,7 @@ export const messages: Record<string, string> = {
   "A weekly amount": "Uma quantidade semanal",
   "Monthly": "Mensalmente",
   "Times a week": "Vezes por semana",
-  "Any days, Monday to Sunday.": "Em quaisquer dias, de segunda a domingo.",
+  "Up to 6, on any days. For 7, choose Every day.": "Até 6, em quaisquer dias. Para 7, escolha Todos os dias.",
   "Every how many days": "A cada quantos dias",
   "Starting on": "A começar em",
   "Empty starts today.": "Em branco, começa hoje.",

@@ -121,7 +121,7 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           label={t('Times a week')}
           value={form.timesWeek}
           inputMode="numeric"
-          hint={t('Any days, Monday to Sunday.')}
+          hint={t('Up to 6, on any days. For 7, choose Every day.')}
           error={errors.times && t(errors.times)}
           onChange={(timesWeek) => set({ timesWeek })}
         />
@@ -245,7 +245,7 @@ function TextField({ id, label, value, placeholder, type, inputMode, maxLength, 
         aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-      {hint && <p id={`${id}-hint`} className="label">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">
           {error}

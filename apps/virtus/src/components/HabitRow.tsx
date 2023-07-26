@@ -56,6 +56,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   const target = dailyTarget(habit)
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
+  const periodic = periodOf(habit) !== 'day'
 
   return (
     <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id}>
@@ -77,7 +78,6 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           <CategoryMarker category={habit.category} />
           <span>{habit.category}</span>
           <span>{describeSchedule(habit)}</span>
-          {periodOf(habit) !== 'day' && <span>{periodText(habit, today)}</span>}
         </p>
         <div className="habit__actions">
           <button id={editId(habit)} type="button" className="habit__action" onClick={() => onEdit(habit)}>{t("Edit")}<span className="visually-hidden"> “{habit.name}”</span>
@@ -86,20 +86,25 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           </button>
         </div>
       </div>
-      {numeric && (
-        <div className="habit__stepper">
-          <button id={stepId(habit, -1)} type="button" className="habit__step" disabled={logged === 0} onClick={() => onStep(habit, -1)}>
-            <MinusIcon />
-            <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
-          </button>
-          <button id={logId(habit)} type="button" className="habit__log" aria-haspopup="dialog" onClick={() => onOpenLog(habit)}>
-            <span className="habit__amount" aria-hidden="true">{amountToday(habit, today)}</span>
-            <span className="visually-hidden habit__log-label">{logLabel(habit, today, progress)}</span>
-          </button>
-          <button id={stepId(habit, 1)} type="button" className="habit__step" disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
-            <PlusIcon />
-            <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
-          </button>
+      {(numeric || periodic) && (
+        <div className="habit__progress">
+          {numeric && (
+            <div className="habit__stepper">
+              <button id={stepId(habit, -1)} type="button" className="habit__step" disabled={logged === 0} onClick={() => onStep(habit, -1)}>
+                <MinusIcon />
+                <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
+              </button>
+              <button id={logId(habit)} type="button" className="habit__log" aria-haspopup="dialog" onClick={() => onOpenLog(habit)}>
+                <span className="habit__amount" aria-hidden="true">{amountToday(habit, today)}</span>
+                <span className="visually-hidden habit__log-label">{logLabel(habit, today, progress)}</span>
+              </button>
+              <button id={stepId(habit, 1)} type="button" className="habit__step" disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
+                <PlusIcon />
+                <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
+              </button>
+            </div>
+          )}
+          {periodic && <p className="habit__period">{periodText(habit, today)}</p>}
         </div>
       )}
       <p className="habit__streak">
@@ -117,10 +122,14 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   )
 }
 
-/** "1 of 3 this week", "2 of 4 this month", or for a weekly amount "12 of 20 this week". */
+/**
+ * "1 of 3 this week", "2 of 4 this month", or for a weekly amount "12 of 20 this week".
+ * A count stops at its goal ("4 of 4", not "6 of 4"); an amount past it still reads true.
+ */
 function periodText(habit: Habit, today: string): string {
   const { done, goal } = periodProgress(habit, today)
-  const counts = { done: formatHabitAmount(done), due: formatHabitAmount(goal) }
+  const shown = isNumeric(habit) ? done : Math.min(done, goal)
+  const counts = { done: formatHabitAmount(shown), due: formatHabitAmount(goal) }
   return t(periodOf(habit) === 'month' ? '{done} of {due} this month' : '{done} of {due} this week', counts)
 }
 

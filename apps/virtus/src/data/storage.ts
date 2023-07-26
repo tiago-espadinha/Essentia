@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY, isDay, todayKey, type Habit, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
 import { NO_STAMPS, type Stamps } from './sync'
 
 export const STORAGE_KEY = 'essentia-virtus-habits'
@@ -40,6 +40,17 @@ function cleanLog(log: Record<string, unknown>): Record<string, number> {
   >
 }
 
+/**
+ * A saved schedule other than set weekdays, keeping only its own fields; undefined for
+ * 'days'. One that cannot be kept (tampered, or a weekly amount with no goal) reads as
+ * every day rather than losing the habit.
+ */
+function readSchedule(saved: unknown, unit: string, target: number | null): Schedule | undefined {
+  if (!isRecord(saved)) return undefined
+  const schedule = normalizeSchedule(saved as Schedule, unit, target)
+  return schedule.kind === 'days' ? undefined : schedule
+}
+
 /** Reads the saved list; anything unreadable, malformed or repeated is skipped, not trusted. */
 export function loadHabits(): Habit[] {
   let saved: unknown
@@ -51,10 +62,23 @@ export function loadHabits(): Habit[] {
   if (!Array.isArray(saved)) return []
 
   const seen = new Set<string>()
-  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, unit, target, log }) => {
+  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, unit, target, log }) => {
     if (seen.has(id)) return []
     seen.add(id)
-    return [{ id, name, category: category.trim() || DEFAULT_CATEGORY, createdAt, days, unit, target, log: cleanLog(log) }]
+    const kept = readSchedule(schedule, unit, target)
+    return [
+      {
+        id,
+        name,
+        category: category.trim() || DEFAULT_CATEGORY,
+        createdAt,
+        days: kept ? [] : days,
+        ...(kept ? { schedule: kept } : {}),
+        unit,
+        target,
+        log: cleanLog(log),
+      },
+    ]
   })
 }
 

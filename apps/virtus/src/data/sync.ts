@@ -1,7 +1,7 @@
 // Merging this device's habits with the account's copy in Supabase. Each habit's
 // settings and each day's check-in carry the time they last changed; the newer
 // side wins, and the merge lists what the server is missing or has older.
-import { DEFAULT_CATEGORY, isDay, type Habit, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, isValidSchedule, scheduleOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
 
 /** When this device last changed each thing. */
 export interface Stamps {
@@ -23,6 +23,12 @@ export interface HabitRow {
   days: Weekday[]
   unit: string
   target: number | null
+  /** How the habit repeats, with that kind's settings; the rest are null (supabase/schedules.sql). */
+  schedule: ScheduleKind
+  times: number | null
+  every_days: number | null
+  start_day: string | null
+  month_day: number | null
   created_at: string
   updated_at: string
   deleted_at: string | null
@@ -47,7 +53,10 @@ export interface Push {
   checkIns: CheckInRow[]
 }
 
-/** The tables' length checks (supabase/migration.sql); the forms keep to them too. */
+/**
+ * The tables' length checks (supabase/migration.sql); the forms keep to them too. The
+ * schedule checks (supabase/schedules.sql) are SCHEDULE_LIMITS in the domain.
+ */
 export const LIMITS = { name: 100, category: 50, unit: 30 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -60,7 +69,8 @@ const fits = (habit: Habit) =>
   syncable(habit.id) &&
   chars(habit.name) <= LIMITS.name &&
   chars(habit.category) <= LIMITS.category &&
-  chars(habit.unit) <= LIMITS.unit
+  chars(habit.unit) <= LIMITS.unit &&
+  isValidSchedule(scheduleOf(habit), habit.unit, habit.target)
 
 const time = (stamp: string) => Date.parse(stamp)
 const isStamp = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(time(value))
@@ -68,6 +78,31 @@ const isText = (value: unknown): value is string => typeof value === 'string' &&
 const isAmount = (value: unknown, min: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min
 const isWeekday = (value: unknown): value is Weekday => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 6
+const isCount = (value: unknown): value is number | null => value === null || Number.isInteger(value)
+
+/** The row's schedule, or null when its columns do not make one the app can keep. */
+function scheduleOfRow(row: Pick<HabitRow, 'schedule' | 'times' | 'every_days' | 'start_day' | 'month_day' | 'unit' | 'target'>): Schedule | null {
+  let schedule: Schedule
+  switch (row.schedule) {
+    case 'days':
+    case 'amount_week':
+      schedule = { kind: row.schedule }
+      break
+    case 'times_week':
+    case 'times_month':
+      schedule = { kind: row.schedule, times: row.times ?? 0 }
+      break
+    case 'every':
+      schedule = { kind: 'every', every: row.every_days ?? 0, from: row.start_day ?? '' }
+      break
+    case 'month_day':
+      schedule = { kind: 'month_day', day: row.month_day ?? 0 }
+      break
+    default:
+      return null
+  }
+  return isValidSchedule(schedule, row.unit, row.target) ? schedule : null
+}
 
 function isHabitRow(row: Record<string, unknown>): boolean {
   return (
@@ -79,6 +114,11 @@ function isHabitRow(row: Record<string, unknown>): boolean {
     row.days.every(isWeekday) &&
     typeof row.unit === 'string' &&
     (row.target === null || isAmount(row.target, Number.MIN_VALUE)) &&
+    isCount(row.times) &&
+    isCount(row.every_days) &&
+    (row.start_day === null || typeof row.start_day === 'string') &&
+    isCount(row.month_day) &&
+    scheduleOfRow(row as unknown as HabitRow) !== null &&
     isStamp(row.created_at) &&
     isStamp(row.updated_at) &&
     (row.deleted_at === null || isStamp(row.deleted_at))
@@ -113,7 +153,8 @@ const settingsChanged = (a: Habit, b: Habit) =>
   a.unit !== b.unit ||
   a.target !== b.target ||
   a.createdAt !== b.createdAt ||
-  a.days.join() !== b.days.join()
+  a.days.join() !== b.days.join() ||
+  JSON.stringify(scheduleOf(a)) !== JSON.stringify(scheduleOf(b))
 
 /** Stamps what a local change touched: settings, check-in days and deletions. */
 export function stampChanges(before: Habit[], after: Habit[], stamps: Stamps, at: string): Stamps {
@@ -139,6 +180,16 @@ export function stampChanges(before: Habit[], after: Habit[], stamps: Stamps, at
   return next
 }
 
+function scheduleColumns(schedule: Schedule): Pick<HabitRow, 'schedule' | 'times' | 'every_days' | 'start_day' | 'month_day'> {
+  return {
+    schedule: schedule.kind,
+    times: schedule.kind === 'times_week' || schedule.kind === 'times_month' ? schedule.times : null,
+    every_days: schedule.kind === 'every' ? schedule.every : null,
+    start_day: schedule.kind === 'every' ? schedule.from : null,
+    month_day: schedule.kind === 'month_day' ? schedule.day : null,
+  }
+}
+
 const toRow = (habit: Habit, updatedAt: string): HabitRow => ({
   id: habit.id,
   name: habit.name,
@@ -146,21 +197,27 @@ const toRow = (habit: Habit, updatedAt: string): HabitRow => ({
   days: habit.days,
   unit: habit.unit,
   target: habit.target,
+  ...scheduleColumns(scheduleOf(habit)),
   created_at: habit.createdAt,
   updated_at: updatedAt,
   deleted_at: null,
 })
 
-const fromRow = (row: HabitRow, log: Record<string, number>): Habit => ({
-  id: row.id,
-  name: row.name.trim(),
-  category: row.category.trim() || DEFAULT_CATEGORY,
-  createdAt: new Date(row.created_at).toISOString(),
-  days: [...new Set(row.days)].sort(),
-  unit: row.unit.trim(),
-  target: row.unit.trim() ? row.target : null,
-  log,
-})
+/** A 'days' habit gets no schedule key, so it reads exactly as before schedules. */
+function fromRow(row: HabitRow, log: Record<string, number>): Habit {
+  const schedule = scheduleOfRow(row) ?? { kind: 'days' }
+  return {
+    id: row.id,
+    name: row.name.trim(),
+    category: row.category.trim() || DEFAULT_CATEGORY,
+    createdAt: new Date(row.created_at).toISOString(),
+    days: schedule.kind === 'days' ? [...new Set(row.days)].sort() : [],
+    ...(schedule.kind === 'days' ? {} : { schedule }),
+    unit: row.unit.trim(),
+    target: row.unit.trim() ? row.target : null,
+    log,
+  }
+}
 
 /**
  * Merges the account's rows into this device's habits. `now` dates check-ins

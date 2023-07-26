@@ -390,9 +390,8 @@ export function isValidSchedule(schedule: Schedule, unit: string, target: number
 }
 
 /** The schedule to store: its own fields only; one that cannot be kept falls back to every day. */
-function normalizeSchedule(draft: HabitDraft, target: number | null): Schedule {
-  const schedule = draft.schedule ?? BY_DAYS
-  if (!isValidSchedule(schedule, draft.unit, target)) return BY_DAYS
+export function normalizeSchedule(schedule: Schedule = BY_DAYS, unit: string, target: number | null): Schedule {
+  if (!isValidSchedule(schedule, unit, target)) return BY_DAYS
   switch (schedule.kind) {
     case 'times_week':
     case 'times_month':
@@ -412,7 +411,7 @@ function normalizeSchedule(draft: HabitDraft, target: number | null): Schedule {
  */
 function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt' | 'log'> {
   const target = normalizeTarget(draft)
-  const schedule = normalizeSchedule(draft, target)
+  const schedule = normalizeSchedule(draft.schedule, draft.unit, target)
   return {
     category: draft.category.trim() || DEFAULT_CATEGORY,
     days: schedule.kind === 'days' ? normalizeDays(draft.days) : [],

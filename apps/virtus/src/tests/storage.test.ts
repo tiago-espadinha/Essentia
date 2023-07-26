@@ -74,6 +74,53 @@ describe('habit storage', () => {
     }
   })
 
+  it('loads a habit saved before schedules unchanged, with no schedule key', () => {
+    store([valid])
+    expect(loadHabits()[0]).not.toHaveProperty('schedule')
+  })
+
+  it('round-trips each schedule kind', () => {
+    const habits: Habit[] = [
+      { ...valid, id: 'w', days: [], schedule: { kind: 'times_week', times: 3 } },
+      { ...valid, id: 'e', days: [], schedule: { kind: 'every', every: 2, from: '2022-08-01' } },
+      { ...valid, id: 'a', days: [], schedule: { kind: 'amount_week' } },
+      { ...valid, id: 'm', days: [], schedule: { kind: 'times_month', times: 8 } },
+      { ...valid, id: 'd', days: [], schedule: { kind: 'month_day', day: 31 } },
+    ]
+    saveHabits(habits)
+    expect(loadHabits()).toEqual(habits)
+  })
+
+  it('keeps only a schedule’s own fields and no weekdays beside it', () => {
+    store([{ ...valid, schedule: { kind: 'times_week', times: 3, day: 9, every: 'x' } }])
+    expect(loadHabits()).toEqual([{ ...valid, days: [], schedule: { kind: 'times_week', times: 3 } }])
+  })
+
+  it('reads a schedule it cannot keep as every day, keeping the habit and its log', () => {
+    const fallback = { ...valid, days: [] as Habit['days'] }
+    for (const schedule of [
+      { kind: 'yearly' },
+      { kind: 'times_week', times: 9 },
+      { kind: 'every', every: 3, from: 'soon' },
+      { kind: 'month_day', day: '5' },
+    ]) {
+      store([{ ...valid, days: [], schedule }])
+      expect(loadHabits()).toEqual([fallback])
+    }
+    store([{ ...valid, days: [], unit: '', target: null, schedule: { kind: 'amount_week' } }])
+    expect(loadHabits()).toEqual([{ ...fallback, unit: '', target: null }])
+    store([{ ...valid, schedule: { kind: 'days' } }])
+    expect(loadHabits()).toEqual([valid])
+  })
+
+  it('reads a schedule that is not an object as every day, keeping the habit', () => {
+    store([{ ...valid, schedule: 'weekly' }, { ...valid, id: 'b', schedule: null }])
+    expect(loadHabits().map((habit) => [habit.id, habit.schedule])).toEqual([
+      [valid.id, undefined],
+      ['b', undefined],
+    ])
+  })
+
   it('reports a refused save', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError')

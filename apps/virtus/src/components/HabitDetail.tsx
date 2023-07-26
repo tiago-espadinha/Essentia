@@ -21,6 +21,7 @@ interface HabitDetailProps {
   onEdit: () => void
   onToggle: (id: string, day: string) => void
   onLog: (id: string, day: string, value: number) => void
+  onNote: (id: string, day: string, text: string) => void
 }
 
 const STREAK_CAPTIONS = { d: ['day', 'days'], wk: ['week', 'weeks'], mo: ['month', 'months'] } as const
@@ -80,7 +81,7 @@ function RecentHeat({ habit, today }: { habit: Habit; today: string }) {
 }
 
 /** One habit's page in place of its tab: figures, trend, recent heatmap and editable history. */
-export function HabitDetail({ habit, today, from, onBack, onEdit, onToggle, onLog }: HabitDetailProps) {
+export function HabitDetail({ habit, today, from, onBack, onEdit, onToggle, onLog, onNote }: HabitDetailProps) {
   const trend = weeklyTrend(habit, today)
   return (
     <article className="detail" aria-labelledby={DETAIL_TITLE_ID}>
@@ -100,7 +101,7 @@ export function HabitDetail({ habit, today, from, onBack, onEdit, onToggle, onLo
       <TrendChart habit={habit} weeks={trend} />
       <div className="detail__lower">
         <RecentHeat habit={habit} today={today} />
-        <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} />
+        <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} onNote={onNote} />
       </div>
     </article>
   )

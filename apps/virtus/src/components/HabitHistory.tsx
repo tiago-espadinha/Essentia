@@ -1,17 +1,19 @@
 import { formatDate, formatNumber } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
-import { isNumeric, type Habit } from '../domain/habits'
+import { isNumeric, noteOf, type Habit } from '../domain/habits'
 import { ENTRY_STATE_LABELS, groupByMonth, HISTORY_BATCH, historyOf } from '../domain/history'
 import { weekCell } from '../domain/week'
 import { t } from '../locale'
 import { cellLabel } from './cellText'
 import { AmountCell, AmountError, CheckCell } from './DayCells'
+import { NoteField } from './NoteField'
 
 interface HabitHistoryProps {
   habit: Habit
   today: string
   onToggle: (id: string, day: string) => void
   onLog: (id: string, day: string, value: number) => void
+  onNote: (id: string, day: string, text: string) => void
 }
 
 // Day keys are read at local noon, as elsewhere in Virtus, so the shown date is the stored one.
@@ -20,8 +22,8 @@ const dayName = (day: string) => formatDate(new Date(`${day}T12:00:00`), { weekd
 const entryId = (day: string) => `history-day-${day}`
 const HISTORY_ERROR_ID = 'history-error'
 
-/** Every due or logged day of a habit, newest first by month, a batch at a time, each in Week's cell. */
-export function HabitHistory({ habit, today, onToggle, onLog }: HabitHistoryProps) {
+/** Every due or logged day of a habit, newest first by month, a batch at a time, each in Week's cell with its note. */
+export function HabitHistory({ habit, today, onToggle, onLog, onNote }: HabitHistoryProps) {
   // Days listed once stay listed, so clearing a bonus day does not pull its row away mid-edit.
   const [listed] = useState(() => new Set<string>())
   const entries = historyOf(habit, today, listed)
@@ -66,6 +68,8 @@ export function HabitHistory({ habit, today, onToggle, onLog }: HabitHistoryProp
                   ) : (
                     <CheckCell cell={cell} label={label} onToggle={() => onToggle(habit.id, day)} />
                   )}
+                  <NoteField id={`history-note-${day}`} note={noteOf(habit, day)} label={t('Note for {date}', { date: dayName(day) })}
+                    onNote={(text) => onNote(habit.id, day, text)} />
                   <span className={`history__state${state ? ` history__state--${state}` : ''}`}>{state && t(ENTRY_STATE_LABELS[state])}</span>
                 </li>
               )

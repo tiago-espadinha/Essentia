@@ -39,7 +39,7 @@ export default function App() {
   const locale = useLocale()
   useEffect(() => { document.title = `Virtus · ${t('Your Habits')} · Essentia` }, [locale])
   const auth = useAuth(client)
-  const { habits, unclaimed, answer, saveFailed, syncState, sync, add, update, toggle, log, remove, restore } = useHabits(client)
+  const { habits, unclaimed, answer, saveFailed, syncState, sync, add, update, toggle, log, note, remove, restore } = useHabits(client)
   const [editing, setEditing] = useState<Habit | null>(null)
   // By id, so the habit's page shows it as it is now, after a sync or an edit.
   const [detailHabitId, setDetailHabitId] = useState<string | null>(null)
@@ -287,6 +287,7 @@ export default function App() {
               onEdit={() => setEditing(detailFor)}
               onToggle={toggle}
               onLog={log}
+              onNote={note}
             />
           )}
           {/* Kept while a habit's page is open, so going back finds the same week, month or year. */}

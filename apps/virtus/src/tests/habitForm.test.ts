@@ -73,6 +73,7 @@ describe('habit form', () => {
       numeric: true,
       unit: 'pages',
       target: '20',
+      askNote: false,
     })
   })
 
@@ -138,5 +139,16 @@ describe('habit form', () => {
       ] as const
       for (const schedule of schedules) expect(draftOf(formOf({ ...base, schedule }))).toMatchObject({ schedule })
     })
+  })
+})
+
+describe('Ask for a note', () => {
+  it('is off by default, reads into the draft when on, and comes back from the habit', () => {
+    expect(EMPTY_FORM.askNote).toBe(false)
+    expect(readForm({ ...EMPTY_FORM, name: 'Read' })).not.toHaveProperty('draft.askNote')
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', askNote: true })).toMatchObject({ draft: { askNote: true } })
+    const habit = { id: 'a', name: 'Read', category: 'General', createdAt: '2022-08-15T08:00:00.000Z', days: [], unit: '', target: null, log: {} }
+    expect(formOf({ ...habit, askNote: true }).askNote).toBe(true)
+    expect(formOf(habit).askNote).toBe(false)
   })
 })

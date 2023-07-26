@@ -428,6 +428,21 @@
 
 select.input { cursor: pointer; }
 
+/* A setting with its own checkbox, set apart from the fields above by a hairline, as drawn. */
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-faint);
+  font-weight: 500;
+}
+.field-check label { cursor: pointer; }
+/* Phone: the whole row, label included, is a 44 px target. */
+@media (max-width: 767px) {
+  .field-check label[for] { display: flex; flex: 1; align-items: center; min-height: 44px; }
+}
+
 .days {
   display: flex;
   flex-wrap: wrap;
@@ -1058,12 +1073,18 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   font-weight: 400;
 }
 
-.history__entries { list-style: none; }
+.history__entries {
+  display: grid;
+  /* Date, Week's cell, the note, then the state; rows share the columns, so the notes line up. */
+  grid-template-columns: 6.5rem auto minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  list-style: none;
+}
 
 .history__entry {
   display: grid;
-  /* Date, Week's cell, then the state. */
-  grid-template-columns: 6.5rem auto minmax(0, 1fr);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   gap: var(--space-3);
   min-height: 50px;
@@ -1075,6 +1096,29 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .history__state {
   color: var(--color-mid);
   text-align: right;
+}
+
+.history__note { min-width: 0; padding: var(--space-1) 0; }
+.history__note .field-error { margin-top: var(--space-0-5); }
+/* Quiet row text until hovered or focused: the row's hairline does the separating. */
+.history__note-input {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--text-sm);
+}
+.history__note-input:hover,
+.history__note-input:focus { border-color: var(--color-line-strong); }
+.history__note-input[aria-invalid='true'] { border-color: var(--color-danger); }
+
+/* Phone: the note takes its own line under the date, cell and state, at full touch height. */
+@media (max-width: 767px) {
+  .history__entries { grid-template-columns: 6.5rem auto minmax(0, 1fr); }
+  /* The note sits close under its own day; the gap comes before the next one. */
+  .history__entry { row-gap: 0; padding-bottom: var(--space-2); }
+  .history__note { grid-column: 1 / -1; grid-row: 2; padding: 0; }
+  .history__note-input { min-height: 44px; font-size: var(--text-md); }
 }
 .history__state--met,
 .history__state--done { color: var(--color-accent); }

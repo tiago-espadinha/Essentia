@@ -11,9 +11,12 @@ import { HabitSection } from './components/HabitSection'
 import { DETAIL_EDIT_ID, DETAIL_TITLE_ID, HabitDetail } from './components/HabitDetail'
 import { LogDialog } from './components/LogDialog'
 import { NoteDialog } from './components/NoteDialog'
+import { TimerDialog } from './components/TimerDialog'
+import { TIMER_BAR_ID, TimerBar } from './components/TimerBar'
+import { useTimer } from './hooks/useTimer'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
-import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -53,6 +56,11 @@ export default function App() {
   const [notePrompt, setNotePrompt] = useState<{ habitId: string; day: string; returnFocusId: string } | null>(null)
   const noteFor = habits.find((habit) => habit.id === notePrompt?.habitId)
   if (notePrompt !== null && !noteFor) setNotePrompt(null)
+  // One timer session; its dialog opens from the row's timer button or Today's bar, and
+  // focus goes back to whichever opened it.
+  const timer = useTimer(habits)
+  const [timerReturnId, setTimerReturnId] = useState<string | null>(null)
+  if (timerReturnId !== null && !timer.habit) setTimerReturnId(null)
   const [view, setView] = useState<View>('today')
   const [query, setQuery] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
@@ -150,6 +158,26 @@ export default function App() {
     else setFocusId(focusId)
   }
 
+  function openTimer(habit: Habit) {
+    if (!timer.session) timer.start(habit.id)
+    setTimerReturnId(timerId(habit))
+  }
+
+  // Stop and Discard end the session, so the bar goes too: focus lands on the row's timer
+  // button, or Stop's note prompt takes it first.
+  function stopTimer(habit: Habit, total: number) {
+    log(habit.id, today, total)
+    timer.end()
+    setTimerReturnId(null)
+    afterCheckIn(habit, total, timerId(habit))
+  }
+
+  function discardTimer(habit: Habit) {
+    timer.end()
+    setTimerReturnId(null)
+    setFocusId(timerId(habit))
+  }
+
   const row = (habit: Habit) => (
     <HabitRow
       key={habit.id}
@@ -167,6 +195,8 @@ export default function App() {
       onShowStats={openDetail}
       onEdit={setEditing}
       onDelete={deleteHabit}
+      timing={timer.habit}
+      onTimer={openTimer}
     />
   )
 
@@ -291,6 +321,11 @@ export default function App() {
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
           )}
 
+          {/* Above the list, so it stays when filters hide every habit. */}
+          {view === 'today' && !detailFor && habits.length > 0 && timer.habit && timer.session && (
+            <TimerBar habit={timer.habit} session={timer.session} onOpen={() => setTimerReturnId(TIMER_BAR_ID)} />
+          )}
+
           {detailFor && (
             <HabitDetail
               key={detailFor.id}
@@ -342,6 +377,20 @@ export default function App() {
             afterCheckIn(logFor, value, logId(logFor))
           }}
           onClose={() => setLogHabitId(null)}
+        />
+      )}
+
+      {timer.habit && timer.session && timerReturnId !== null && (
+        <TimerDialog
+          habit={timer.habit}
+          session={timer.session}
+          today={today}
+          returnFocusId={timerReturnId}
+          onPause={timer.pause}
+          onResume={timer.resume}
+          onStop={(total) => stopTimer(timer.habit!, total)}
+          onDiscard={() => discardTimer(timer.habit!)}
+          onClose={() => setTimerReturnId(null)}
         />
       )}
 

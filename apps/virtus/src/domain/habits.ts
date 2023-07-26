@@ -303,6 +303,8 @@ export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
 export const logId = (habit: Habit) => `habit-${habit.id}-log`
 /** The amount steppers either side of a numeric habit's log button. */
 export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step > 0 ? 'more' : 'less'}`
+/** The row's timer button, after the steppers. */
+export const timerId = (habit: Habit) => `habit-${habit.id}-timer`
 
 export const isNumeric = (habit: Pick<Habit, 'unit'>) => habit.unit !== ''
 

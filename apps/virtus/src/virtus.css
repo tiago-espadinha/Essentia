@@ -281,8 +281,8 @@
   color: var(--color-ink);
   cursor: pointer;
 }
-.habit__step:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
-.habit__step:disabled { opacity: 0.4; cursor: default; }
+.habit__step:hover:not(:disabled, [aria-disabled='true']) { border-image-source: var(--sketch-ink); }
+.habit__step:is(:disabled, [aria-disabled='true']) { opacity: 0.4; cursor: default; }
 .habit__step svg { width: 14px; height: 14px; }
 
 .habit__log {
@@ -479,6 +479,68 @@ select.input { cursor: pointer; }
 
 /* Clear empties the day: set apart from Cancel and Add. */
 .amount__clear { margin-right: auto; }
+
+/* Timer: the clock in its ring, what Stop logs, then the session's controls. */
+.timer { justify-items: center; text-align: center; }
+.timer__meta { justify-self: stretch; margin-top: calc(-1 * var(--space-2)); color: var(--color-mid); font-size: var(--text-label); text-align: left; }
+
+.timer__face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+}
+.timer__ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.timer__track,
+.timer__fill { fill: none; stroke-width: 8; }
+.timer__track { stroke: var(--color-faint); }
+.timer__fill { stroke: var(--color-accent); }
+
+.timer__clock {
+  font-family: var(--font-serif);
+  font-size: var(--text-4xl);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.timer--paused .timer__clock { color: var(--color-mid); }
+.timer__status { margin-top: var(--space-1); color: var(--color-mid); font-size: var(--text-label); }
+
+.timer__summary,
+.timer__note { color: var(--color-mid); font-size: var(--text-label); }
+.timer__note { font-size: var(--text-xs); text-wrap: pretty; }
+
+.timer__controls {
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.timer__controls button { justify-content: center; min-height: 48px; }
+
+.timer__discard {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: none;
+  background: none;
+  color: var(--color-mid);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.timer__discard:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* The row's timer button marks the habit being timed. */
+.habit__step--timing { background: var(--color-part); color: var(--color-accent); border-image-source: var(--sketch-ink); }
+
+/* Today's bar for a session whose dialog is closed. */
+.timer-bar { margin-top: 0; margin-bottom: var(--space-3); }
+.timer-bar__text { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.timer-bar__text svg { flex: none; width: 16px; height: 16px; color: var(--color-accent); }
+.timer-bar__name { min-width: 0; overflow: hidden; color: var(--color-ink); text-overflow: ellipsis; white-space: nowrap; }
+.timer-bar__clock { font-variant-numeric: tabular-nums; }
 
 /* Empty states */
 .empty {

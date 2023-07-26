@@ -293,6 +293,21 @@ export const messages: Record<string, string> = {
   "Breadcrumb": "Caminho",
   "Back to {view}": "Voltar a {view}",
   "Summary": "Resumo",
+  "Running": "A decorrer",
+  "Paused": "Em pausa",
+  "Pause": "Pausar",
+  "Resume": "Retomar",
+  "Already logged today: {amount}.": "Já registado hoje: {amount}.",
+  "Goal: {amount}.": "Objetivo: {amount}.",
+  "Stopping adds {added}, making {total}.": "Parar adiciona {added}, num total de {total}.",
+  "Stop and log {amount}": "Parar e registar {amount}",
+  "Stop logs to the nearest minute, from half a minute.": "Parar regista ao minuto mais próximo, a partir de meio minuto.",
+  "Discard this session": "Descartar esta sessão",
+  "The timer keeps running if you close this; a bar on Today shows it.": "O temporizador continua se fechar isto; uma barra em Hoje mostra-o.",
+  "Open timer": "Abrir temporizador",
+  "A timer is running for “{name}”": "Há um temporizador a decorrer para “{name}”",
+  "Open the timer for “{name}”": "Abrir o temporizador de “{name}”",
+  "Start a timer for “{name}”": "Iniciar um temporizador para “{name}”",
 }
 
 export const t = createTranslator(messages)

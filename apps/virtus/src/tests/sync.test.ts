@@ -26,6 +26,7 @@ function row(overrides: Partial<HabitRow> = {}): HabitRow {
     every_days: null,
     start_day: null,
     month_day: null,
+    tags: [],
     created_at: '2022-09-19T08:00:00+00:00',
     updated_at: T0,
     deleted_at: null,
@@ -269,5 +270,45 @@ describe('schedules', () => {
       { ...row(), schedule: undefined },
     ]
     expect(readRemote(bad, [], '2000-01-01', '2022-09-22').habits).toEqual([])
+  })
+})
+
+describe('tags', () => {
+  it('uploads a habit without tags as an empty list, and one with tags as typed', () => {
+    const result = merge([habit(), habit({ id: OTHER, tags: ['morning', 'deep-work'] })], NO_STAMPS, remote(), NOW)
+    expect(result.push.habits.map((r) => r.tags)).toEqual([[], ['morning', 'deep-work']])
+  })
+
+  it('brings in a row with no tags exactly as a habit saved before tags', () => {
+    const result = merge([], NO_STAMPS, remote([row()]), NOW)
+    expect(result.habits).toEqual([habit()])
+    expect(result.habits[0]).not.toHaveProperty('tags')
+  })
+
+  it('round-trips tags through the server unchanged', () => {
+    const local = [habit({ tags: ['morning', 'ação'] })]
+    const first = merge(local, NO_STAMPS, remote(), NOW)
+    expect(merge([], NO_STAMPS, applied(remote(), first.push), NOW).habits).toEqual(local)
+  })
+
+  it('cleans fetched tags that break the rules, and skips rows whose tags are not a list of text', () => {
+    const fetched = row({ tags: ['Morning', 'morning', 'two words', 'x'.repeat(31), 'focus'] })
+    expect(merge([], NO_STAMPS, remote([fetched]), NOW).habits[0].tags).toEqual(['morning', 'focus'])
+    const bad = [{ ...row(), tags: undefined }, { ...row(), tags: 'morning' }, { ...row(), tags: ['ok', 3] }]
+    expect(readRemote(bad, [], '2000-01-01', '2022-09-22').habits).toEqual([])
+  })
+
+  it('stamps a change of tags as a settings change, and no tags as none', () => {
+    const before = habit({ tags: ['morning'] })
+    expect(stampChanges([before], [habit({ tags: ['evening'] })], NO_STAMPS, T1).habits).toEqual({ [ID]: T1 })
+    expect(stampChanges([before], [habit()], NO_STAMPS, T1).habits).toEqual({ [ID]: T1 })
+    expect(stampChanges([habit()], [habit({ tags: [] })], NO_STAMPS, T1).habits).toEqual({})
+  })
+
+  it('keeps a habit with tags beyond the limits on this device', () => {
+    const tooMany = habit({ tags: Array.from({ length: LIMITS.tags + 1 }, (_, i) => `t${i}`) })
+    const result = merge([tooMany], NO_STAMPS, remote(), NOW)
+    expect(result.push.habits).toEqual([])
+    expect(result.habits).toEqual([tooMany])
   })
 })

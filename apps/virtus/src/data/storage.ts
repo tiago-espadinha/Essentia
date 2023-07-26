@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY, isDay, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, keepTags, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
 import { NO_STAMPS, type Stamps } from './sync'
 
 export const STORAGE_KEY = 'essentia-virtus-habits'
@@ -62,10 +62,12 @@ export function loadHabits(): Habit[] {
   if (!Array.isArray(saved)) return []
 
   const seen = new Set<string>()
-  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, unit, target, log }) => {
+  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, unit, target, log }) => {
     if (seen.has(id)) return []
     seen.add(id)
     const kept = readSchedule(schedule, unit, target)
+    // Habits saved before tags have none; tags that break the rules are dropped.
+    const tags = keepTags(savedTags)
     return [
       {
         id,
@@ -74,6 +76,7 @@ export function loadHabits(): Habit[] {
         createdAt,
         days: kept ? [] : days,
         ...(kept ? { schedule: kept } : {}),
+        ...(tags.length > 0 && { tags }),
         unit,
         target,
         log: cleanLog(log),

@@ -22,7 +22,7 @@ import { WeekView } from './components/WeekView'
 import { MonthView } from './components/MonthView'
 import { YearView } from './components/YearView'
 
-const NO_FILTER: ListQuery = { search: '', category: null, sort: 'newest' }
+const NO_FILTER: ListQuery = { search: '', category: null, tag: null, sort: 'newest' }
 
 // Null without a configured project: no sign-in, and habits stay on this device.
 const client = getSupabase()

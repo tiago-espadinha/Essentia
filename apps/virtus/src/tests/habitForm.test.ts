@@ -34,6 +34,19 @@ describe('habit form', () => {
     })
   })
 
+  it('reads tags, and names the rule they break', () => {
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', tags: '#Morning, focus morning' })).toMatchObject({ draft: { tags: ['morning', 'focus'] } })
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', tags: ' , ' })).not.toHaveProperty('draft.tags')
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', tags: 'c#' })).toEqual({ errors: { tags: 'Use letters, digits, - or _ in a tag.' } })
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', tags: 'x'.repeat(31) })).toEqual({ errors: { tags: 'Keep each tag to 30 characters.' } })
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', tags: 'a b c d e f g h i j k' })).toEqual({ errors: { tags: 'Use up to 10 tags.' } })
+  })
+
+  it('fills the tags from a habit, joined with commas', () => {
+    const habit = { id: 'a', name: 'Read', category: 'Learning', createdAt: '2022-08-15T08:00:00.000Z', days: [], tags: ['morning', 'focus'], unit: '', target: null, log: {} }
+    expect(formOf(habit).tags).toBe('morning, focus')
+  })
+
   it('fills the form from a habit', () => {
     const habit = {
       id: 'a',
@@ -48,6 +61,7 @@ describe('habit form', () => {
     expect(formOf(habit)).toEqual({
       name: 'Read',
       category: 'Learning',
+      tags: '',
       repeat: 'every_day',
       days: [],
       timesWeek: '3',

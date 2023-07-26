@@ -12,7 +12,7 @@ import { DETAIL_EDIT_ID, DETAIL_TITLE_ID, HabitDetail } from './components/Habit
 import { LogDialog } from './components/LogDialog'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
-import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/StatsView'
@@ -22,16 +22,16 @@ import { WeekView } from './components/WeekView'
 import { MonthView } from './components/MonthView'
 import { YearView } from './components/YearView'
 
-const NO_FILTER: ListQuery = { search: '', category: null, sort: 'newest' }
+const NO_FILTER: ListQuery = { search: '', category: null, tag: null, sort: 'newest' }
 
 // Null without a configured project: no sign-in, and habits stay on this device.
 const client = getSupabase()
 const NEW_HABIT_ID = 'new-habit'
 
-/** "Showing Fitness and “run”", or null with no category or search set. */
+/** "Showing Mind and #morning and “run”", or null with no category, tag or search set. */
 function filterSummary(query: ListQuery): string | null {
   const search = query.search.trim()
-  const parts = [query.category, search && `“${search}”`].filter(Boolean)
+  const parts = [query.category, query.tag && `#${query.tag}`, search && `“${search}”`].filter(Boolean)
   return parts.length ? t('Showing {filters}', { filters: parts.join(` ${t('and')} `) }) : null
 }
 
@@ -94,7 +94,9 @@ export default function App() {
   // A category filter lapses once its row is gone: its last habit was removed or
   // recategorized, or only one category is left and the rows are hidden.
   const category = categories.length > 1 && query.category !== null && categories.includes(query.category) ? query.category : null
-  if (category !== query.category) setQuery({ ...query, category })
+  // A tag filter lapses once no habit carries the tag.
+  const tag = query.tag !== null && habits.some((habit) => tagsOf(habit).includes(query.tag!)) ? query.tag : null
+  if (category !== query.category || tag !== query.tag) setQuery({ ...query, category, tag })
   // The filters apply in every tab; Week and Stats read the same habits as Today.
   const filtered = queryHabits(habits, query, today)
   const filterNote = filterSummary(query)
@@ -197,7 +199,7 @@ export default function App() {
     return (
       <section className="empty empty--filtered" aria-labelledby="empty-title">
         <h2 id="empty-title" className="empty__title">{t("No habits match.")}</h2>
-        <button type="button" className="button-ghost" onClick={clearFilters}>{t("Clear search and category")}</button>
+        <button type="button" className="button-ghost" onClick={clearFilters}>{t("Clear filters")}</button>
       </section>
     )
   }
@@ -236,7 +238,7 @@ export default function App() {
           }}
         >
           {filterNote && (
-            <button type="button" className="ui-filter-chip" aria-label={`${filterNote}. ${t('Clear search and category')}`} onClick={clearFilters}>
+            <button type="button" className="ui-filter-chip" aria-label={`${filterNote}. ${t('Clear filters')}`} onClick={clearFilters}>
               <span className="ui-filter-chip__text">{filterNote}</span>
               <CloseIcon />
             </button>

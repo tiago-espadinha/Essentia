@@ -417,6 +417,26 @@ describe('editing', () => {
     expect(document.activeElement).toBe($('#habit-h0-edit'))
   })
 
+  it('adds and edits tags, shows them in the row and refuses a broken one under the field', () => {
+    renderApp()
+    openNewHabit()
+    type($<HTMLInputElement>('#add-tags'), '#Morning, focus')
+    addHabit('Meditate')
+    expect(saved()[0].tags).toEqual(['morning', 'focus'])
+    expect(habitRow('Meditate').querySelector('.habit__meta')?.textContent).toContain('#morning #focus')
+
+    click(buttonNamed('Edit “Meditate”'))
+    expect($<HTMLInputElement>('#edit-tags').value).toBe('morning, focus')
+    type($<HTMLInputElement>('#edit-tags'), 'c#')
+    submit($<HTMLFormElement>('.dialog__body'))
+    expect($('#edit-tags-error').textContent).toBe('Use letters, digits, - or _ in a tag.')
+    expect($('#edit-tags').getAttribute('aria-invalid')).toBe('true')
+    type($<HTMLInputElement>('#edit-tags'), '')
+    submit($<HTMLFormElement>('.dialog__body'))
+    expect(dialog()).toBeNull()
+    expect(saved()[0]).not.toHaveProperty('tags')
+  })
+
   it('refuses an empty name and keeps the dialog open', () => {
     store([{ name: 'Read' }])
     renderApp()
@@ -466,7 +486,7 @@ describe('finding and views', () => {
 
     type($<HTMLInputElement>('#search'), 'swim')
     expect($('#empty-title').textContent).toBe('No habits match.')
-    click(buttonNamed('Clear search and category'))
+    click(buttonNamed('Clear filters'))
     expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
   })
 
@@ -629,6 +649,75 @@ describe('desk sidebar', () => {
     expect([...document.querySelectorAll('.category-list__row')].map((row) => row.textContent)).toEqual(['All habits, 3', 'Fitness, 1', 'Mindfulness, 2'])
     click(buttonNamed('Delete “Run”'))
     expect(document.querySelector('.category-list')).toBeNull()
+  })
+})
+
+describe('tag filters', () => {
+  function seed() {
+    store([
+      { name: 'Run', category: 'Fitness', tags: ['morning', 'outdoors'], createdAt: '2022-08-03T08:00:00.000Z' },
+      { name: 'Meditate', category: 'Mind', tags: ['morning'], createdAt: '2022-08-02T08:00:00.000Z' },
+      { name: 'Journal', category: 'Mind', tags: ['evening'], createdAt: '2022-08-01T08:00:00.000Z' },
+    ])
+  }
+  const sideChips = () => [...document.querySelectorAll<HTMLButtonElement>('aside .tag-list .ui-chip')]
+  const chip = (name: string, scope: ParentNode = document) => [...scope.querySelectorAll<HTMLButtonElement>('.tag-list .ui-chip')].find((c) => c.textContent?.startsWith(`#${name},`))!
+
+  it('lists each tag with its count, and hides the section when no habit has a tag', () => {
+    seed()
+    renderApp()
+    expect(sideChips().map((c) => c.textContent)).toEqual(['#evening, 1', '#morning, 2', '#outdoors, 1'])
+    unmount()
+    store([{ name: 'Read' }])
+    renderApp()
+    expect(document.querySelector('#side-tags, .tag-list')).toBeNull()
+  })
+
+  it('combines the tag with the category in every tab, names both in the chip and clears them from it', () => {
+    seed()
+    renderApp()
+    click(chip('morning'))
+    expect(chip('morning').getAttribute('aria-pressed')).toBe('true')
+    expect(habitNames()).toEqual(['Run', 'Meditate'])
+    click(categoryRow('Mind'))
+    expect(habitNames()).toEqual(['Meditate'])
+    expect($('.ui-filter-chip').textContent).toBe('Showing Mind and #morning')
+    expect($('#filter-button').textContent).toBe('Filter, 2 active')
+
+    click(buttonNamed('Week'))
+    expect([...document.querySelectorAll('.week__name')].map((name) => name.firstChild?.textContent)).toEqual(['Meditate'])
+    click(buttonNamed('Today'))
+
+    click($('.ui-filter-chip'))
+    expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
+    expect(chip('morning').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('clears the tag when its chip is pressed again, and drops it once no habit carries it', () => {
+    seed()
+    renderApp()
+    click(chip('evening'))
+    expect(habitNames()).toEqual(['Journal'])
+    click(chip('evening'))
+    expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
+
+    click(chip('evening'))
+    click(buttonNamed('Delete “Journal”'))
+    expect(chip('evening')).toBeUndefined()
+    expect(document.querySelector('.ui-filter-chip')).toBeNull()
+    expect(habitNames()).toEqual(['Run', 'Meditate'])
+  })
+
+  it('offers the tags in the Filter sheet, set alike in the sidebar', () => {
+    seed()
+    renderApp()
+    click($('#filter-button'))
+    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
+    click(chip('outdoors', sheet))
+    expect(habitNames()).toEqual(['Run'])
+    expect(chip('outdoors').getAttribute('aria-pressed')).toBe('true')
+    click(buttonNamed('Clear all'))
+    expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
   })
 })
 

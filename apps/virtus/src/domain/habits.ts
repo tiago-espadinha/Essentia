@@ -45,6 +45,8 @@ export interface Habit {
   days: Weekday[]
   /** Absent on a habit saved before schedules, which reads as 'days'. */
   schedule?: Schedule
+  /** Lowercase, as TAG_RULES allow, in the order typed; absent when the habit has none. */
+  tags?: string[]
   /** '' for a yes/no habit; otherwise the unit a numeric habit is logged in. */
   unit: string
   /**
@@ -62,8 +64,58 @@ export interface HabitDraft {
   days: Weekday[]
   /** Absent reads as 'days', as on a habit saved before schedules. */
   schedule?: Schedule
+  /** Absent means none. */
+  tags?: string[]
   unit: string
   target: number | null
+}
+
+/** A tag's length counts characters as the table does, so an emoji is one. */
+export const TAG_LIMITS = { length: 30, count: 10 } as const
+
+/** Letters in any script, digits, '-' and '_', as a '#' category word allows. */
+const TAG = /^[\p{L}\p{M}\p{N}_-]+$/u
+
+const tagLength = (tag: string) => [...tag].length
+
+/** One typed or stored tag as it is kept: no leading '#', lowercase, composed. */
+export function cleanTag(text: string): string {
+  return text.trim().replace(/^#+/, '').normalize('NFC').toLowerCase()
+}
+
+export type TagProblem = 'characters' | 'length' | 'count'
+
+/**
+ * Splits typed tags on commas and spaces, as 'morning, focus' or '#morning #focus',
+ * and drops repeats (case is ignored, the first spelling stays). Names the first rule
+ * the result breaks, if any.
+ */
+export function parseTags(input: string): { tags: string[]; problem: TagProblem | null } {
+  const tags = [...new Set(input.split(/[\s,]+/).map(cleanTag).filter(Boolean))]
+  const problem = tags.some((tag) => !TAG.test(tag))
+    ? 'characters'
+    : tags.some((tag) => tagLength(tag) > TAG_LIMITS.length)
+      ? 'length'
+      : tags.length > TAG_LIMITS.count
+        ? 'count'
+        : null
+  return { tags, problem }
+}
+
+/** Stored tags that keep to the rules, deduplicated; anything else is dropped. */
+export function keepTags(saved: unknown): string[] {
+  if (!Array.isArray(saved)) return []
+  const tags = saved.filter((tag): tag is string => typeof tag === 'string').map(cleanTag)
+  return [...new Set(tags)].filter((tag) => TAG.test(tag) && tagLength(tag) <= TAG_LIMITS.length).slice(0, TAG_LIMITS.count)
+}
+
+export function tagsOf(habit: Pick<Habit, 'tags'>): string[] {
+  return habit.tags ?? []
+}
+
+/** '#morning #focus', or '' without tags. */
+export function describeTags(habit: Pick<Habit, 'tags'>): string {
+  return tagsOf(habit).map((tag) => `#${tag}`).join(' ')
 }
 
 export const DEFAULT_CATEGORY = 'General'
@@ -412,10 +464,12 @@ export function normalizeSchedule(schedule: Schedule = BY_DAYS, unit: string, ta
 function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt' | 'log'> {
   const target = normalizeTarget(draft)
   const schedule = normalizeSchedule(draft.schedule, draft.unit, target)
+  const tags = keepTags(draft.tags)
   return {
     category: draft.category.trim() || DEFAULT_CATEGORY,
     days: schedule.kind === 'days' ? normalizeDays(draft.days) : [],
     ...(schedule.kind === 'days' ? {} : { schedule }),
+    ...(tags.length > 0 && { tags }),
     unit: draft.unit.trim(),
     target,
   }
@@ -434,6 +488,7 @@ export function applyDraft(habit: Habit, draft: HabitDraft): Habit | null {
   const fields = draftFields(draft)
   const next: Habit = { ...habit, name, ...fields }
   if (!fields.schedule) delete next.schedule
+  if (!fields.tags) delete next.tags
   return next
 }
 
@@ -483,6 +538,13 @@ export function categoriesOf(habits: Habit[]): string[] {
   return [...new Set(habits.map((habit) => habit.category))].sort((a, b) => a.localeCompare(b))
 }
 
+/** Tags in use with how many habits carry each, alphabetical. */
+export function tagCounts(habits: Habit[]): { tag: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const habit of habits) for (const tag of tagsOf(habit)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => a.tag.localeCompare(b.tag))
+}
+
 export type SortMode = 'newest' | 'streak' | 'name'
 
 export const SORT_LABELS: Record<SortMode, string> = {
@@ -494,12 +556,13 @@ export const SORT_LABELS: Record<SortMode, string> = {
 export interface ListQuery {
   search: string
   category: string | null
+  tag: string | null
   sort: SortMode
 }
 
-/** Search text and a category each narrow the list; the sort only reorders it. */
+/** Search text, a category and a tag each narrow the list; the sort only reorders it. */
 export function activeFilters(query: ListQuery): number {
-  return (query.search.trim() === '' ? 0 : 1) + (query.category === null ? 0 : 1)
+  return (query.search.trim() === '' ? 0 : 1) + (query.category === null ? 0 : 1) + (query.tag === null ? 0 : 1)
 }
 
 export function queryHabits(habits: Habit[], query: ListQuery, today: string): Habit[] {
@@ -507,7 +570,8 @@ export function queryHabits(habits: Habit[], query: ListQuery, today: string): H
   const matches = habits.filter(
     (habit) =>
       (query.category === null || habit.category === query.category) &&
-      (!search || habit.name.toLowerCase().includes(search) || habit.category.toLowerCase().includes(search)),
+      (query.tag === null || tagsOf(habit).includes(query.tag)) &&
+      (!search || [habit.name, habit.category, ...tagsOf(habit)].some((text) => text.toLowerCase().includes(search))),
   )
   switch (query.sort) {
     case 'name':

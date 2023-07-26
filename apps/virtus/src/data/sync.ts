@@ -1,7 +1,7 @@
 // Merging this device's habits with the account's copy in Supabase. Each habit's
 // settings and each day's check-in carry the time they last changed; the newer
 // side wins, and the merge lists what the server is missing or has older.
-import { DEFAULT_CATEGORY, isDay, isValidSchedule, scheduleOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, isValidSchedule, keepTags, scheduleOf, TAG_LIMITS, tagsOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
 
 /** When this device last changed each thing. */
 export interface Stamps {
@@ -29,6 +29,8 @@ export interface HabitRow {
   every_days: number | null
   start_day: string | null
   month_day: number | null
+  /** Lowercase tags, none when empty (supabase/tags.sql). */
+  tags: string[]
   created_at: string
   updated_at: string
   deleted_at: string | null
@@ -55,9 +57,10 @@ export interface Push {
 
 /**
  * The tables' length checks (supabase/migration.sql); the forms keep to them too. The
- * schedule checks (supabase/schedules.sql) are SCHEDULE_LIMITS in the domain.
+ * schedule checks (supabase/schedules.sql) are SCHEDULE_LIMITS in the domain, and
+ * the tag checks (supabase/tags.sql) TAG_LIMITS.
  */
-export const LIMITS = { name: 100, category: 50, unit: 30 }
+export const LIMITS = { name: 100, category: 50, unit: 30, tag: TAG_LIMITS.length, tags: TAG_LIMITS.count }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Ids from before sync, or tampered ones, cannot be stored as uuids; those habits stay on this device. */
@@ -70,7 +73,8 @@ const fits = (habit: Habit) =>
   chars(habit.name) <= LIMITS.name &&
   chars(habit.category) <= LIMITS.category &&
   chars(habit.unit) <= LIMITS.unit &&
-  isValidSchedule(scheduleOf(habit), habit.unit, habit.target)
+  isValidSchedule(scheduleOf(habit), habit.unit, habit.target) &&
+  keepTags(habit.tags).join() === tagsOf(habit).join()
 
 const time = (stamp: string) => Date.parse(stamp)
 const isStamp = (value: unknown): value is string => typeof value === 'string' && !Number.isNaN(time(value))
@@ -118,6 +122,8 @@ function isHabitRow(row: Record<string, unknown>): boolean {
     isCount(row.every_days) &&
     (row.start_day === null || typeof row.start_day === 'string') &&
     isCount(row.month_day) &&
+    Array.isArray(row.tags) &&
+    row.tags.every((tag) => typeof tag === 'string') &&
     scheduleOfRow(row as unknown as HabitRow) !== null &&
     isStamp(row.created_at) &&
     isStamp(row.updated_at) &&
@@ -154,7 +160,8 @@ const settingsChanged = (a: Habit, b: Habit) =>
   a.target !== b.target ||
   a.createdAt !== b.createdAt ||
   a.days.join() !== b.days.join() ||
-  JSON.stringify(scheduleOf(a)) !== JSON.stringify(scheduleOf(b))
+  JSON.stringify(scheduleOf(a)) !== JSON.stringify(scheduleOf(b)) ||
+  tagsOf(a).join() !== tagsOf(b).join()
 
 /** Stamps what a local change touched: settings, check-in days and deletions. */
 export function stampChanges(before: Habit[], after: Habit[], stamps: Stamps, at: string): Stamps {
@@ -198,6 +205,7 @@ const toRow = (habit: Habit, updatedAt: string): HabitRow => ({
   unit: habit.unit,
   target: habit.target,
   ...scheduleColumns(scheduleOf(habit)),
+  tags: tagsOf(habit),
   created_at: habit.createdAt,
   updated_at: updatedAt,
   deleted_at: null,
@@ -206,6 +214,7 @@ const toRow = (habit: Habit, updatedAt: string): HabitRow => ({
 /** A 'days' habit gets no schedule key, so it reads exactly as before schedules. */
 function fromRow(row: HabitRow, log: Record<string, number>): Habit {
   const schedule = scheduleOfRow(row) ?? { kind: 'days' }
+  const tags = keepTags(row.tags)
   return {
     id: row.id,
     name: row.name.trim(),
@@ -213,6 +222,7 @@ function fromRow(row: HabitRow, log: Record<string, number>): Habit {
     createdAt: new Date(row.created_at).toISOString(),
     days: schedule.kind === 'days' ? [...new Set(row.days)].sort() : [],
     ...(schedule.kind === 'days' ? {} : { schedule }),
+    ...(tags.length > 0 && { tags }),
     unit: row.unit.trim(),
     target: row.unit.trim() ? row.target : null,
     log,

@@ -185,23 +185,23 @@ describe('querying', () => {
   const ids = (habits: Habit[]) => habits.map((item) => item.id)
 
   it('sorts newest first, by name or by current streak', () => {
-    expect(ids(queryHabits(list, { search: '', category: null, sort: 'newest' }, today))).toEqual(['b', 'c', 'a'])
-    expect(ids(queryHabits(list, { search: '', category: null, sort: 'name' }, today))).toEqual(['c', 'b', 'a'])
-    expect(ids(queryHabits(list, { search: '', category: null, sort: 'streak' }, today))[0]).toBe('b')
+    expect(ids(queryHabits(list, { search: '', category: null, tag: null, sort: 'newest' }, today))).toEqual(['b', 'c', 'a'])
+    expect(ids(queryHabits(list, { search: '', category: null, tag: null, sort: 'name' }, today))).toEqual(['c', 'b', 'a'])
+    expect(ids(queryHabits(list, { search: '', category: null, tag: null, sort: 'streak' }, today))[0]).toBe('b')
   })
 
   it('counts non-blank search text and a category as active filters, never the sort', () => {
-    expect(activeFilters({ search: '', category: null, sort: 'streak' })).toBe(0)
-    expect(activeFilters({ search: '  ', category: null, sort: 'name' })).toBe(0)
-    expect(activeFilters({ search: 'run', category: null, sort: 'newest' })).toBe(1)
-    expect(activeFilters({ search: '', category: 'Fitness', sort: 'newest' })).toBe(1)
-    expect(activeFilters({ search: 'run', category: 'Fitness', sort: 'name' })).toBe(2)
+    expect(activeFilters({ search: '', category: null, tag: null, sort: 'streak' })).toBe(0)
+    expect(activeFilters({ search: '  ', category: null, tag: null, sort: 'name' })).toBe(0)
+    expect(activeFilters({ search: 'run', category: null, tag: null, sort: 'newest' })).toBe(1)
+    expect(activeFilters({ search: '', category: 'Fitness', tag: null, sort: 'newest' })).toBe(1)
+    expect(activeFilters({ search: 'run', category: 'Fitness', tag: null, sort: 'name' })).toBe(2)
   })
 
   it('filters by category and searches names and categories', () => {
-    expect(ids(queryHabits(list, { search: '', category: 'Mindfulness', sort: 'name' }, today))).toEqual(['c', 'b'])
-    expect(ids(queryHabits(list, { search: 'RUN', category: null, sort: 'name' }, today))).toEqual(['a'])
-    expect(ids(queryHabits(list, { search: 'fit', category: null, sort: 'name' }, today))).toEqual(['a'])
+    expect(ids(queryHabits(list, { search: '', category: 'Mindfulness', tag: null, sort: 'name' }, today))).toEqual(['c', 'b'])
+    expect(ids(queryHabits(list, { search: 'RUN', category: null, tag: null, sort: 'name' }, today))).toEqual(['a'])
+    expect(ids(queryHabits(list, { search: 'fit', category: null, tag: null, sort: 'name' }, today))).toEqual(['a'])
   })
 })
 

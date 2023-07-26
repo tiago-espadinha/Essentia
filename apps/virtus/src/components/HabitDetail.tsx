@@ -1,6 +1,6 @@
 import { Button, formatNumber, StatStrip } from '@essentia/ui'
 import { t } from '../locale'
-import { addDays, dailyTarget, daysBetween, describeSchedule, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../domain/habits'
+import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../domain/stats'
 import { CategoryMarker } from './CategoryMarker'
 import { HabitHistory } from './HabitHistory'
@@ -25,12 +25,12 @@ interface HabitDetailProps {
 
 const STREAK_CAPTIONS = { d: ['day', 'days'], wk: ['week', 'weeks'], mo: ['month', 'months'] } as const
 
-/** "Health · Every day · 20 pages a day"; a weekly amount names its goal in the schedule. */
+/** "Health · Every day · 20 pages a day · #morning"; a weekly amount names its goal in the schedule. */
 function describe(habit: Habit) {
   const target = dailyTarget(habit)
   let amount = target === null ? habit.unit : t('{amount} {unit} a day', { amount: formatHabitAmount(target), unit: habit.unit })
   if (scheduleOf(habit).kind === 'amount_week') amount = ''
-  return [habit.category, describeSchedule(habit), amount].filter(Boolean).join(' · ')
+  return [habit.category, describeSchedule(habit), amount, describeTags(habit)].filter(Boolean).join(' · ')
 }
 
 /** This week's figure: a weekly amount's total, an amount's average a day, or a share done. */

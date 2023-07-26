@@ -32,23 +32,34 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
 
   return (
     <div className="fields">
-      <div className="field">
-        <label className="label" htmlFor={id('category')}>{t("Category")}</label>
-        <input
-          id={id('category')}
-          className="input"
-          list={id('categories')}
-          value={form.category}
-          maxLength={LIMITS.category}
-          onChange={(event) => set({ category: event.target.value })}
-          placeholder={t("General")}
-          autoComplete="off"
+      <div className="field-row">
+        <div className="field">
+          <label className="label" htmlFor={id('category')}>{t("Category")}</label>
+          <input
+            id={id('category')}
+            className="input"
+            list={id('categories')}
+            value={form.category}
+            maxLength={LIMITS.category}
+            onChange={(event) => set({ category: event.target.value })}
+            placeholder={t("General")}
+            autoComplete="off"
+          />
+          <datalist id={id('categories')}>
+            {categories.map((category) => (
+              <option key={category} value={category} />
+            ))}
+          </datalist>
+        </div>
+        <TextField
+          id={id('tags')}
+          label={t("Tags")}
+          value={form.tags}
+          placeholder={t("morning, focus")}
+          hint={t("Separate tags with commas or spaces.")}
+          error={errors.tags && t(errors.tags)}
+          onChange={(tags) => set({ tags })}
         />
-        <datalist id={id('categories')}>
-          {categories.map((category) => (
-            <option key={category} value={category} />
-          ))}
-        </datalist>
       </div>
 
       <div className="field-row">

@@ -35,6 +35,21 @@ describe('habit storage', () => {
     expect(loadHabits()).toEqual([])
   })
 
+  it('reads a habit saved before tags as having none, and keeps saved tags', () => {
+    store([valid, { ...valid, id: 'b', tags: ['morning', 'focus'] }])
+    const [before, tagged] = loadHabits()
+    expect(before).toEqual(valid)
+    expect(before).not.toHaveProperty('tags')
+    expect(tagged.tags).toEqual(['morning', 'focus'])
+  })
+
+  it('drops saved tags that break the rules, keeping the habit', () => {
+    store([{ ...valid, tags: ['Morning', 'morning', 'a b', 'x'.repeat(31), 7] }, { ...valid, id: 'b', tags: 'morning' }])
+    const [cleaned, notAList] = loadHabits()
+    expect(cleaned.tags).toEqual(['morning'])
+    expect(notAList).not.toHaveProperty('tags')
+  })
+
   it('ignores corrupt or non-list data', () => {
     localStorage.setItem(STORAGE_KEY, '{not json')
     expect(loadHabits()).toEqual([])

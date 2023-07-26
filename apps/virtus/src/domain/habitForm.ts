@@ -1,5 +1,5 @@
 // What the add and edit forms hold, and how it becomes a draft or field errors.
-import { isDay, scheduleOf, SCHEDULE_LIMITS, todayKey, type Habit, type HabitDraft, type Schedule, type Weekday } from './habits'
+import { isDay, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
 
 /** The six ways a habit can repeat, as the form offers them; 'monthly' holds both monthly kinds. */
 export type Repeat = 'every_day' | 'some' | 'times_week' | 'every_few' | 'amount_week' | 'monthly'
@@ -7,6 +7,8 @@ export type Repeat = 'every_day' | 'some' | 'times_week' | 'every_few' | 'amount
 export interface HabitForm {
   name: string
   category: string
+  /** As typed: commas or spaces between tags, a leading '#' optional. */
+  tags: string
   repeat: Repeat
   days: Weekday[]
   /** Each kind's settings, as typed; each keeps its value while another kind is picked. */
@@ -23,11 +25,12 @@ export interface HabitForm {
   target: string
 }
 
-export type FormErrors = Partial<Record<'name' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target', string>>
+export type FormErrors = Partial<Record<'name' | 'tags' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target', string>>
 
 export const EMPTY_FORM: HabitForm = {
   name: '',
   category: '',
+  tags: '',
   repeat: 'every_day',
   days: [],
   timesWeek: '3',
@@ -62,6 +65,7 @@ export function formOf(habit: Habit): HabitForm {
     ...EMPTY_FORM,
     name: habit.name,
     category: habit.category,
+    tags: tagsOf(habit).join(', '),
     repeat: repeatOf(habit),
     days: habit.days,
     ...(schedule.kind === 'times_week' && { timesWeek: String(schedule.times) }),
@@ -85,6 +89,13 @@ const OUT_OF_RANGE = {
   timesWeek: 'Use a whole number from 1 to 6.',
   every: 'Use a whole number from 2 to 365.',
   month: 'Use a whole number from 1 to 31.',
+}
+
+/** Fixed texts, so each can be translated; they name TAG_LIMITS. */
+const TAG_ERRORS: Record<TagProblem, string> = {
+  characters: 'Use letters, digits, - or _ in a tag.',
+  length: 'Keep each tag to 30 characters.',
+  count: 'Use up to 10 tags.',
 }
 
 /** The schedule the form describes, or the error to show where it cannot be read. */
@@ -120,6 +131,8 @@ function readSchedule(form: HabitForm, today: string): { schedule: Schedule } | 
 export function readForm(form: HabitForm, today: string = todayKey()): { draft: HabitDraft; errors?: never } | { errors: FormErrors } {
   const errors: FormErrors = {}
   if (!form.name.trim()) errors.name = 'Name the habit first.'
+  const tags = parseTags(form.tags)
+  if (tags.problem) errors.tags = TAG_ERRORS[tags.problem]
   if (form.repeat === 'some' && form.days.length === 0) errors.days = 'Pick at least one day.'
   const read = readSchedule(form, today)
   if ('error' in read) errors[read.field] = read.error
@@ -136,6 +149,7 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
     draft: {
       name: form.name,
       category: form.category,
+      ...(tags.tags.length > 0 && { tags: tags.tags }),
       days: form.repeat === 'some' ? form.days : [],
       ...(read.schedule.kind !== 'days' && { schedule: read.schedule }),
       unit: form.numeric ? form.unit : '',

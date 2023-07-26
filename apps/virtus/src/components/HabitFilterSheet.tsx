@@ -1,8 +1,9 @@
 import { FilterSheet } from '@essentia/ui'
 import { t } from '../locale'
-import type { Habit, ListQuery } from '../domain/habits'
+import { tagsOf, type Habit, type ListQuery } from '../domain/habits'
 import { CategoryList } from './CategoryList'
 import { FindControls } from './FindControls'
+import { TagList } from './TagList'
 
 export const FILTER_BUTTON_ID = 'filter-button'
 
@@ -15,7 +16,7 @@ interface HabitFilterSheetProps {
   onClose: () => void
 }
 
-/** The sidebar's categories, search and sort, in the shared sheet below 1024 px. */
+/** The sidebar's categories, tags, search and sort, in the shared sheet below 1024 px. */
 export function HabitFilterSheet({ habits, categories, query, onQueryChange, onClear, onClose }: HabitFilterSheetProps) {
   return (
     <FilterSheet returnFocusId={FILTER_BUTTON_ID} onClear={onClear} onClose={onClose}>
@@ -24,6 +25,12 @@ export function HabitFilterSheet({ habits, categories, query, onQueryChange, onC
           <h3 id="sheet-categories" className="filter-sheet__title">{t('Categories')}</h3>
           <CategoryList habits={habits} categories={categories} category={query.category}
             onChange={(category) => onQueryChange({ ...query, category })} />
+        </section>
+      )}
+      {habits.some((habit) => tagsOf(habit).length > 0) && (
+        <section className="filter-sheet__group" aria-labelledby="sheet-tags">
+          <h3 id="sheet-tags" className="filter-sheet__title">{t('Tags')}</h3>
+          <TagList habits={habits} tag={query.tag} onChange={(tag) => onQueryChange({ ...query, tag })} />
         </section>
       )}
       <section className="filter-sheet__group" aria-labelledby="sheet-find">

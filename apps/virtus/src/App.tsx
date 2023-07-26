@@ -10,6 +10,7 @@ import { HabitRow } from './components/HabitRow'
 import { HabitSection } from './components/HabitSection'
 import { DETAIL_EDIT_ID, DETAIL_TITLE_ID, HabitDetail } from './components/HabitDetail'
 import { LogDialog } from './components/LogDialog'
+import { NoteDialog } from './components/NoteDialog'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
 import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, todayKey, type Habit, type ListQuery } from './domain/habits'
@@ -48,6 +49,10 @@ export default function App() {
   const [logHabitId, setLogHabitId] = useState<string | null>(null)
   const logFor = habits.find((habit) => habit.id === logHabitId && isNumeric(habit))
   if (logHabitId !== null && !logFor) setLogHabitId(null)
+  // Checking in on Today asks for a note when the habit wants one; held by id the same way.
+  const [notePrompt, setNotePrompt] = useState<{ habitId: string; day: string; returnFocusId: string } | null>(null)
+  const noteFor = habits.find((habit) => habit.id === notePrompt?.habitId)
+  if (notePrompt !== null && !noteFor) setNotePrompt(null)
   const [view, setView] = useState<View>('today')
   const [query, setQuery] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
@@ -137,6 +142,14 @@ export default function App() {
     setFocusId(step < 0 && next === 0 ? logId(habit) : stepId(habit, step))
   }
 
+  // Focus goes back to the control once the list has re-rendered, or, when the day goes from
+  // nothing logged to logged on a habit that asks for a note, into the note dialog, which
+  // returns it there when it closes. Topping up or clearing a day does not ask.
+  function afterCheckIn(habit: Habit, value: number, focusId: string) {
+    if (habit.askNote && (habit.log[today] ?? 0) === 0 && value > 0) setNotePrompt({ habitId: habit.id, day: today, returnFocusId: focusId })
+    else setFocusId(focusId)
+  }
+
   const row = (habit: Habit) => (
     <HabitRow
       key={habit.id}
@@ -144,9 +157,10 @@ export default function App() {
       today={today}
       onToggle={(habit) => {
         // An amount fills to its goal (one unit without one) or clears.
-        if (isNumeric(habit)) log(habit.id, today, isDone(habit, today) ? 0 : (dailyTarget(habit) ?? 1))
+        const value = isDone(habit, today) ? 0 : (dailyTarget(habit) ?? 1)
+        if (isNumeric(habit)) log(habit.id, today, value)
         else toggle(habit.id, today)
-        setFocusId(controlId(habit))
+        afterCheckIn(habit, value, controlId(habit))
       }}
       onOpenLog={(habit) => setLogHabitId(habit.id)}
       onStep={stepHabit}
@@ -325,9 +339,19 @@ export default function App() {
           onLog={(value) => {
             log(logFor.id, today, value)
             // Backstop: reaching or leaving the target moves the row to another section, remounting it.
-            setFocusId(logId(logFor))
+            afterCheckIn(logFor, value, logId(logFor))
           }}
           onClose={() => setLogHabitId(null)}
+        />
+      )}
+
+      {noteFor && notePrompt && (
+        <NoteDialog
+          habit={noteFor}
+          day={notePrompt.day}
+          returnFocusId={notePrompt.returnFocusId}
+          onNote={(text) => note(noteFor.id, notePrompt.day, text)}
+          onClose={() => setNotePrompt(null)}
         />
       )}
 

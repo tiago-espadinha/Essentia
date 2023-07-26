@@ -337,6 +337,106 @@ describe('Virtus', () => {
       expect(titles()).toEqual(['Done', 'Not due today'])
       expect($('.all-done').textContent).toBe('Everything due today is done.')
     })
+
+    describe('note prompt', () => {
+      const dialog = () => document.querySelector('dialog')
+      const noteInput = () => $<HTMLInputElement>('#note-text')
+
+      it('asks for a note when a yes/no habit is checked in, saves it and returns focus to the check', () => {
+        store([{ name: 'Read', askNote: true }])
+        renderApp()
+        click(checkbox('Read'))
+        expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)!.textContent).toBe('Note for “Read”')
+        expect(document.activeElement).toBe(noteInput())
+        expect(noteInput().getAttribute('aria-describedby')).toBe('note-text-hint')
+        expect($('#note-text-hint').textContent).toBe('Up to 280 characters, on one line.')
+
+        type(noteInput(), '  Two   chapters ')
+        submit($<HTMLFormElement>('dialog form'))
+        expect(dialog()).toBeNull()
+        expect(saved()[0].log).toEqual({ [TODAY]: 1 })
+        expect(saved()[0].notes).toEqual({ [TODAY]: 'Two chapters' })
+        expect(document.activeElement).toBe(checkbox('Read'))
+
+        // Clearing the check-in keeps the note and does not ask.
+        click(checkbox('Read'))
+        expect(dialog()).toBeNull()
+        expect(saved()[0].log).toEqual({})
+        expect(saved()[0].notes).toEqual({ [TODAY]: 'Two chapters' })
+      })
+
+      it('starts with the day’s note; Skip keeps it and an empty Save clears it', () => {
+        store([{ name: 'Read', askNote: true, notes: { [TODAY]: 'Before' } }])
+        renderApp()
+        click(checkbox('Read'))
+        expect(noteInput().value).toBe('Before')
+        type(noteInput(), 'Changed')
+        click(buttonNamed('Skip'))
+        expect(dialog()).toBeNull()
+        expect(saved()[0].notes).toEqual({ [TODAY]: 'Before' })
+        expect(document.activeElement).toBe(checkbox('Read'))
+
+        click(checkbox('Read'))
+        click(checkbox('Read'))
+        type(noteInput(), ' ')
+        submit($<HTMLFormElement>('dialog form'))
+        expect(saved()[0].notes).toBeUndefined()
+      })
+
+      it('refuses a note over 280 characters and says why', () => {
+        store([{ name: 'Read', askNote: true }])
+        renderApp()
+        click(checkbox('Read'))
+        type(noteInput(), 'a'.repeat(281))
+        submit($<HTMLFormElement>('dialog form'))
+        expect(dialog()).not.toBeNull()
+        expect(noteInput().getAttribute('aria-invalid')).toBe('true')
+        expect(noteInput().getAttribute('aria-describedby')).toBe('note-text-hint note-text-error')
+        expect($('#note-text-error').textContent).toBe('Keep the note to 280 characters.')
+        expect(saved()[0].notes).toBeUndefined()
+
+        type(noteInput(), 'a'.repeat(280))
+        expect(document.querySelector('#note-text-error')).toBeNull()
+        submit($<HTMLFormElement>('dialog form'))
+        expect(saved()[0].notes).toEqual({ [TODAY]: 'a'.repeat(280) })
+      })
+
+      it('does not ask for habits without Ask for a note', () => {
+        store([{ name: 'Read' }])
+        renderApp()
+        click(checkbox('Read'))
+        expect(dialog()).toBeNull()
+        expect(document.activeElement).toBe(checkbox('Read'))
+      })
+
+      it('asks when an amount habit gets its first amount of the day, not when topped up', () => {
+        store([{ name: 'Run', unit: 'km', target: 5, askNote: true }])
+        renderApp()
+        click($('#habit-h0-log'))
+        type($<HTMLInputElement>('#log-amount'), '2')
+        submit($<HTMLFormElement>('dialog form'))
+        expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)!.textContent).toBe('Note for “Run”')
+        expect(document.activeElement).toBe(noteInput())
+        type(noteInput(), 'Easy pace')
+        submit($<HTMLFormElement>('dialog form'))
+        expect(saved()[0].notes).toEqual({ [TODAY]: 'Easy pace' })
+        expect(document.activeElement).toBe($('#habit-h0-log'))
+
+        click($('#habit-h0-log'))
+        type($<HTMLInputElement>('#log-amount'), '3')
+        submit($<HTMLFormElement>('dialog form'))
+        expect(dialog()).toBeNull()
+        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+
+        // The check control fills an empty day to its goal, and asks.
+        click($('#habit-h0-control'))
+        expect(saved()[0].log).toEqual({})
+        expect(dialog()).toBeNull()
+        click($('#habit-h0-control'))
+        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+        expect(noteInput().value).toBe('Easy pace')
+      })
+    })
   })
 
   describe('deleting', () => {

@@ -21,6 +21,11 @@ function row(overrides: Partial<HabitRow> = {}): HabitRow {
     days: [],
     unit: '',
     target: null,
+    schedule: 'days',
+    times: null,
+    every_days: null,
+    start_day: null,
+    month_day: null,
     created_at: '2022-09-19T08:00:00+00:00',
     updated_at: T0,
     deleted_at: null,
@@ -196,5 +201,73 @@ describe('readRemote', () => {
     const result = readRemote(habits, checkIns, '2000-01-01', '2022-09-22')
     expect(result.habits).toEqual([row()])
     expect(result.checkIns).toEqual([checkIn('2022-09-20', 2.5, T1)])
+  })
+})
+
+describe('schedules', () => {
+  const columns = { schedule: 'days', times: null, every_days: null, start_day: null, month_day: null }
+
+  it('uploads an every-day or certain-days habit as a days row with no schedule settings', () => {
+    const result = merge([habit({ days: [1, 3] })], NO_STAMPS, remote(), NOW)
+    expect(result.push.habits[0]).toMatchObject({ ...columns, days: [1, 3] })
+  })
+
+  it('uploads each kind with only its own settings', () => {
+    const cases: [Partial<Habit>, Partial<HabitRow>][] = [
+      [{ schedule: { kind: 'times_week', times: 3 } }, { schedule: 'times_week', times: 3 }],
+      [{ schedule: { kind: 'every', every: 3, from: '2022-09-19' } }, { schedule: 'every', every_days: 3, start_day: '2022-09-19' }],
+      [{ schedule: { kind: 'amount_week' }, unit: 'km', target: 20 }, { schedule: 'amount_week', target: 20 }],
+      [{ schedule: { kind: 'times_month', times: 10 } }, { schedule: 'times_month', times: 10 }],
+      [{ schedule: { kind: 'month_day', day: 31 } }, { schedule: 'month_day', month_day: 31 }],
+    ]
+    for (const [local, expected] of cases) {
+      const result = merge([habit(local)], NO_STAMPS, remote(), NOW)
+      expect(result.push.habits[0]).toMatchObject({ ...columns, ...expected })
+    }
+  })
+
+  it('brings in a days row exactly as a habit saved before schedules', () => {
+    const result = merge([], NO_STAMPS, remote([row({ days: [3, 1] })]), NOW)
+    expect(result.habits).toEqual([habit({ days: [1, 3] })])
+    expect(result.habits[0]).not.toHaveProperty('schedule')
+  })
+
+  it('brings in the other kinds with their settings and no weekdays', () => {
+    const fetched = row({ schedule: 'every', every_days: 2, start_day: '2022-09-01', days: [1] })
+    const result = merge([], NO_STAMPS, remote([fetched]), NOW)
+    expect(result.habits).toEqual([habit({ schedule: { kind: 'every', every: 2, from: '2022-09-01' } })])
+  })
+
+  it('round-trips each kind through the server unchanged', () => {
+    const local = [
+      habit({ schedule: { kind: 'month_day', day: 15 } }),
+      habit({ id: OTHER, schedule: { kind: 'amount_week' }, unit: 'km', target: 20 }),
+    ]
+    const first = merge(local, NO_STAMPS, remote(), NOW)
+    const elsewhere = merge([], NO_STAMPS, applied(remote(), first.push), NOW)
+    expect(elsewhere.habits).toEqual(expect.arrayContaining(local))
+  })
+
+  it('stamps a change of schedule as a settings change', () => {
+    const before = habit({ schedule: { kind: 'times_week', times: 3 } })
+    const after = habit({ schedule: { kind: 'times_week', times: 4 } })
+    expect(stampChanges([before], [after], NO_STAMPS, T1).habits).toEqual({ [ID]: T1 })
+    expect(stampChanges([before], [{ ...before }], NO_STAMPS, T1).habits).toEqual({})
+    expect(stampChanges([habit()], [habit({ schedule: { kind: 'days' } })], NO_STAMPS, T1).habits).toEqual({})
+  })
+
+  it('skips rows whose schedule the app cannot keep', () => {
+    const bad = [
+      row({ schedule: 'yearly' as HabitRow['schedule'] }),
+      row({ schedule: 'times_week', times: 7 }),
+      row({ schedule: 'times_week', times: null }),
+      row({ schedule: 'every', every_days: 1, start_day: '2022-09-01' }),
+      row({ schedule: 'every', every_days: 3, start_day: '2022-02-30' }),
+      row({ schedule: 'amount_week' }),
+      row({ schedule: 'times_month', times: 2.5 }),
+      row({ schedule: 'month_day', month_day: 32 }),
+      { ...row(), schedule: undefined },
+    ]
+    expect(readRemote(bad, [], '2000-01-01', '2022-09-22').habits).toEqual([])
   })
 })

@@ -11,7 +11,8 @@ create table public.habits (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   name text not null check (char_length(name) between 1 and 100),
   category text not null check (char_length(category) between 1 and 50),
-  -- 0 = Sunday ... 6 = Saturday; empty means every day.
+  -- 0 = Sunday ... 6 = Saturday; empty means every day. schedules.sql adds
+  -- other ways to repeat; these days apply to its 'days' schedule.
   days smallint[] not null default '{}' check (days <@ '{0,1,2,3,4,5,6}'::smallint[]),
   -- '' for a yes/no habit, else the unit a numeric habit is logged in.
   unit text not null default '' check (char_length(unit) <= 30),

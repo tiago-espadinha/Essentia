@@ -2,7 +2,7 @@
 // logged, from its start to today, newest first. A due day left empty reads as
 // missed (or open, for today); a day off with nothing logged is left out.
 
-import { daysBetween, isNumeric, isScheduled, startOf, type Habit } from './habits'
+import { dailyTarget, daysBetween, isNumeric, isScheduled, startOf, type Habit } from './habits'
 
 /**
  * 'done' for a yes/no check-in; an amount with a target is 'met' or 'below' it, and a logged one
@@ -42,8 +42,9 @@ function stateOf(habit: Habit, day: string, today: string): EntryState | null {
   const value = habit.log[day]
   if (!kept(value)) return day === today ? 'open' : 'missed'
   if (!isNumeric(habit)) return 'done'
-  if (habit.target === null) return null
-  return value >= habit.target ? 'met' : 'below'
+  const target = dailyTarget(habit)
+  if (target === null) return null
+  return value >= target ? 'met' : 'below'
 }
 
 /**

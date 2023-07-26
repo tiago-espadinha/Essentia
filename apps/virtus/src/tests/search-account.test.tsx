@@ -23,6 +23,7 @@ function deviceWithHabits(delay = 0) {
   const rows = ['ana', 'ben'].map((owner, index) => ({
     id: `aaaaaaaa-aaaa-4aaa-8aaa-${String(index + 1).padStart(12, '0')}`, user_id: owner,
     name: `${owner} private`, category: 'General', days: [], unit: '', target: null,
+    schedule: 'days', times: null, every_days: null, start_day: null, month_day: null,
     created_at: '2022-08-01T09:00:00Z', updated_at: '2022-08-01T09:00:00Z', deleted_at: null,
   }))
   const client = {

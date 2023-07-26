@@ -1,7 +1,30 @@
 // Progress figures. Like streaks, they count the days a habit is due: a bonus
 // check-in on a day off adds to the totals but not to a rate, and today counts
-// against a rate only once it is done.
-import { addDays, categoriesOf, daysBetween, isDone, isNumeric, isScheduled, progressOf, startOf, streaks, weekdayOf, weekOf, type Habit } from './habits'
+// against a rate only once it is done. A weekly or monthly goal has no due day:
+// a day's figures count it only on days it is logged, and its own rates count
+// its periods (see periodTally).
+import {
+  addDays,
+  categoriesOf,
+  countsOn,
+  dailyTarget,
+  dayDiff,
+  daysBetween,
+  isDone,
+  isDue,
+  isNumeric,
+  isScheduled,
+  periodOf,
+  periodProgress,
+  periodsOf,
+  progressOf,
+  scheduleOf,
+  startOf,
+  streaks,
+  weekdayOf,
+  weekOf,
+  type Habit,
+} from './habits'
 
 export interface Tally {
   done: number
@@ -18,7 +41,15 @@ export const withStarts = (habits: Habit[]): Started[] => habits.map((habit) => 
 
 /** Adds one day of a habit to a tally: only due days count, and an open today does not. */
 function count(into: Tally, { habit, start }: Started, day: string, today: string) {
-  if (day < start || !isScheduled(habit, day)) return
+  if (day < start) return
+  if (periodOf(habit) !== 'day') {
+    if (isDone(habit, day)) {
+      into.done++
+      into.due++
+    }
+    return
+  }
+  if (!isScheduled(habit, day)) return
   if (isDone(habit, day)) {
     into.done++
     into.due++
@@ -27,11 +58,39 @@ function count(into: Tally, { habit, start }: Started, day: string, today: strin
   }
 }
 
-/** Due days and done ones from `from` to `today`, counting only the habit's own history. */
-export function tally(habit: Habit, from: string, today: string): Tally {
+/**
+ * A weekly or monthly goal's periods that end from `from` to `to`, the open one counted
+ * where today falls. Times a week or month: each period asks for its goal and counts the
+ * done days up to it; a first period begun part way through asks no more than its days,
+ * and the open one only what is done so far. A weekly amount: each week met counts one of
+ * one; the open week, and a first one, count only once met.
+ */
+export function periodTally(habit: Habit, from: string, to: string, today: string): Tally {
+  const sum = { done: 0, due: 0 }
+  const start = startOf(habit)
+  const byAmount = scheduleOf(habit).kind === 'amount_week'
+  for (const period of periodsOf(habit, today, start)) {
+    const last = period.open ? today : period.end
+    if (last < from || last > to) continue
+    if (byAmount) {
+      if (period.met) sum.done++
+      if (period.met || !(period.open || period.first)) sum.due++
+      continue
+    }
+    const goal = period.first ? Math.min(period.goal, dayDiff(start, period.end) + 1) : period.goal
+    const done = Math.min(period.done, goal)
+    sum.done += done
+    sum.due += period.open && done < goal ? done : goal
+  }
+  return sum
+}
+
+/** Due days and done ones from `from` to `to`, counting only the habit's own history. */
+export function tally(habit: Habit, from: string, today: string, to = today): Tally {
+  if (periodOf(habit) !== 'day') return periodTally(habit, from, to, today)
   const sum = { done: 0, due: 0 }
   const started = { habit, start: startOf(habit) }
-  for (const day of daysBetween(from, today)) count(sum, started, day, today)
+  for (const day of daysBetween(from, to < today ? to : today)) count(sum, started, day, today)
   return sum
 }
 
@@ -57,6 +116,30 @@ export const STRENGTH_MIN_DUE = 7
 /** Each due day weighs this much less than the next one: a half-life of 14 due days. */
 const STRENGTH_DECAY = 0.5 ** (1 / 14)
 
+/** Weeks or months a weekly or monthly goal needs before its strength means anything. */
+export const STRENGTH_MIN_PERIODS = 4
+
+/** Each period weighs this much less than the next one: a half-life of 4 periods. */
+const PERIOD_DECAY = 0.5 ** (1 / 4)
+
+/**
+ * A weekly or monthly goal's strength: each period earns its share of the goal, newer ones
+ * weighing more. The open period and a first one begun part way through count only once met.
+ */
+function periodStrength(habit: Habit, today: string): number | null {
+  const counted = periodsOf(habit, today).filter((period) => period.met || !(period.open || period.first))
+  if (counted.length < STRENGTH_MIN_PERIODS) return null
+  let weight = 1
+  let earned = 0
+  let total = 0
+  for (const period of counted.reverse()) {
+    earned += weight * Math.min(1, period.done / period.goal)
+    total += weight
+    weight *= PERIOD_DECAY
+  }
+  return Math.round((earned / total) * 100)
+}
+
 /**
  * How a habit has been going lately, 0 to 100: the average credit of its due days,
  * newer days weighing more. A done day earns 1; a numeric habit with a target earns
@@ -64,6 +147,7 @@ const STRENGTH_DECAY = 0.5 ** (1 / 14)
  * today is left out. Null below STRENGTH_MIN_DUE due days, where a ratio swings too much.
  */
 export function strength(habit: Habit, today: string): number | null {
+  if (periodOf(habit) !== 'day') return periodStrength(habit, today)
   const start = startOf(habit)
   let weight = 1
   let earned = 0
@@ -84,11 +168,12 @@ export function strength(habit: Habit, today: string): number | null {
 
 export type DayState = 'done' | 'missed' | 'open' | 'off' | 'later'
 
-/** How a day reads in the month view. */
+/** How a day reads in the month view. A weekly or monthly goal misses no single day: it is open today while due. */
 export function dayState(habit: Habit, day: string, today: string): DayState {
   if (day > today) return 'later'
   if (isDone(habit, day)) return 'done'
-  if (!isScheduled(habit, day) || day < startOf(habit)) return 'off'
+  const due = periodOf(habit) === 'day' ? isScheduled(habit, day) : day === today && isDue(habit, day)
+  if (!due || day < startOf(habit)) return 'off'
   return day === today ? 'open' : 'missed'
 }
 
@@ -144,7 +229,7 @@ export function amountLevel(value: number, target: number | null, largest: numbe
 
 /**
  * One habit over the given days, shaded: a yes/no day done is 4 and a missed one 0; an amount
- * is shaded by amountLevel. Later days, days before the start, an open today and days not
+ * is shaded by amountLevel against a day's goal (a weekly amount has none). Later days, days before the start, an open today and days not
  * due with nothing logged are blank (null). A bonus log on a day off is shaded like any other.
  */
 export function habitHeat(habit: Habit, days: string[], today: string): HabitHeatDay[] {
@@ -154,7 +239,7 @@ export function habitHeat(habit: Habit, days: string[], today: string): HabitHea
     const value = day > today ? 0 : (habit.log[day] ?? 0)
     const dayTotal = day > today ? { done: 0, due: 0 } : dayTally(started, day, today)
     let level: HeatLevel | null = null
-    if (value > 0) level = isNumeric(habit) ? amountLevel(value, habit.target, largest) : 4
+    if (value > 0) level = isNumeric(habit) ? amountLevel(value, dailyTarget(habit), largest) : 4
     else if (dayTotal.due > 0) level = 0
     return { day, tally: dayTotal, level, value }
   })
@@ -209,7 +294,8 @@ export interface TrendWeek {
   /**
    * An amount's average a day, over the week's due or logged days from the habit's start to
    * today (an open today left out), so it reads against the goal a due day has; a yes/no
-   * habit's percent of due days done. Null with no such days.
+   * habit's percent of due days done. A weekly amount's total for the week; a yes/no weekly or
+   * monthly goal's percent of it reached by the week's last day so far. Null with no such days.
    */
   value: number | null
 }
@@ -221,6 +307,13 @@ export function weeklyTrend(habit: Habit, today: string, weeks = TREND_WEEKS): T
   return Array.from({ length: weeks }, (_, index) => {
     const monday = addDays(first, 7 * index)
     const days = daysBetween(monday, addDays(monday, 6)).filter((day) => day >= start && day <= today)
+    if (days.length > 0 && scheduleOf(habit).kind === 'amount_week') return { start: monday, value: periodProgress(habit, monday).done }
+    if (days.length > 0 && !isNumeric(habit) && periodOf(habit) !== 'day') {
+      const last = days.at(-1)!
+      const { start: from, goal } = periodProgress(habit, last)
+      const done = daysBetween(from, last).filter((day) => isDone(habit, day)).length
+      return { start: monday, value: Math.min(100, Math.round((done / goal) * 100)) }
+    }
     if (!isNumeric(habit)) return { start: monday, value: percent(sumTallies(days.map((day) => dayTally([{ habit, start }], day, today)))) }
     const logged = (day: string) => (habit.log[day] ?? 0) > 0
     const counted = days.filter((day) => (day === today ? logged(day) : isScheduled(habit, day) || logged(day)))
@@ -236,11 +329,12 @@ export function categoryTallies(habits: Habit[], from: string, today: string): {
   }))
 }
 
-/** The habit with the longest current, and the longest ever, streak; null without habits. */
+/** The day-counted habit with the longest current, and the longest ever, streak; null without one. */
 export function bestStreaks(habits: Habit[], today: string) {
   let current: { habit: Habit; days: number } | null = null
   let longest: { habit: Habit; days: number } | null = null
   for (const habit of habits) {
+    if (periodOf(habit) !== 'day') continue
     const runs = streaks(habit, today)
     if (!current || runs.current > current.days) current = { habit, days: runs.current }
     if (!longest || runs.longest > longest.days) longest = { habit, days: runs.longest }
@@ -258,14 +352,15 @@ export interface TodayOverview {
   due: number
   done: number
   partial: number
-  /** Up to three habits with a current streak, longest first. */
+  /** Up to three day-counted habits with a current streak, longest first. */
   streaks: { habit: Habit; days: number }[]
 }
 
 /** The figures at the top of the sidebar, all read from the log. */
 export function todayOverview(habits: Habit[], today: string): TodayOverview {
-  const due = habits.filter((habit) => isScheduled(habit, today))
+  const due = habits.filter((habit) => countsOn(habit, today))
   const longest = habits
+    .filter((habit) => periodOf(habit) === 'day')
     .map((habit) => ({ habit, days: streaks(habit, today).current }))
     .filter((item) => item.days > 0)
     .sort((a, b) => b.days - a.days)

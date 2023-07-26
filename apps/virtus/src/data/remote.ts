@@ -21,7 +21,7 @@ async function readAll(client: SupabaseClient, table: string, columns: string, o
 /** Every habit and check-in of the account, unchecked: `readRemote` decides what to trust. */
 export async function fetchRemote(client: SupabaseClient) {
   const [habits, checkIns] = await Promise.all([
-    readAll(client, 'habits', 'id, name, category, days, unit, target, created_at, updated_at, deleted_at', ['id']),
+    readAll(client, 'habits', 'id, name, category, days, unit, target, schedule, times, every_days, start_day, month_day, created_at, updated_at, deleted_at', ['id']),
     readAll(client, 'check_ins', 'habit_id, day, value, updated_at', ['habit_id', 'day']),
   ])
   return { habits, checkIns }

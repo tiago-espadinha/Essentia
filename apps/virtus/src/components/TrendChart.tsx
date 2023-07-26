@@ -1,6 +1,6 @@
 import { formatNumber } from '@essentia/ui'
 import { t } from '../locale'
-import { formatHabitAmount, isNumeric, shortDate, type Habit } from '../domain/habits'
+import { dailyTarget, formatHabitAmount, isNumeric, periodOf, scheduleOf, shortDate, type Habit } from '../domain/habits'
 import type { TrendWeek } from '../domain/stats'
 
 // The plot is drawn in a 100 × 100 box stretched to its slot; strokes keep their width.
@@ -19,15 +19,25 @@ function linePath(points: ({ x: number; y: number } | null)[]) {
   return path
 }
 
-/** An amount's weekly average a day, or a yes/no habit's weekly share of due days done, with a hidden table. */
+/** The chart's title, its goal line and its table's column, by what weeklyTrend measures. */
+function measure(habit: Habit): { title: string; goal: number | null; column: string } {
+  if (scheduleOf(habit).kind === 'amount_week') return { title: t('Total {unit}, by week', { unit: habit.unit }), goal: habit.target, column: t('Total') }
+  if (isNumeric(habit)) return { title: t('Average {unit} a day, by week', { unit: habit.unit }), goal: dailyTarget(habit), column: t('Average a day') }
+  if (periodOf(habit) !== 'day') return { title: t('Goal reached, by week'), goal: null, column: t('Done') }
+  return { title: t('Due days done, by week'), goal: null, column: t('Done') }
+}
+
+/**
+ * An amount's weekly average a day or weekly total, or a yes/no habit's weekly share of due
+ * days done or of its goal reached, with a hidden table.
+ */
 export function TrendChart({ habit, weeks }: { habit: Habit; weeks: TrendWeek[] }) {
   const numeric = isNumeric(habit)
-  const goal = numeric ? habit.target : null
+  const { title, goal, column } = measure(habit)
   const top = numeric ? Math.max(goal ?? 0, ...weeks.map((week) => week.value ?? 0)) || 1 : 100
   const show = (value: number) => (numeric ? formatHabitAmount(value) : `${formatNumber(value)}%`)
   const y = (value: number) => 100 - (value / top) * 100
   const points = weeks.map((week, index) => (week.value === null ? null : { x: x(index, weeks.length), y: y(week.value) }))
-  const title = numeric ? t('Average {unit} a day, by week', { unit: habit.unit }) : t('Due days done, by week')
   const ticks = [0, 5, 10, 15].filter((index) => index < weeks.length)
 
   return (
@@ -62,7 +72,7 @@ export function TrendChart({ habit, weeks }: { habit: Habit; weeks: TrendWeek[] 
           <thead>
             <tr>
               <th scope="col">{t('Week of')}</th>
-              <th scope="col">{numeric ? t('Average a day') : t('Done')}</th>
+              <th scope="col">{column}</th>
             </tr>
           </thead>
           <tbody>

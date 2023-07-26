@@ -99,7 +99,14 @@ describe('Virtus', () => {
       renderApp()
       openNewHabit()
       expect($('label[for="add-schedule"]').textContent).toBe('Repeats')
-      expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual(['Every day', 'On chosen days'])
+      expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual([
+        'Every day',
+        'On chosen days',
+        'A number of times a week',
+        'Every few days',
+        'A weekly amount',
+        'Monthly',
+      ])
       expect($('label[for="add-kind"]').textContent).toBe('Log as')
       expect([...$<HTMLSelectElement>('#add-kind').options].map((option) => option.text)).toEqual(['Done or not', 'An amount'])
       choose($<HTMLSelectElement>('#add-schedule'), 'some')
@@ -114,6 +121,47 @@ describe('Virtus', () => {
       expect(saved()[0]).toMatchObject({ name: 'Read', category: 'Learning', days: [1, 3], unit: 'pages', target: 20 })
       expect(document.querySelector('#add-habit')).toBeNull()
       expect($('.habit__meta').textContent).toContain('Mon, Wed')
+    })
+
+    it('adds habits on each new schedule from the dialog', () => {
+      renderApp()
+      openNewHabit()
+      choose($<HTMLSelectElement>('#add-schedule'), 'times_week')
+      type($<HTMLInputElement>('#add-times'), '3')
+      addHabit('Swim')
+
+      openNewHabit()
+      choose($<HTMLSelectElement>('#add-schedule'), 'amount_week')
+      expect($<HTMLSelectElement>('#add-kind').value).toBe('amount')
+      expect($('label[for="add-target"]').textContent).toBe('Weekly goal')
+      type($<HTMLInputElement>('#add-unit'), 'km')
+      type($<HTMLInputElement>('#add-target'), '20')
+      addHabit('Run')
+
+      openNewHabit()
+      choose($<HTMLSelectElement>('#add-schedule'), 'monthly')
+      choose($<HTMLSelectElement>('#add-monthly'), 'day')
+      expect($('label[for="add-month-count"]').textContent).toBe('Day of the month')
+      type($<HTMLInputElement>('#add-month-count'), '31')
+      addHabit('Pay rent')
+
+      expect(saved().map(({ name, schedule }) => [name, schedule])).toEqual([
+        ['Pay rent', { kind: 'month_day', day: 31 }],
+        ['Run', { kind: 'amount_week' }],
+        ['Swim', { kind: 'times_week', times: 3 }],
+      ])
+    })
+
+    it('keeps the dialog open when a schedule count is out of range', () => {
+      renderApp()
+      openNewHabit()
+      choose($<HTMLSelectElement>('#add-schedule'), 'every_few')
+      type($<HTMLInputElement>('#add-every'), '1')
+      addHabit('Water plants')
+
+      expect(saved()).toEqual([])
+      expect($('#add-every-error').textContent).toBe('Use a whole number from 2 to 365.')
+      expect($('#add-every').getAttribute('aria-invalid')).toBe('true')
     })
 
     it('keeps the dialog open to show a settings error', () => {
@@ -627,6 +675,22 @@ describe('Today on Desk', () => {
     click(buttonNamed('Week'))
     expect(document.querySelector('.ui-desk__side')).toBeTruthy()
     expect($('.ui-title-row__title').textContent).toBe('15\u2009–\u200921 Aug 2022')
+  })
+
+  it("hand-writes a weekly or monthly goal's progress beside the row, a count stopping at its goal", () => {
+    store([
+      { name: 'Gym', schedule: { kind: 'times_week', times: 3 }, log: { [TODAY]: 1 } },
+      { name: 'Call', schedule: { kind: 'times_month', times: 2 }, log: { '2022-08-01': 1, '2022-08-05': 1, '2022-08-10': 1 } },
+      { name: 'Yoga', schedule: { kind: 'amount_week' }, unit: 'min', target: 150, log: { [TODAY]: 160 } },
+      { name: 'Read' },
+    ])
+    renderApp()
+    const period = (name: string) => habitRow(name).querySelector('.habit__period')?.textContent
+    expect(period('Gym')).toBe('1 of 3 this week')
+    expect(period('Call')).toBe('2 of 2 this month')
+    expect(period('Yoga')).toBe('160 of 150 this week')
+    expect(period('Read')).toBeUndefined()
+    expect(habitRow('Gym').querySelector('.habit__meta')!.textContent).not.toContain('this week')
   })
 
   describe('amount steppers', () => {

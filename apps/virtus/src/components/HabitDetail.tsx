@@ -1,6 +1,6 @@
 import { Button, formatNumber, StatStrip } from '@essentia/ui'
 import { t } from '../locale'
-import { addDays, daysBetween, describeDays, formatHabitAmount, isNumeric, streaks, weekOf, type Habit } from '../domain/habits'
+import { addDays, dailyTarget, daysBetween, describeSchedule, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../domain/stats'
 import { CategoryMarker } from './CategoryMarker'
 import { HabitHistory } from './HabitHistory'
@@ -23,27 +23,34 @@ interface HabitDetailProps {
   onLog: (id: string, day: string, value: number) => void
 }
 
-const days = (count: number) => t(count === 1 ? 'day' : 'days')
+const STREAK_CAPTIONS = { d: ['day', 'days'], wk: ['week', 'weeks'], mo: ['month', 'months'] } as const
 
-/** "Health · Every day · 20 pages a day". */
+/** "Health · Every day · 20 pages a day"; a weekly amount names its goal in the schedule. */
 function describe(habit: Habit) {
-  const amount = habit.target === null ? habit.unit : t('{amount} {unit} a day', { amount: formatHabitAmount(habit.target), unit: habit.unit })
-  return [habit.category, describeDays(habit.days), amount].filter(Boolean).join(' · ')
+  const target = dailyTarget(habit)
+  let amount = target === null ? habit.unit : t('{amount} {unit} a day', { amount: formatHabitAmount(target), unit: habit.unit })
+  if (scheduleOf(habit).kind === 'amount_week') amount = ''
+  return [habit.category, describeSchedule(habit), amount].filter(Boolean).join(' · ')
+}
+
+/** This week's figure: a weekly amount's total, an amount's average a day, or a share done. */
+function weekFigure(habit: Habit, value: number) {
+  if (scheduleOf(habit).kind === 'amount_week') return { value: formatHabitAmount(value), caption: t('{unit} this week', { unit: habit.unit }) }
+  if (isNumeric(habit)) return { value: formatHabitAmount(value), caption: t('{unit} a day', { unit: habit.unit }) }
+  const caption = periodOf(habit) === 'day' ? t('of due days done') : t('of the goal reached')
+  return { value: `${formatNumber(value)}%`, caption }
 }
 
 /** Streaks, strength and this week's figure, as the Stats tab shows its four. */
 function figures(habit: Habit, today: string, thisWeek: number | null) {
   const { current, longest } = streaks(habit, today)
   const score = strength(habit, today)
-  let week = { value: '–', caption: t('Nothing due yet') }
-  if (thisWeek !== null) {
-    week = isNumeric(habit)
-      ? { value: formatHabitAmount(thisWeek), caption: t('{unit} a day', { unit: habit.unit }) }
-      : { value: `${formatNumber(thisWeek)}%`, caption: t('of due days done') }
-  }
+  const week = thisWeek === null ? { value: '–', caption: t('Nothing due yet') } : weekFigure(habit, thisWeek)
+  const [one, many] = STREAK_CAPTIONS[streakUnit(habit)]
+  const caption = (count: number) => t(count === 1 ? one : many)
   return [
-    { label: t('Current streak'), value: formatNumber(current), caption: days(current) },
-    { label: t('Best streak'), value: formatNumber(longest), caption: days(longest) },
+    { label: t('Current streak'), value: formatNumber(current), caption: caption(current) },
+    { label: t('Best streak'), value: formatNumber(longest), caption: caption(longest) },
     { label: t('Strength'), value: score === null ? '–' : formatNumber(score), caption: score === null ? t('Not enough days yet') : t('out of 100') },
     { label: t('This week'), ...week },
   ]
@@ -57,7 +64,7 @@ function RecentHeat({ habit, today }: { habit: Habit; today: string }) {
   const heat = habitHeat(habit, keys, today)
   let note: string | undefined
   if (isNumeric(habit)) {
-    note = habit.target === null
+    note = dailyTarget(habit) === null
       ? t('Darker means more {unit}.', { unit: habit.unit })
       : t('Darker means more {unit}; pale squares are partial days.', { unit: habit.unit })
   }

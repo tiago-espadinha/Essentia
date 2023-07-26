@@ -1,7 +1,16 @@
 import { t } from '../locale'
 import { WEEK, WEEKDAY_NAMES, type Weekday } from '../domain/habits'
-import type { FormErrors, HabitForm } from '../domain/habitForm'
+import type { FormErrors, HabitForm, Repeat } from '../domain/habitForm'
 import { LIMITS } from '../data/sync'
+
+const REPEATS: [Repeat, string][] = [
+  ['every_day', 'Every day'],
+  ['some', 'On chosen days'],
+  ['times_week', 'A number of times a week'],
+  ['every_few', 'Every few days'],
+  ['amount_week', 'A weekly amount'],
+  ['monthly', 'Monthly'],
+]
 
 interface HabitFieldsProps {
   /** Prefixes the field ids, so the add form and the edit dialog can coexist. */
@@ -48,12 +57,24 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           <select
             id={id('schedule')}
             className="input"
-            value={form.everyDay ? 'every' : 'some'}
-            onChange={(event) => set({ everyDay: event.target.value === 'every' })}
+            value={form.repeat}
+            aria-invalid={errors.repeat !== undefined}
+            aria-describedby={errors.repeat ? id('schedule-error') : undefined}
+            // A weekly amount is a total of the unit, so picking it switches to An amount.
+            onChange={(event) => {
+              const repeat = event.target.value as Repeat
+              set(repeat === 'amount_week' ? { repeat, numeric: true } : { repeat })
+            }}
           >
-            <option value="every">{t("Every day")}</option>
-            <option value="some">{t("On chosen days")}</option>
+            {REPEATS.map(([value, label]) => (
+              <option key={value} value={value}>{t(label)}</option>
+            ))}
           </select>
+          {errors.repeat && (
+            <p id={id('schedule-error')} className="field-error" role="alert">
+              {t(errors.repeat)}
+            </p>
+          )}
         </div>
         <div className="field">
           <label className="label" htmlFor={id('kind')}>{t("Log as")}</label>
@@ -69,7 +90,7 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
         </div>
       </div>
 
-      {!form.everyDay && (
+      {form.repeat === 'some' && (
         <fieldset className="field">
           <legend className="label">{t("Days")}</legend>
           <div className="days" aria-describedby={errors.days ? id('days-error') : undefined}>
@@ -94,6 +115,77 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
         </fieldset>
       )}
 
+      {form.repeat === 'times_week' && (
+        <TextField
+          id={id('times')}
+          label={t('Times a week')}
+          value={form.timesWeek}
+          inputMode="numeric"
+          hint={t('Up to 6, on any days. For 7, choose Every day.')}
+          error={errors.times && t(errors.times)}
+          onChange={(timesWeek) => set({ timesWeek })}
+        />
+      )}
+
+      {form.repeat === 'every_few' && (
+        <div className="field-row">
+          <TextField
+            id={id('every')}
+            label={t('Every how many days')}
+            value={form.every}
+            inputMode="numeric"
+            error={errors.every && t(errors.every)}
+            onChange={(every) => set({ every })}
+          />
+          <TextField
+            id={id('from')}
+            label={t('Starting on')}
+            type="date"
+            value={form.from}
+            hint={t('Empty starts today.')}
+            error={errors.from && t(errors.from)}
+            onChange={(from) => set({ from })}
+          />
+        </div>
+      )}
+
+      {form.repeat === 'monthly' && (
+        <div className="field-row">
+          <div className="field">
+            <label className="label" htmlFor={id('monthly')}>{t('Each month')}</label>
+            <select
+              id={id('monthly')}
+              className="input"
+              value={form.monthly}
+              onChange={(event) => set({ monthly: event.target.value === 'day' ? 'day' : 'times' })}
+            >
+              <option value="times">{t('A number of times')}</option>
+              <option value="day">{t('On one day')}</option>
+            </select>
+          </div>
+          {form.monthly === 'times' ? (
+            <TextField
+              id={id('month-count')}
+              label={t('Times a month')}
+              value={form.timesMonth}
+              inputMode="numeric"
+              error={errors.month && t(errors.month)}
+              onChange={(timesMonth) => set({ timesMonth })}
+            />
+          ) : (
+            <TextField
+              id={id('month-count')}
+              label={t('Day of the month')}
+              value={form.monthDay}
+              inputMode="numeric"
+              hint={t('The last day in a shorter month.')}
+              error={errors.month && t(errors.month)}
+              onChange={(monthDay) => set({ monthDay })}
+            />
+          )}
+        </div>
+      )}
+
       {form.numeric && (
         <div className="field-row">
           <TextField
@@ -107,10 +199,11 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           />
           <TextField
             id={id('target')}
-            label={t("Daily target")}
+            label={form.repeat === 'amount_week' ? t('Weekly goal') : t('Daily target')}
             value={form.target}
-            placeholder={t("Optional")}
+            placeholder={form.repeat === 'amount_week' ? undefined : t('Optional')}
             inputMode="decimal"
+            hint={t('Use a point for decimals, for example 1.5.')}
             error={errors.target && t(errors.target)}
             onChange={(target) => set({ target })}
           />
@@ -124,14 +217,16 @@ interface TextFieldProps {
   id: string
   label: string
   value: string
-  placeholder: string
-  inputMode?: 'decimal'
+  placeholder?: string
+  type?: 'date'
+  inputMode?: 'decimal' | 'numeric'
   maxLength?: number
+  hint?: string
   error?: string
   onChange: (value: string) => void
 }
 
-function TextField({ id, label, value, placeholder, inputMode, maxLength, error, onChange }: TextFieldProps) {
+function TextField({ id, label, value, placeholder, type, inputMode, maxLength, hint, error, onChange }: TextFieldProps) {
   return (
     <div className="field">
       <label className="label" htmlFor={id}>
@@ -140,16 +235,17 @@ function TextField({ id, label, value, placeholder, inputMode, maxLength, error,
       <input
         id={id}
         className="input"
+        type={type}
         value={value}
         placeholder={placeholder}
         inputMode={inputMode}
         maxLength={maxLength}
         autoComplete="off"
         aria-invalid={error !== undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-      {inputMode === 'decimal' && <p className="label">{t('Use a point for decimals, for example 1.5.')}</p>}
+      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">
           {error}

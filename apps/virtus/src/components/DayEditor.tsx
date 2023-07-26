@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { t } from '../locale'
-import { describeDays, isNumeric, statsId, type Habit } from '../domain/habits'
+import { describeSchedule, isNumeric, statsId, type Habit } from '../domain/habits'
 import { weekCell } from '../domain/week'
 import { CategoryMarker } from './CategoryMarker'
 import { AmountCell, AmountError, CheckCell } from './DayCells'
@@ -39,7 +39,7 @@ export function DayEditor({ habits, day, today, onToggle, onLog, onShowStats }: 
                   {habit.name}
                   <span className="visually-hidden">{t(', open its page')}</span>
                 </button>
-                <span className="week__schedule">{describeDays(habit.days)}</span>
+                <span className="week__schedule">{describeSchedule(habit)}</span>
               </span>
               {isNumeric(habit) ? (
                 <AmountCell habit={habit} cell={cell} label={label} invalid={invalid === habit.id} errorId={DAY_ERROR_ID}

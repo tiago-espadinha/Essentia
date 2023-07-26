@@ -1,7 +1,7 @@
 import { t } from '../locale'
 import { Dialog, formatNumber } from '@essentia/ui'
 import { useState, type FormEvent } from 'react'
-import { addAmount, formatHabitAmount, logId, MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
+import { addAmount, dailyTarget, formatHabitAmount, logId, MAX_AMOUNT, parseAmount, type Habit } from '../domain/habits'
 
 interface LogDialogProps {
   habit: Habit
@@ -15,6 +15,7 @@ export function LogDialog({ habit, today, onLog, onClose }: LogDialogProps) {
   const [amount, setAmount] = useState('')
   const [invalid, setInvalid] = useState(false)
   const logged = habit.log[today] ?? 0
+  const target = dailyTarget(habit)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -32,7 +33,7 @@ export function LogDialog({ habit, today, onLog, onClose }: LogDialogProps) {
       <form className="dialog__body" onSubmit={submit} noValidate>
         <p className="amount__today">
           <span className="amount__value">{formatHabitAmount(logged)}</span>
-          {habit.target !== null && ` / ${formatHabitAmount(habit.target)}`} {habit.unit} {t('today')}
+          {target !== null && ` / ${formatHabitAmount(target)}`} {habit.unit} {t('today')}
         </p>
         <div className="field">
           <label className="label" htmlFor="log-amount">{t('Add {unit}', { unit: habit.unit })}</label>

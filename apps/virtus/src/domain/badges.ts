@@ -1,6 +1,6 @@
 // Badges are read from the habits as they are now, so they carry no date, and
 // deleting a habit can take a badge away with it.
-import { streaks, type Habit } from './habits'
+import { periodOf, streaks, type Habit } from './habits'
 import { dayTally, withStarts } from './stats'
 
 export type BadgeIcon = 'leaf' | 'check' | 'flame' | 'sun'
@@ -50,7 +50,8 @@ export function badges(habits: Habit[], today: string): Badge[] {
   const facts: Facts = {
     habits: habits.length,
     checkIns: habits.reduce((sum, habit) => sum + Object.keys(habit.log).length, 0),
-    longestStreak: Math.max(0, ...habits.map((habit) => streaks(habit, today).longest)),
+    // Weekly and monthly goals count weeks or months, not days; their badges come later.
+    longestStreak: Math.max(0, ...habits.filter((habit) => periodOf(habit) === 'day').map((habit) => streaks(habit, today).longest)),
     perfectDay: hasPerfectDay(habits, today),
   }
   return BADGES.map(({ earned, ...badge }) => ({ ...badge, earned: earned(facts) }))

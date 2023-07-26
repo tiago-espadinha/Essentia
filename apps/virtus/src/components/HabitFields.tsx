@@ -3,6 +3,7 @@ import { t } from '../locale'
 import { timerUnitOf, WEEK, WEEKDAY_NAMES, type Weekday } from '../domain/habits'
 import type { FormErrors, HabitForm, Repeat } from '../domain/habitForm'
 import { LIMITS } from '../data/sync'
+import { ReminderField } from './ReminderField'
 
 const REPEATS: [Repeat, string][] = [
   ['every_day', 'Every day'],
@@ -221,6 +222,13 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           />
         </div>
       )}
+      <ReminderField
+        id={id('remind')}
+        value={form.remindAt}
+        partial={form.remindPartial}
+        error={errors.remind && t(errors.remind)}
+        onChange={(remindAt, remindPartial) => set({ remindAt, remindPartial })}
+      />
       <div className="field-check">
         <Checkbox inline id={id('ask-note')} checked={form.askNote} onChange={(event) => set({ askNote: event.target.checked })} />
         <label htmlFor={id('ask-note')}>{t('Ask for a note when I check in')}</label>

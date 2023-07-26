@@ -1,10 +1,12 @@
 import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, isReminderTime, normalizeSchedule, timerUnitOf, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
 import { readSession, type TimerSession } from '../domain/timer'
+import type { Reminded } from '../domain/reminders'
 import { NO_STAMPS, type Stamps } from './sync'
 
 export const STORAGE_KEY = 'essentia-virtus-habits'
 export const SYNC_KEY = 'essentia-virtus-sync'
 export const TIMER_KEY = 'essentia-virtus-timer'
+export const REMINDED_KEY = 'essentia-virtus-reminded'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -166,4 +168,31 @@ export function saveTimer(session: TimerSession | null): boolean {
   } catch {
     return false
   }
+}
+
+/** The day each habit was last reminded on this device; it is never synced. Unreadable reads as none. */
+export function loadReminded(): Reminded {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(REMINDED_KEY) ?? '{}')
+    return isRecord(saved) ? Object.fromEntries(Object.entries(saved).filter((entry): entry is [string, string] => typeof entry[1] === 'string')) : {}
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * Takes today's reminder of a habit for this tab; false when another tab or an earlier
+ * load already has. Only today's entries are kept. When the browser refuses to store it,
+ * the reminder still shows, and may show again after a reload.
+ */
+export function claimReminder(habitId: string, day: string): boolean {
+  const reminded = loadReminded()
+  if (reminded[habitId] === day) return false
+  const today = Object.fromEntries(Object.entries(reminded).filter(([, value]) => value === day))
+  try {
+    localStorage.setItem(REMINDED_KEY, JSON.stringify({ ...today, [habitId]: day }))
+  } catch {
+    // Nothing to do but show it.
+  }
+  return true
 }

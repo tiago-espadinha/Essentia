@@ -1,10 +1,11 @@
 import { DeskSection, DeskSidebar, formatDate, formatNumber, OverviewFigure } from '@essentia/ui'
 import { t } from '../locale'
-import type { Habit, ListQuery } from '../domain/habits'
+import { tagsOf, type Habit, type ListQuery } from '../domain/habits'
 import { todayOverview } from '../domain/stats'
 import { CategoryList } from './CategoryList'
 import { FindControls } from './FindControls'
 import { Heatmap } from './Heatmap'
+import { TagList } from './TagList'
 
 interface VirtusSidebarProps {
   habits: Habit[]
@@ -16,7 +17,7 @@ interface VirtusSidebarProps {
 
 /**
  * Today's figure, the three longest streaks and the last 15 weeks, then the
- * filters: categories, search and sort. It stays mounted across tabs.
+ * filters: categories, tags, search and sort. It stays mounted across tabs.
  */
 export function VirtusSidebar({ habits, categories, today, query, onQueryChange }: VirtusSidebarProps) {
   const overview = todayOverview(habits, today)
@@ -68,6 +69,11 @@ export function VirtusSidebar({ habits, categories, today, query, onQueryChange 
               <DeskSection id="side-categories" title={t('Categories')}>
                 <CategoryList habits={habits} categories={categories} category={query.category}
                   onChange={(category) => onQueryChange({ ...query, category })} />
+              </DeskSection>
+            )}
+            {habits.some((habit) => tagsOf(habit).length > 0) && (
+              <DeskSection id="side-tags" title={t('Tags')}>
+                <TagList habits={habits} tag={query.tag} onChange={(tag) => onQueryChange({ ...query, tag })} />
               </DeskSection>
             )}
             <DeskSection id="side-find" title={t('Search and sort')}>

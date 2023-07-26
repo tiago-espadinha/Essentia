@@ -11,7 +11,7 @@ export const messages: Record<string, string> = {
   "No habits yet.": "Ainda não há hábitos.",
   "Add one with New habit, then check it in each day to build a streak.": "Adicione um com Novo hábito e registe-o diariamente para criar uma sequência.",
   "No habits match.": "Nenhum hábito corresponde à pesquisa.",
-  "Clear search and category": "Limpar pesquisa e categoria",
+  "Clear filters": "Limpar filtros",
   "Try again": "Tentar novamente",
   "Couldn’t save on this device. Your changes last until you close the page.": "Não foi possível guardar neste dispositivo. As alterações duram até fechar a página.",
   "Couldn’t sync with your account. Your changes are kept on this device.": "Não foi possível sincronizar com a sua conta. As alterações estão guardadas neste dispositivo.",

@@ -52,6 +52,13 @@
 .category-list__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .category-list__count { color: var(--color-mid); font-variant-numeric: tabular-nums; }
 
+/* Tag chips wrap; rows 16 px apart keep the 44 px phone hit areas (30 px chip + 7 px each side) from overlapping. */
+.tag-list { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-2); margin: 0; padding: 0; list-style: none; }
+/* A 30-character tag is wider than the sidebar: its chip wraps instead of overflowing. */
+.tag-list li { max-width: 100%; }
+.tag-list .ui-chip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.tag-list__count { opacity: 0.7; font-variant-numeric: tabular-nums; }
+
 .find { display: grid; gap: var(--space-2); }
 
 /* The filter sheet below 1024 px: the sidebar's groups, rows tall enough to tap. */

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../locale'
 import { describeDays, formatHabitAmount, isNumeric, statsId, type Habit } from '../domain/habits'
-import { firstYear, habitHeat, percent, sumTallies, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../domain/stats'
+import { firstYear, habitHeat, percent, tally as habitTally, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../domain/stats'
 import { CategoryMarker } from './CategoryMarker'
 import { HeatGrid, Legend, MonthTable } from './HeatGrid'
 import { amountExtra, monthName } from './heatText'
@@ -28,8 +28,8 @@ function MonthLabels({ year }: { year: number }) {
 }
 
 /** "12 days done · 80% of due days", or an amount's total for the year. */
-function habitSummary(habit: Habit, days: HabitHeatDay[]) {
-  const tally = sumTallies(days.map((item) => item.tally))
+function habitSummary(habit: Habit, days: HabitHeatDay[], year: number, today: string) {
+  const tally = habitTally(habit, `${year}-01-01`, today, `${year}-12-31`)
   const rate = percent(tally)
   const lead = isNumeric(habit)
     ? `${formatHabitAmount(days.reduce((sum, item) => sum + item.value, 0))} ${habit.unit}`
@@ -39,7 +39,7 @@ function habitSummary(habit: Habit, days: HabitHeatDay[]) {
 
 function HabitYear({ habit, year, today, onShowStats }: { habit: Habit; year: number; today: string; onShowStats: (habit: Habit) => void }) {
   const days = habitHeat(habit, yearDays(year), today)
-  const { lead, rate } = habitSummary(habit, days)
+  const { lead, rate } = habitSummary(habit, days, year, today)
   return (
     <li className="year-habit">
       <span className="year-habit__who">

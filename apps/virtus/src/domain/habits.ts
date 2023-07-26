@@ -8,17 +8,49 @@ import { t } from '../locale'
 /** 0 = Sunday … 6 = Saturday, as `Date.getDay()`. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
+/**
+ * How often a habit repeats. 'days' is every day or the weekdays in `days`; 'every' is
+ * every N days from a start day; 'month_day' is day N of each month (the last day in a
+ * shorter month). The rest set a goal for a period instead of a due day: done days a
+ * Monday-first week ('times_week') or a calendar month ('times_month'), or, for an amount,
+ * a total a week ('amount_week', whose goal is the habit's `target`).
+ */
+export type Schedule =
+  | { kind: 'days' }
+  | { kind: 'times_week'; times: number }
+  | { kind: 'every'; every: number; from: string }
+  | { kind: 'amount_week' }
+  | { kind: 'times_month'; times: number }
+  | { kind: 'month_day'; day: number }
+
+export type ScheduleKind = Schedule['kind']
+
+/** The bounds the form, the stored list and the tables keep to. */
+export const SCHEDULE_LIMITS = {
+  timesWeek: { min: 1, max: 6 },
+  every: { min: 2, max: 365 },
+  timesMonth: { min: 1, max: 31 },
+  monthDay: { min: 1, max: 31 },
+} as const
+
+export const BY_DAYS: Schedule = { kind: 'days' }
+
 export interface Habit {
   id: string
   name: string
   category: string
   /** ISO timestamp; orders the list and starts the habit's history. */
   createdAt: string
-  /** Days the habit is due; empty means every day. */
+  /** Days the habit is due when its schedule is 'days'; empty means every day. */
   days: Weekday[]
+  /** Absent on a habit saved before schedules, which reads as 'days'. */
+  schedule?: Schedule
   /** '' for a yes/no habit; otherwise the unit a numeric habit is logged in. */
   unit: string
-  /** Daily amount a numeric habit needs to count as done, or null for any amount. */
+  /**
+   * Daily amount a numeric habit needs to count as done, or null for any amount; for a
+   * weekly amount, the week's goal.
+   */
   target: number | null
   /** Logged value per day: 1 for a yes/no check-in, the amount for a numeric one. */
   log: Record<string, number>
@@ -28,6 +60,8 @@ export interface HabitDraft {
   name: string
   category: string
   days: Weekday[]
+  /** Absent reads as 'days', as on a habit saved before schedules. */
+  schedule?: Schedule
   unit: string
   target: number | null
 }
@@ -77,6 +111,17 @@ export function isDay(value: string): boolean {
 
 export function addDays(day: string, amount: number): string {
   return fromUtc(toUtc(day) + amount * MS_PER_DAY)
+}
+
+/** Whole days from `start` to `end`; negative when `end` is earlier. */
+export function dayDiff(start: string, end: string): number {
+  return Math.round((toUtc(end) - toUtc(start)) / MS_PER_DAY)
+}
+
+/** The last day of the month holding `day`. */
+export function monthEnd(day: string): string {
+  const [, year, month] = DAY.exec(day)!
+  return fromUtc(Date.UTC(Number(year), Number(month), 0))
 }
 
 export function weekdayOf(day: string): Weekday {
@@ -134,14 +179,94 @@ export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step 
 
 export const isNumeric = (habit: Pick<Habit, 'unit'>) => habit.unit !== ''
 
-export function isScheduled(habit: Habit, day: string): boolean {
-  return habit.days.length === 0 || habit.days.includes(weekdayOf(day))
+export const scheduleOf = (habit: Pick<Habit, 'schedule'>): Schedule => habit.schedule ?? BY_DAYS
+
+export type Period = 'day' | 'week' | 'month'
+
+/** What a habit's goal covers: a due day, a Monday-first week or a calendar month. */
+export function periodOf(habit: Pick<Habit, 'schedule'>): Period {
+  switch (scheduleOf(habit).kind) {
+    case 'times_week':
+    case 'amount_week':
+      return 'week'
+    case 'times_month':
+      return 'month'
+    default:
+      return 'day'
+  }
 }
 
-/** A numeric habit is done once it reaches its target; without one, any amount counts. */
+/** First and last day of the week or month holding `day`. */
+export function periodSpan(period: 'week' | 'month', day: string): [string, string] {
+  if (period === 'month') return [`${day.slice(0, 7)}-01`, monthEnd(day)]
+  const week = weekOf(day)
+  return [week[0], week[6]]
+}
+
+/**
+ * A fixed due day of the habit's schedule. A weekly or monthly goal has none: any of
+ * its days counts toward the goal, and isDue says whether one is still needed.
+ */
+export function isScheduled(habit: Habit, day: string): boolean {
+  const schedule = scheduleOf(habit)
+  switch (schedule.kind) {
+    case 'days':
+      return habit.days.length === 0 || habit.days.includes(weekdayOf(day))
+    case 'every':
+      return day >= schedule.from && dayDiff(schedule.from, day) % schedule.every === 0
+    case 'month_day':
+      return Number(day.slice(8)) === Math.min(schedule.day, Number(monthEnd(day).slice(8)))
+    default:
+      return false
+  }
+}
+
+/** The amount a single day needs to count as done; a weekly amount has none. */
+export function dailyTarget(habit: Habit): number | null {
+  return isNumeric(habit) && scheduleOf(habit).kind !== 'amount_week' ? habit.target : null
+}
+
+/** A numeric habit is done once it reaches its daily target; without one, any amount counts. */
 export function isDone(habit: Habit, day: string): boolean {
   const value = habit.log[day] ?? 0
-  return habit.target !== null && isNumeric(habit) ? value >= habit.target : value > 0
+  const target = dailyTarget(habit)
+  return target !== null ? value >= target : value > 0
+}
+
+export interface PeriodProgress {
+  start: string
+  end: string
+  /** Done days, or the amount logged for a weekly amount. */
+  done: number
+  goal: number
+  met: boolean
+}
+
+/** How far the week or month holding `day` has come toward a habit's goal. */
+export function periodProgress(habit: Habit, day: string): PeriodProgress {
+  const schedule = scheduleOf(habit)
+  const [start, end] = periodSpan(periodOf(habit) === 'month' ? 'month' : 'week', day)
+  const days = daysBetween(start, end)
+  let done: number
+  let goal: number
+  if (schedule.kind === 'amount_week') {
+    done = Math.round(days.reduce((sum, item) => sum + (habit.log[item] ?? 0), 0) * 100) / 100
+    goal = habit.target ?? 0
+  } else {
+    done = days.filter((item) => isDone(habit, item)).length
+    goal = schedule.kind === 'times_week' || schedule.kind === 'times_month' ? schedule.times : 1
+  }
+  return { start, end, done, goal, met: goal > 0 && done >= goal }
+}
+
+/** Due on `day`: a fixed due day, or any day of a week or month whose goal is not met yet. */
+export function isDue(habit: Habit, day: string): boolean {
+  return periodOf(habit) === 'day' ? isScheduled(habit, day) : !periodProgress(habit, day).met
+}
+
+/** Counted among a day's habits: due that day, or a weekly or monthly goal logged that day. */
+export function countsOn(habit: Habit, day: string): boolean {
+  return isDue(habit, day) || (periodOf(habit) !== 'day' && isDone(habit, day))
 }
 
 export type Progress = 'none' | 'partial' | 'done'
@@ -174,14 +299,51 @@ export function startOf(habit: Habit): string {
   return Object.keys(habit.log).reduce((first, day) => (day < first ? day : first), created)
 }
 
+export interface HabitPeriod extends PeriodProgress {
+  /** The period holding today, still open. */
+  open: boolean
+  /** The habit's first period, which may have started part way through. */
+  first: boolean
+}
+
+/** A weekly or monthly habit's periods from the one holding its start to the one holding today. */
+export function periodsOf(habit: Habit, today: string, start = startOf(habit)): HabitPeriod[] {
+  const periods: HabitPeriod[] = []
+  if (periodOf(habit) === 'day' || start > today) return periods
+  for (let day = start; day <= today; ) {
+    const progress = periodProgress(habit, day)
+    periods.push({ ...progress, open: progress.end >= today, first: periods.length === 0 })
+    day = addDays(progress.end, 1)
+  }
+  return periods
+}
+
+export type StreakUnit = 'd' | 'wk' | 'mo'
+
+/** Streaks of a due-day habit count days; of a weekly goal, weeks; of a monthly one, months. */
+export function streakUnit(habit: Pick<Habit, 'schedule'>): StreakUnit {
+  const period = periodOf(habit)
+  return period === 'week' ? 'wk' : period === 'month' ? 'mo' : 'd'
+}
+
 /**
  * Current and longest run of scheduled days done, up to today. Unscheduled days
  * are skipped, even when checked in; a scheduled day missed breaks the run, except
- * today, which is still open.
+ * today, which is still open. A weekly or monthly goal counts periods met instead:
+ * the open period and a first one begun part way through only break a run once met
+ * periods follow, as they add to it when met.
  */
 export function streaks(habit: Habit, today: string): { current: number; longest: number } {
   let current = 0
   let longest = 0
+  if (periodOf(habit) !== 'day') {
+    for (const period of periodsOf(habit, today)) {
+      if (period.met) current++
+      else if (!period.open && !period.first) current = 0
+      longest = Math.max(longest, current)
+    }
+    return { current, longest }
+  }
   for (const day of daysBetween(startOf(habit), today)) {
     if (!isScheduled(habit, day)) continue
     if (isDone(habit, day)) current++
@@ -205,33 +367,75 @@ function normalizeTarget(draft: HabitDraft): number | null {
   return unit && draft.target !== null && Number.isFinite(draft.target) && draft.target > 0 ? draft.target : null
 }
 
+const within = (value: number, { min, max }: { min: number; max: number }) => Number.isInteger(value) && value >= min && value <= max
+
+/** Whether a schedule can be kept as it is, for a habit with this unit and target. */
+export function isValidSchedule(schedule: Schedule, unit: string, target: number | null): boolean {
+  switch (schedule.kind) {
+    case 'days':
+      return true
+    case 'times_week':
+      return within(schedule.times, SCHEDULE_LIMITS.timesWeek)
+    case 'every':
+      return within(schedule.every, SCHEDULE_LIMITS.every) && isDay(schedule.from) && schedule.from >= '2000-01-01'
+    case 'amount_week':
+      return unit.trim() !== '' && target !== null && target > 0
+    case 'times_month':
+      return within(schedule.times, SCHEDULE_LIMITS.timesMonth)
+    case 'month_day':
+      return within(schedule.day, SCHEDULE_LIMITS.monthDay)
+    default:
+      return false
+  }
+}
+
+/** The schedule to store: its own fields only; one that cannot be kept falls back to every day. */
+function normalizeSchedule(draft: HabitDraft, target: number | null): Schedule {
+  const schedule = draft.schedule ?? BY_DAYS
+  if (!isValidSchedule(schedule, draft.unit, target)) return BY_DAYS
+  switch (schedule.kind) {
+    case 'times_week':
+    case 'times_month':
+      return { kind: schedule.kind, times: schedule.times }
+    case 'every':
+      return { kind: 'every', every: schedule.every, from: schedule.from }
+    case 'month_day':
+      return { kind: 'month_day', day: schedule.day }
+    default:
+      return { kind: schedule.kind }
+  }
+}
+
+/**
+ * Weekdays only mean something for a 'days' schedule; the others store none. A 'days'
+ * schedule is left out, so such a habit is stored exactly as before schedules.
+ */
+function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt' | 'log'> {
+  const target = normalizeTarget(draft)
+  const schedule = normalizeSchedule(draft, target)
+  return {
+    category: draft.category.trim() || DEFAULT_CATEGORY,
+    days: schedule.kind === 'days' ? normalizeDays(draft.days) : [],
+    ...(schedule.kind === 'days' ? {} : { schedule }),
+    unit: draft.unit.trim(),
+    target,
+  }
+}
+
 export function createHabit(draft: HabitDraft, now: Date = new Date(), id: string = newId()): Habit | null {
   const name = draft.name.trim()
   if (!name) return null
-  return {
-    id,
-    name,
-    category: draft.category.trim() || DEFAULT_CATEGORY,
-    createdAt: now.toISOString(),
-    days: normalizeDays(draft.days),
-    unit: draft.unit.trim(),
-    target: normalizeTarget(draft),
-    log: {},
-  }
+  return { id, name, createdAt: now.toISOString(), ...draftFields(draft), log: {} }
 }
 
 /** Applies an edit; returns null when the draft has no name to save. The log is kept. */
 export function applyDraft(habit: Habit, draft: HabitDraft): Habit | null {
   const name = draft.name.trim()
   if (!name) return null
-  return {
-    ...habit,
-    name,
-    category: draft.category.trim() || DEFAULT_CATEGORY,
-    days: normalizeDays(draft.days),
-    unit: draft.unit.trim(),
-    target: normalizeTarget(draft),
-  }
+  const fields = draftFields(draft)
+  const next: Habit = { ...habit, name, ...fields }
+  if (!fields.schedule) delete next.schedule
+  return next
 }
 
 /** Sets a day's logged value; zero or less clears it. */
@@ -253,6 +457,27 @@ export function describeDays(days: Weekday[]): string {
   return WEEK.filter((day) => days.includes(day))
     .map((day) => t(WEEKDAY_NAMES[day].slice(0, 3)))
     .join(', ')
+}
+
+const count = (value: number, one: string, many: string) => t(value === 1 ? one : many, { count: formatNumber(value) })
+
+/** 'Mon, Wed, Fri', '3 times a week', 'Every 2 days', '150 min a week', 'Monthly on day 15'. */
+export function describeSchedule(habit: Habit): string {
+  const schedule = scheduleOf(habit)
+  switch (schedule.kind) {
+    case 'times_week':
+      return count(schedule.times, 'Once a week', '{count} times a week')
+    case 'times_month':
+      return count(schedule.times, 'Once a month', '{count} times a month')
+    case 'every':
+      return t('Every {count} days', { count: formatNumber(schedule.every) })
+    case 'amount_week':
+      return t('{amount} {unit} a week', { amount: formatHabitAmount(habit.target ?? 0), unit: habit.unit })
+    case 'month_day':
+      return t('Monthly on day {day}', { day: formatNumber(schedule.day) })
+    default:
+      return describeDays(habit.days)
+  }
 }
 
 export function categoriesOf(habits: Habit[]): string[] {
@@ -311,7 +536,7 @@ export function groupForToday(habits: Habit[], today: string): TodayGroups {
   const groups: TodayGroups = { due: [], done: [], notDue: [] }
   for (const habit of habits) {
     if (isDone(habit, today)) groups.done.push(habit)
-    else if (isScheduled(habit, today)) groups.due.push(habit)
+    else if (isDue(habit, today)) groups.due.push(habit)
     else groups.notDue.push(habit)
   }
   return groups

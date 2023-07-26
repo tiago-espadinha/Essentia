@@ -24,6 +24,13 @@ function totalText(habit: Habit, days: string[], start: string): [string, string
     const sub = total.target === null ? t('this week') : t('goal {target} a day', { target: formatHabitAmount(total.target) })
     return [`${formatHabitAmount(total.total)} ${habit.unit}`, sub]
   }
+  if (total.kind === 'week_amount') {
+    return [`${formatHabitAmount(total.total)} ${habit.unit}`, t('goal {target} a week', { target: formatHabitAmount(total.goal) })]
+  }
+  if (total.kind === 'times') {
+    const done = formatNumber(total.done)
+    return [total.goal === null ? done : t('{done} of {due}', { done, due: formatNumber(total.goal) }), t('this week')]
+  }
   const counts = { done: formatNumber(total.done), due: formatNumber(total.due) }
   if (total.due === 0) return ['—', total.everyDay ? t('days done') : t('this week')]
   return total.everyDay ? [`${counts.done}/${counts.due}`, t('days done')] : [t('{done} of {due}', counts), t('this week')]

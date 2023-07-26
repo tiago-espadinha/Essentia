@@ -1,8 +1,8 @@
 // The Month tab's figures. A day's shade is the heatmap's, from stats.ts, so the
 // calendar, the sidebar and Stats always agree on a day.
 
-import { addDays, categoriesOf, daysBetween, isDone, isScheduled, startOf, weekdayOf, type Habit } from './habits'
-import { dayState, dayTally, heatDay, sumTallies, withStarts, type DayState, type HeatDay, type Tally } from './stats'
+import { addDays, categoriesOf, countsOn, daysBetween, isDone, startOf, weekdayOf, type Habit } from './habits'
+import { dayState, heatDay, tally, withStarts, type DayState, type HeatDay, type Tally } from './stats'
 
 /** Category dots a calendar day shows at most. */
 export const MAX_DOTS = 3
@@ -42,7 +42,7 @@ export function monthHeat(habits: Habit[], month: string, today: string): MonthD
   const categories = categoriesOf(habits)
   return monthDays(month).map((day) => {
     const done = new Set(day > today ? [] : habits.filter((habit) => isDone(habit, day)).map((habit) => habit.category))
-    const open = day === today ? started.filter(({ habit, start }) => day >= start && isScheduled(habit, day) && !isDone(habit, day)).length : 0
+    const open = day === today ? started.filter(({ habit, start }) => day >= start && countsOn(habit, day) && !isDone(habit, day)).length : 0
     return { ...heatDay(started, day, today), categories: categories.filter((category) => done.has(category)).slice(0, MAX_DOTS), open }
   })
 }
@@ -51,21 +51,18 @@ export interface HabitMonth {
   habit: Habit
   /** One per day of the month. */
   states: DayState[]
-  /** Due days done up to today, as Stats counts them. */
+  /** Due days done up to today, as Stats counts them (a weekly or monthly goal by its periods). */
   tally: Tally
 }
 
 /** The habit-by-day strip under the calendar. */
 export function habitMonths(habits: Habit[], month: string, today: string): HabitMonth[] {
   const days = monthDays(month)
-  return habits.map((habit) => {
-    const started = [{ habit, start: startOf(habit) }]
-    return {
-      habit,
-      states: days.map((day) => dayState(habit, day, today)),
-      tally: sumTallies(days.filter((day) => day <= today).map((day) => dayTally(started, day, today))),
-    }
-  })
+  return habits.map((habit) => ({
+    habit,
+    states: days.map((day) => dayState(habit, day, today)),
+    tally: tally(habit, days[0], today, days.at(-1)),
+  }))
 }
 
 /** The earliest month Earlier reaches: the oldest habit's first month, or this one. */

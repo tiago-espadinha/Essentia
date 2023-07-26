@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, normalizeSchedule, timerUnitOf, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, isReminderTime, normalizeSchedule, timerUnitOf, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
 import { readSession, type TimerSession } from '../domain/timer'
 import { NO_STAMPS, type Stamps } from './sync'
 
@@ -70,7 +70,7 @@ export function loadHabits(): Habit[] {
   if (!Array.isArray(saved)) return []
 
   const seen = new Set<string>()
-  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, showTimer, unit, target, log, notes: savedNotes }) => {
+  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, showTimer, remindAt, unit, target, log, notes: savedNotes }) => {
     if (seen.has(id)) return []
     seen.add(id)
     const kept = readSchedule(schedule, unit, target)
@@ -90,6 +90,8 @@ export function loadHabits(): Habit[] {
         ...(askNote === true && { askNote }),
         // A timer is kept only while the unit is minutes or hours.
         ...(showTimer === true && timerUnitOf(unit) && { showTimer }),
+        // Habits saved before reminders have none; a time that is not 'HH:MM' is dropped.
+        ...(isReminderTime(remindAt) && { remindAt }),
         unit,
         target,
         log: cleanLog(log),

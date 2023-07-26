@@ -1,5 +1,5 @@
 // What the add and edit forms hold, and how it becomes a draft or field errors.
-import { isDay, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, timerUnitOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
+import { isDay, isReminderTime, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, timerUnitOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
 
 /** The six ways a habit can repeat, as the form offers them; 'monthly' holds both monthly kinds. */
 export type Repeat = 'every_day' | 'some' | 'times_week' | 'every_few' | 'amount_week' | 'monthly'
@@ -27,9 +27,16 @@ export interface HabitForm {
   askNote: boolean
   /** Show a timer; offered only for an amount in minutes or hours. */
   showTimer: boolean
+  /** Remind me, 'HH:MM' or '' for none. */
+  remindAt: string
+  /**
+   * The time field holds a partly typed time. Its value is then '', so only the field's
+   * `validity.badInput` tells it apart from no time.
+   */
+  remindPartial: boolean
 }
 
-export type FormErrors = Partial<Record<'name' | 'tags' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target', string>>
+export type FormErrors = Partial<Record<'name' | 'tags' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target' | 'remind', string>>
 
 export const EMPTY_FORM: HabitForm = {
   name: '',
@@ -48,6 +55,8 @@ export const EMPTY_FORM: HabitForm = {
   target: '',
   askNote: false,
   showTimer: false,
+  remindAt: '',
+  remindPartial: false,
 }
 
 function repeatOf(habit: Habit): Repeat {
@@ -83,6 +92,7 @@ export function formOf(habit: Habit): HabitForm {
     target: habit.target === null ? '' : String(habit.target),
     askNote: habit.askNote === true,
     showTimer: habit.showTimer === true,
+    remindAt: habit.remindAt ?? '',
   }
 }
 
@@ -151,6 +161,7 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
   } else if (form.numeric && form.repeat === 'amount_week' && target === null) {
     errors.target = 'Set the goal for the week.'
   }
+  if (form.remindPartial || (form.remindAt !== '' && !isReminderTime(form.remindAt))) errors.remind = 'Enter a full time, or clear it.'
   if ('error' in read || Object.keys(errors).length > 0) return { errors }
 
   return {
@@ -164,6 +175,7 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
       target: form.numeric ? target : null,
       ...(form.askNote && { askNote: true }),
       ...(form.showTimer && form.numeric && timerUnitOf(form.unit) && { showTimer: true }),
+      ...(form.remindAt !== '' && { remindAt: form.remindAt }),
     },
   }
 }

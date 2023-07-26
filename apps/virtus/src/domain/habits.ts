@@ -62,6 +62,8 @@ export interface Habit {
   askNote?: true
   /** Today's row offers a timer; only kept while the unit is one timerUnitOf reads. Absent when off. */
   showTimer?: true
+  /** Remind me: a 24-hour 'HH:MM' time, as isReminderTime reads it; absent without a reminder. */
+  remindAt?: string
 }
 
 export interface HabitDraft {
@@ -76,6 +78,8 @@ export interface HabitDraft {
   askNote?: boolean
   /** Absent means off; ignored unless the unit is minutes or hours. */
   showTimer?: boolean
+  /** 'HH:MM'; absent means no reminder. */
+  remindAt?: string
   unit: string
   target: number | null
 }
@@ -92,6 +96,11 @@ const TIMER_UNITS: Record<string, TimerUnit> = Object.fromEntries([
 export function timerUnitOf(unit: string): TimerUnit | null {
   return TIMER_UNITS[unit.trim().toLowerCase()] ?? null
 }
+
+const REMINDER_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** Whether a value is a reminder time: 24-hour 'HH:MM', as a time field gives it. */
+export const isReminderTime = (value: unknown): value is string => typeof value === 'string' && REMINDER_TIME.test(value)
 
 /** Whether today's row offers the timer. */
 export const showsTimer = (habit: Pick<Habit, 'showTimer' | 'unit'>) => habit.showTimer === true && timerUnitOf(habit.unit) !== null
@@ -549,6 +558,7 @@ function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt'
     ...(tags.length > 0 && { tags }),
     ...(draft.askNote && { askNote: true as const }),
     ...(draft.showTimer && timerUnitOf(draft.unit) && { showTimer: true as const }),
+    ...(isReminderTime(draft.remindAt) && { remindAt: draft.remindAt }),
     unit: draft.unit.trim(),
     target,
   }
@@ -570,6 +580,7 @@ export function applyDraft(habit: Habit, draft: HabitDraft): Habit | null {
   if (!fields.tags) delete next.tags
   if (!fields.askNote) delete next.askNote
   if (!fields.showTimer) delete next.showTimer
+  if (!fields.remindAt) delete next.remindAt
   return next
 }
 

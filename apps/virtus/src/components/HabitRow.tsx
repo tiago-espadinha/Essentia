@@ -1,4 +1,4 @@
-import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon } from '@essentia/ui'
+import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
 import { t } from '../locale'
 import { CategoryMarker } from './CategoryMarker'
 import {
@@ -16,9 +16,11 @@ import {
   periodOf,
   periodProgress,
   progressOf,
+  showsTimer,
   statsId,
   stepId,
   streaks,
+  timerId,
   streakUnit,
   type Habit,
   type Progress,
@@ -42,13 +44,17 @@ interface HabitRowProps {
   onShowStats: (habit: Habit) => void
   onEdit: (habit: Habit) => void
   onDelete: (id: string) => void
+  /** The habit being timed, if any: one timer runs at a time. */
+  timing: Habit | undefined
+  /** Starts this habit's timer, or opens it when it is already running. */
+  onTimer: (habit: Habit) => void
 }
 
 /**
  * Today's row: the 24 px check (hatched for part of an amount), the name that
  * opens the habit's stats, the amount between its steppers, and the streak.
  */
-export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStats, onEdit, onDelete }: HabitRowProps) {
+export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStats, onEdit, onDelete, timing, onTimer }: HabitRowProps) {
   const done = isDone(habit, today)
   const { current } = streaks(habit, today)
   const numeric = isNumeric(habit)
@@ -104,6 +110,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
                 <PlusIcon />
                 <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
               </button>
+              {showsTimer(habit) && <TimerButton habit={habit} timing={timing} onTimer={onTimer} />}
             </div>
           )}
           {periodic && <p className="habit__period">{periodText(habit, today)}</p>}
@@ -121,6 +128,21 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
         )}
       </p>
     </li>
+  )
+}
+
+/** Starts or opens the habit's timer; while another habit is timed it is off, but focusable so it can say which. */
+function TimerButton({ habit, timing, onTimer }: Pick<HabitRowProps, 'habit' | 'timing' | 'onTimer'>) {
+  const busy = timing !== undefined && timing.id !== habit.id
+  const label = busy
+    ? t('A timer is running for “{name}”', { name: timing.name })
+    : t(timing ? 'Open the timer for “{name}”' : 'Start a timer for “{name}”', { name: habit.name })
+  return (
+    <button id={timerId(habit)} type="button" className={`habit__step${timing?.id === habit.id ? ' habit__step--timing' : ''}`}
+      aria-haspopup="dialog" aria-disabled={busy} title={busy ? label : undefined} onClick={() => busy || onTimer(habit)}>
+      <TimerIcon />
+      <span className="visually-hidden">{label}</span>
+    </button>
   )
 }
 

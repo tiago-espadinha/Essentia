@@ -1,8 +1,10 @@
-import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, normalizeSchedule, timerUnitOf, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
+import { readSession, type TimerSession } from '../domain/timer'
 import { NO_STAMPS, type Stamps } from './sync'
 
 export const STORAGE_KEY = 'essentia-virtus-habits'
 export const SYNC_KEY = 'essentia-virtus-sync'
+export const TIMER_KEY = 'essentia-virtus-timer'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -68,7 +70,7 @@ export function loadHabits(): Habit[] {
   if (!Array.isArray(saved)) return []
 
   const seen = new Set<string>()
-  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, unit, target, log, notes: savedNotes }) => {
+  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, showTimer, unit, target, log, notes: savedNotes }) => {
     if (seen.has(id)) return []
     seen.add(id)
     const kept = readSchedule(schedule, unit, target)
@@ -86,6 +88,8 @@ export function loadHabits(): Habit[] {
         ...(kept ? { schedule: kept } : {}),
         ...(tags.length > 0 && { tags }),
         ...(askNote === true && { askNote }),
+        // A timer is kept only while the unit is minutes or hours.
+        ...(showTimer === true && timerUnitOf(unit) && { showTimer }),
         unit,
         target,
         log: cleanLog(log),
@@ -136,6 +140,26 @@ export function loadStamps(): Stamps {
 export function saveStamps(stamps: Stamps): boolean {
   try {
     localStorage.setItem(SYNC_KEY, JSON.stringify(stamps))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** The running or paused timer on this device; it is never synced. Unreadable reads as none. */
+export function loadTimer(): TimerSession | null {
+  try {
+    return readSession(JSON.parse(localStorage.getItem(TIMER_KEY) ?? 'null'))
+  } catch {
+    return null
+  }
+}
+
+/** Returns false when the browser refuses to store the session; it then lasts until the page closes. */
+export function saveTimer(session: TimerSession | null): boolean {
+  try {
+    if (session) localStorage.setItem(TIMER_KEY, JSON.stringify(session))
+    else localStorage.removeItem(TIMER_KEY)
     return true
   } catch {
     return false

@@ -27,7 +27,7 @@ function row(overrides: Partial<HabitRow> = {}): HabitRow {
     start_day: null,
     month_day: null,
     tags: [],
-    ask_note: false,
+    ask_note: false, show_timer: false,
     created_at: '2022-09-19T08:00:00+00:00',
     updated_at: T0,
     deleted_at: null,

@@ -60,6 +60,8 @@ export interface Habit {
   notes?: Record<string, string>
   /** Checking in on Today asks for a note; absent when off. */
   askNote?: true
+  /** Today's row offers a timer; only kept while the unit is one timerUnitOf reads. Absent when off. */
+  showTimer?: true
 }
 
 export interface HabitDraft {
@@ -72,9 +74,27 @@ export interface HabitDraft {
   tags?: string[]
   /** Absent means off. */
   askNote?: boolean
+  /** Absent means off; ignored unless the unit is minutes or hours. */
+  showTimer?: boolean
   unit: string
   target: number | null
 }
+
+/** What a timer logs in: whole minutes, or hours as minutes / 60. */
+export type TimerUnit = 'min' | 'h'
+
+const TIMER_UNITS: Record<string, TimerUnit> = Object.fromEntries([
+  ...['min', 'mins', 'minute', 'minutes', 'minuto', 'minutos'].map((unit) => [unit, 'min']),
+  ...['h', 'hr', 'hrs', 'hour', 'hours', 'hora', 'horas'].map((unit) => [unit, 'h']),
+])
+
+/** The timer unit a habit's unit names, case ignored, or null when a timer cannot log in it. */
+export function timerUnitOf(unit: string): TimerUnit | null {
+  return TIMER_UNITS[unit.trim().toLowerCase()] ?? null
+}
+
+/** Whether today's row offers the timer. */
+export const showsTimer = (habit: Pick<Habit, 'showTimer' | 'unit'>) => habit.showTimer === true && timerUnitOf(habit.unit) !== null
 
 /** A tag's length counts characters as the table does, so an emoji is one. */
 export const TAG_LIMITS = { length: 30, count: 10 } as const
@@ -283,6 +303,8 @@ export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
 export const logId = (habit: Habit) => `habit-${habit.id}-log`
 /** The amount steppers either side of a numeric habit's log button. */
 export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step > 0 ? 'more' : 'less'}`
+/** The row's timer button, after the steppers. */
+export const timerId = (habit: Habit) => `habit-${habit.id}-timer`
 
 export const isNumeric = (habit: Pick<Habit, 'unit'>) => habit.unit !== ''
 
@@ -526,6 +548,7 @@ function draftFields(draft: HabitDraft): Omit<Habit, 'id' | 'name' | 'createdAt'
     ...(schedule.kind === 'days' ? {} : { schedule }),
     ...(tags.length > 0 && { tags }),
     ...(draft.askNote && { askNote: true as const }),
+    ...(draft.showTimer && timerUnitOf(draft.unit) && { showTimer: true as const }),
     unit: draft.unit.trim(),
     target,
   }
@@ -546,6 +569,7 @@ export function applyDraft(habit: Habit, draft: HabitDraft): Habit | null {
   if (!fields.schedule) delete next.schedule
   if (!fields.tags) delete next.tags
   if (!fields.askNote) delete next.askNote
+  if (!fields.showTimer) delete next.showTimer
   return next
 }
 

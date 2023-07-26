@@ -74,6 +74,7 @@ describe('habit form', () => {
       unit: 'pages',
       target: '20',
       askNote: false,
+      showTimer: false,
     })
   })
 

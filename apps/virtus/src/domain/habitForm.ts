@@ -1,5 +1,5 @@
 // What the add and edit forms hold, and how it becomes a draft or field errors.
-import { isDay, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
+import { isDay, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, timerUnitOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
 
 /** The six ways a habit can repeat, as the form offers them; 'monthly' holds both monthly kinds. */
 export type Repeat = 'every_day' | 'some' | 'times_week' | 'every_few' | 'amount_week' | 'monthly'
@@ -25,6 +25,8 @@ export interface HabitForm {
   target: string
   /** Ask for a note when I check in. */
   askNote: boolean
+  /** Show a timer; offered only for an amount in minutes or hours. */
+  showTimer: boolean
 }
 
 export type FormErrors = Partial<Record<'name' | 'tags' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target', string>>
@@ -45,6 +47,7 @@ export const EMPTY_FORM: HabitForm = {
   unit: '',
   target: '',
   askNote: false,
+  showTimer: false,
 }
 
 function repeatOf(habit: Habit): Repeat {
@@ -79,6 +82,7 @@ export function formOf(habit: Habit): HabitForm {
     unit: habit.unit,
     target: habit.target === null ? '' : String(habit.target),
     askNote: habit.askNote === true,
+    showTimer: habit.showTimer === true,
   }
 }
 
@@ -159,6 +163,7 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
       unit: form.numeric ? form.unit : '',
       target: form.numeric ? target : null,
       ...(form.askNote && { askNote: true }),
+      ...(form.showTimer && form.numeric && timerUnitOf(form.unit) && { showTimer: true }),
     },
   }
 }

@@ -34,6 +34,7 @@ export const messages: Record<string, string> = {
   "Keep each tag to 30 characters.": "Cada etiqueta pode ter até 30 caracteres.",
   "Use up to 10 tags.": "Use até 10 etiquetas.",
   "Ask for a note when I check in": "Pedir uma nota ao registar",
+  "Show a timer": "Mostrar um temporizador",
   "Add a note": "Adicionar uma nota",
   "Note for {date}": "Nota de {date}",
   "Note for “{name}”": "Nota para “{name}”",

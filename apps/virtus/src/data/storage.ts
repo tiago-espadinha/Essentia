@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, normalizeSchedule, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
+import { DEFAULT_CATEGORY, isDay, keepNotes, keepTags, normalizeSchedule, timerUnitOf, todayKey, type Habit, type Schedule, type Weekday } from '../domain/habits'
 import { NO_STAMPS, type Stamps } from './sync'
 
 export const STORAGE_KEY = 'essentia-virtus-habits'
@@ -68,7 +68,7 @@ export function loadHabits(): Habit[] {
   if (!Array.isArray(saved)) return []
 
   const seen = new Set<string>()
-  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, unit, target, log, notes: savedNotes }) => {
+  return saved.filter(isHabit).flatMap(({ id, name, category, createdAt, days, schedule, tags: savedTags, askNote, showTimer, unit, target, log, notes: savedNotes }) => {
     if (seen.has(id)) return []
     seen.add(id)
     const kept = readSchedule(schedule, unit, target)
@@ -86,6 +86,8 @@ export function loadHabits(): Habit[] {
         ...(kept ? { schedule: kept } : {}),
         ...(tags.length > 0 && { tags }),
         ...(askNote === true && { askNote }),
+        // A timer is kept only while the unit is minutes or hours.
+        ...(showTimer === true && timerUnitOf(unit) && { showTimer }),
         unit,
         target,
         log: cleanLog(log),

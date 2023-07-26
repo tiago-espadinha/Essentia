@@ -1,7 +1,7 @@
 // Merging this device's habits with the account's copy in Supabase. Each habit's
 // settings and each day's check-in carry the time they last changed; the newer
 // side wins, and the merge lists what the server is missing or has older.
-import { cleanNote, DEFAULT_CATEGORY, fitsNote, isDay, isValidSchedule, keepTags, NOTE_LIMIT, scheduleOf, TAG_LIMITS, tagsOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
+import { cleanNote, DEFAULT_CATEGORY, fitsNote, isDay, isValidSchedule, keepTags, NOTE_LIMIT, scheduleOf, TAG_LIMITS, tagsOf, timerUnitOf, type Habit, type Schedule, type ScheduleKind, type Weekday } from '../domain/habits'
 
 /** When this device last changed each thing. */
 export interface Stamps {
@@ -33,6 +33,8 @@ export interface HabitRow {
   tags: string[]
   /** Checking in asks for a note (supabase/notes.sql). */
   ask_note: boolean
+  /** Today's row offers a timer (supabase/timer.sql). */
+  show_timer: boolean
   created_at: string
   updated_at: string
   deleted_at: string | null
@@ -132,6 +134,7 @@ function isHabitRow(row: Record<string, unknown>): boolean {
     Array.isArray(row.tags) &&
     row.tags.every((tag) => typeof tag === 'string') &&
     typeof row.ask_note === 'boolean' &&
+    typeof row.show_timer === 'boolean' &&
     scheduleOfRow(row as unknown as HabitRow) !== null &&
     isStamp(row.created_at) &&
     isStamp(row.updated_at) &&
@@ -180,7 +183,8 @@ const settingsChanged = (a: Habit, b: Habit) =>
   a.days.join() !== b.days.join() ||
   JSON.stringify(scheduleOf(a)) !== JSON.stringify(scheduleOf(b)) ||
   tagsOf(a).join() !== tagsOf(b).join() ||
-  Boolean(a.askNote) !== Boolean(b.askNote)
+  Boolean(a.askNote) !== Boolean(b.askNote) ||
+  Boolean(a.showTimer) !== Boolean(b.showTimer)
 
 /** Stamps what a local change touched: settings, check-in days and deletions. */
 export function stampChanges(before: Habit[], after: Habit[], stamps: Stamps, at: string): Stamps {
@@ -229,6 +233,7 @@ const toRow = (habit: Habit, updatedAt: string): HabitRow => ({
   ...scheduleColumns(scheduleOf(habit)),
   tags: tagsOf(habit),
   ask_note: habit.askNote === true,
+  show_timer: habit.showTimer === true,
   created_at: habit.createdAt,
   updated_at: updatedAt,
   deleted_at: null,
@@ -247,6 +252,7 @@ function fromRow(row: HabitRow, log: Record<string, number>, notes: Habit['notes
     ...(schedule.kind === 'days' ? {} : { schedule }),
     ...(tags.length > 0 && { tags }),
     ...(row.ask_note && { askNote: true as const }),
+    ...(row.show_timer && timerUnitOf(row.unit) && { showTimer: true as const }),
     unit: row.unit.trim(),
     target: row.unit.trim() ? row.target : null,
     log,

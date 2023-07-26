@@ -1,6 +1,6 @@
 import { Checkbox } from '@essentia/ui'
 import { t } from '../locale'
-import { WEEK, WEEKDAY_NAMES, type Weekday } from '../domain/habits'
+import { timerUnitOf, WEEK, WEEKDAY_NAMES, type Weekday } from '../domain/habits'
 import type { FormErrors, HabitForm, Repeat } from '../domain/habitForm'
 import { LIMITS } from '../data/sync'
 
@@ -225,6 +225,13 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
         <Checkbox inline id={id('ask-note')} checked={form.askNote} onChange={(event) => set({ askNote: event.target.checked })} />
         <label htmlFor={id('ask-note')}>{t('Ask for a note when I check in')}</label>
       </div>
+      {/* Only an amount in minutes or hours can be timed. */}
+      {form.numeric && timerUnitOf(form.unit) && (
+        <div className="field-check">
+          <Checkbox inline id={id('show-timer')} checked={form.showTimer} onChange={(event) => set({ showTimer: event.target.checked })} />
+          <label htmlFor={id('show-timer')}>{t('Show a timer')}</label>
+        </div>
+      )}
     </div>
   )
 }

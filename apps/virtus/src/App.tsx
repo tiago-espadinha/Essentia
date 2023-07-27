@@ -14,6 +14,7 @@ import { NoteDialog } from './components/NoteDialog'
 import { TimerDialog } from './components/TimerDialog'
 import { TIMER_BAR_ID, TimerBar } from './components/TimerBar'
 import { useTimer } from './hooks/useTimer'
+import { useReminders } from './hooks/useReminders'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/HabitFilterSheet'
 import { VirtusSidebar } from './components/VirtusSidebar'
 import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
@@ -59,6 +60,7 @@ export default function App() {
   // One timer session; its dialog opens from the row's timer button or Today's bar, and
   // focus goes back to whichever opened it.
   const timer = useTimer(habits)
+  useReminders(habits)
   const [timerReturnId, setTimerReturnId] = useState<string | null>(null)
   if (timerReturnId !== null && !timer.habit) setTimerReturnId(null)
   const [view, setView] = useState<View>('today')

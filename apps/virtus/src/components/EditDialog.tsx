@@ -2,6 +2,7 @@ import { t } from '../locale'
 import { Dialog } from '@essentia/ui'
 import { useState, type FormEvent } from 'react'
 import { HabitFields } from './HabitFields'
+import { askToNotify } from '../data/notify'
 import { formOf, readForm, type FormErrors } from '../domain/habitForm'
 import { editId, type Habit, type HabitDraft } from '../domain/habits'
 import { LIMITS } from '../data/sync'
@@ -20,13 +21,17 @@ export function EditDialog({ habit, categories, onSave, onClose, returnFocusId =
   const [form, setForm] = useState(() => formOf(habit))
   const [errors, setErrors] = useState<FormErrors>({})
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = readForm(form)
+    // Enter can submit a partly typed time with no change or blur to report it.
+    const remindPartial = form.remindPartial || Boolean(event.currentTarget.querySelector<HTMLInputElement>('input[type="time"]')?.validity.badInput)
+    if (remindPartial !== form.remindPartial) setForm({ ...form, remindPartial })
+    const result = readForm({ ...form, remindPartial })
     if (result.errors) {
       setErrors(result.errors)
       return
     }
+    if (result.draft.remindAt) askToNotify()
     onSave(result.draft)
   }
 

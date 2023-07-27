@@ -75,6 +75,8 @@ describe('habit form', () => {
       target: '20',
       askNote: false,
       showTimer: false,
+      remindAt: '',
+      remindPartial: false,
     })
   })
 

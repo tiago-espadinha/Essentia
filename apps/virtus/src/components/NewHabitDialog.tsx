@@ -2,6 +2,7 @@ import { t } from '../locale'
 import { useRef, useState, type FormEvent } from 'react'
 import { Dialog, HashtagChip, HashtagInput, parseHashtag } from '@essentia/ui'
 import { HabitFields } from './HabitFields'
+import { askToNotify } from '../data/notify'
 import { EMPTY_FORM, readForm, type FormErrors } from '../domain/habitForm'
 import type { HabitDraft } from '../domain/habits'
 import { LIMITS } from '../data/sync'
@@ -25,15 +26,19 @@ export function NewHabitDialog({ categories, returnFocusId, onAdd, onClose }: Ne
   const tagged = parsed.tag === null ? null
     : categories.find((name) => name.toLowerCase() === parsed.tag!.toLowerCase()) ?? parsed.tag
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = readForm({ ...form, name: parsed.text, category: tagged ?? form.category })
+    // Enter can submit a partly typed time with no change or blur to report it.
+    const remindPartial = form.remindPartial || Boolean(event.currentTarget.querySelector<HTMLInputElement>('input[type="time"]')?.validity.badInput)
+    if (remindPartial !== form.remindPartial) setForm({ ...form, remindPartial })
+    const result = readForm({ ...form, name: parsed.text, category: tagged ?? form.category, remindPartial })
     if (result.errors) {
       setErrors(result.errors)
       setRefusals(refusals + 1)
       if (result.errors.name) nameRef.current?.focus()
       return
     }
+    if (result.draft.remindAt) askToNotify()
     onAdd(result.draft)
   }
 

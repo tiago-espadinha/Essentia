@@ -14,7 +14,7 @@ const habit = (overrides: Partial<Habit> = {}): Habit =>
 const draft = (overrides: Partial<HabitDraft> = {}): HabitDraft => ({ name: 'Meditate', category: '', days: [], unit: 'min', target: 20, ...overrides })
 const row = (overrides: Partial<HabitRow> = {}): HabitRow => ({
   id: ID, name: 'Meditate', category: 'General', days: [], unit: 'min', target: 20, schedule: 'days', times: null, every_days: null,
-  start_day: null, month_day: null, tags: [], ask_note: false, show_timer: false, created_at: T0, updated_at: T0, deleted_at: null, ...overrides,
+  start_day: null, month_day: null, tags: [], ask_note: false, show_timer: false, remind_at: null, created_at: T0, updated_at: T0, deleted_at: null, ...overrides,
 })
 const remote = (habits: HabitRow[]): Remote => ({ habits, checkIns: [] })
 

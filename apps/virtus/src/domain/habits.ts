@@ -469,7 +469,7 @@ export function streakUnit(habit: Pick<Habit, 'schedule'>): StreakUnit {
  * are skipped, even when checked in; a scheduled day missed breaks the run, except
  * today, which is still open. A weekly or monthly goal counts periods met instead:
  * the open period and a first one begun part way through only break a run once met
- * periods follow, as they add to it when met.
+ * periods follow, as they add to it when met. The streak badges (badges.ts) follow this rule.
  */
 export function streaks(habit: Habit, today: string): { current: number; longest: number } {
   let current = 0

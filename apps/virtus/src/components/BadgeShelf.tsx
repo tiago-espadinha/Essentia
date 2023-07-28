@@ -1,5 +1,6 @@
+import { formatDate } from '@essentia/ui'
 import { t } from '../locale'
-import { badges, type BadgeIcon } from '../domain/badges'
+import { badges, type Badge, type BadgeIcon } from '../domain/badges'
 import type { Habit } from '../domain/habits'
 
 interface BadgeShelfProps {
@@ -15,12 +16,28 @@ const ICON_PATHS: Record<BadgeIcon | 'lock', string> = {
   lock: 'M6 9V7a4 4 0 1 1 8 0v2M5 9h10v8H5z',
 }
 
+const PROGRESS: Record<NonNullable<Badge['progress']>['unit'], string> = {
+  habits: '{value} of {goal} habits',
+  'check-ins': '{value} of {goal} check-ins',
+  days: '{value} of {goal} days',
+  weeks: '{value} of {goal} weeks',
+}
+
+/** "Earned 5 Dec 2026", "3 of 4 weeks" for a locked counted badge, or nothing for a locked yes-or-no one. */
+function statusText({ earnedOn, progress }: Badge): string | null {
+  if (earnedOn) {
+    const date = formatDate(new Date(`${earnedOn}T12:00:00`), { day: 'numeric', month: 'short', year: 'numeric' })
+    return t('Earned {date}', { date })
+  }
+  return progress ? t(PROGRESS[progress.unit], { value: progress.value, goal: progress.goal }) : null
+}
+
 export function BadgeShelf({ habits, today }: BadgeShelfProps) {
   const all = badges(habits, today)
-  const earned = all.filter((badge) => badge.earned).length
+  const earned = all.filter((badge) => badge.earnedOn).length
 
   return (
-    <section className="stats__section" aria-labelledby="stats-badges">
+    <section className="stats__section stats__section--wide" aria-labelledby="stats-badges">
       <div className="section-row">
         <h2 id="stats-badges" className="label">{t("Badges")}</h2>
         <span className="section-row__rule" />
@@ -29,24 +46,26 @@ export function BadgeShelf({ habits, today }: BadgeShelfProps) {
         </span>
       </div>
       <ul className="badges">
-        {all.map((badge) => (
-          <li key={badge.id} className={`badge${badge.earned ? '' : ' badge--locked'}`}>
-            <svg className="badge__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d={ICON_PATHS[badge.earned ? badge.icon : 'lock']}
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="badge__name">{t(badge.name)}</span>
-            <span className="badge__description">
-              {t(badge.description)}
-              <span className="visually-hidden">{badge.earned ? t(', earned') : t(', not earned yet')}</span>
-            </span>
-          </li>
-        ))}
+        {all.map((badge) => {
+          const status = statusText(badge)
+          return (
+            <li key={badge.id} className={`badge${badge.earnedOn ? '' : ' badge--locked'}`}>
+              <svg className="badge__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d={ICON_PATHS[badge.earnedOn ? badge.icon : 'lock']}
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="badge__name">{t(badge.name)}</span>
+              <span className="badge__description">{t(badge.description)}</span>
+              {status && <span className="badge__status">{status}</span>}
+              {!badge.earnedOn && <span className="visually-hidden">{t(', not earned yet')}</span>}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

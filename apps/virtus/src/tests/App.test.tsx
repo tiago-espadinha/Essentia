@@ -1164,5 +1164,12 @@ describe('stats view', () => {
       ['15 Aug', '0 of 0', '0'],
     ])
     expect($('#stats-badges').closest('section')!.textContent).toContain('3 of 15')
+    const shelf = Object.fromEntries(
+      [...document.querySelectorAll('.badge')].map((item) => [item.querySelector('.badge__name')!.textContent, item.querySelector('.badge__status')?.textContent ?? null]),
+    )
+    expect(shelf['Getting started']).toBe('Earned 13 Aug 2022')
+    expect(shelf['Three in a row']).toBe('2 of 3 days')
+    expect(shelf['Steady weeks']).toBe('0 of 4 weeks')
+    expect(shelf['Perfect week']).toBeNull()
   })
 })

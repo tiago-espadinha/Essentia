@@ -1163,6 +1163,6 @@ describe('stats view', () => {
       ['8 Aug', '3 of 8', '2'],
       ['15 Aug', '0 of 0', '0'],
     ])
-    expect($('#stats-badges').closest('section')!.textContent).toContain('3 of 10')
+    expect($('#stats-badges').closest('section')!.textContent).toContain('3 of 15')
   })
 })

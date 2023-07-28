@@ -242,7 +242,7 @@ describe('Today and the sidebar', () => {
     expect(streaks(weekly, today).current).toBe(7)
     expect(bestStreaks([weekly], today)).toEqual({ current: null, longest: null })
     expect(todayOverview([weekly], today).streaks).toEqual([])
-    expect(badges([weekly], today).filter((badge) => badge.earned).map((badge) => badge.id)).not.toContain('7-day-streak')
+    expect(badges([weekly], today).filter((badge) => badge.earnedOn).map((badge) => badge.id)).not.toContain('7-day-streak')
   })
 })
 

@@ -17,7 +17,7 @@ const ICON_PATHS: Record<BadgeIcon | 'lock', string> = {
 
 export function BadgeShelf({ habits, today }: BadgeShelfProps) {
   const all = badges(habits, today)
-  const earned = all.filter((badge) => badge.earned).length
+  const earned = all.filter((badge) => badge.earnedOn).length
 
   return (
     <section className="stats__section" aria-labelledby="stats-badges">
@@ -30,10 +30,10 @@ export function BadgeShelf({ habits, today }: BadgeShelfProps) {
       </div>
       <ul className="badges">
         {all.map((badge) => (
-          <li key={badge.id} className={`badge${badge.earned ? '' : ' badge--locked'}`}>
+          <li key={badge.id} className={`badge${badge.earnedOn ? '' : ' badge--locked'}`}>
             <svg className="badge__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
-                d={ICON_PATHS[badge.earned ? badge.icon : 'lock']}
+                d={ICON_PATHS[badge.earnedOn ? badge.icon : 'lock']}
                 stroke="currentColor"
                 strokeWidth="1.5"
                 strokeLinecap="round"
@@ -43,7 +43,7 @@ export function BadgeShelf({ habits, today }: BadgeShelfProps) {
             <span className="badge__name">{t(badge.name)}</span>
             <span className="badge__description">
               {t(badge.description)}
-              <span className="visually-hidden">{badge.earned ? t(', earned') : t(', not earned yet')}</span>
+              <span className="visually-hidden">{badge.earnedOn ? t(', earned') : t(', not earned yet')}</span>
             </span>
           </li>
         ))}

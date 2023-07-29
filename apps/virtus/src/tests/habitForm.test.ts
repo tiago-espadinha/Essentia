@@ -20,6 +20,18 @@ describe('habit form', () => {
     expect(readForm({ ...EMPTY_FORM, name: 'Walk', unit: 'km', target: '5' })).toMatchObject({ draft: { unit: '', target: null } })
   })
 
+  it('reads a target like a logged amount', () => {
+    const form: HabitForm = { ...EMPTY_FORM, name: 'Read', numeric: true, unit: 'pages' }
+    const target = (text: string) => readForm({ ...form, target: text })
+    expect(target('1,5')).toMatchObject({ draft: { target: 1.5 } })
+    expect(target('1.5')).toMatchObject({ draft: { target: 1.5 } })
+    expect(target(' 2 ')).toMatchObject({ draft: { target: 2 } })
+    expect(target('')).toMatchObject({ draft: { target: null } })
+    for (const bad of ['abc', '-2', '0', '1.234', '1e3']) {
+      expect(target(bad)).toEqual({ errors: { target: 'Use a number above zero, or leave it empty.' } })
+    }
+  })
+
   it('reports each missing or invalid field', () => {
     expect(readForm({ ...EMPTY_FORM, repeat: 'some', numeric: true, target: '-2' })).toEqual({
       errors: {

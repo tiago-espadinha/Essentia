@@ -109,7 +109,7 @@ describe('Portuguese habits', () => {
     submit($<HTMLFormElement>('dialog form'))
     expect($('.habit__amount').textContent).toBe('1,5 / 1,5 pages')
     expect($('.habit__log-label').textContent).toBe('Registar pages em «Ler», 1,5 / 1,5 pages hoje, objetivo atingido')
-    expect(readForm({ ...EMPTY_FORM, name: 'Read', numeric: true, unit: 'pages', target: '1,5' })).toHaveProperty('errors.target')
+    expect(readForm({ ...EMPTY_FORM, name: 'Read', numeric: true, unit: 'pages', target: '1,5' })).toMatchObject({ draft: { target: 1.5 } })
     expect(shortDate('2022-08-15')).toBe(new Intl.DateTimeFormat('pt-PT', { month: 'short', day: 'numeric' }).format(new Date('2022-08-15T12:00:00')))
     expect(describeDays([1, 3])).toBe('seg., qua.')
     expect(weekOf('2022-08-15')[0]).toBe('2022-08-15')
@@ -166,7 +166,7 @@ describe('Portuguese habits', () => {
     }
   })
 
-  it('preserves the displayed precision of small positive targets in both locales', () => {
+  it('rejects targets below 0.01 like logged amounts', () => {
     renderApp()
     openNewHabit()
     type($<HTMLInputElement>('#add-habit'), 'Tiny target')
@@ -174,9 +174,7 @@ describe('Portuguese habits', () => {
     type($<HTMLInputElement>('#add-unit'), 'litres')
     type($<HTMLInputElement>('#add-target'), '0.0001')
     submit($<HTMLFormElement>('dialog form'))
-    expect(document.body.textContent).toContain('0.0001')
-    locale('pt-PT')
-    expect(document.body.textContent).toContain('0,0001')
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)[0].target).toBe(0.0001)
+    expect($('#add-target-error').textContent).toBe('Use a number above zero, or leave it empty.')
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 })

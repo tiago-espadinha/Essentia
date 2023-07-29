@@ -439,6 +439,39 @@ describe('Virtus', () => {
     })
   })
 
+  describe('row menu', () => {
+    it('reaches Edit and Delete from one More button per row, and Delete keeps its Undo', () => {
+      renderApp()
+      addHabit('B')
+      addHabit('A')
+      const more = buttonNamed('More actions for “B”')
+      expect(document.querySelectorAll('.habit__more')).toHaveLength(2)
+      expect(more.getAttribute('aria-expanded')).toBe('false')
+      expect(more.getAttribute('aria-controls')).toBe(buttonNamed('Edit “B”').parentElement?.id)
+
+      click(more)
+      expect(more.getAttribute('aria-expanded')).toBe('true')
+      expect(more.closest('.habit')?.classList.contains('habit--menu')).toBe(true)
+
+      click(buttonNamed('Delete “B”'))
+      expect(habitNames()).toEqual(['A'])
+      expect($('.undo').textContent).toContain('Deleted “B” and its history.')
+      click(buttonNamed('Undo'))
+      expect(habitNames()).toEqual(['A', 'B'])
+    })
+
+    it('closes on Escape and returns focus to More', () => {
+      renderApp()
+      addHabit('A')
+      const more = buttonNamed('More actions for “A”')
+      click(more)
+      buttonNamed('Edit “A”').focus()
+      act(() => { buttonNamed('Edit “A”').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
+      expect(more.getAttribute('aria-expanded')).toBe('false')
+      expect(document.activeElement).toBe(more)
+    })
+  })
+
   describe('deleting', () => {
     it('removes a habit, moves focus to the next row and undoes the delete in place', () => {
       renderApp()

@@ -154,6 +154,7 @@ export const messages: Record<string, string> = {
   "not yet": "por fazer",
   "upcoming": "futuro",
   "due today": "previstos para hoje",
+  "More actions for “{name}”": "Mais ações para «{name}»",
   "One less for “{name}” ({unit})": "Menos um em «{name}» ({unit})",
   "One more for “{name}” ({unit})": "Mais um em «{name}» ({unit})",
   "Not enough data yet.": "Ainda não há dados suficientes.",

@@ -66,7 +66,20 @@ describe('Portuguese habits', () => {
     click(buttonNamed('Cancelar'))
     expect($('#side-find').textContent).toBe('Pesquisar e ordenar')
     type($<HTMLInputElement>('#search'), 'run')
-    expect($('.ui-filter-chip').textContent).toBe('A mostrar “run”')
+    expect($('.ui-filter-chip').textContent).toBe('A mostrar «run»')
+  })
+
+  it('writes the search in the filter chip with Portuguese quotes beside a category', () => {
+    const base = { createdAt: '2022-08-01T08:00:00.000Z', days: [], unit: '', target: null, log: {} }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([
+      { ...base, id: 'a', name: 'Meditar', category: 'Mente' },
+      { ...base, id: 'b', name: 'Correr', category: 'Corpo' },
+    ]))
+    locale('pt-PT')
+    renderApp()
+    click([...document.querySelectorAll<HTMLButtonElement>('.category-list__row')].find((row) => row.textContent?.startsWith('Mente'))!)
+    type($<HTMLInputElement>('#search'), 'med')
+    expect($('.ui-filter-chip').textContent).toBe('A mostrar Mente e «med»')
   })
 
   it('switches existing validation, Undo and editor labels without losing edits or focus', () => {

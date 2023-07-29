@@ -36,7 +36,7 @@ const NEW_HABIT_ID = 'new-habit'
 /** "Showing Mind and #morning and “run”", or null with no category, tag or search set. */
 function filterSummary(query: ListQuery): string | null {
   const search = query.search.trim()
-  const parts = [query.category, query.tag && `#${query.tag}`, search && `“${search}”`].filter(Boolean)
+  const parts = [query.category, query.tag && `#${query.tag}`, search && t('“{search}”', { search })].filter(Boolean)
   return parts.length ? t('Showing {filters}', { filters: parts.join(` ${t('and')} `) }) : null
 }
 
@@ -117,7 +117,7 @@ export default function App() {
   const filterNote = filterSummary(query)
   const filteredOut = habits.length > 0 && filtered.length === 0
   const periodView = view === 'week' || view === 'month' || view === 'year'
-  const sections = view === 'today' ? sectionsFor(habits, query, today) : []
+  const sections = view === 'today' ? sectionsFor(filtered, today) : []
   const shown = sections.flatMap((section) => section.habits)
 
   function closeNew() {

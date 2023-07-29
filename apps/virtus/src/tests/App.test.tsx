@@ -729,6 +729,16 @@ describe('desk sidebar', () => {
     expect($('header').querySelector('.ui-view-tab, #new-habit')).toBeNull()
   })
 
+  it('exposes the complementary and search landmarks only, grouping its sections', () => {
+    seed()
+    renderApp()
+    const landmarks = [...side().querySelectorAll('section, [role="region"], nav, [role="search"], aside')]
+    expect(landmarks.map((el) => el.getAttribute('role'))).toEqual(['search'])
+    expect(side().getAttribute('aria-label')).toBe('Overview and filters')
+    const groups = [...side().querySelectorAll('[role="group"]')].map((group) => group.getAttribute('aria-labelledby'))
+    expect(groups).toEqual(['side-streaks', 'side-weeks', 'side-categories', 'side-find'])
+  })
+
   it('marks the current tab, names the filters in a chip and clears them from it', () => {
     seed()
     renderApp()
@@ -915,7 +925,7 @@ describe('Today on Desk', () => {
     expect(figure()).toBe('1 / 3 daily habits done, 1 under way')
     expect($<HTMLElement>('.ui-overview__meter > span').style.width).toMatch(/^33\.33/)
     expect(streakRows()).toEqual(['Read4 days', 'Walk1 day'])
-    const heat = $('#side-weeks').closest('section')!
+    const heat = $('#side-weeks').closest('[role="group"]')!
     expect(heat.querySelectorAll('.heatmap__grid .heatmap__cell')).toHaveLength(105)
     expect(heat.querySelector('.heatmap__cell--today')).toBeTruthy()
     expect(heat.querySelector('table caption')!.textContent).toBe('Due habits done each week')

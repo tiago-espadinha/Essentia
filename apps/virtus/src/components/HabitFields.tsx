@@ -216,7 +216,7 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
             value={form.target}
             placeholder={form.repeat === 'amount_week' ? undefined : t('Optional')}
             inputMode="decimal"
-            hint={t('Use a point for decimals, for example 1.5.')}
+            hint={t('Up to 2 decimals, with a point or a comma.')}
             error={errors.target && t(errors.target)}
             onChange={(target) => set({ target })}
           />

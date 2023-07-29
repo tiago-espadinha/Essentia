@@ -1,5 +1,5 @@
 // What the add and edit forms hold, and how it becomes a draft or field errors.
-import { isDay, isReminderTime, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, timerUnitOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
+import { isDay, parseAmount, isReminderTime, parseTags, scheduleOf, SCHEDULE_LIMITS, tagsOf, timerUnitOf, todayKey, type Habit, type TagProblem, type HabitDraft, type Schedule, type Weekday } from './habits'
 
 /** The six ways a habit can repeat, as the form offers them; 'monthly' holds both monthly kinds. */
 export type Repeat = 'every_day' | 'some' | 'times_week' | 'every_few' | 'amount_week' | 'monthly'
@@ -155,8 +155,9 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
   const read = readSchedule(form, today)
   if ('error' in read) errors[read.field] = read.error
   if (form.numeric && !form.unit.trim()) errors.unit = 'Name the unit, like pages or minutes.'
-  const target = form.target.trim() === '' ? null : Number(form.target)
-  if (form.numeric && target !== null && !(Number.isFinite(target) && target > 0)) {
+  const typedTarget = form.target.trim() !== ''
+  const target = typedTarget ? parseAmount(form.target) : null
+  if (form.numeric && typedTarget && target === null) {
     errors.target = 'Use a number above zero, or leave it empty.'
   } else if (form.numeric && form.repeat === 'amount_week' && target === null) {
     errors.target = 'Set the goal for the week.'

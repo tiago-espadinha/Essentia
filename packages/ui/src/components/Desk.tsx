@@ -82,7 +82,7 @@ export function PaneTabs({ label, items, current, onSelect, children }: HeaderVi
  */
 export function FilterSheet({ returnFocusId, onClear, onClose, children }: { returnFocusId: string; onClear: () => void; onClose: () => void; children: ReactNode }) {
   return (
-    <Dialog title={t('Filter')} titleId="filter-sheet-title" returnFocusId={returnFocusId} onClose={onClose}
+    <Dialog title={t('Filter')} titleId="filter-sheet-title" returnFocusId={returnFocusId} onClose={onClose} focusMarked
       footer={
         <>
           <Button variant="text" className="ui-filter-sheet__clear" onClick={onClear}>{t('Clear all')}</Button>

@@ -86,6 +86,11 @@ describe('Desk shell', () => {
     expect(container.querySelector('.ui-desk__filters')).toBeNull()
   })
 
+  it('starts the filter sheet on the marked control even when a text field comes first', () => {
+    render(<FilterSheet returnFocusId="filter" onClear={vi.fn()} onClose={vi.fn()}><input aria-label="Search" /><button data-autofocus>Sort</button></FilterSheet>)
+    expect(document.activeElement).toBe(container.querySelector('button[data-autofocus]'))
+  })
+
   it('frames the app\'s filters in a titled sheet with Clear all and Done', () => {
     const onClear = vi.fn()
     const onClose = vi.fn()

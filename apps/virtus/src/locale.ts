@@ -254,6 +254,7 @@ export const messages: Record<string, string> = {
   "daily habits": "hábitos diários",
   "Categories": "Categorias",
   "Search and sort": "Pesquisar e ordenar",
+  "“{search}”": "«{search}»",
   "Showing {filters}": "A mostrar {filters}",
   "and": "e",
   "Filter": "Filtrar",

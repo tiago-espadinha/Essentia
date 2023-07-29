@@ -1,4 +1,4 @@
-import { groupForToday, queryHabits, type Habit, type ListQuery } from './habits'
+import { groupForToday, type Habit } from './habits'
 
 export type View = 'today' | 'week' | 'month' | 'year' | 'stats'
 
@@ -17,8 +17,8 @@ export interface ListSection {
 }
 
 /** Today's titled lists: due, done, and not due today. */
-export function sectionsFor(habits: Habit[], query: ListQuery, today: string): ListSection[] {
-  const groups = groupForToday(queryHabits(habits, query, today), today)
+export function sectionsFor(habits: Habit[], today: string): ListSection[] {
+  const groups = groupForToday(habits, today)
   return [
     { id: 'section-due', title: 'To do', habits: groups.due },
     { id: 'section-done', title: 'Done', habits: groups.done },

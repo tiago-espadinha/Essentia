@@ -57,7 +57,7 @@ describe('Desk shell', () => {
 
   it('names a sidebar section by its title', () => {
     render(<Desk />)
-    const section = container.querySelector('section')!
+    const section = container.querySelector('[role="group"]')!
     expect(document.getElementById(section.getAttribute('aria-labelledby')!)?.textContent).toBe('Categories')
   })
 

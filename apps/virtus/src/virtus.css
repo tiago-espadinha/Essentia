@@ -1121,7 +1121,10 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 
 .badge:not(.badge--locked) .badge__status { color: var(--color-ink); }
 
-.badge--locked { border-style: dashed; }
+.badge--locked { border-style: dashed; border-color: var(--badge-locked-edge, var(--color-faint)); }
+/* Dark: faint is about 1.2:1, so a dashed edge halfway to the control border shows without outshining earned cards. */
+:root[data-theme='dark'] .badge--locked { --badge-locked-edge: color-mix(in srgb, var(--color-line-strong) 60%, var(--color-faint)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .badge--locked { --badge-locked-edge: color-mix(in srgb, var(--color-line-strong) 60%, var(--color-faint)); } }
 .badge--locked .badge__icon,
 .badge--locked .badge__name { color: var(--color-mid); }
 

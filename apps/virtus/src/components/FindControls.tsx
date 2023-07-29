@@ -6,10 +6,12 @@ interface FindControlsProps {
   onChange: (query: ListQuery) => void
   /** The sidebar and the phone sheet each hold a copy; the prefix keeps their ids apart. */
   idPrefix?: string
+  /** Mark Sort, not the search field, as the place focus starts when its dialog opens. */
+  autoFocusSort?: boolean
 }
 
 /** Search text and sort order, in the sidebar from 1024 px and in the Filter sheet below. */
-export function FindControls({ query, onChange, idPrefix = '' }: FindControlsProps) {
+export function FindControls({ query, onChange, idPrefix = '', autoFocusSort = false }: FindControlsProps) {
   const set = (patch: Partial<ListQuery>) => onChange({ ...query, ...patch })
   return (
     <div className="find" role="search" aria-label={t('Find habits')}>
@@ -24,7 +26,7 @@ export function FindControls({ query, onChange, idPrefix = '' }: FindControlsPro
         onChange={(event) => set({ search: event.target.value })}
       />
       <label className="visually-hidden" htmlFor={`${idPrefix}sort`}>{t('Sort habits')}</label>
-      <select id={`${idPrefix}sort`} className="input" value={query.sort} onChange={(event) => set({ sort: event.target.value as SortMode })}>
+      <select id={`${idPrefix}sort`} data-autofocus={autoFocusSort ? '' : undefined} className="input" value={query.sort} onChange={(event) => set({ sort: event.target.value as SortMode })}>
         {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
           <option key={mode} value={mode}>{t(SORT_LABELS[mode])}</option>
         ))}

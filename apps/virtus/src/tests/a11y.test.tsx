@@ -8,8 +8,15 @@ setupApp()
 
 // jsdom has no layout or computed colours, so contrast is checked in the browser
 // by the design critique instead. The whole body, so open dialogs are included.
+// axe refuses to start while an earlier run is unfinished. A test that times out on a busy
+// machine leaves its run going, so each run waits for the last one to settle first; otherwise
+// that one timeout fails every test after it with "Axe is already running".
+let lastRun: Promise<unknown> = Promise.resolve()
+
 async function seriousViolations(): Promise<string[]> {
-  const { violations } = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } })
+  const run = lastRun.then(() => axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } }))
+  lastRun = run.catch(() => undefined)
+  const { violations } = await run
   return violations
     .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
     .map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`)

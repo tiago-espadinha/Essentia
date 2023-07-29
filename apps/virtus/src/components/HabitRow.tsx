@@ -1,4 +1,5 @@
-import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { Checkbox, currentLocale, formatNumber, MinusIcon, MoreIcon, PlusIcon, TimerIcon } from '@essentia/ui'
 import { t } from '../locale'
 import { CategoryMarker } from './CategoryMarker'
 import {
@@ -64,9 +65,21 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
   const periodic = periodOf(habit) !== 'day'
+  // Below 768 px Edit and Delete sit behind the More button (CSS hides the
+  // button above that, and the actions below it until opened).
+  const [menuOpen, setMenuOpen] = useState(false)
+  const moreRef = useRef<HTMLButtonElement>(null)
+  const actionsId = useId()
+
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !menuOpen) return
+    event.stopPropagation()
+    setMenuOpen(false)
+    moreRef.current?.focus()
+  }
 
   return (
-    <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id}>
+    <li className={`habit${done ? ' habit--done' : ''}${menuOpen ? ' habit--menu' : ''}`} data-motion-item={habit.id} onKeyDown={closeOnEscape}>
       <Checkbox
         id={controlId(habit)}
         className="habit__check"
@@ -87,7 +100,7 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           <span>{describeSchedule(habit)}</span>
           {describeTags(habit) && <span>{describeTags(habit)}</span>}
         </p>
-        <div className="habit__actions">
+        <div id={actionsId} className="habit__actions">
           <button id={editId(habit)} type="button" className="habit__action" onClick={() => onEdit(habit)}>{t("Edit")}<span className="visually-hidden"> “{habit.name}”</span>
           </button>
           <button type="button" className="habit__action" onClick={() => onDelete(habit.id)}>{t("Delete")}<span className="visually-hidden"> “{habit.name}”</span>
@@ -116,6 +129,10 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           {periodic && <p className="habit__period">{periodText(habit, today)}</p>}
         </div>
       )}
+      <button ref={moreRef} type="button" className="habit__more" aria-expanded={menuOpen} aria-controls={actionsId} onClick={() => setMenuOpen((open) => !open)}>
+        <MoreIcon />
+        <span className="visually-hidden">{t('More actions for “{name}”', { name: habit.name })}</span>
+      </button>
       <p className="habit__streak">
         {current > 0 && (
           <>

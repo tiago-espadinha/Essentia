@@ -404,6 +404,34 @@
 
 .habit__action:hover { color: var(--color-accent); }
 
+/* Phone: one 44 px More button ends every row, in its own column so rows with
+   short and long meta lines line up; Edit and Delete open under the meta line. */
+.habit__more { display: none; }
+
+@media (max-width: 767px) {
+  .habit { grid-template-columns: 28px minmax(0, 1fr) auto 44px; }
+  .habit__more {
+    display: inline-flex;
+    grid-column: 4;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+    border: none;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-mid);
+    cursor: pointer;
+  }
+  .habit__more[aria-expanded='true'] { background: var(--color-faint); color: var(--color-ink); }
+  .habit__progress { grid-column: 2 / -1; }
+  .habit__actions { display: none; flex-basis: 100%; margin: 0; }
+  .habit--menu .habit__actions { display: flex; gap: var(--space-2); }
+  .habit--menu .habit__action { flex: 1; border: 1px solid var(--color-line-strong); border-radius: var(--radius); }
+}
+
 /* Fields: add options and the edit dialog */
 .fields {
   display: grid;

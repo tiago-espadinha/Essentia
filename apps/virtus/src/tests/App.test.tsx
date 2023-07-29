@@ -719,7 +719,9 @@ describe('desk sidebar', () => {
     click(filter)
     const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
     expect(sheet.open).toBe(true)
-    expect(document.activeElement).toBe($('#sheet-search'))
+    // Not the search field: it would raise the phone keyboard over the sheet.
+    expect(document.activeElement).toBe(sheet.querySelector('.category-list__row[aria-pressed="true"]'))
+    expect(document.activeElement?.textContent).toMatch(/^All habits/)
 
     click([...sheet.querySelectorAll<HTMLButtonElement>('.category-list__row')].find((row) => row.textContent?.startsWith('Mindfulness'))!)
     type($<HTMLInputElement>('#sheet-search'), 'med')
@@ -735,6 +737,42 @@ describe('desk sidebar', () => {
 
     click(buttonNamed('Done'))
     expect(document.querySelector('dialog[aria-labelledby="filter-sheet-title"]')).toBeNull()
+    expect(document.activeElement).toBe($('#filter-button'))
+  })
+
+  it('starts the sheet on the pressed category, not the search field', () => {
+    seed()
+    renderApp()
+    click(categoryRow('Mindfulness'))
+    click($('#filter-button'))
+    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
+    expect(document.activeElement).toBe(sheet.querySelector('.category-list__row[aria-pressed="true"]'))
+    expect(document.activeElement?.textContent).toMatch(/^Mindfulness/)
+  })
+
+  it('starts the sheet on the first tag with one category, and on Sort with neither', () => {
+    store([{ name: 'Run', tags: ['morning'] }, { name: 'Read' }])
+    renderApp()
+    click($('#filter-button'))
+    expect(document.activeElement?.textContent).toMatch(/^#morning/)
+    unmount()
+    store([{ name: 'Run' }, { name: 'Read' }])
+    renderApp()
+    click($('#filter-button'))
+    expect(document.activeElement).toBe($('#sheet-sort'))
+  })
+
+  it('returns focus to the Filter button on Esc and on the backdrop', () => {
+    seed()
+    renderApp()
+    const sheetSelector = 'dialog[aria-labelledby="filter-sheet-title"]'
+    click($('#filter-button'))
+    act(() => $(sheetSelector).dispatchEvent(new Event('close')))
+    expect(document.querySelector(sheetSelector)).toBeNull()
+    expect(document.activeElement).toBe($('#filter-button'))
+    click($('#filter-button'))
+    click($(sheetSelector))
+    expect(document.querySelector(sheetSelector)).toBeNull()
     expect(document.activeElement).toBe($('#filter-button'))
   })
 

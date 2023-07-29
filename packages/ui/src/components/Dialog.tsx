@@ -19,13 +19,15 @@ interface DialogProps {
   sheet?: boolean
   /** A sub-view's way back, drawn before the title. */
   back?: { label: string; onClick: () => void }
+  /** Start on the [data-autofocus] control even when a text field comes first, so a phone keeps its keyboard down. */
+  focusMarked?: boolean
 }
 
 /**
  * A modal on the native <dialog>: the browser traps focus, makes the page inert
  * and closes on Esc. Opened on mount; focus goes back on unmount.
  */
-export function Dialog({ title, titleId, returnFocusId, onClose, children, footer, sheet = false, back }: DialogProps) {
+export function Dialog({ title, titleId, returnFocusId, onClose, children, footer, sheet = false, back, focusMarked = false }: DialogProps) {
   useLocale()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -34,9 +36,10 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
     if (!dialog.open) dialog.showModal()
     // A form dialog starts in its first field rather than on the close button; a question, on its marked answer;
     // a radio group, as the browser's Tab does, on its checked option.
-    dialog.querySelector<HTMLElement>('input:not([type="radio"]:not(:checked)), select, textarea, [data-autofocus]')?.focus()
+    const marked = focusMarked ? dialog.querySelector<HTMLElement>('[data-autofocus]') : null
+    ;(marked ?? dialog.querySelector<HTMLElement>('input:not([type="radio"]:not(:checked)), select, textarea, [data-autofocus]'))?.focus()
     return () => document.getElementById(returnFocusId)?.focus()
-  }, [returnFocusId])
+  }, [returnFocusId, focusMarked])
 
   return (
     <dialog

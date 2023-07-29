@@ -183,8 +183,16 @@ describe('steps in the task dialog', () => {
   })
 
   it('stops at the most steps a task can hold, and says so', () => {
+    // Fifty steps are stored rather than typed in one by one: each Enter re-renders the whole
+    // dialog, which made this the slowest test here and the first to time out on a busy machine.
     renderApp()
-    editWithSteps('Big job', ...Array.from({ length: 50 }, (_, index) => `Step ${index + 1}`))
+    addTask('Big job')
+    const [task] = stored()
+    const steps = Array.from({ length: 50 }, (_, index) => ({ id: `s${index + 1}`, text: `Step ${index + 1}`, done: false }))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...task, steps }]))
+    unmount()
+    renderApp()
+    click(buttonNamed('Edit “Big job”'))
     addStep('One more')
     expect(stepFields()).toHaveLength(50)
     expect($('form.editor .steps .field-error').textContent).toBe('A task holds up to 50 steps.')

@@ -696,9 +696,11 @@ dialog.ui-dialog--sheet:modal {
 @media (max-width: 767px) { .ui-filter-chip { display: none; } }
 /* Phone: tabs keep their whole one-word label; a row that runs out of room scrolls instead of cutting words. */
 @media (max-width: 767px) {
+  .ui-pane-tabs { gap: var(--space-2); }
   .ui-pane-tabs__views { overflow-x: auto; scrollbar-width: none; }
-  .ui-pane-tabs .ui-view-tab { flex: none; padding: 0 var(--space-2); overflow: visible; }
-  .ui-pane-tabs .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-2)) 6px; }
+  .ui-pane-tabs .ui-view-tab { flex: none; min-width: 44px; padding: 0 var(--space-1); overflow: visible; }
+  .ui-pane-tabs .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-1)) 6px; }
+  .ui-pane-tabs__filter { padding: 0 var(--space-2); }
 }
 /* The pane's "New …": hidden on phone, where the create pill takes over. */
 .ui-pane-tabs__create { display: none; }

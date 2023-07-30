@@ -1,7 +1,8 @@
-import { Button, Dialog, Preferences, useLocale } from '@essentia/ui'
+import { Button, Dialog, Preferences, formatDate, useLocale } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { signOut } from '../data/auth'
+import { readLastSynced, subscribeLastSynced, writeLastSynced } from '../data/lastSynced'
 import type { Auth } from '../hooks/useAuth'
 import { t } from '../locale'
 import '../account.css'
@@ -69,12 +70,14 @@ export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn
   }
   const title = view === 'password' ? t('Change password') : view === 'sign-in' ? t('Sign in') : t('Account')
 
+  const syncedAt = useLastSynced(sync, auth.status === 'signed-in' ? auth.userId : null)
+
   let body: ReactNode = null
   if (open && auth.status === 'signed-in' && client) {
     body = view === 'password'
       ? <PasswordForm client={client} userId={auth.userId} onPending={setPending} focusFirst={false}
           onChanged={() => go('panel', CHANGE_ID, true)} />
-      : <SignedIn email={auth.email} client={client} sync={sync} changed={open.changed} onPending={setPending}
+      : <SignedIn email={auth.email} client={client} sync={sync} syncedAt={syncedAt} changed={open.changed} onPending={setPending}
           onPassword={() => go('password', TITLE_ID)} />
   } else if (open && view === 'sign-in' && auth.status === 'signed-out' && client && signIn) {
     body = <AuthForm client={client} intro={intro} />
@@ -105,6 +108,35 @@ export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn
   )
 }
 
+/**
+ * This device's last successful sync of the app, kept in local storage. The panel is mounted all
+ * session, so it sees each sync finish even while the sheet is closed.
+ */
+function useLastSynced(sync: AppSync | undefined, userId: string | null): number | null {
+  const app = sync?.app
+  const state = sync?.state
+  const seen = useRef(state)
+  // Only a sync seen finishing counts; a panel that mounts or signs in already synced has no time to record.
+  useEffect(() => {
+    const before = seen.current
+    seen.current = state
+    if (before !== 'synced' && state === 'synced' && app && userId) writeLastSynced(app, userId)
+  }, [state, app, userId])
+  return useSyncExternalStore(subscribeLastSynced, () => (app && userId ? readLastSynced(app, userId) : null))
+}
+
+/** "today at 14:02", "yesterday at 14:02", or the date, in the active language. */
+function syncedWhen(at: number): string {
+  const now = new Date()
+  const date = new Date(at)
+  const time = formatDate(date, { hour: '2-digit', minute: '2-digit' })
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+    - new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()) / 86_400_000)
+  if (days === 0) return t('Last synced today at {time}', { time })
+  if (days === 1) return t('Last synced yesterday at {time}', { time })
+  return t('Last synced {date} at {time}', { date: formatDate(date, { day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' }), time })
+}
+
 function AccountState({ auth, explanation, onSignIn }: {
   auth: Exclude<Auth, { status: 'signed-in' }>; explanation?: string; onSignIn?: () => void
 }) {
@@ -121,13 +153,14 @@ interface SignedInProps {
   email: string
   client: SupabaseClient
   sync?: AppSync
+  syncedAt: number | null
   changed: boolean
   onPending: (pending: boolean) => void
   onPassword: () => void
 }
 
 /** Account, then this app's sync (or, in the hub, the apps), On this device and Sign out. */
-function SignedIn({ email, client, sync, changed, onPending, onPassword }: SignedInProps) {
+function SignedIn({ email, client, sync, syncedAt, changed, onPending, onPassword }: SignedInProps) {
   // Set once a sign-out found the latest changes couldn't be sent; the next press signs out anyway.
   const [unsynced, setUnsynced] = useState(false)
   // The hub can't check the apps' sync, so its sign-out asks first.
@@ -208,7 +241,10 @@ function SignedIn({ email, client, sync, changed, onPending, onPassword }: Signe
           </div>
         ) : (
           <div className="account__row">
-            <p role="status">{sync.text[sync.state]}</p>
+            <div>
+              <p role="status">{sync.text[sync.state]}</p>
+              {syncedAt !== null && <p className="account__hint account__synced">{syncedWhen(syncedAt)}</p>}
+            </div>
             <Button disabled={pending || sync.state === 'syncing'} onClick={() => void sync.onSync()}>{t('Sync now')}</Button>
           </div>
         )}

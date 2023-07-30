@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
+import { setLocale } from '@essentia/ui'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppSync, SyncState } from '../components/account'
 import { SuiteAccountPanel } from '../components/SuiteAccountPanel'
@@ -103,6 +104,52 @@ describe('SuiteAccountPanel with an app sync', () => {
     expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
     expect(document.activeElement).toBe(button('Change'))
     expect(container.textContent).not.toContain('Sign out and discard')
+  })
+
+  describe('last synced time', () => {
+    const status = () => container.querySelector('[role="status"]')?.textContent
+    afterEach(() => { vi.useRealTimers(); setLocale('en-GB'); localStorage.clear() })
+
+    it.each([
+      ['en-GB', 'Last synced today at 14:02'],
+      ['pt-PT', 'Última sincronização hoje às 14:02'],
+    ] as const)('shows when a sync finished, in %s', async (locale, says) => {
+      setLocale(locale)
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2023, 6, 30, 14, 2))
+      const onSync = render(ANA, { state: 'syncing' })
+      render(ANA, { state: 'synced', onSync })
+      await act(async () => container.querySelector<HTMLButtonElement>('#account-button')!.click())
+      expect(container.querySelector('.account__synced')?.textContent).toBe(says)
+    })
+
+    it('keeps the state text before any sync on this device, and after a failed one', async () => {
+      render(ANA, { state: 'synced' })
+      await click('Account')
+      expect(status()).toBe(TEXT.synced)
+      const onSync = render(ANA, { state: 'syncing' })
+      render(ANA, { state: 'failed', onSync })
+      render(ANA, { state: 'off', onSync })
+      expect(container.textContent).not.toContain('Last synced')
+    })
+
+    it('names yesterday and older days, and is read back on the next visit', async () => {
+      const at = new Date(2023, 6, 29, 9, 5).getTime()
+      localStorage.setItem('essentia-last-synced:Virtus:ana', String(at))
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2023, 6, 30, 14, 2))
+      render(ANA, { state: 'off' })
+      await click('Account')
+      expect(status()).toBe(TEXT.off)
+      expect(container.querySelector('.account__synced')?.textContent).toBe('Last synced yesterday at 09:05')
+      vi.setSystemTime(new Date(2023, 7, 4, 14, 2))
+      render({ ...ANA, userId: 'bo' }, { state: 'off' })
+      await click('Account')
+      expect(container.textContent).not.toContain('Last synced')
+      render(ANA, { state: 'off' })
+      await click('Account')
+      expect(container.querySelector('.account__synced')?.textContent).toBe('Last synced 29 Jul at 09:05')
+    })
   })
 
   it('syncs now on request, and not while a sync is running', async () => {

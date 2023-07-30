@@ -54,6 +54,8 @@ describe('Acta signed in', () => {
 
     click($('#account-button'))
     expect($('dialog [role="status"]').textContent).toContain('Synced with your account.')
+    // A sync finished while the test ran, so the section also names when this device last synced.
+    expect($('dialog .account__synced').textContent).toMatch(/^Last synced today at \d\d:\d\d$/)
     expect($('dialog').textContent).toContain('Sends your latest Acta changes first, then clears this device’s account data')
     expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
   })

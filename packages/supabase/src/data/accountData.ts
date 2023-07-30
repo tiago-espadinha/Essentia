@@ -1,3 +1,5 @@
+import { clearLastSynced } from './lastSynced'
+
 /** Each synced app's keys; the first holds the `owner` of all of them. */
 const ACCOUNT_KEYS = [
   ['essentia-virtus-sync', 'essentia-virtus-habits'],
@@ -39,4 +41,5 @@ export function clearAccountData() {
   } catch {
     // Storage is blocked: Acta still clears its own copy when it opens.
   }
+  clearLastSynced()
 }

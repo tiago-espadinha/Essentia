@@ -535,11 +535,12 @@ dialog.ui-dialog--sheet:modal {
  * keep their views in the bar from 1024 px; below that the same nav becomes a
  * full-width tab row under the bar.
  */
+:root { --header-height: 64px; }
 .ui-app-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas: 'back name actions';
-  grid-template-rows: minmax(64px, auto);
+  grid-template-rows: minmax(var(--header-height), auto);
   align-items: center;
   column-gap: var(--space-2);
   padding: 0 var(--space-4);
@@ -615,7 +616,8 @@ dialog.ui-dialog--sheet:modal {
   }
 }
 @media (min-width: 768px) {
-  .ui-app-header { grid-template-rows: minmax(68px, auto); padding: 0 var(--space-6); column-gap: var(--space-4); }
+  :root { --header-height: 68px; }
+  .ui-app-header { grid-template-rows: minmax(var(--header-height), auto); padding: 0 var(--space-6); column-gap: var(--space-4); }
   .ui-app-header__views { margin: 0 calc(-1 * var(--space-6)); }
   .ui-app-header__create { display: contents; }
   .ui-create-pill { display: none; }
@@ -730,6 +732,7 @@ dialog.ui-dialog--sheet:modal {
   .ui-pane-tabs { min-height: 58px; margin: 0 calc(-1 * var(--space-8)); padding: 0 var(--space-8); }
   .ui-pane-tabs__views { flex: none; gap: var(--space-6); }
   .ui-pane-tabs .ui-view-tab { flex: none; min-height: 58px; padding: 0 var(--space-1); }
+  .ui-pane-tabs .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-1)) 6px; }
   .ui-pane-tabs__end { margin-left: auto; min-width: 0; }
   .ui-pane-tabs__create { display: contents; }
 }
@@ -741,7 +744,7 @@ dialog.ui-dialog--sheet:modal {
     max-height: 100dvh;
     overflow-y: auto;
     box-sizing: border-box;
-    min-height: calc(100dvh - 68px);
+    min-height: calc(100dvh - var(--header-height));
     padding: var(--space-6) var(--space-6) var(--space-8) var(--space-8);
     border-right: 1px solid var(--color-faint);
   }

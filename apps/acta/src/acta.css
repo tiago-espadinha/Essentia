@@ -10,16 +10,17 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: none;
+  border: 1px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
   border-radius: var(--radius);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
-.button-primary:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.button-primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 
 .button-ghost {
   display: inline-flex;
@@ -31,10 +32,9 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
 }
 
-.button-ghost:hover { border-color: var(--color-line-strong); }
+.button-ghost:hover { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 /* Inputs */
 .input {
@@ -43,7 +43,8 @@
   min-height: 40px;
   font-size: var(--text-md);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
 }
@@ -51,6 +52,7 @@
 .input::placeholder { color: var(--color-mid); }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
+.input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 .field-error {
   margin-top: var(--space-1);
@@ -105,7 +107,8 @@
 .add__priority-select {
   min-height: 44px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-ink);
@@ -118,7 +121,7 @@
 
 /* A chosen level shows at rest, as a chosen date does on the toggle. */
 .add__priority--set { color: var(--color-accent); }
-.add__priority--set .add__priority-select { border-color: var(--color-accent); }
+.add__priority--set .add__priority-select { border-image-source: var(--sketch-accent); }
 
 .add__category {
   display: inline-flex;
@@ -136,7 +139,8 @@
   width: 9rem;
   min-height: 44px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-ink);
@@ -149,7 +153,7 @@
 .add__category-input::placeholder { color: var(--color-mid); }
 
 .add__category--set { color: var(--color-accent); }
-.add__category--set .add__category-input { border-color: var(--color-accent); }
+.add__category--set .add__category-input { border-image-source: var(--sketch-accent); }
 
 .add__due { max-width: 22rem; }
 
@@ -163,7 +167,7 @@
 
 .due-field__input { flex: 1; min-width: 0; }
 
-.due-field__clear { flex: none; padding-inline: var(--space-3); border-color: var(--color-line-strong); }
+.due-field__clear { flex: none; padding-inline: var(--space-3); border-image: var(--sketch-line) 9 / 9px stretch; }
 
 .notice {
   margin-top: var(--space-4);
@@ -760,4 +764,10 @@
 
   .acta-lists, .acta-categories__rows { display: flex; flex-direction: column; gap: var(--space-0-5); }
   .acta-main { max-width: 720px; }
+}
+
+/* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */
+@media (forced-colors: active) {
+  .button-primary, .button-ghost, .input, .add__priority-select, .add__category-input, .due-field__clear { border-image-source: none !important; }
+  .button-primary, .input, .add__priority-select, .add__category-input, .due-field__clear { border-color: CanvasText; }
 }

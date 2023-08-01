@@ -77,13 +77,15 @@
 }
 
 .account__close {
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   background: transparent;
   color: var(--color-ink);
 }
 
 .account__sign-out {
-  border: none;
+  border: 1px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
@@ -98,4 +100,9 @@
 /* Two long answers: stacked on a phone, the suggested one first. */
 @media (max-width: 480px) {
   .account__actions--answer { flex-direction: column-reverse; }
+}
+
+/* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */
+@media (forced-colors: active) {
+  .account__close, .account__sign-out { border-image-source: none !important; border-color: CanvasText; }
 }

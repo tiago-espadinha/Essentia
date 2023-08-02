@@ -64,17 +64,18 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: none;
+  border: 1px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
   white-space: nowrap;
   border-radius: var(--radius);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
-.button-primary:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.button-primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 
 .button-ghost {
   display: inline-flex;
@@ -88,12 +89,28 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
 }
 
-.button-ghost:hover { border-color: var(--color-line-strong); }
+.button-ghost:hover { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 .button-ghost--danger { color: var(--color-danger); }
+
+/* Fields: the share link and a folder's name. */
+.field-input,
+.folder-form__input {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.field-input::placeholder,
+.folder-form__input::placeholder { color: var(--color-mid); }
 
 .notice {
   margin: var(--space-4);
@@ -318,7 +335,8 @@
   flex: 1;
   min-height: 36px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
 }
@@ -339,7 +357,8 @@
   max-width: 220px;
   min-height: 36px;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-ink);
@@ -440,11 +459,11 @@
   background: transparent;
   color: var(--color-mid);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition: color var(--duration-fast) var(--ease);
 }
 
 .toolbar__button:hover {
-  border-color: var(--color-line-strong);
+  border-image: var(--sketch-line) 9 / 9px stretch;
   color: var(--color-ink);
 }
 
@@ -453,7 +472,7 @@
   color: var(--color-accent);
 }
 
-.button-ghost--outlined { border-color: var(--color-line-strong); }
+.button-ghost--outlined { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 .pin-button[aria-pressed='true'] {
   background: var(--color-side);
@@ -518,7 +537,7 @@
 .folder-form { margin-top: var(--space-2); }
 .folder-form__input { width: 100%; }
 
-.folder-form__input[aria-invalid='true'] { border-color: var(--color-danger); }
+.folder-form__input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 .folder-form__actions {
   display: flex;
@@ -786,9 +805,10 @@
 
   .pin-button,
   .share-button,
-  .more-menu__trigger { border-color: var(--color-line-strong); }
+  .more-menu__trigger { border-image: var(--sketch-line) 9 / 9px stretch; }
 
   .pin-button > svg { display: none; }
+  .pin-button[aria-pressed='true'] { border-image-source: var(--sketch-ink); }
 
   .pin-button[aria-pressed='true'],
   .editor__bar .mode-switch__button[aria-pressed='true'] {
@@ -824,7 +844,8 @@
 
 .mode-switch {
   display: flex;
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
 }
 
@@ -1047,6 +1068,7 @@
 .tags-field__input[readonly] {
   padding: 0;
   border-color: transparent;
+  border-image-source: none;
   background: transparent;
 }
 
@@ -1155,4 +1177,10 @@
   .shared > .shared__note,
   .shared__doc > .shared__note,
   .shared .prose { padding-inline: var(--space-4); }
+}
+
+/* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */
+@media (forced-colors: active) {
+  .button-primary, .button-ghost, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .toolbar__button, .mode-switch { border-image-source: none !important; }
+  .button-primary, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .mode-switch, .button-ghost--outlined { border-color: CanvasText; }
 }

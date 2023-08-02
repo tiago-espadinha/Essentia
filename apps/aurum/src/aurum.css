@@ -59,8 +59,8 @@
 .went__fill { display: block; height: 100%; background: var(--color-mid); }
 
 .month-arrows { display: flex; gap: var(--space-2); }
-.month-arrows .ui-icon-button { border: 1px solid var(--color-line-strong); }
-.month-arrows .ui-icon-button:disabled { border-color: var(--color-faint); }
+.month-arrows .ui-icon-button { border-image: var(--sketch-line) 9 / 9px stretch; }
+.month-arrows .ui-icon-button:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 
 /* Section titles inside a view: serif, under the 36 px title row. */
 .aurum-subtitle {
@@ -205,7 +205,8 @@
   flex: none;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
   color: var(--color-ink);
@@ -264,16 +265,17 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: none;
+  border: 1px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
   border-radius: var(--radius);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
-.button-primary:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.button-primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 
 .button-ghost {
   display: inline-flex;
@@ -285,10 +287,9 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
 }
 
-.button-ghost:hover { border-color: var(--color-line-strong); }
+.button-ghost:hover { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 /* Inputs */
 .input {
@@ -296,7 +297,8 @@
   min-height: 44px;
   font-size: var(--text-md);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
 }
@@ -304,12 +306,12 @@
 .input::placeholder { color: var(--color-mid); }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
+.input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 /* Quick add has read the line as income; the hint below says so in words. */
-/* The inset line doubles the border's weight without shifting the layout or meeting the focus ring. */
+/* A green wash inside the drawn outline, which keeps its sketch. */
 .add__field:has(.input--income) {
-  border-color: var(--color-success);
-  box-shadow: inset 0 0 0 1px var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 10%, var(--color-bg));
 }
 
 .field-error {
@@ -608,7 +610,8 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin-top: var(--space-1);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -703,10 +706,8 @@
   font-size: var(--text-xs);
 }
 
-.empty__action {
-  margin-top: var(--space-6);
-  border-color: var(--color-line-strong);
-}
+.empty__action { margin-top: var(--space-6); }
+.button-ghost.empty__action { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 /* Insights */
 .insight {
@@ -876,7 +877,7 @@
   gap: var(--space-3);
 }
 
-.data__button { border-color: var(--color-line-strong); }
+.data__button { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 .data__button:disabled {
   color: var(--color-mid);
@@ -991,7 +992,7 @@
 /* Visible at rest: on touch there is no hover to reveal it. */
 .recurring-form .button-ghost {
   justify-self: start;
-  border-color: var(--color-line-strong);
+  border-image: var(--sketch-line) 9 / 9px stretch;
 }
 
 /* Align the header and working canvas at each viewport size. */
@@ -1104,4 +1105,11 @@
   min-height: calc(var(--text-sm) * 1.5);
   color: var(--color-mid);
   font-size: var(--text-sm);
+}
+
+/* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */
+@media (forced-colors: active) {
+  .button-primary, .button-ghost, .input, .notice__action, .segmented, .month-arrows .ui-icon-button { border-image-source: none !important; }
+  .button-primary, .input, .notice__action, .segmented, .month-arrows .ui-icon-button,
+  .button-ghost:is(.empty__action, .data__button), .recurring-form .button-ghost { border-color: CanvasText; }
 }

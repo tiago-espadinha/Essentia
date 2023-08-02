@@ -81,16 +81,17 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: none;
+  border: 1px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
   border-radius: var(--radius);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
-  transition: opacity var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
 
-.button-primary:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.button-primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 
 /* Still readable while a request is out; the label says what is happening. */
 .button-primary[aria-disabled='true'] { opacity: 0.7; cursor: default; }
@@ -105,10 +106,9 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
 }
 
-.button-ghost:hover { border-color: var(--color-line-strong); }
+.button-ghost:hover { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 /* Inputs */
 .input {
@@ -116,7 +116,8 @@
   min-height: 44px;
   font-size: var(--text-md);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-bg);
 }
@@ -124,6 +125,7 @@
 .input::placeholder { color: var(--color-mid); }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
+.input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 .field-error {
   margin-top: var(--space-1);
@@ -136,7 +138,7 @@
 
 .reminder-field__row { display: flex; gap: var(--space-2); }
 .reminder-field__row .input { flex: 1; min-width: 0; max-width: 12rem; }
-.reminder-field__clear { flex: none; border-color: var(--color-line-strong); }
+.reminder-field__clear { flex: none; border-image: var(--sketch-line) 9 / 9px stretch; }
 
 .notice {
   margin-top: var(--space-4);
@@ -429,7 +431,7 @@
   .habit__progress { grid-column: 2 / -1; }
   .habit__actions { display: none; flex-basis: 100%; margin: 0; }
   .habit--menu .habit__actions { display: flex; gap: var(--space-2); }
-  .habit--menu .habit__action { flex: 1; border: 1px solid var(--color-line-strong); border-radius: var(--radius); }
+  .habit--menu .habit__action { flex: 1; border: 1px solid transparent; border-image: var(--sketch-line) 9 / 9px stretch; border-radius: var(--radius); }
 }
 
 /* Fields: add options and the edit dialog */
@@ -485,7 +487,8 @@ select.input { cursor: pointer; }
 .days__day {
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--color-line-strong);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: transparent;
   color: var(--color-mid);
@@ -493,7 +496,7 @@ select.input { cursor: pointer; }
 }
 
 .days__day[aria-pressed='true'] {
-  border-color: var(--color-ink);
+  border-image-source: var(--sketch-ink);
   background: var(--color-side);
   color: var(--color-ink);
 }
@@ -590,7 +593,7 @@ select.input { cursor: pointer; }
 
 .empty--filtered .button-ghost {
   margin-top: var(--space-6);
-  border-color: var(--color-line-strong);
+  border-image: var(--sketch-line) 9 / 9px stretch;
 }
 
 .empty__title {
@@ -620,7 +623,7 @@ select.input { cursor: pointer; }
   margin-top: var(--space-3);
 }
 
-.ui-dialog .button-ghost { border-color: var(--color-line-strong); }
+.ui-dialog .button-ghost { border-image: var(--sketch-line) 9 / 9px stretch; }
 
 /* Week editor: habit, seven 64 px days, a 96 px total. */
 .week {
@@ -729,7 +732,8 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
 .week-strip__chip {
   flex: 1 0 72px;
   padding: var(--space-2);
-  border: 1px solid var(--color-faint);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
   background: transparent;
   color: var(--color-ink);
@@ -738,8 +742,8 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
   text-align: left;
   cursor: pointer;
 }
-.week-strip__chip:hover { border-color: var(--color-line-strong); }
-.week-strip__chip[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-side); font-weight: 600; }
+.week-strip__chip:hover { border-image-source: var(--sketch-ink); }
+.week-strip__chip[aria-pressed='true'] { border-image-source: var(--sketch-accent); background: var(--color-side); font-weight: 600; }
 .week-strip__chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .week-strip__label { display: block; white-space: nowrap; }
 .week-strip__meter { display: block; width: 100%; height: 10px; margin-top: 2px; overflow: visible; }
@@ -764,6 +768,10 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
 }
 
 @media (forced-colors: active) {
+  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__action, .habit__step, .days__day, .week-strip__chip { border-image-source: none !important; }
+  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit--menu .habit__action, .habit__step,
+  .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
+  .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
   .week-cell { border: 1px solid CanvasText; border-image-source: none; }
   .week-cell--done { background: Highlight; color: HighlightText; }
   .week-cell--off { border-style: dashed; }
@@ -1214,13 +1222,13 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .history__note-input {
   min-height: 36px;
   padding: var(--space-1) var(--space-2);
-  border-color: transparent;
+  border-image-source: none;
   background: transparent;
   font-size: var(--text-sm);
 }
 .history__note-input:hover,
-.history__note-input:focus { border-color: var(--color-line-strong); }
-.history__note-input[aria-invalid='true'] { border-color: var(--color-danger); }
+.history__note-input:focus { border-image-source: var(--sketch-line); }
+.history__note-input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 /* Phone: the note takes its own line under the date, cell and state, at full touch height. */
 @media (max-width: 767px) {

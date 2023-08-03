@@ -4,7 +4,7 @@ import { fakeServer } from './fakeServer'
 import { $, buttonNamed, click, renderApp, setupApp, type } from './testing'
 
 // The chart's file cannot be fetched, as when offline or after a deploy.
-vi.mock('../components/MonthBars', () => {
+vi.mock('../components/insights/MonthBars', () => {
   throw new Error('Failed to fetch dynamically imported module')
 })
 

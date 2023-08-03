@@ -1,8 +1,8 @@
 import { useLocale } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { SuiteAccountPanel, type AppSync, type Auth, type SyncState } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { SYNC_FAILED } from '../hooks/useTransactions'
+import { SYNC_FAILED } from '../../hooks/useTransactions'
 
 const TEXT: { intro: string; sync: AppSync['text'] } = {
   intro: 'Sign in to see your transactions.',

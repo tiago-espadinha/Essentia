@@ -1,5 +1,5 @@
-import { t } from '../locale'
-import '../../../../scripts/pwa-offline.css'
+import { t } from '../../locale'
+import '../../../../../scripts/pwa-offline.css'
 
 export function OfflineNotice({ saveFailed }: { saveFailed: boolean }) {
   return (

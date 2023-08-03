@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { t } from '../locale'
-import { badges, type Badge, type BadgeData, type BadgeIcon } from '../domain/badges'
-import { todayKey } from '../domain/transactions'
+import { t } from '../../locale'
+import { badges, type Badge, type BadgeData, type BadgeIcon } from '../../domain/badges'
+import { todayKey } from '../../domain/transactions'
 
 const ICON_PATHS: Record<BadgeIcon | 'lock', string> = {
   entry: 'M6 3h8v14H6zM8.5 7h3M8.5 10h3M8.5 13h2',

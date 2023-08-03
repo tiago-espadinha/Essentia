@@ -1,8 +1,8 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { PlusIcon } from '@essentia/ui'
 import { useState, type FormEvent, type RefObject } from 'react'
-import { parseQuickAdd, QUICK_ADD_HINT } from '../domain/quickAdd'
-import { DEFAULT_CATEGORY, todayKey, type TransactionFields } from '../domain/transactions'
+import { parseQuickAdd, QUICK_ADD_HINT } from '../../domain/quickAdd'
+import { DEFAULT_CATEGORY, todayKey, type TransactionFields } from '../../domain/transactions'
 
 interface QuickAddProps {
   inputRef: RefObject<HTMLInputElement | null>

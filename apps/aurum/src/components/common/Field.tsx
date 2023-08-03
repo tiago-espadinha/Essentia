@@ -1,4 +1,4 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import type { ReactNode } from 'react'
 
 /** A labelled field with its inline error underneath. */

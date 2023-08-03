@@ -1,10 +1,10 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useRef, useState, type FormEvent } from 'react'
-import { budgetStatus, type Budget, type BudgetStatus } from '../domain/budgets'
-import { Field } from './Field'
-import { invalid } from '../domain/forms'
-import { amountText, formatMoney, parseAmount } from '../domain/money'
-import { categoriesOf, CATEGORIES, cleanCategory, LIMITS, monthLabel, monthOf, todayKey, type Transaction } from '../domain/transactions'
+import { budgetStatus, type Budget, type BudgetStatus } from '../../domain/budgets'
+import { Field } from '../common/Field'
+import { invalid } from '../../domain/forms'
+import { amountText, formatMoney, parseAmount } from '../../domain/money'
+import { categoriesOf, CATEGORIES, cleanCategory, LIMITS, monthLabel, monthOf, todayKey, type Transaction } from '../../domain/transactions'
 
 interface BudgetsProps {
   budgets: Budget[]

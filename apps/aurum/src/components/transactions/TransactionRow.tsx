@@ -1,6 +1,6 @@
-import { t } from '../locale'
-import { formatSigned } from '../domain/money'
-import { editId, shortDate, type Transaction } from '../domain/transactions'
+import { t } from '../../locale'
+import { formatSigned } from '../../domain/money'
+import { editId, shortDate, type Transaction } from '../../domain/transactions'
 
 interface TransactionRowProps {
   transaction: Transaction

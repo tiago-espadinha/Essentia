@@ -1,7 +1,7 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { ChevronLeftIcon, ChevronRightIcon, IconButton } from '@essentia/ui'
 import type { MouseEvent } from 'react'
-import { addMonths } from '../domain/insights'
+import { addMonths } from '../../domain/insights'
 
 interface MonthArrowsProps {
   month: string

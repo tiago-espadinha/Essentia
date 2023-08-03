@@ -1,10 +1,10 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { formatNumber, StatStrip } from '@essentia/ui'
 import type { CSSProperties } from 'react'
-import { budgetStatus, type Budget } from '../domain/budgets'
-import { formatMoney } from '../domain/money'
-import { planSummary } from '../domain/month'
-import type { Transaction } from '../domain/transactions'
+import { budgetStatus, type Budget } from '../../domain/budgets'
+import { formatMoney } from '../../domain/money'
+import { planSummary } from '../../domain/month'
+import type { Transaction } from '../../domain/transactions'
 
 interface PlanOverviewProps {
   budgets: Budget[]

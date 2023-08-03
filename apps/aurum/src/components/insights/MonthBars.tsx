@@ -1,8 +1,8 @@
 import { formatDate } from '@essentia/ui'
 import { useState } from 'react'
 import { Bar, BarChart, ResponsiveContainer, XAxis } from 'recharts'
-import type { PeriodTotals } from '../domain/insights'
-import { shortDate } from '../domain/transactions'
+import type { PeriodTotals } from '../../domain/insights'
+import { shortDate } from '../../domain/transactions'
 import { barMotion, heightsOnly, sameBucket } from './chartMotion'
 
 const shortMonth = (month: string) => {

@@ -1,8 +1,8 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { formatDate } from '@essentia/ui'
-import { formatMoney } from '../domain/money'
-import { sixMonths } from '../domain/month'
-import type { Transaction } from '../domain/transactions'
+import { formatMoney } from '../../domain/money'
+import { sixMonths } from '../../domain/month'
+import type { Transaction } from '../../domain/transactions'
 
 const shortMonth = (month: string) => {
   const [year, number] = month.split('-').map(Number)

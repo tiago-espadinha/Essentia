@@ -1,9 +1,9 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { Field } from './Field'
-import { invalid } from '../domain/forms'
-import { formatSigned } from '../domain/money'
+import { Field } from '../common/Field'
+import { invalid } from '../../domain/forms'
+import { formatSigned } from '../../domain/money'
 import {
   FREQUENCIES,
   nextAfter,
@@ -15,10 +15,10 @@ import {
   type RecurringFields,
   type RecurringItem,
   type Weekday,
-} from '../domain/recurring'
-import { readForm, type FormErrors, type TransactionForm } from '../domain/transactionForm'
-import { suggestionsFor } from '../domain/categories'
-import { isDay, LIMITS, longDate, shortDate, todayKey, weekdayName } from '../domain/transactions'
+} from '../../domain/recurring'
+import { readForm, type FormErrors, type TransactionForm } from '../../domain/transactionForm'
+import { suggestionsFor } from '../../domain/categories'
+import { isDay, LIMITS, longDate, shortDate, todayKey, weekdayName } from '../../domain/transactions'
 
 interface RecurringProps {
   items: RecurringItem[]

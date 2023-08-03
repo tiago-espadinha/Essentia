@@ -1,7 +1,7 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Chip, Field, formatNumber, SearchIcon } from '@essentia/ui'
 import { useRef } from 'react'
-import type { TransactionFilter, TransactionType } from '../domain/transactions'
+import type { TransactionFilter, TransactionType } from '../../domain/transactions'
 
 const TYPES: { value: TransactionType | null; label: string }[] = [
   { value: null, label: 'All' },

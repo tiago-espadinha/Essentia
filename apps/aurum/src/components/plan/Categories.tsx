@@ -1,11 +1,11 @@
 import { Dialog } from '@essentia/ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { t } from '../locale'
-import { readCategoryName, type CategoryUse } from '../domain/categories'
-import { invalid } from '../domain/forms'
-import { formatMoney } from '../domain/money'
-import { CATEGORIES, DEFAULT_CATEGORY, LIMITS } from '../domain/transactions'
-import { Field } from './Field'
+import { t } from '../../locale'
+import { readCategoryName, type CategoryUse } from '../../domain/categories'
+import { invalid } from '../../domain/forms'
+import { formatMoney } from '../../domain/money'
+import { CATEGORIES, DEFAULT_CATEGORY, LIMITS } from '../../domain/transactions'
+import { Field } from '../common/Field'
 
 interface CategoriesProps {
   uses: CategoryUse[]

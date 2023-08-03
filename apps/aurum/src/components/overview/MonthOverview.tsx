@@ -1,10 +1,10 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { OverviewFigure } from '@essentia/ui'
 import type { ReactNode } from 'react'
-import { spendingByCategory } from '../domain/insights'
-import { formatMoney } from '../domain/money'
-import { monthOverview } from '../domain/month'
-import type { Transaction } from '../domain/transactions'
+import { spendingByCategory } from '../../domain/insights'
+import { formatMoney } from '../../domain/money'
+import { monthOverview } from '../../domain/month'
+import type { Transaction } from '../../domain/transactions'
 
 interface MonthOverviewProps {
   transactions: Transaction[]

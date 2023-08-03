@@ -1,8 +1,8 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { formatNumber } from '@essentia/ui'
 import { useState, type ChangeEvent } from 'react'
-import { IMPORT_LIMITS, readCsv, toCsv, type CsvImport, type SkippedRow } from '../domain/csv'
-import { fullDate, todayKey, type Transaction, type TransactionFields } from '../domain/transactions'
+import { IMPORT_LIMITS, readCsv, toCsv, type CsvImport, type SkippedRow } from '../../domain/csv'
+import { fullDate, todayKey, type Transaction, type TransactionFields } from '../../domain/transactions'
 
 interface DataToolsProps {
   transactions: Transaction[]

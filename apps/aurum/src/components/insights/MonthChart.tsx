@@ -1,6 +1,6 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Component, lazy, Suspense, type ReactNode } from 'react'
-import type { PeriodTotals } from '../domain/insights'
+import type { PeriodTotals } from '../../domain/insights'
 
 const MonthBars = lazy(() => import('./MonthBars'))
 

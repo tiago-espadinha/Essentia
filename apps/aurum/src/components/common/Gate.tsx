@@ -1,4 +1,4 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { AuthForm, type Auth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 

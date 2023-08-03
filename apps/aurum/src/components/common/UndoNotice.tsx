@@ -1,6 +1,6 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Fragment } from 'react'
-import type { Transaction } from '../domain/transactions'
+import type { Transaction } from '../../domain/transactions'
 
 interface UndoNoticeProps {
   deleted: Transaction | null

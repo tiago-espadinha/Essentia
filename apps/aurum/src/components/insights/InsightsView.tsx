@@ -1,13 +1,13 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { formatNumber } from '@essentia/ui'
 import { useMemo, useState } from 'react'
-import { INTERVALS, periodTotals, spendingByCategory, type Interval } from '../domain/insights'
+import { INTERVALS, periodTotals, spendingByCategory, type Interval } from '../../domain/insights'
 import { MonthChart } from './MonthChart'
 import { BadgeShelf } from './BadgeShelf'
-import type { Budget } from '../domain/budgets'
-import type { RecurringItem } from '../domain/recurring'
-import { formatMoney } from '../domain/money'
-import { fullDate, monthLabel, monthOf, monthsOf, todayKey, totals, type Transaction } from '../domain/transactions'
+import type { Budget } from '../../domain/budgets'
+import type { RecurringItem } from '../../domain/recurring'
+import { formatMoney } from '../../domain/money'
+import { fullDate, monthLabel, monthOf, monthsOf, todayKey, totals, type Transaction } from '../../domain/transactions'
 
 interface InsightsViewProps {
   transactions: Transaction[]

@@ -1,14 +1,14 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Button, Dialog } from '@essentia/ui'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Field } from './Field'
-import type { Budget } from '../domain/budgets'
-import { invalid } from '../domain/forms'
-import { formatMoney } from '../domain/money'
-import { overPlanBy } from '../domain/month'
-import { readForm, type FormErrors, type TransactionForm } from '../domain/transactionForm'
-import { suggestionsFor } from '../domain/categories'
-import { LIMITS, type Transaction, type TransactionFields } from '../domain/transactions'
+import { Field } from '../common/Field'
+import type { Budget } from '../../domain/budgets'
+import { invalid } from '../../domain/forms'
+import { formatMoney } from '../../domain/money'
+import { overPlanBy } from '../../domain/month'
+import { readForm, type FormErrors, type TransactionForm } from '../../domain/transactionForm'
+import { suggestionsFor } from '../../domain/categories'
+import { LIMITS, type Transaction, type TransactionFields } from '../../domain/transactions'
 
 interface TransactionDialogProps {
   /** 'new' adds; 'edit' changes `editing`. Also the prefix of every field id. */

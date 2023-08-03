@@ -1,12 +1,12 @@
 import { useLocale } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { AppHeader } from './AppHeader'
-import { displayTitle, formatDate } from '../domain/documents'
-import { fetchShared } from '../data/remote'
+import { AppHeader } from '../common/AppHeader'
+import { displayTitle, formatDate } from '../../domain/documents'
+import { fetchShared } from '../../data/remote'
 
-const Preview = lazy(() => import('./Preview'))
+const Preview = lazy(() => import('../editor/Preview'))
 
 interface Shared {
   title: string

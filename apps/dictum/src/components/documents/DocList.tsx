@@ -1,8 +1,8 @@
 import { formatNumber } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import type { ReactNode } from 'react'
-import { displayTitle, formatDate, type Doc } from '../domain/documents'
-import { VIEW_KEYS } from '../domain/keys'
+import { displayTitle, formatDate, type Doc } from '../../domain/documents'
+import { VIEW_KEYS } from '../../domain/keys'
 
 interface DocListProps {
   /** The documents that pass the filters. */

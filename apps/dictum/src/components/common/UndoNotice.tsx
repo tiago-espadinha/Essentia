@@ -1,4 +1,4 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Fragment } from 'react'
 
 interface UndoNoticeProps {

@@ -1,13 +1,13 @@
 import { formatNumber } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { AuthForm, type Auth } from '@essentia/supabase'
 import { Dialog } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
-import { displayTitle, type Doc } from '../domain/documents'
-import { fetchShareId, shareDocument, unshareDocument } from '../data/remote'
-import { shareUrl } from '../domain/share'
-import { LIMITS, syncable } from '../data/sync'
+import { displayTitle, type Doc } from '../../domain/documents'
+import { fetchShareId, shareDocument, unshareDocument } from '../../data/remote'
+import { shareUrl } from '../../domain/share'
+import { LIMITS, syncable } from '../../data/sync'
 
 export const SHARE_BUTTON_ID = 'share-button'
 

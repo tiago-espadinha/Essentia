@@ -1,5 +1,5 @@
-import { t } from '../locale'
-import type { DocFilter } from '../domain/documents'
+import { t } from '../../locale'
+import type { DocFilter } from '../../domain/documents'
 
 interface FiltersProps {
   filter: DocFilter

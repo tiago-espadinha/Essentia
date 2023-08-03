@@ -106,7 +106,7 @@ export function savedDocs() {
 
 /** Waits for the lazily loaded preview to render. */
 export async function previewLoaded() {
-  await act(() => import('../components/Preview'))
+  await act(() => import('../components/editor/Preview'))
 }
 
 export function choose(select: HTMLSelectElement, value: string) {

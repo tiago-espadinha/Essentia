@@ -1,8 +1,8 @@
 import { formatNumber, currentLocale } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Dialog } from '@essentia/ui'
-import { displayTitle, type Doc } from '../domain/documents'
-import { excerpt, MAX_VERSIONS, type Version } from '../domain/versions'
+import { displayTitle, type Doc } from '../../domain/documents'
+import { excerpt, MAX_VERSIONS, type Version } from '../../domain/versions'
 
 interface VersionsDialogProps {
   doc: Doc

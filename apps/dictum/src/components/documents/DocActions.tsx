@@ -1,6 +1,6 @@
-import { t } from '../locale'
-import { fileName, type Doc } from '../domain/documents'
-import { SHARE_BUTTON_ID } from './ShareDialog'
+import { t } from '../../locale'
+import { fileName, type Doc } from '../../domain/documents'
+import { SHARE_BUTTON_ID } from '../sharing/ShareDialog'
 
 interface DocActionsProps {
   doc: Doc

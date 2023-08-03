@@ -1,8 +1,8 @@
 import { isSearchFocus } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useState } from 'react'
-import { cleanFolder, parseTags, type DocChanges } from '../domain/documents'
-import { LIMITS } from '../data/sync'
+import { cleanFolder, parseTags, type DocChanges } from '../../domain/documents'
+import { LIMITS } from '../../data/sync'
 
 interface DocFieldsProps {
   folder: string

@@ -1,6 +1,6 @@
 import { useLocale } from '@essentia/ui'
 import { useEffect } from 'react'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { AppHeader } from './AppHeader'
 
 /**

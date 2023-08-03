@@ -1,8 +1,8 @@
 import { useLocale } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { SuiteAccountPanel, type AppSync, type Auth, type SyncState } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { SYNC_FAILED } from '../hooks/useDocuments'
+import { SYNC_FAILED } from '../../hooks/useDocuments'
 
 const TEXT: { intro: string; sync: AppSync['text'] } = {
   intro: 'Keep your documents on every device and share them by link. If this device already has documents, you choose whether they join your account.',

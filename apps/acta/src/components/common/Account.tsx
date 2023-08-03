@@ -1,8 +1,8 @@
 import { useLocale } from '@essentia/ui'
 import { SuiteAccountPanel, type AppSync, type Auth, type SyncState } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { t } from '../locale'
-import { SYNC_FAILED } from '../hooks/useTasks'
+import { t } from '../../locale'
+import { SYNC_FAILED } from '../../hooks/useTasks'
 
 const TEXT: { intro: string; sync: AppSync['text'] } = {
   intro: 'Keep your tasks on every device. If this device already has tasks, you choose whether they join your account.',

@@ -1,5 +1,5 @@
-import { t } from '../locale'
-import { isPriority, PRIORITIES, PRIORITY_LABELS, type Priority } from '../domain/tasks'
+import { t } from '../../locale'
+import { isPriority, PRIORITIES, PRIORITY_LABELS, type Priority } from '../../domain/tasks'
 
 interface PrioritySelectProps {
   id: string

@@ -1,7 +1,7 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useRef, useState, type FormEvent, type RefObject } from 'react'
 import { ChevronRightIcon, HashtagChip, HashtagInput, parseHashtag, PlusIcon } from '@essentia/ui'
-import { DEFAULT_CATEGORY, formatDue, LIMITS, PRIORITY_LABELS, resolveCategory, type Priority } from '../domain/tasks'
+import { DEFAULT_CATEGORY, formatDue, LIMITS, PRIORITY_LABELS, resolveCategory, type Priority } from '../../domain/tasks'
 import { DueDateField } from './DueDateField'
 import { PrioritySelect } from './PrioritySelect'
 

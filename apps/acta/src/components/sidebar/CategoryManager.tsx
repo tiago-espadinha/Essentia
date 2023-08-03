@@ -1,7 +1,7 @@
 import { CATEGORY_TONES, CategoryMarker, Dialog, isTone } from '@essentia/ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { t } from '../locale'
-import { checkRename, DEFAULT_CATEGORY, isDefaultCategory, LIMITS } from '../domain/tasks'
+import { t } from '../../locale'
+import { checkRename, DEFAULT_CATEGORY, isDefaultCategory, LIMITS } from '../../domain/tasks'
 
 interface CategoryUse {
   name: string

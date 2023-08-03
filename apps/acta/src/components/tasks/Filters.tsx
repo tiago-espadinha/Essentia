@@ -1,6 +1,6 @@
 import { Chip } from '@essentia/ui'
-import { t } from '../locale'
-import { FILTER_LABELS, TASK_FILTERS, type TaskFilter } from '../domain/tasks'
+import { t } from '../../locale'
+import { FILTER_LABELS, TASK_FILTERS, type TaskFilter } from '../../domain/tasks'
 
 interface FiltersProps {
   filter: TaskFilter

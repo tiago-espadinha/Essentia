@@ -1,7 +1,7 @@
 import { Button, currentLocale } from '@essentia/ui'
 import type { ReactNode } from 'react'
-import { t } from '../locale'
-import { addDays, formatDue, groupUpcoming, type Task, type TaskList as List } from '../domain/tasks'
+import { t } from '../../locale'
+import { addDays, formatDue, groupUpcoming, type Task, type TaskList as List } from '../../domain/tasks'
 
 interface TaskListProps {
   list: List

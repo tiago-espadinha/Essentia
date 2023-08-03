@@ -1,7 +1,7 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Checkbox, ChevronDownIcon, ChevronUpIcon, CloseIcon, IconButton, PlusIcon } from '@essentia/ui'
-import { appendStep, LIMITS, type Step } from '../domain/tasks'
+import { appendStep, LIMITS, type Step } from '../../domain/tasks'
 
 type Control = 'text' | 'up' | 'down' | 'delete'
 /** Where focus goes once a change has rendered: a step's control, or the Add a step field. */

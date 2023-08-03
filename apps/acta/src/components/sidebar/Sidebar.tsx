@@ -1,7 +1,7 @@
 import { CategoryMarker, currentLocale, formatNumber, OverviewFigure } from '@essentia/ui'
 import type { ReactNode } from 'react'
-import { t } from '../locale'
-import { LIST_LABELS, sameCategory, TASK_LISTS, type TaskList } from '../domain/tasks'
+import { t } from '../../locale'
+import { LIST_LABELS, sameCategory, TASK_LISTS, type TaskList } from '../../domain/tasks'
 
 interface SidebarProps {
   figure: { done: number; total: number }

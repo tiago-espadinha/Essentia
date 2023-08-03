@@ -1,6 +1,6 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Fragment } from 'react'
-import type { Task } from '../domain/tasks'
+import type { Task } from '../../domain/tasks'
 
 interface UndoNoticeProps {
   deleted: Task | null

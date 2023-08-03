@@ -1,8 +1,8 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { CategoryMarker, Checkbox } from '@essentia/ui'
 import { useEffect, useRef } from 'react'
-import { formatDue, isOverdue, stepProgress, type Priority, type Task } from '../domain/tasks'
-import type { ConflictKind } from '../data/sync'
+import { formatDue, isOverdue, stepProgress, type Priority, type Task } from '../../domain/tasks'
+import type { ConflictKind } from '../../data/sync'
 import { editButtonId } from './ids'
 
 const CONFLICT_TEXT: Record<ConflictKind, string> = {

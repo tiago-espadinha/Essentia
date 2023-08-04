@@ -1,5 +1,5 @@
 import { Dialog, formatNumber } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 
 interface DeleteFolderDialogProps {
   folder: string

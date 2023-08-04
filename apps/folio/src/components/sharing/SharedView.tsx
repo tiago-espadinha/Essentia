@@ -1,12 +1,12 @@
 import { AppHeader, Search, useLocale } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { t } from '../locale'
-import { fetchShared } from '../data/remote'
-import { formatDate, type NoteFormat } from '../domain/notes'
-import { sanitizeHtml } from '../domain/sanitize'
+import { t } from '../../locale'
+import { fetchShared } from '../../data/remote'
+import { formatDate, type NoteFormat } from '../../domain/notes'
+import { sanitizeHtml } from '../../domain/sanitize'
 
-const Preview = lazy(() => import('./Preview'))
+const Preview = lazy(() => import('../editor/Preview'))
 
 interface Shared {
   title: string

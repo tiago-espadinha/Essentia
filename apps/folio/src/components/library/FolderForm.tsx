@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
-import { t } from '../locale'
-import { checkFolderName, FOLDER_LIMIT, type FolderError } from '../domain/notes'
+import { t } from '../../locale'
+import { checkFolderName, FOLDER_LIMIT, type FolderError } from '../../domain/notes'
 
 const MESSAGES: Record<FolderError, string> = {
   blank: 'Give the folder a name.',

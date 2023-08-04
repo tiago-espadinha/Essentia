@@ -1,6 +1,6 @@
 import { Dialog } from '@essentia/ui'
-import { t } from '../locale'
-import type { Note } from '../domain/notes'
+import { t } from '../../locale'
+import type { Note } from '../../domain/notes'
 
 interface DeleteSharedDialogProps {
   note: Note

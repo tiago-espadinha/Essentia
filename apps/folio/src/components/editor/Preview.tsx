@@ -1,5 +1,5 @@
 import { Checkbox } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'

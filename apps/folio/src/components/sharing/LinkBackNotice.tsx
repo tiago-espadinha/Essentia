@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { t } from '../locale'
+import { t } from '../../locale'
 
 interface LinkBackNoticeProps {
   title: string

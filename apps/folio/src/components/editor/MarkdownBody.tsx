@@ -1,4 +1,4 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { lazy, Suspense, useDeferredValue, type KeyboardEvent, type RefObject } from 'react'
 
 const Preview = lazy(() => import('./Preview'))

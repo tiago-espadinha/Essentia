@@ -1,7 +1,7 @@
 import { currentLocale, Dialog, formatNumber } from '@essentia/ui'
-import { t } from '../locale'
-import { excerptText, type Note, type NoteVersion } from '../domain/notes'
-import { holds, MAX_VERSIONS } from '../domain/versions'
+import { t } from '../../locale'
+import { excerptText, type Note, type NoteVersion } from '../../domain/notes'
+import { holds, MAX_VERSIONS } from '../../domain/versions'
 
 interface VersionsDialogProps {
   note: Note

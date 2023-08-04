@@ -1,8 +1,8 @@
 import { formatNumber } from '@essentia/ui'
-import { t } from '../locale'
-import { excerptText, formatDate, type Note } from '../domain/notes'
+import { t } from '../../locale'
+import { excerptText, formatDate, type Note } from '../../domain/notes'
 import { ReadOnlyNotice } from './ReadOnlyNotice'
-import { UndoNotice } from './UndoNotice'
+import { UndoNotice } from '../common/UndoNotice'
 
 interface NoteListProps {
   /** The notes that pass the filters, pinned first. */

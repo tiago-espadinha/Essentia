@@ -1,4 +1,4 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 
 /** Shown when the notes could not be stored on this device: they stay readable and can be saved elsewhere. */
 export function ReadOnlyNotice({ onExport }: { onExport: () => void }) {

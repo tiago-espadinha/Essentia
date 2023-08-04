@@ -6,7 +6,7 @@ import { applyStoredTheme, registerOfflineWorker } from '@essentia/ui'
 import './folio.css'
 import App from './App'
 import { readSharePath } from './domain/share'
-import { SharedView } from './components/SharedView'
+import { SharedView } from './components/sharing/SharedView'
 
 applyStoredTheme()
 

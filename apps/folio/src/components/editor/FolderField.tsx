@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { t } from '../locale'
-import { FolderForm } from './FolderForm'
+import { t } from '../../locale'
+import { FolderForm } from '../library/FolderForm'
 
 // The option that opens a field for a new folder's name; no folder can be named this.
 const NEW = '\u0000new'

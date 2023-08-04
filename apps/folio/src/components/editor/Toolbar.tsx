@@ -1,6 +1,6 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import { activeFormats, applyFormat, type Format } from '../domain/editing'
+import { activeFormats, applyFormat, type Format } from '../../domain/editing'
 
 const svg = (path: ReactNode) => (
   <svg

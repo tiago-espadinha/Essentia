@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { t } from '../locale'
+import { t } from '../../locale'
 
 export const MORE_BUTTON_ID = 'more-button'
 const MENU_ID = 'more-menu'

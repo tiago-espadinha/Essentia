@@ -1,6 +1,6 @@
 import { Chip, Field, formatNumber, SearchIcon } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { FolderForm } from './FolderForm'
 
 interface LibraryProps {

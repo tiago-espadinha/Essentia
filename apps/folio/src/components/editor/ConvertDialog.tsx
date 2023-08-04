@@ -1,7 +1,7 @@
 import { currentLocale, Dialog } from '@essentia/ui'
-import { t } from '../locale'
-import { convert, type Loss } from '../domain/convert'
-import type { Note } from '../domain/notes'
+import { t } from '../../locale'
+import { convert, type Loss } from '../../domain/convert'
+import type { Note } from '../../domain/notes'
 
 /** What markdown to rich text keeps as written, in the order the sentence names them. */
 const AS_TEXT: Partial<Record<Loss, string>> = {

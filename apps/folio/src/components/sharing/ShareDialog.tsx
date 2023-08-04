@@ -2,11 +2,11 @@ import { Dialog, formatNumber } from '@essentia/ui'
 import { AuthForm, type Auth } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
-import { t } from '../locale'
-import type { Note } from '../domain/notes'
-import { shareUrl } from '../domain/share'
-import { fetchShareId, shareNote, unshareNote } from '../data/remote'
-import { LIMITS, syncable } from '../data/sync'
+import { t } from '../../locale'
+import type { Note } from '../../domain/notes'
+import { shareUrl } from '../../domain/share'
+import { fetchShareId, shareNote, unshareNote } from '../../data/remote'
+import { LIMITS, syncable } from '../../data/sync'
 
 interface ShareDialogProps {
   note: Note

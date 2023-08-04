@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { fakeServer, type Row } from './fakeServer'
-import { SharedView } from '../components/SharedView'
+import { SharedView } from '../components/sharing/SharedView'
 import { readSharePath, shareUrl } from '../domain/share'
 import './testing'
 
@@ -18,7 +18,7 @@ async function open(element: ReactNode) {
   root = createRoot(container)
   await act(async () => root.render(element))
   // The rendered markdown is loaded on its own.
-  await act(() => import('../components/Preview'))
+  await act(() => import('../components/editor/Preview'))
 }
 
 function serverWith(changes: Partial<Row> = {}) {

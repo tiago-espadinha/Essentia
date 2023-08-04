@@ -1,6 +1,6 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { Fragment } from 'react'
-import type { Note } from '../domain/notes'
+import type { Note } from '../../domain/notes'
 
 const message = (note: Note) => t('Deleted “{title}”.', { title: note.title.trim() || t('Untitled') })
 

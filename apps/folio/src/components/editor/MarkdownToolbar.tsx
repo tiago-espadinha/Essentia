@@ -1,7 +1,7 @@
-import { t } from '../locale'
+import { t } from '../../locale'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { SHORTCUTS, type Format } from '../domain/formatting'
-import { shortcut } from '../domain/keys'
+import { SHORTCUTS, type Format } from '../../domain/formatting'
+import { shortcut } from '../../domain/keys'
 
 const svg = (path: ReactNode) => (
   <svg

@@ -1,8 +1,8 @@
 import { useLocale } from '@essentia/ui'
-import { t } from '../locale'
+import { t } from '../../locale'
 import { SuiteAccountPanel, type AppSync, type Auth, type SyncState } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { SYNC_FAILED } from '../hooks/useNotes'
+import { SYNC_FAILED } from '../../hooks/useNotes'
 
 const TEXT: { intro: string; sync: AppSync['text'] } = {
   intro: 'Keep your notes and folders on every device. If this device already has notes, you choose whether they join your account or stay on this device only.',

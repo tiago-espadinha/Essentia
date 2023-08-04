@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@essentia/tokens/index.css'
 import { applyStoredTheme, registerOfflineWorker } from '@essentia/ui'
 import './dictum.css'
-import { MovedPage } from './components/MovedPage'
+import { MovedPage } from './components/common/MovedPage'
 
 // Share links open in Folio; this only catches one that reached Dictum's page
 // anyway (vercel.json already sends them there, as does the dev proxy's Dictum).

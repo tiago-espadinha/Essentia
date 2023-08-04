@@ -134,7 +134,7 @@ describe('accessibility', () => {
     quickAdd('Rent €900 housing')
     click(buttonNamed('Insights'))
     await act(async () => {
-      await import('../components/MonthBars')
+      await import('../components/insights/MonthBars')
     })
     expect(document.querySelector('.month-chart svg')).not.toBeNull()
     // jsdom has no layout, so axe cannot see that a hidden chart takes focus.

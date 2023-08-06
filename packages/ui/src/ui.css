@@ -52,6 +52,11 @@
 .ui-button--text:hover:not(:disabled) { background: var(--color-side); }
 .ui-button--danger { padding: 0 var(--space-3); color: var(--color-danger); }
 .ui-button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+.ui-button--danger-outline { color: var(--color-danger); border-image: var(--sketch-danger) 9 / 9px stretch; }
+.ui-button--danger-outline:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
+/* On-accent is white in light themes and near-black in dark ones, the contrast both danger tones need. */
+.ui-button--danger-fill { background: var(--color-danger); color: var(--color-on-accent); font-weight: 600; }
+.ui-button--danger-fill:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink)); }
 .ui-button:disabled { opacity: 0.5; cursor: not-allowed; }
 :is(.ui-button, .ui-icon-button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 

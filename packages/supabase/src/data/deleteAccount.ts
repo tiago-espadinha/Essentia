@@ -91,6 +91,11 @@ async function alreadyDeleted(client: SupabaseClient, userId: string): Promise<b
   return data.user?.id === userId ? false : unknown
 }
 
+/** Where the hub says the account is gone; `kept` when this browser held on to the session. */
+export function deletedUrl(cleared: boolean): string {
+  return new URL(cleared ? '/?deleted' : '/?deleted&kept', location.origin).href
+}
+
 /** Signs this device out. The account is gone, so the server's answer doesn't matter, only whether the session left. */
 async function finish(client: SupabaseClient): Promise<DeleteResult> {
   try {

@@ -106,3 +106,13 @@
 @media (forced-colors: active) {
   .account__close, .account__sign-out { border-image-source: none !important; border-color: CanvasText; }
 }
+
+/* Delete account sits last and apart from Sign out. */
+.account__delete { margin-top: var(--space-6); }
+
+.delete-account .label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  letter-spacing: normal;
+  text-transform: none;
+}

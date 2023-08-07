@@ -135,5 +135,11 @@ export const messages = {
   "Your session has expired or changed. Sign in again. Nothing was deleted.": "A sua sessão expirou ou mudou. Inicie sessão novamente. Nada foi eliminado.",
   "Couldn’t reach the server. Check your connection and try again. Nothing was deleted.": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente. Nada foi eliminado.",
   "Something went wrong. Try again. Nothing was deleted.": "Algo correu mal. Tente novamente. Nada foi eliminado.",
+  "Account deleted · Essentia": "Conta eliminada · Essentia",
+  "Your account has been deleted": "A sua conta foi eliminada",
+  "Your account and everything synced to it in Folio, Acta, Virtus and Merces are gone, and this device is signed out.": "A sua conta e tudo o que estava sincronizado com ela no Folio, Acta, Virtus e Merces foram eliminados, e a sessão terminou neste dispositivo.",
+  "Your other devices keep their copies until they sign out.": "Os seus outros dispositivos mantêm as cópias até terminarem sessão.",
+  "This browser blocked clearing some of the account’s data here. To remove it, clear this site’s data in your browser settings.": "Este navegador impediu que alguns dados da conta fossem apagados aqui. Para os remover, apague os dados deste site nas definições do navegador.",
+  "Go to Essentia": "Ir para Essentia",
 }
 export const t = createTranslator(messages)

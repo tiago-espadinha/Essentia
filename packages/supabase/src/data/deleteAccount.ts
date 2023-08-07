@@ -96,6 +96,12 @@ export function deletedUrl(cleared: boolean): string {
   return new URL(cleared ? '/?deleted' : '/?deleted&kept', location.origin).href
 }
 
+/** What the hub's address says about a deletion: null when it isn't the page after one. */
+export function deletedNotice(search: string): { kept: boolean } | null {
+  const params = new URLSearchParams(search)
+  return params.has('deleted') ? { kept: params.has('kept') } : null
+}
+
 /** Signs this device out. The account is gone, so the server's answer doesn't matter, only whether the session left. */
 async function finish(client: SupabaseClient): Promise<DeleteResult> {
   try {

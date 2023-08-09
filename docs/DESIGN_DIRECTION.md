@@ -283,8 +283,8 @@ close button. Sections are separated by hairlines with 17 px serif headings:
    versions aren't synced and are removed too." Offline, or when the latest changes
    can't be sent, the section says so and the button becomes Sign out anyway.
 5. **Delete account…** last and apart, as a danger-outline button: "Permanently
-   deletes your account and everything synced to it in every app." Not shown until
-   account deletion exists (see below).
+   deletes your account and everything synced to it in every app." It opens the
+   dialog below.
 
 In the hub, which has no sync of its own, section 2 is **Sync**: "One account connects
 Folio, Acta, Virtus and Merces. Open an app to check or retry its sync.", with a link
@@ -303,7 +303,7 @@ moves to the sub-view's heading and back to Change (or Sign in) on Back, and ret
 the account button on close. Escape closes the sheet and focus stays inside it while
 open; Back does nothing while a request is pending.
 
-### Deleting an account (design only)
+### Deleting an account
 
 One dialog, "Delete account?": one sentence on what goes ("This permanently deletes
 your account and everything synced to it in Folio, Acta, Virtus and Merces."), then
@@ -318,9 +318,10 @@ shows "Your account has been deleted" with what went, that other devices keep th
 copies until they sign out, a notice when the browser blocked clearing some data, and
 Go to Essentia. On phones the dialog is a bottom sheet.
 
-Nothing here is built until there is a server function that deletes only the signed-in
-person, server-side checking of the password or code, a decided backup period and a
-security review.
+The page sits in the hub's column under its header, with the hub's serif heading, the
+two sentences in mid ink, the notice as a quiet bordered note (not a danger alert: the
+account is gone either way) and Go to Essentia as the one primary button. Deletion is
+immediate and final: there is no recovery period.
 
 ## Accent preference
 

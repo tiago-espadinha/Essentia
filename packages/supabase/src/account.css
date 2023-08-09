@@ -106,3 +106,42 @@
 @media (forced-colors: active) {
   .account__close, .account__sign-out { border-image-source: none !important; border-color: CanvasText; }
 }
+
+/* Delete account sits last and apart from Sign out. */
+.account__delete { margin-top: var(--space-6); }
+
+.delete-account .label {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The hub's page after a deletion: the hub's own heading scale, one action. */
+.account-deleted { max-width: var(--width-hub); }
+
+.account-deleted__title {
+  max-width: 20ch;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+}
+
+.account-deleted__text {
+  margin-top: var(--space-4);
+  color: var(--color-mid);
+  font-size: var(--text-md);
+}
+
+.account-deleted__notice {
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-faint);
+  border-radius: var(--radius);
+}
+
+.account-deleted__action {
+  margin-top: var(--space-8);
+  text-decoration: none;
+}

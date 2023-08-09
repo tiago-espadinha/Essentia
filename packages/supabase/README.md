@@ -45,3 +45,13 @@ Recovery explains that it can establish a password for an email account that
 previously used sign-in links. A lost password-verification response can leave an
 unknown temporary server session; the app never retries automatically or writes
 its credentials to storage.
+
+The account sheet ends with Delete account…, which opens `DeleteAccountDialog`.
+It calls the `account_confirmation` and `delete_own_account` database functions
+from `sql/account-deletion.sql` with the captured session token, so a later
+account switch in another tab cannot redirect the deletion. The function deletes
+only the caller, after checking the password in SQL or, for an account without
+one, a fresh sign-in with an emailed code (the Magic Link template must include
+`{{ .Token }}`). Deletion is immediate: every app's data goes by cascade.
+Afterwards the device signs out and the hub renders `AccountDeleted` when its
+address carries `?deleted` (read with `deletedNotice`).

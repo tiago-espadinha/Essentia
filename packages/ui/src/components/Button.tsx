@@ -2,8 +2,11 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import '../ui.css'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** Primary is the screen's one filled accent action; danger is a text-weight destructive action. */
-  variant?: 'primary' | 'secondary' | 'text' | 'danger'
+  /**
+   * Primary is the screen's one filled accent action; danger is a text-weight destructive action,
+   * danger-outline one that opens a confirmation and danger-fill the irreversible confirm itself.
+   */
+  variant?: 'primary' | 'secondary' | 'text' | 'danger' | 'danger-outline' | 'danger-fill'
   /** A line icon before the label. */
   icon?: ReactNode
 }

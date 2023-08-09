@@ -8,6 +8,7 @@ import { t } from '../locale'
 import '../account.css'
 import { BUTTON_ID, type AppSync } from './account'
 import { AuthForm } from './AuthForm'
+import { DeleteAccountDialog } from './DeleteAccountDialog'
 import { PasswordForm } from './PasswordForm'
 
 type View = 'panel' | 'sign-in' | 'password'
@@ -16,6 +17,7 @@ const TITLE_ID = 'account-title'
 const CHANGE_ID = 'account-change'
 const SIGN_IN_ID = 'account-sign-in'
 const SIGN_OUT_ID = 'account-sign-out'
+const DELETE_ID = 'account-delete'
 
 interface Props {
   auth: Auth
@@ -77,7 +79,7 @@ export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn
     body = view === 'password'
       ? <PasswordForm client={client} userId={auth.userId} onPending={setPending} focusFirst={false}
           onChanged={() => go('panel', CHANGE_ID, true)} />
-      : <SignedIn email={auth.email} client={client} sync={sync} syncedAt={syncedAt} changed={open.changed} onPending={setPending}
+      : <SignedIn userId={auth.userId} email={auth.email} client={client} sync={sync} syncedAt={syncedAt} changed={open.changed} onPending={setPending}
           onPassword={() => go('password', TITLE_ID)} />
   } else if (open && view === 'sign-in' && auth.status === 'signed-out' && client && signIn) {
     body = <AuthForm client={client} intro={intro} />
@@ -150,6 +152,7 @@ function AccountState({ auth, explanation, onSignIn }: {
 }
 
 interface SignedInProps {
+  userId: string
   email: string
   client: SupabaseClient
   sync?: AppSync
@@ -159,14 +162,15 @@ interface SignedInProps {
   onPassword: () => void
 }
 
-/** Account, then this app's sync (or, in the hub, the apps), On this device and Sign out. */
-function SignedIn({ email, client, sync, syncedAt, changed, onPending, onPassword }: SignedInProps) {
+/** Account, then this app's sync (or, in the hub, the apps), On this device, Sign out and, last and apart, Delete account. */
+function SignedIn({ userId, email, client, sync, syncedAt, changed, onPending, onPassword }: SignedInProps) {
   // Set once a sign-out found the latest changes couldn't be sent; the next press signs out anyway.
   const [unsynced, setUnsynced] = useState(false)
   // The hub can't check the apps' sync, so its sign-out asks first.
   const [confirm, setConfirm] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const busy = useRef(false)
   const failed = sync?.state === 'failed'
   const anyway = Boolean(sync) && (failed || unsynced)
@@ -276,6 +280,12 @@ function SignedIn({ email, client, sync, syncedAt, changed, onPending, onPasswor
         <Button id={SIGN_OUT_ID} aria-disabled={pending} onClick={() => void leave()}>{leaveLabel}</Button>
         {confirm && <Button variant="text" disabled={pending} onClick={cancel}>{t('Cancel')}</Button>}
       </div>
+    </section>
+
+    <section className="account__section account__delete">
+      <p className="account__hint">{t('Permanently deletes your account and everything synced to it in every app.')}</p>
+      <div><Button id={DELETE_ID} variant="danger-outline" disabled={pending} onClick={() => setDeleting(true)}>{t('Delete account…')}</Button></div>
+      {deleting && <DeleteAccountDialog client={client} userId={userId} email={email} returnFocusId={DELETE_ID} onClose={() => setDeleting(false)} />}
     </section>
   </>
 }

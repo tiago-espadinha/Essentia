@@ -27,6 +27,15 @@ four-app destination is specified separately below; it is not yet delivered.
   changes and saved note versions, while preserving work made signed out and other
   devices’ sessions. Pending feedback prevents repeated requests; failure keeps the
   sheet open with retry. Change password and Sign in open inside the sheet with Back.
+- Delete an account from the last section of any signed-in account sheet: Delete
+  account… opens "Delete account?" (a bottom sheet on phones) with what goes and what
+  stays, one field for the password or, for an account without one, a code sent to
+  its email, and Delete, disabled until the field has text and "Deleting…" while it
+  works. Errors stay in the dialog and say nothing was deleted; when the outcome is
+  unknown, Try again first checks whether the account is already gone. Afterwards
+  this device signs out and the hub shows "Your account has been deleted": what went,
+  that other devices keep their copies until they sign out, a notice when this
+  browser kept some data, and Go to Essentia.
 - Choose Accent in any account panel (Cobalt, Terracotta or Violet); it applies to every app and open same-origin tab and survives reload when browser storage is available. If saving fails, inline feedback explains the current-page-only choice.
 - Choose Theme (Light, Dark or Match system) under On this device in any account panel; the choice applies to every app and open tab (`essentia-theme`), and Match system follows the operating system.
 - Folio: share a note and open the link at `/folio/shared/<id>` while signed out; older `/dictum/shared/<id>` links open the same view.

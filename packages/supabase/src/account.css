@@ -110,13 +110,6 @@
 /* Delete account sits last and apart from Sign out. */
 .account__delete { margin-top: var(--space-6); }
 
-.delete-account .label {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  letter-spacing: normal;
-  text-transform: none;
-}
-
 /* The hub's page after a deletion: the hub's own heading scale, one action. */
 .account-deleted { max-width: var(--width-hub); }
 

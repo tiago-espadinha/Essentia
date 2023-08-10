@@ -23,7 +23,7 @@
 
 .auth__input[aria-invalid='true'] { border-color: var(--color-danger); border-image-source: var(--sketch-danger); }
 
-.password-form .label {
+:is(.password-form, .delete-account) .label {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   letter-spacing: normal;

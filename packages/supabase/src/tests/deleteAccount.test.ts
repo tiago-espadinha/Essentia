@@ -1,6 +1,6 @@
 // These tests prove how the client reads the server's answers. The checks that protect the account
 // (only the caller, the password, the code's age, the attempt limit) live in sql/account-deletion.sql
-// and are verified against the live project, not here.
+// and are tested in accountDeletionSql.test.ts.
 import { AuthApiError, AuthRetryableFetchError, type SupabaseClient, type User } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { confirmationFor, deleteAccount, sendDeletionCode, UNCERTAIN, WRONG_PASSWORD } from '../data/deleteAccount'

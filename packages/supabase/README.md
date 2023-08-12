@@ -55,3 +55,11 @@ one, a fresh sign-in with an emailed code (the Magic Link template must include
 `{{ .Token }}`). Deletion is immediate: every app's data goes by cascade.
 Afterwards the device signs out and the hub renders `AccountDeleted` when its
 address carries `?deleted` (read with `deletedNotice`).
+
+`src/tests/accountDeletionSql.test.ts` runs both functions in an in-memory
+Postgres ([PGlite](https://pglite.dev)) after every app's `supabase/*.sql`, and
+checks each answer and the cascade through every app's tables. It runs with the
+rest of the package's tests (`pnpm --filter @essentia/supabase test`, or
+`pnpm test` at the root) and needs no Docker or Supabase project. The auth
+schema there is a stand-in for the parts the functions use, so the Supabase
+dashboard settings described in the SQL file still need checking by hand.

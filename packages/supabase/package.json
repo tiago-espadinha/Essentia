@@ -20,6 +20,7 @@
     "react": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@essentia/config": "workspace:*",
     "@essentia/tokens": "workspace:*",
     "@essentia/ui": "workspace:*",

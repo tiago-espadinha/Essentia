@@ -65,7 +65,7 @@ describe('Virtus', () => {
       expect(section('section-due')).toEqual(['Read', 'Stretch'])
       expect(document.querySelector('#add-habit')).toBeNull()
       expect(document.activeElement).toBe($('#new-habit'))
-      expect(figure()).toBe('0 / 2 daily habits done')
+      expect(figure()).toBe('0/2 daily habits done')
       expect(saved().map((habit) => habit.name)).toEqual(['Read', 'Stretch'])
     })
 
@@ -187,7 +187,7 @@ describe('Virtus', () => {
       expect(checkbox('Stretch').checked).toBe(true)
       expect(document.activeElement).toBe(checkbox('Stretch'))
       expect(saved()[0].log).toEqual({ [TODAY]: 1 })
-      expect(figure()).toBe('1 / 1 daily habits done')
+      expect(figure()).toBe('1/1 daily habits done')
 
       click(checkbox('Stretch'))
       expect(section('section-due')).toEqual(['Stretch'])
@@ -198,11 +198,11 @@ describe('Virtus', () => {
       store([{ name: 'Weekend run', days: [0, 6] }, { name: 'Daily' }])
       renderApp()
       expect(section('section-not-due')).toEqual(['Weekend run'])
-      expect(figure()).toBe('0 / 1 daily habits done')
+      expect(figure()).toBe('0/1 daily habits done')
 
       click(checkbox('Weekend run'))
       expect(section('section-done')).toEqual(['Weekend run'])
-      expect(figure()).toBe('0 / 1 daily habits done')
+      expect(figure()).toBe('0/1 daily habits done')
     })
 
     describe('amount habits', () => {
@@ -922,7 +922,7 @@ describe('Today on Desk', () => {
     expect(section('section-not-due')).toEqual(['Gym'])
     // Due today: Read, Walk and Water; done: Read; under way: Water.
     expect($('.ui-overview__label').textContent).toBe('Today, Monday 15 August')
-    expect(figure()).toBe('1 / 3 daily habits done, 1 under way')
+    expect(figure()).toBe('1/3 daily habits done, 1 under way')
     expect($<HTMLElement>('.ui-overview__meter > span').style.width).toMatch(/^33\.33/)
     expect(streakRows()).toEqual(['Read4 days', 'Walk1 day'])
     const heat = $('#side-weeks').closest('[role="group"]')!
@@ -932,7 +932,7 @@ describe('Today on Desk', () => {
     expect(heat.querySelectorAll('tbody tr')).toHaveLength(15)
 
     click(checkbox('Walk'))
-    expect(figure()).toBe('2 / 3 daily habits done, 1 under way')
+    expect(figure()).toBe('2/3 daily habits done, 1 under way')
     expect(section('section-done')).toEqual(['Read', 'Walk'])
   })
 
@@ -981,7 +981,7 @@ describe('Today on Desk', () => {
       // Reaching the target moves the row to Done; focus follows it.
       expect(section('section-done')).toEqual(['Water'])
       expect(document.activeElement).toBe(more())
-      expect(figure()).toBe('1 / 1 daily habits done')
+      expect(figure()).toBe('1/1 daily habits done')
 
       click(less())
       expect(saved()[0].log).toEqual({ [TODAY]: 7.5 })

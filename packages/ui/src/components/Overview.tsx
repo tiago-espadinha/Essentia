@@ -11,14 +11,19 @@ interface Figure {
  * The figure at the top of a sidebar: mono label, large serif number, muted caption
  * and a 6 px meter. The meter only repeats the text, so it is hidden from assistive tech.
  */
-export function OverviewFigure({ label, value, caption, progress }: Figure & {
+export function OverviewFigure({ label, value, total, caption, progress }: Figure & {
+  /** Already formatted; shown after the value as "/total" in the muted colour ("3/6"). */
+  total?: string
   /** 0 to 1; values outside are clamped. Without it there is no meter. */
   progress?: number
 }) {
   return (
     <div className="ui-overview">
       <p className="ui-overview__label">{label}</p>
-      <p className="ui-overview__value">{value}</p>
+      <p className="ui-overview__value">
+        {value}
+        {total !== undefined && <span className="ui-overview__total">/{total}</span>}
+      </p>
       {caption && <p className="ui-overview__caption">{caption}</p>}
       {progress !== undefined && (
         <div className="ui-overview__meter" aria-hidden="true">

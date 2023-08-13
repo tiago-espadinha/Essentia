@@ -655,6 +655,9 @@ dialog.ui-dialog--sheet:modal {
 .ui-desk__summary > :not(:first-child) { display: none; }
 .ui-desk__pane { min-width: 0; padding: 0 var(--space-4) var(--space-12); }
 .ui-desk .ui-overview__value { font-family: var(--font-hand); font-size: var(--hand-figure); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
+.ui-overview__total { color: var(--color-mid); }
+/* Direction D's pane title: 26 px serif 500, quieter than the older 40 px display title. */
+.ui-desk .ui-title-row__title { font-size: var(--text-3xl); font-weight: 500; }
 /* A drawn 4 px stroke on a hairline track; it repeats the text, so it stays decorative. */
 .ui-desk .ui-overview__meter { height: 6px; border-radius: 0; background: var(--rule-image) center / 100% 4px no-repeat; }
 .ui-desk .ui-overview__meter > span { border-radius: 0; background: var(--underline-accent) left center / 100% 6px no-repeat; }

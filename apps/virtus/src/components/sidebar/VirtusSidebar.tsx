@@ -33,7 +33,8 @@ export function VirtusSidebar({ habits, categories, today, query, onQueryChange 
         <>
           <OverviewFigure
             label={t('Today, {day}', { day })}
-            value={overview.due ? `${formatNumber(overview.done)} / ${formatNumber(overview.due)}` : formatNumber(0)}
+            value={formatNumber(overview.due ? overview.done : 0)}
+            total={overview.due ? formatNumber(overview.due) : undefined}
             caption={overview.due ? caption : t('due today')}
             progress={overview.due ? overview.done / overview.due : undefined}
           />

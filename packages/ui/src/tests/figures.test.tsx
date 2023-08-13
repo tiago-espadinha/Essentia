@@ -36,6 +36,12 @@ describe('OverviewFigure', () => {
     expect((meter.firstElementChild as HTMLElement).style.width).toMatch(/^66\.66/)
   })
 
+  it('writes a total after the value as "/total" in its own muted span', () => {
+    render(<OverviewFigure label="Today" value="3" total="6" />)
+    expect(container.querySelector('.ui-overview__value')!.textContent).toBe('3/6')
+    expect(container.querySelector('.ui-overview__total')!.textContent).toBe('/6')
+  })
+
   it('clamps the meter and leaves it out without progress', () => {
     render(<OverviewFigure label="Spent" value="€1,240" progress={1.4} />)
     expect((container.querySelector('.ui-overview__meter > span') as HTMLElement).style.width).toBe('100%')

@@ -208,7 +208,7 @@
 .habit-group__title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
 .habit-group__count { color: var(--color-mid); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
 /* Muted by colour, not opacity, so the rows keep their contrast; they can still be checked in. */
-.habit-group--not-due .habit__name { color: var(--color-mid); }
+.habit-group--not-due :is(.habit__name, .habit__log, .habit__period, .habit__streak) { color: var(--color-mid); }
 
 .habits { list-style: none; }
 
@@ -244,7 +244,6 @@
   cursor: pointer;
 }
 .habit__name:hover { color: var(--color-accent); }
-.habit--done .habit__name { color: var(--color-mid); }
 
 .habit__meta {
   display: flex;

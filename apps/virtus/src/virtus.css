@@ -672,7 +672,7 @@ select.input { cursor: pointer; }
 .week__figure { font-family: var(--font-hand); font-size: var(--hand-sm); font-weight: 600; line-height: var(--leading-hand); color: var(--color-ink); }
 .week__total .week__figure { display: block; }
 .week__sub { display: block; font-size: var(--text-xs); color: var(--color-mid); }
-.week tfoot .week__figure { color: var(--color-mid); }
+.week tfoot .week__figure { font-size: var(--hand-sm); font-weight: 600; color: var(--color-accent); }
 .week tfoot .week__total { color: var(--color-ink); }
 
 /* A 48 x 36 cell: sketched line (not done), sketched accent with rising hatching (part),

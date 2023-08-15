@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import { t } from '../../locale'
 import { addDays, shortDate, weekOf, type Habit } from '../../domain/habits'
 import { firstWeek, stripWeeks, weekPercent } from '../../domain/week'
+import { Tick } from '../common/DayCells'
 import { WeekTable } from './WeekTable'
 
 interface WeekViewProps {
@@ -68,7 +69,11 @@ function Legend() {
       <ul className="week-legend__states">
         <li><span className="week-legend__swatch week-cell week-cell--none" aria-hidden="true" />{t('Not done')}</li>
         <li><span className="week-legend__swatch week-cell week-cell--partial" aria-hidden="true" />{t('Part of the amount')}</li>
-        <li><span className="week-legend__swatch week-cell week-cell--done" aria-hidden="true" />{t('Done')}</li>
+        <li>
+          <span className="week-legend__swatch week-legend__swatch--check week-cell week-cell--done" aria-hidden="true"><Tick size={12} /></span>
+          <span className="week-legend__swatch week-cell week-cell--done" aria-hidden="true" />
+          {t('Done')}
+        </li>
         <li><span className="week-legend__swatch week-cell week-cell--none week-cell--off" aria-hidden="true" />{t('Not scheduled')}</li>
       </ul>
       <p className="week-legend__note">{t('Every cell can be changed, in past weeks too. Type amounts; Tab moves along the week.')}</p>

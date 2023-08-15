@@ -7,7 +7,14 @@ import { stateClass } from './cellText'
 
 // One habit on one day, as Week edits it: a yes/no cell toggles, an amount cell is typed in place.
 
-const TICK = 'M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2'
+/** The hand-drawn tick of a done yes/no day. */
+export function Tick({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 /** An amount as it is typed back: no grouping, so parseAmount reads it again. */
 const typed = (value: number) => formatNumber(value, { useGrouping: false, maximumFractionDigits: 2 })
@@ -71,11 +78,7 @@ export function CheckCell({ cell, label, onToggle }: { cell: WeekCell; label: st
   const done = cell.progress === 'done'
   return (
     <button type="button" className={stateClass(cell)} aria-label={label} aria-pressed={done} onClick={onToggle}>
-      {done ? (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d={TICK} stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      ) : cell.off && <span aria-hidden="true">–</span>}
+      {done ? <Tick /> : cell.off && <span aria-hidden="true">–</span>}
     </button>
   )
 }

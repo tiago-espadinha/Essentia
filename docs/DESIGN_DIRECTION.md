@@ -142,10 +142,11 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     editable in any week, past ones too: yes/no cells toggle; amount cells take a
     typed number in place (decimal comma or point; Tab moves along the week). Cell
     states: not done (sketched border), part of the amount (sketched accent border
-    and rising part hatching), done (tick, or the number on the part fill), not
+    and rising part hatching), done (sketched accent border with a tick and no fill,
+    or the number on the part fill), not
     scheduled (dashed faint border, a dash). Typed amounts, totals, daily counts and
     the week's percentage are handwritten. A footer row counts daily habits done per day and for the week; a legend
-    names the four states. A log on a day the habit is not scheduled keeps the dashed
+    names the four states, with both looks of done. A log on a day the habit is not scheduled keeps the dashed
     border and shows its value. An amount that cannot be read keeps the saved one: the
     cell takes a danger border and the message sits between the strip and the table.
     Below 768 px cells are 44 × 44 px in 56 px columns, the habit column narrows and

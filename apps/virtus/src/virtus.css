@@ -698,8 +698,8 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
 .week-cell--done { border-image-source: var(--sketch-accent); }
 .week-cell--partial { background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 5px) bottom / 100% calc(var(--week-share, 0.5) * 100%) no-repeat; }
 .week-cell--done { background: var(--color-part); color: var(--color-accent); }
-/* A ticked day in Week is a tick on bare paper; only a typed amount keeps the fill. */
-.week button.week-cell--done,
+/* A ticked yes/no day is a tick on bare paper in Week, the day editor and history; only a typed amount keeps the fill. */
+button.week-cell--done,
 .week-cell.week-legend__swatch--check { background: transparent; }
 .week-cell--off { border: 1.5px dashed var(--color-faint); border-image-source: none; color: var(--color-mid); }
 .week-cell--later { border: 1px solid var(--color-faint); border-image-source: none; opacity: 0.6; }
@@ -776,7 +776,7 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
   .week-cell { border: 1px solid CanvasText; border-image-source: none; }
   .week-cell--done,
-  .week button.week-cell--done,
+  button.week-cell--done,
   .week-cell.week-legend__swatch--check { background: Highlight; color: HighlightText; }
   .week-cell--off { border-style: dashed; }
 }

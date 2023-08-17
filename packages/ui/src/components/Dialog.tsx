@@ -77,7 +77,7 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
           <h2 id={titleId} className="ui-dialog__title" tabIndex={-1}>
             {title}
           </h2>
-          {onClose && <IconButton label={t('Close')} icon={<CloseIcon />} onClick={onClose} />}
+          {onClose && <IconButton label={t('Close')} icon={<CloseIcon />} className="ui-dialog__close" onClick={onClose} />}
         </div>
         {children}
         {footer && <div className="ui-dialog__footer">{footer}</div>}

@@ -283,6 +283,9 @@ dialog.ui-dialog--sheet:modal {
 .ui-dialog__title:focus { outline: none; }
 .ui-dialog__title:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .ui-dialog__back { margin-left: calc(-1 * var(--space-3)); }
+/* The sheet's close has no outline, even on hover; the class pair outranks .ui-icon-button's hover and 40 px rules. */
+.ui-dialog--sheet .ui-icon-button.ui-dialog__close { min-width: 44px; min-height: 44px; border-image-source: none; color: var(--color-mid); }
+.ui-dialog--sheet .ui-icon-button.ui-dialog__close:hover:not(:disabled) { color: var(--color-ink); }
 
 @media (max-width: 767px) {
   dialog.ui-dialog--sheet:modal { width: 100%; height: 100%; max-height: 100%; margin: 0; border-width: 0; }

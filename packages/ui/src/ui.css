@@ -371,6 +371,16 @@ dialog.ui-dialog--sheet:modal {
   color: var(--color-ink);
   font: inherit;
 }
+/* The drawn chevron replaces the browser's arrow; the select keeps clear of it. */
+.ui-select { position: relative; display: inline-grid; color: var(--color-ink); }
+span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); }
+.ui-select > svg {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
 .ui-accent__error {
   color: var(--color-danger);
   font-size: var(--text-sm);

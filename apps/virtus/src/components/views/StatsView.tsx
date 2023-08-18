@@ -1,4 +1,4 @@
-import { formatNumber, StatStrip, TitleRow } from '@essentia/ui'
+import { formatNumber, SelectBox, StatStrip, TitleRow } from '@essentia/ui'
 import { t } from '../../locale'
 import { useState, type ReactNode } from 'react'
 import { BadgeShelf } from './BadgeShelf'
@@ -51,11 +51,13 @@ export function StatsView({ habits, today }: StatsViewProps) {
     <div className="stats">
       <TitleRow title={t('Stats')}>
         <label className="visually-hidden" htmlFor="stats-range">{t('Range')}</label>
-        <select id="stats-range" className="input stats__range" value={range} onChange={(event) => setRange(Number(event.target.value) as Range)}>
-          {RANGES.map((days) => (
-            <option key={days} value={days}>{t('Last {count} days', { count: days })}</option>
-          ))}
-        </select>
+        <SelectBox>
+          <select id="stats-range" className="input stats__range" value={range} onChange={(event) => setRange(Number(event.target.value) as Range)}>
+            {RANGES.map((days) => (
+              <option key={days} value={days}>{t('Last {count} days', { count: days })}</option>
+            ))}
+          </select>
+        </SelectBox>
       </TitleRow>
 
       <StatStrip label={t('Last {count} days', { count: range })} figures={figures} />

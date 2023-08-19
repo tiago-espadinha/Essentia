@@ -372,7 +372,8 @@ dialog.ui-dialog--sheet:modal {
   font: inherit;
 }
 /* The drawn chevron replaces the browser's arrow; the select keeps clear of it. */
-.ui-select { position: relative; display: inline-grid; color: var(--color-ink); }
+.ui-select { position: relative; display: inline-grid; grid-template-columns: minmax(0, 1fr); min-width: 0; color: var(--color-ink); }
+.ui-select:has(> select:disabled) { color: var(--color-mid); }
 span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); }
 .ui-select > svg {
   position: absolute;

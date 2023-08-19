@@ -1,4 +1,4 @@
-import { CATEGORY_TONES, CategoryMarker, Dialog, isTone } from '@essentia/ui'
+import { CATEGORY_TONES, CategoryMarker, Dialog, isTone, SelectBox } from '@essentia/ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { t } from '../../locale'
 import { checkRename, DEFAULT_CATEGORY, isDefaultCategory, LIMITS } from '../../domain/tasks'
@@ -88,20 +88,22 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
                       <label className="visually-hidden" htmlFor={selectId(use.name)}>
                         {t('Colour of “{name}”', { name: use.name })}
                       </label>
-                      <select
-                        id={selectId(use.name)}
-                        className="input categories__select"
-                        value={chosenOf(use.name) ?? 'auto'}
-                        onChange={(event) => {
-                          const tone = Number(event.target.value)
-                          onRecolor(use.name, isTone(tone) ? tone : null)
-                        }}
-                      >
-                        <option value="auto">{t('Auto')}</option>
-                        {Array.from({ length: CATEGORY_TONES }, (_, index) => (
-                          <option key={index} value={index + 1}>{t(TONE_NAMES[index])}</option>
-                        ))}
-                      </select>
+                      <SelectBox>
+                        <select
+                          id={selectId(use.name)}
+                          className="input categories__select"
+                          value={chosenOf(use.name) ?? 'auto'}
+                          onChange={(event) => {
+                            const tone = Number(event.target.value)
+                            onRecolor(use.name, isTone(tone) ? tone : null)
+                          }}
+                        >
+                          <option value="auto">{t('Auto')}</option>
+                          {Array.from({ length: CATEGORY_TONES }, (_, index) => (
+                            <option key={index} value={index + 1}>{t(TONE_NAMES[index])}</option>
+                          ))}
+                        </select>
+                      </SelectBox>
                     </span>
                   )}
                 </span>

@@ -1,5 +1,5 @@
 import { t } from '../../locale'
-import { formatNumber } from '@essentia/ui'
+import { formatNumber, SelectBox } from '@essentia/ui'
 import { useMemo, useState } from 'react'
 import { INTERVALS, periodTotals, spendingByCategory, type Interval } from '../../domain/insights'
 import { MonthChart } from './MonthChart'
@@ -49,13 +49,15 @@ export function InsightsView({ transactions, budgets, recurring, planReady, onAd
         </div>
         <label className="visually-hidden" htmlFor="insight-month">
           {t("Month to show")}</label>
-        <select id="insight-month" className="input" value={month} onChange={(event) => setMonth(event.target.value)}>
-          {months.map((value) => (
-            <option key={value} value={value}>
-              {monthLabel(value)}
-            </option>
-          ))}
-        </select>
+        <SelectBox>
+          <select id="insight-month" className="input" value={month} onChange={(event) => setMonth(event.target.value)}>
+            {months.map((value) => (
+              <option key={value} value={value}>
+                {monthLabel(value)}
+              </option>
+            ))}
+          </select>
+        </SelectBox>
         <dl className="hero__stats">
           <div>
             <dt className="label">{t("Income")}</dt>

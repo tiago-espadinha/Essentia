@@ -1,4 +1,4 @@
-import { Dialog } from '@essentia/ui'
+import { Dialog, SelectBox } from '@essentia/ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { t } from '../../locale'
 import { readCategoryName, type CategoryUse } from '../../domain/categories'
@@ -157,13 +157,15 @@ function CategoryDialog({ mode, use, uses, onMove, onClose }: CategoryDialogProp
           </Field>
         ) : (
           <Field id="category-target" label={t("Move its uses to")}>
-            <select id="category-target" className="input" value={value} onChange={(event) => setValue(event.target.value)} aria-describedby="category-outcome">
-              {targets.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <SelectBox>
+              <select id="category-target" className="input" value={value} onChange={(event) => setValue(event.target.value)} aria-describedby="category-outcome">
+                {targets.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </SelectBox>
           </Field>
         )}
         <p id="category-outcome" className="categories__outcome" aria-live={mode === 'remove' ? 'polite' : undefined}>

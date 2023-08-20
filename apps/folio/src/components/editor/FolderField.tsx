@@ -1,3 +1,4 @@
+import { SelectBox } from '@essentia/ui'
 import { useEffect, useId, useRef, useState } from 'react'
 import { t } from '../../locale'
 import { FolderForm } from '../library/FolderForm'
@@ -52,23 +53,25 @@ export function FolderField({ folder, folders, readOnly, onMove }: FolderFieldPr
   return (
     <div className="folder-field">
       <label className="label" htmlFor={id}>{t('Folder')}</label>
-      <select
-        id={id}
-        ref={selectRef}
-        className="folder-field__select"
-        value={folder}
-        disabled={readOnly}
-        onChange={(event) => {
-          if (event.target.value === NEW) setNaming(true)
-          else onMove(event.target.value)
-        }}
-      >
-        <option value="">{t('Unfiled')}</option>
-        {folders.map((name) => (
-          <option key={name} value={name}>{name}</option>
-        ))}
-        <option value={NEW}>{t('New folder…')}</option>
-      </select>
+      <SelectBox>
+        <select
+          id={id}
+          ref={selectRef}
+          className="folder-field__select"
+          value={folder}
+          disabled={readOnly}
+          onChange={(event) => {
+            if (event.target.value === NEW) setNaming(true)
+            else onMove(event.target.value)
+          }}
+        >
+          <option value="">{t('Unfiled')}</option>
+          {folders.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+          <option value={NEW}>{t('New folder…')}</option>
+        </select>
+      </SelectBox>
     </div>
   )
 }

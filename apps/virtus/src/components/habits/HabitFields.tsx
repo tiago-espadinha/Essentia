@@ -1,4 +1,4 @@
-import { Checkbox } from '@essentia/ui'
+import { Checkbox, SelectBox } from '@essentia/ui'
 import { t } from '../../locale'
 import { timerUnitOf, WEEK, WEEKDAY_NAMES, type Weekday } from '../../domain/habits'
 import type { FormErrors, HabitForm, Repeat } from '../../domain/habitForm'
@@ -67,22 +67,24 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
       <div className="field-row">
         <div className="field">
           <label className="label" htmlFor={id('schedule')}>{t("Repeats")}</label>
-          <select
-            id={id('schedule')}
-            className="input"
-            value={form.repeat}
-            aria-invalid={errors.repeat !== undefined}
-            aria-describedby={errors.repeat ? id('schedule-error') : undefined}
-            // A weekly amount is a total of the unit, so picking it switches to An amount.
-            onChange={(event) => {
-              const repeat = event.target.value as Repeat
-              set(repeat === 'amount_week' ? { repeat, numeric: true } : { repeat })
-            }}
-          >
-            {REPEATS.map(([value, label]) => (
-              <option key={value} value={value}>{t(label)}</option>
-            ))}
-          </select>
+          <SelectBox>
+            <select
+              id={id('schedule')}
+              className="input"
+              value={form.repeat}
+              aria-invalid={errors.repeat !== undefined}
+              aria-describedby={errors.repeat ? id('schedule-error') : undefined}
+              // A weekly amount is a total of the unit, so picking it switches to An amount.
+              onChange={(event) => {
+                const repeat = event.target.value as Repeat
+                set(repeat === 'amount_week' ? { repeat, numeric: true } : { repeat })
+              }}
+            >
+              {REPEATS.map(([value, label]) => (
+                <option key={value} value={value}>{t(label)}</option>
+              ))}
+            </select>
+          </SelectBox>
           {errors.repeat && (
             <p id={id('schedule-error')} className="field-error" role="alert">
               {t(errors.repeat)}
@@ -91,15 +93,17 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
         </div>
         <div className="field">
           <label className="label" htmlFor={id('kind')}>{t("Log as")}</label>
-          <select
-            id={id('kind')}
-            className="input"
-            value={form.numeric ? 'amount' : 'check'}
-            onChange={(event) => set({ numeric: event.target.value === 'amount' })}
-          >
-            <option value="check">{t("Done or not")}</option>
-            <option value="amount">{t("An amount")}</option>
-          </select>
+          <SelectBox>
+            <select
+              id={id('kind')}
+              className="input"
+              value={form.numeric ? 'amount' : 'check'}
+              onChange={(event) => set({ numeric: event.target.value === 'amount' })}
+            >
+              <option value="check">{t("Done or not")}</option>
+              <option value="amount">{t("An amount")}</option>
+            </select>
+          </SelectBox>
         </div>
       </div>
 
@@ -166,15 +170,17 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
         <div className="field-row">
           <div className="field">
             <label className="label" htmlFor={id('monthly')}>{t('Each month')}</label>
-            <select
-              id={id('monthly')}
-              className="input"
-              value={form.monthly}
-              onChange={(event) => set({ monthly: event.target.value === 'day' ? 'day' : 'times' })}
-            >
-              <option value="times">{t('A number of times')}</option>
-              <option value="day">{t('On one day')}</option>
-            </select>
+            <SelectBox>
+              <select
+                id={id('monthly')}
+                className="input"
+                value={form.monthly}
+                onChange={(event) => set({ monthly: event.target.value === 'day' ? 'day' : 'times' })}
+              >
+                <option value="times">{t('A number of times')}</option>
+                <option value="day">{t('On one day')}</option>
+              </select>
+            </SelectBox>
           </div>
           {form.monthly === 'times' ? (
             <TextField

@@ -1,3 +1,4 @@
+import { SelectBox } from '@essentia/ui'
 import { t } from '../../locale'
 import { useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
@@ -205,38 +206,42 @@ export function Recurring({ items, ready, categories, onAdd, onPause, onRemove }
         </div>
         <div className="field-row">
           <Field id="recurring-frequency" label={t("Repeats")}>
-            <select
-              id="recurring-frequency"
-              className="input"
-              value={form.frequency}
-              onChange={(event) => {
-                const frequency = event.target.value as Frequency
-                // Turning weekly starts from the weekday of the day already chosen.
-                const weekday = frequency === 'weekly' && isDay(form.date) ? weekdayOf(form.date) : form.weekday
-                change({ frequency, weekday })
-              }}
-            >
-              {FREQUENCIES.map((frequency) => (
-                <option key={frequency} value={frequency}>
-                  {t(FREQUENCY_LABELS[frequency])}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {weekly && (
-            <Field id="recurring-weekday" label={t("Day of the week")}>
+            <SelectBox>
               <select
-                id="recurring-weekday"
+                id="recurring-frequency"
                 className="input"
-                value={form.weekday}
-                onChange={(event) => change({ weekday: Number(event.target.value) as Weekday })}
+                value={form.frequency}
+                onChange={(event) => {
+                  const frequency = event.target.value as Frequency
+                  // Turning weekly starts from the weekday of the day already chosen.
+                  const weekday = frequency === 'weekly' && isDay(form.date) ? weekdayOf(form.date) : form.weekday
+                  change({ frequency, weekday })
+                }}
               >
-                {WEEKDAYS.map((weekday) => (
-                  <option key={weekday} value={weekday}>
-                    {weekdayName(weekday)}
+                {FREQUENCIES.map((frequency) => (
+                  <option key={frequency} value={frequency}>
+                    {t(FREQUENCY_LABELS[frequency])}
                   </option>
                 ))}
               </select>
+            </SelectBox>
+          </Field>
+          {weekly && (
+            <Field id="recurring-weekday" label={t("Day of the week")}>
+              <SelectBox>
+                <select
+                  id="recurring-weekday"
+                  className="input"
+                  value={form.weekday}
+                  onChange={(event) => change({ weekday: Number(event.target.value) as Weekday })}
+                >
+                  {WEEKDAYS.map((weekday) => (
+                    <option key={weekday} value={weekday}>
+                      {weekdayName(weekday)}
+                    </option>
+                  ))}
+                </select>
+              </SelectBox>
             </Field>
           )}
           <Field

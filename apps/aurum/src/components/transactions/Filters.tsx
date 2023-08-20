@@ -1,5 +1,5 @@
 import { t } from '../../locale'
-import { Chip, Field, formatNumber, SearchIcon } from '@essentia/ui'
+import { Chip, Field, formatNumber, SearchIcon, SelectBox } from '@essentia/ui'
 import { useRef } from 'react'
 import type { TransactionFilter, TransactionType } from '../../domain/transactions'
 
@@ -84,19 +84,21 @@ export function Filters({ filter, categories, open, onOpenChange, onChange }: Fi
         <div className="field">
           <label className="label" htmlFor="filter-category">
             {t("Category")}</label>
-          <select
-            id="filter-category"
-            className="input"
-            value={filter.category ?? ''}
-            onChange={(event) => set({ category: event.target.value || null })}
-          >
-            <option value="">{t("Any category")}</option>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
+          <SelectBox>
+            <select
+              id="filter-category"
+              className="input"
+              value={filter.category ?? ''}
+              onChange={(event) => set({ category: event.target.value || null })}
+            >
+              <option value="">{t("Any category")}</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </SelectBox>
         </div>
       </div>
     </div>

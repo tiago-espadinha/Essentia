@@ -652,6 +652,8 @@
 /* Filters */
 .filters {
   display: grid;
+  /* An auto column grows to the search field's own width and pushes the bar off a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   flex: 0 1 26rem;
   min-width: 0;

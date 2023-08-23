@@ -155,7 +155,7 @@ function TimerButton({ habit, timing, onTimer }: Pick<HabitRowProps, 'habit' | '
     ? t('A timer is running for “{name}”', { name: timing.name })
     : t(timing ? 'Open the timer for “{name}”' : 'Start a timer for “{name}”', { name: habit.name })
   return (
-    <button id={timerId(habit)} type="button" className={`habit__step${timing?.id === habit.id ? ' habit__step--timing' : ''}`}
+    <button id={timerId(habit)} type="button" className={`habit__step habit__timer${timing?.id === habit.id ? ' habit__step--timing' : ''}`}
       aria-haspopup="dialog" aria-disabled={busy} title={busy ? label : undefined} onClick={() => busy || onTimer(habit)}>
       <TimerIcon />
       <span className="visually-hidden">{label}</span>

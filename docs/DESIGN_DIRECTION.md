@@ -129,7 +129,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     and Not due today (muted), each with a count. A row is: the 24 px checkbox, the
     name (opens the habit) over its metadata, then for an amount one less / "20 /
     30 min" / one more (32 px bordered), for a weekly or monthly goal "1 of 3 this
-    week" or "2 of 4 this month" (handwritten), a timer button for minute habits, and the streak as a 28 px
+    week" or "2 of 4 this month" (handwritten), a timer button for minute habits (from 768 px in a 40 px column of its own, empty on other rows), and the streak as a 28 px
     handwritten figure with "d", "wk" or "mo" (25 px on phone). When nothing is left to
     do, the To do group gives way to the handwritten line "Everything due today is
     done." The pane's list is at most 780 px.

@@ -1,6 +1,6 @@
 import { Button, formatNumber, StatStrip } from '@essentia/ui'
 import { t } from '../../locale'
-import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../../domain/habits'
+import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatAverage, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../../domain/stats'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { HabitHistory } from './HabitHistory'
@@ -37,7 +37,7 @@ function describe(habit: Habit) {
 /** This week's figure: a weekly amount's total, an amount's average a day, or a share done. */
 function weekFigure(habit: Habit, value: number) {
   if (scheduleOf(habit).kind === 'amount_week') return { value: formatHabitAmount(value), caption: t('{unit} this week', { unit: habit.unit }) }
-  if (isNumeric(habit)) return { value: formatHabitAmount(value), caption: t('{unit} a day', { unit: habit.unit }) }
+  if (isNumeric(habit)) return { value: formatAverage(value), caption: t('{unit} a day', { unit: habit.unit }) }
   const caption = periodOf(habit) === 'day' ? t('of due days done') : t('of the goal reached')
   return { value: `${formatNumber(value)}%`, caption }
 }

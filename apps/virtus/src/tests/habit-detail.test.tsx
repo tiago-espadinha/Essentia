@@ -55,6 +55,14 @@ describe('habit page', () => {
     expect(currentTab()).toBe('Week')
   })
 
+  it('rounds this week’s average a day to one decimal', () => {
+    store([{ name: 'Meditate', unit: 'min', target: 15, log: { '2022-08-15': 16.666 } }])
+    renderApp()
+    openStats('Meditate')
+
+    expect(figures().at(-1)).toBe('This week16.7min a day')
+  })
+
   it('shows an amount’s goal, its weekly average a day and its heatmap shaded by amount', () => {
     store([{ name: 'Read', unit: 'pages', target: 10, log: { '2022-08-08': 20, '2022-08-09': 4, '2022-08-15': 6 } }])
     renderApp()

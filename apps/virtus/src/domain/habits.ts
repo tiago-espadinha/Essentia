@@ -283,6 +283,11 @@ export function formatHabitAmount(value: number): string {
   return formatNumber(value, { maximumSignificantDigits: 21, notation })
 }
 
+/** An average a day, to one decimal at most, as the habit page's "This week" shows it. */
+export function formatAverage(value: number): string {
+  return formatNumber(value, { maximumFractionDigits: 1 })
+}
+
 /** Monday to Sunday of the week holding `day`. */
 export function weekOf(day: string): string[] {
   const monday = addDays(day, -((weekdayOf(day) + 6) % 7))

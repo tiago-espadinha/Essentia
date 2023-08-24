@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { EMPTY_FORM, readForm } from '../domain/habitForm'
-import { describeDays, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
+import { describeDays, formatAverage, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
 import { messages } from '../locale'
 import { STORAGE_KEY } from '../data/storage'
 import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type } from './testing'
@@ -158,6 +158,12 @@ describe('Portuguese habits', () => {
     renderApp()
     locale('pt-PT')
     expect([...document.querySelectorAll('.ui-view-tab')].map((tab) => tab.textContent)).toEqual(['Hoje', 'Semana', 'Mês', 'Ano', 'Estatísticas'])
+  })
+
+  it('rounds an average a day to one decimal for the locale', () => {
+    expect([16.666, 17, 16.96, 0.04].map(formatAverage)).toEqual(['16.7', '17', '17', '0'])
+    locale('pt-PT')
+    expect([16.666, 17, 1234.56].map(formatAverage)).toEqual(['16,7', '17', '1234,6'])
   })
 
   it('keeps finite extreme values compact and nonzero', () => {

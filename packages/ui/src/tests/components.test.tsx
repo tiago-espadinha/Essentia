@@ -45,47 +45,53 @@ afterEach(() => {
 })
 
 describe('AccentSelect', () => {
-  it('offers named palettes and saves a keyboard-compatible native selection', () => {
+  const button = (name: string) =>
+    Array.from(container.querySelectorAll('button')).find((el) => el.textContent === name)!
+  const pressed = () =>
+    Array.from(container.querySelectorAll('button[aria-pressed="true"]'), (el) => el.textContent)
+
+  it('offers named palettes as buttons and saves the one clicked', () => {
     delete document.documentElement.dataset.accent
     render(<AccentSelect />)
-    const select = container.querySelector('select')!
-    expect(container.querySelector('label')?.textContent).toBe('Accent')
-    expect(container.querySelector('label')?.htmlFor).toBe(select.id)
-    expect(Array.from(select.options, (option) => option.text)).toEqual(['Cobalt', 'Terracotta', 'Violet'])
-    expect(select.value).toBe('cobalt')
-    act(() => {
-      select.value = 'terracotta'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-    expect(select.value).toBe('terracotta')
+    const group = container.querySelector('fieldset')!
+    const buttons = Array.from(group.querySelectorAll('button'))
+    expect(group.querySelector('legend')?.textContent).toBe('Accent')
+    expect(buttons.map((el) => el.textContent)).toEqual(['Cobalt', 'Terracotta', 'Violet'])
+    expect(buttons.map((el) => el.type)).toEqual(['button', 'button', 'button'])
+    expect(buttons.map((el) => el.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false'])
+    expect(buttons.map((el) => el.querySelector('[aria-hidden="true"]')?.getAttribute('data-swatch')))
+      .toEqual(['cobalt', 'terracotta', 'violet'])
+    act(() => button('Terracotta').click())
+    expect(pressed()).toEqual(['Terracotta'])
+    expect(document.documentElement.dataset.accent).toBe('terracotta')
     expect(localStorage.getItem('essentia-accent')).toBe('terracotta')
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
   })
 
+  it('shows a stored blue as Cobalt', () => {
+    document.documentElement.dataset.accent = 'blue'
+    render(<AccentSelect />)
+    expect(pressed()).toEqual(['Cobalt'])
+  })
+
   it('announces unsaved choice when persistence fails and clears feedback on retry', () => {
     render(<AccentSelect />)
+    const group = container.querySelector('fieldset')!
     const save = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-    const select = container.querySelector('select')!
-    act(() => {
-      select.value = 'violet'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-    expect(select.value).toBe('violet')
-    expect(select.getAttribute('aria-describedby')).toBe(container.querySelector('[role="status"]')?.id)
+    act(() => button('Violet').click())
+    expect(pressed()).toEqual(['Violet'])
+    expect(group.getAttribute('aria-describedby')).toBe(container.querySelector('[role="status"]')?.id)
     expect(container.querySelector('[role="status"]')?.textContent).toContain('could not save')
     act(() => {
       document.documentElement.dataset.accent = 'cobalt'
       window.dispatchEvent(new Event('essentia-accent-change'))
     })
-    expect(select.value).toBe('cobalt')
+    expect(pressed()).toEqual(['Cobalt'])
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
     save.mockRestore()
-    act(() => {
-      select.value = 'terracotta'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    act(() => button('Terracotta').click())
     expect(container.querySelector('[role="status"]')?.textContent).toBe('')
-    expect(select.hasAttribute('aria-describedby')).toBe(false)
+    expect(group.hasAttribute('aria-describedby')).toBe(false)
   })
 })
 
@@ -221,27 +227,28 @@ describe('Preferences', () => {
     const section = container.querySelector('section')!
     expect(section.getAttribute('aria-labelledby')).toBe(container.querySelector('h3')?.id)
     expect(container.querySelector('h3')?.textContent).toBe('On this device')
-    expect(container.querySelector('legend')?.textContent).toBe('Theme')
+    expect([...container.querySelectorAll('legend')].map((legend) => legend.textContent)).toEqual(['Theme', 'Accent'])
     expect([...container.querySelectorAll('label')].map((label) => label.textContent))
-      .toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+      .toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect([...container.querySelectorAll('button[aria-pressed]')].map((button) => button.textContent))
+      .toEqual(['Cobalt', 'Terracotta', 'Violet'])
     expect(container.textContent).toContain('Applies to every app in this browser.')
   })
 
   it('keeps every choice for the page and shows each save failure', () => {
     render(<Preferences />)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-    const [language, accent] = container.querySelectorAll('select')
+    const language = container.querySelector('select')!
+    const violet = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Violet')!
     act(() => container.querySelector<HTMLInputElement>('input[value="dark"]')!.click())
+    act(() => violet.click())
     act(() => {
-      accent!.value = 'violet'
-      accent!.dispatchEvent(new Event('change', { bubbles: true }))
+      language.value = 'pt-PT'
+      language.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    act(() => {
-      language!.value = 'pt-PT'
-      language!.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-    expect(accent!.value).toBe('violet')
-    expect(language!.value).toBe('pt-PT')
+    expect(violet.getAttribute('aria-pressed')).toBe('true')
+    expect(violet.textContent).toBe('Violeta')
+    expect(language.value).toBe('pt-PT')
     expect(document.documentElement.dataset.theme).toBe('dark')
     const messages = [...container.querySelectorAll('[role="status"]')].map((status) => status.textContent)
     expect(messages).toEqual([

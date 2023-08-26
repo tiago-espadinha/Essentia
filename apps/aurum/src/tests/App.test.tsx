@@ -50,7 +50,8 @@ describe('offline finance', () => {
       expect(buttonNamed('Tentar novamente')).toBeTruthy()
       expect(document.querySelector('form')).toBeNull()
       click($('header #account-button'))
-      expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Claro', 'Escuro', 'Igual ao sistema', 'Idioma', 'Cor de destaque'])
+      expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Claro', 'Escuro', 'Igual ao sistema', 'Idioma'])
+      expect([...document.querySelectorAll('dialog button[aria-pressed]')].map((button) => button.textContent)).toEqual(['Cobalto', 'Terracota', 'Violeta'])
     } finally {
       document.documentElement.lang = 'en-GB'
     }

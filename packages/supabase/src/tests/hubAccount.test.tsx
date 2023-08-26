@@ -255,6 +255,7 @@ describe('hub account panel', () => {
   }
 
   const labels = () => [...container.querySelectorAll('dialog label')].map((label) => label.textContent)
+  const accentButtons = () => [...container.querySelectorAll('dialog button[aria-pressed]')].map((button) => button.textContent)
 
   it('opens Language and Accent with a sign-in route while signed out, and signing in closes it', async () => {
     act(() => server.emit('SIGNED_OUT', null))
@@ -263,7 +264,8 @@ describe('hub account panel', () => {
     expect(button('Account').getAttribute('aria-expanded')).toBe('true')
     expect(container.querySelector('dialog h2')?.textContent).toBe('Account')
     expect(container.textContent).toContain('Not signed in.')
-    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect(accentButtons()).toEqual(['Cobalt', 'Terracotta', 'Violet'])
     expect(container.textContent).toContain('Applies to every app in this browser.')
     expect(document.activeElement).toBe(button('Sign in'))
     await click('Sign in')
@@ -279,7 +281,8 @@ describe('hub account panel', () => {
   it('shows the preferences above the sign-out answers while signed in, starting on the first account action', async () => {
     await click('Account')
     expect(container.textContent).toContain('ana@example.com')
-    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect(accentButtons()).toEqual(['Cobalt', 'Terracotta', 'Violet'])
     expect(document.activeElement).toBe(button('Change'))
     const section = container.querySelector('dialog section')!
     expect(section.compareDocumentPosition(button('Sign out')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -294,18 +297,15 @@ describe('hub account panel', () => {
     act(() => server.emit('INITIAL_SESSION', null))
     expect(container.querySelector('dialog')).not.toBeNull()
     expect(container.textContent).toContain('Not signed in.')
-    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect(accentButtons()).toEqual(['Cobalt', 'Terracotta', 'Violet'])
   })
 
   it('works in a build without accounts and hands focus back on close', async () => {
     remount(null)
     await click('Account')
     expect(container.textContent).toContain('Account unavailable in this build.')
-    const accent = container.querySelectorAll<HTMLSelectElement>('dialog select')[1]!
-    act(() => {
-      accent.value = 'violet'
-      accent.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    await click('Violet')
     expect(localStorage.getItem('essentia-accent')).toBe('violet')
     await click('Close')
     expect(container.querySelector('dialog')).toBeNull()

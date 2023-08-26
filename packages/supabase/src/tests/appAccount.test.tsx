@@ -38,6 +38,7 @@ function render(auth: Auth, { state = 'synced' as SyncState, onSync = vi.fn(asyn
 const button = (name: string) => [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)!
 const click = async (name: string) => act(async () => button(name).click())
 const labels = () => [...container.querySelectorAll('dialog label')].map((label) => label.textContent)
+const accentButtons = () => [...container.querySelectorAll('dialog button[aria-pressed]')].map((button) => button.textContent)
 const alert = () => container.querySelector('[role="alert"]')?.textContent
 
 beforeEach(() => {
@@ -62,7 +63,8 @@ describe('SuiteAccountPanel with an app sync', () => {
     render(auth, { withClient })
     await click('Account')
     expect(container.textContent).toContain(says)
-    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect(accentButtons()).toEqual(['Cobalt', 'Terracotta', 'Violet'])
     expect(container.querySelector('.account__sync [role="status"], [role="status"].account__sync')).toBeNull()
     expect(container.textContent).not.toContain(TEXT.synced)
   })
@@ -101,7 +103,8 @@ describe('SuiteAccountPanel with an app sync', () => {
     expect([...container.querySelectorAll('dialog h3')].map((heading) => heading.textContent)).toEqual(['Sync in Virtus', 'On this device', 'Sign out'])
     expect(container.querySelector('[role="status"]')?.textContent).toBe(TEXT.synced)
     expect(container.textContent).toContain('Sends your latest Virtus changes first, then clears this device’s account data in Folio, Acta, Virtus and Merces. Work made while signed out stays; your other devices stay signed in. Saved note versions aren’t synced and are removed too.')
-    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect(labels()).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect(accentButtons()).toEqual(['Cobalt', 'Terracotta', 'Violet'])
     expect(document.activeElement).toBe(button('Change'))
     expect(container.textContent).not.toContain('Sign out and discard')
   })

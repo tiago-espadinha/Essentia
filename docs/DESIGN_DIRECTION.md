@@ -275,9 +275,12 @@ close button. Sections are separated by hairlines with 17 px serif headings:
    latest changes haven't reached your account yet. Try again, or sign out anyway and
    lose them.", with Try again; Sign out then becomes Sign out anyway.
 3. **On this device.** Theme (Light, Dark, Match system), Language, Accent (Cobalt,
-   Terracotta, Violet), each a segmented control or native select, with "Applies to
-   every app in this browser." Theme is a segmented radio group; Match system follows
-   the operating system. There is no theme toggle in the header.
+   Terracotta, Violet), with "Applies to every app in this browser." Theme is a
+   segmented radio group; Match system follows the operating system. Language is a
+   native select. Accent is a group of three equal-width buttons, 40 px (44 px on
+   phone), each a 14 px dot in that accent for the current theme beside its name, in a
+   sketched `--color-line-strong` outline; the chosen one has an ink outline, 600
+   weight and `aria-pressed`. There is no theme toggle in the header.
 4. **Sign out**, with what it does: "Sends your latest {app} changes first, then clears
    this device's account data in Folio, Acta, Virtus and Merces. Work made while
    signed out stays; your other devices stay signed in." Folio and Dictum add "Saved note
@@ -326,7 +329,7 @@ immediate and final: there is no recovery period.
 
 ## Accent preference
 
-Choose Accent in the account panel of the hub or any app; native named options work with keyboard and touch.
+Choose Accent in the account panel of the hub or any app; the named buttons work with keyboard and touch.
 The choice applies immediately and before rendering each app on reload. Invalid,
 missing or removed preferences fall back to Cobalt; a stored Blue reads as Cobalt.
 Blocked reads use the default; a failed save keeps the current-page choice and shows

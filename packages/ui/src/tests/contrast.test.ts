@@ -105,6 +105,16 @@ describe('token contrast', () => {
     }
   })
 
+  it('keeps each accent picker swatch equal to the accent it picks, in both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const accent of ACCENTS) {
+        for (const chosen of ACCENTS) {
+          expect(palette(theme, chosen)[`--color-swatch-${accent}`]).toBe(palette(theme, accent)['--color-accent'])
+        }
+      }
+    }
+  })
+
   for (const theme of ['light', 'dark'] as const) {
     for (const accent of ACCENTS) {
       describe(`${theme}, ${accent}`, () => {

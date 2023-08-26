@@ -39,7 +39,8 @@ describe('actual hub account adapter', () => {
     expect(account.textContent).toBe('Account')
     act(() => account.click())
     expect(container.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
-    expect(container.querySelectorAll('dialog select')).toHaveLength(2)
+    expect(container.querySelectorAll('dialog select')).toHaveLength(1)
+    expect(container.querySelectorAll('dialog button[aria-pressed]')).toHaveLength(3)
     expect(container.querySelector('form')).toBeNull()
   })
 

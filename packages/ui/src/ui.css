@@ -322,6 +322,35 @@ dialog.ui-dialog--sheet:modal {
 .ui-segmented__option:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 767px) { .ui-segmented__option { min-height: 44px; } }
 
+/* Accent: one sketched button each, led by its colour; the chosen one outlined in ink. */
+.ui-accent-choice { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ui-accent-choice legend { margin-bottom: var(--space-2); padding: 0; font-size: var(--text-label); font-weight: 500; }
+.ui-accent-choice__options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.ui-accent-choice button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-1);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.ui-accent-choice button:hover { border-image-source: var(--sketch-ink); }
+.ui-accent-choice button[aria-pressed='true'] { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; font-weight: 600; }
+.ui-accent-choice button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 767px) { .ui-accent-choice button { min-height: 44px; } }
+.ui-accent-choice__dot { flex: none; width: 14px; height: 14px; border-radius: 50%; forced-color-adjust: none; }
+.ui-accent-choice__dot[data-swatch='cobalt'] { background: var(--color-swatch-cobalt); }
+.ui-accent-choice__dot[data-swatch='terracotta'] { background: var(--color-swatch-terracotta); }
+.ui-accent-choice__dot[data-swatch='violet'] { background: var(--color-swatch-violet); }
+
 /* Opt-in overview/workspace layout; source order also serves the narrow view. */
 .ui-workspace-layout > :is(.hero, .workspace) { min-width: 0; }
 
@@ -809,7 +838,8 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 /* High contrast: the drawn images carry fixed colours, so fall back to system borders. */
 @media (forced-colors: active) {
   /* !important outranks the hover, pressed and title-row rules that set their own image. */
-  .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-accent select, .ui-dialog__header, .ui-segmented { border-image-source: none !important; }
+  .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-accent select, .ui-accent-choice button, .ui-dialog__header, .ui-segmented { border-image-source: none !important; }
   .ui-view-tab[aria-current='true'] { text-decoration: underline; }
-  .ui-segmented__option:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .ui-segmented__option:has(input:checked),
+  .ui-accent-choice button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

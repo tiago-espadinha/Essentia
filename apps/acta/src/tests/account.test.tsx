@@ -57,7 +57,8 @@ describe('Acta signed in', () => {
     // A sync finished while the test ran, so the section also names when this device last synced.
     expect($('dialog .account__synced').textContent).toMatch(/^Last synced today at \d\d:\d\d$/)
     expect($('dialog').textContent).toContain('Sends your latest Acta changes first, then clears this device’s account data')
-    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Accent'])
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect([...document.querySelectorAll('dialog button[aria-pressed]')].map((button) => button.textContent)).toEqual(['Cobalt', 'Terracotta', 'Violet'])
   })
 
   it('offers to keep signed-out tasks on this device, apart from the account', async () => {

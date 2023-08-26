@@ -1,10 +1,10 @@
 import { t } from '../locale'
 import { useLocale } from '../domain/locale'
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
-import { accents, currentAccent, setAccent, subscribeAccent, type Accent } from '../domain/accent'
-import { SelectBox } from './SelectBox'
+import { accents, currentAccent, setAccent, subscribeAccent } from '../domain/accent'
 import '../ui.css'
 
+/** The three accents as one group of buttons, each showing its own colour. */
 export function AccentSelect() {
   useLocale()
   const id = useId()
@@ -13,25 +13,20 @@ export function AccentSelect() {
   useEffect(() => subscribeAccent(() => setUnsaved(false)), [])
 
   return (
-    <div className="ui-accent">
-      <div className="ui-accent__label">
-        <label htmlFor={id}>{t('Accent')}</label>
-        <SelectBox>
-          <select
-            id={id}
-            value={accent}
-            aria-describedby={unsaved ? `${id}-error` : undefined}
-            onChange={(event) => setUnsaved(!setAccent(event.target.value as Accent))}
-          >
-            {accents.map((value) => (
-              <option key={value} value={value}>{t(value[0]!.toUpperCase() + value.slice(1))}</option>
-            ))}
-          </select>
-        </SelectBox>
+    <fieldset className="ui-accent-choice" aria-describedby={unsaved ? `${id}-error` : undefined}>
+      <legend>{t('Accent')}</legend>
+      <div className="ui-accent-choice__options">
+        {accents.map((value) => (
+          <button key={value} type="button" aria-pressed={accent === value}
+            onClick={() => setUnsaved(!setAccent(value))}>
+            <span className="ui-accent-choice__dot" data-swatch={value} aria-hidden="true" />
+            {t(value[0]!.toUpperCase() + value.slice(1))}
+          </button>
+        ))}
       </div>
       <p id={`${id}-error`} role="status" className="ui-accent__error">
         {unsaved ? t('Accent changed for this page. Your browser could not save it.') : ''}
       </p>
-    </div>
+    </fieldset>
   )
 }

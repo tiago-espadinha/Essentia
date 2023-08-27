@@ -139,12 +139,14 @@
   cursor: inherit;
 }
 .ui-checkbox:has(:checked), .ui-checkbox--partial { color: var(--color-accent); }
-/* Fine diagonal hatching in the part colour, as tall as the share of the goal. */
+/* Fine diagonal hatching in the part colour, as tall as the share of the goal,
+   inside the drawn box, whose strokes run about a sixth of the size in from each edge. */
 .ui-checkbox__fill {
   grid-area: 1 / 1;
   align-self: end;
-  width: var(--checkbox-size);
-  height: calc(var(--checkbox-size) * var(--checkbox-progress));
+  width: calc(var(--checkbox-size) * 2 / 3);
+  height: calc(var(--checkbox-size) * 2 / 3 * var(--checkbox-progress));
+  margin-bottom: calc(var(--checkbox-size) / 6);
   background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 4px);
   pointer-events: none;
 }
@@ -176,10 +178,12 @@
 
 /* Keep palette changes immediate: interpolated foreground/background pairs lose contrast. */
 
+/* The arrow alone; its name, "Back to Essentia", is visually hidden. */
 .ui-hub-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   font-size: var(--text-label);
   font-weight: 500;
@@ -647,21 +651,10 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   z-index: 20;
   min-height: 48px;
   padding: 0 var(--space-6) 0 var(--space-4);
-  border-radius: var(--radius-full);
-  border-image-source: none; /* a border image ignores the pill's radius */
   box-shadow: var(--shadow-overlay);
 }
 
 @media (max-width: 767px) {
-  .ui-app-header > .ui-hub-link { min-width: 44px; justify-content: center; }
-  .ui-app-header .ui-hub-link__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 @media (min-width: 768px) {
   :root { --header-height: 68px; }

@@ -115,7 +115,7 @@
   --width-hub: 640px;
 
   /* Radius: one uneven, hand-cut radius for every control, cell, dialog and
-   * sheet; --radius-full only for category dots and the phone create pill.
+   * sheet; --radius-full only for category dots.
    * The partial forms keep the same corners for joined or docked shapes. */
   --radius: 5px 3px 4px 2px / 3px 5px 2px 4px;
   --radius-top: 5px 3px 0 0 / 3px 5px 0 0;

@@ -651,8 +651,6 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   z-index: 20;
   min-height: 48px;
   padding: 0 var(--space-6) 0 var(--space-4);
-  border-radius: var(--radius-full);
-  border-image-source: none; /* a border image ignores the pill's radius */
   box-shadow: var(--shadow-overlay);
 }
 

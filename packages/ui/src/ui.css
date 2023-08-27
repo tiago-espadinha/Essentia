@@ -139,12 +139,14 @@
   cursor: inherit;
 }
 .ui-checkbox:has(:checked), .ui-checkbox--partial { color: var(--color-accent); }
-/* Fine diagonal hatching in the part colour, as tall as the share of the goal. */
+/* Fine diagonal hatching in the part colour, as tall as the share of the goal,
+   inside the drawn box, whose strokes run about a sixth of the size in from each edge. */
 .ui-checkbox__fill {
   grid-area: 1 / 1;
   align-self: end;
-  width: var(--checkbox-size);
-  height: calc(var(--checkbox-size) * var(--checkbox-progress));
+  width: calc(var(--checkbox-size) * 2 / 3);
+  height: calc(var(--checkbox-size) * 2 / 3 * var(--checkbox-progress));
+  margin-bottom: calc(var(--checkbox-size) / 6);
   background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 4px);
   pointer-events: none;
 }

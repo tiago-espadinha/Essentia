@@ -178,10 +178,12 @@
 
 /* Keep palette changes immediate: interpolated foreground/background pairs lose contrast. */
 
+/* The arrow alone; its name, "Back to Essentia", is visually hidden. */
 .ui-hub-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   font-size: var(--text-label);
   font-weight: 500;
@@ -655,15 +657,6 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 }
 
 @media (max-width: 767px) {
-  .ui-app-header > .ui-hub-link { min-width: 44px; justify-content: center; }
-  .ui-app-header .ui-hub-link__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 @media (min-width: 768px) {
   :root { --header-height: 68px; }

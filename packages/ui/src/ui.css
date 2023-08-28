@@ -690,7 +690,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 /* On phone the summary keeps only its first block, the figure. */
 .ui-desk__summary > :not(:first-child) { display: none; }
 .ui-desk__pane { min-width: 0; padding: 0 var(--space-4) var(--space-12); }
-.ui-desk .ui-overview__value { font-family: var(--font-hand); font-size: var(--hand-figure); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
+.ui-desk :is(.ui-overview__value, .ui-stat-strip__value) { font-family: var(--font-hand); font-size: var(--hand-figure); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
 .ui-overview__total { color: var(--color-mid); }
 /* Direction D's pane title: 26 px serif 500, quieter than the older 40 px display title. */
 .ui-desk .ui-title-row__title { font-size: var(--text-3xl); font-weight: 500; }

@@ -840,6 +840,20 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .month-day--3 { background: var(--color-heat-3); color: var(--color-on-accent); }
 .month-day--4 { background: var(--color-heat-4); color: var(--color-on-accent); }
 .month-day--later { color: var(--color-mid); }
+/* Drawn like the heat squares, more gently for their size: a corner shape per row and column,
+   tilts of up to 1°. */
+.month-cal tr:nth-child(odd) td:nth-child(odd) .month-day { border-radius: 7px 4px 6px 3px / 4px 7px 3px 6px; }
+.month-cal tr:nth-child(odd) td:nth-child(even) .month-day { border-radius: 4px 7px 3px 6px / 6px 3px 7px 4px; }
+.month-cal tr:nth-child(even) td:nth-child(odd) .month-day { border-radius: 3px 6px 7px 4px / 7px 4px 6px 3px; }
+.month-cal tr:nth-child(even) td:nth-child(even) .month-day { border-radius: 6px 3px 4px 7px / 3px 6px 4px 7px; }
+.month-cal td:nth-child(7n + 1) { --tilt: -1deg; }
+.month-cal td:nth-child(7n + 2) { --tilt: 0.5deg; }
+.month-cal td:nth-child(7n + 3) { --tilt: -0.5deg; }
+.month-cal td:nth-child(7n + 4) { --tilt: 1deg; }
+.month-cal td:nth-child(7n + 6) { --tilt: -0.5deg; }
+.month-cal td:nth-child(7n) { --tilt: 0.5deg; }
+.month-cal tr:nth-child(even) { --tilt-sign: -1; }
+.month-day { rotate: calc(var(--tilt, 0deg) * var(--tilt-sign, 1)); }
 
 .month-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-mid); }
 .month-legend__swatch { width: 10px; height: 10px; border-radius: 2px; }
@@ -1145,16 +1159,17 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   .heatmap--compact .heatmap__cell--none { background: transparent; outline: 1px dotted GrayText; outline-offset: -1px; }
   .heatmap--compact .heatmap__cell--today { outline: 2px solid Highlight; outline-offset: 1px; }
 }
-/* Set by hand: corners of 1–3 px repeating every third square, tilts of up to 3° every seventh. */
-.heatmap--compact .heatmap__cell:nth-child(3n + 1) { border-radius: 1px; }
-.heatmap--compact .heatmap__cell:nth-child(3n + 2) { border-radius: 2px 3px 3px 2px; }
-.heatmap--compact .heatmap__cell:nth-child(3n) { border-radius: 3px 2px 2px 3px; }
-.heatmap--compact .heatmap__cell:nth-child(7n + 1) { rotate: -3deg; }
-.heatmap--compact .heatmap__cell:nth-child(7n + 2) { rotate: -1deg; }
-.heatmap--compact .heatmap__cell:nth-child(7n + 3) { rotate: 1deg; }
-.heatmap--compact .heatmap__cell:nth-child(7n + 4) { rotate: 3deg; }
-.heatmap--compact .heatmap__cell:nth-child(7n + 5) { rotate: -2deg; }
-.heatmap--compact .heatmap__cell:nth-child(7n) { rotate: 2deg; }
+/* Every heat square is set by hand: corners of 1–3 px repeating every third square, tilts of
+   up to 3° every seventh (the Year's 5 px habit strips keep their square corners). */
+:is(.heatmap__cell, .year-grid:not(.year-grid--small) .year-cell, .habit-days__day, .month-legend__swatch):nth-child(3n + 1) { border-radius: 1px; }
+:is(.heatmap__cell, .year-grid:not(.year-grid--small) .year-cell, .habit-days__day, .month-legend__swatch):nth-child(3n + 2) { border-radius: 2px 3px 3px 2px; }
+:is(.heatmap__cell, .year-grid:not(.year-grid--small) .year-cell, .habit-days__day, .month-legend__swatch):nth-child(3n) { border-radius: 3px 2px 2px 3px; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 1) { rotate: -3deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 2) { rotate: -1deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 3) { rotate: 1deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 4) { rotate: 3deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 5) { rotate: -2deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n) { rotate: 2deg; }
 
 .badges {
   display: grid;

@@ -316,13 +316,14 @@ describe('Virtus', () => {
       })
     })
 
-    it('shows the current streak as a figure, named in words, with a note at a milestone', () => {
+    it('shows the current streak as a figure, 0 before it starts, named in words, with a note at a milestone', () => {
       store([{ name: 'Stretch', log: { '2022-08-12': 1, '2022-08-13': 1, '2022-08-14': 1 } }, { name: 'New' }])
       renderApp()
       const streak = (name: string) => habitRow(name).querySelector('.habit__streak')!
       expect(streak('Stretch').querySelector('[aria-hidden="true"]')!.textContent).toBe('3d')
       expect(streak('Stretch').querySelector('.visually-hidden')!.textContent).toBe('3 day streak · milestone')
-      expect(streak('New').textContent).toBe('')
+      expect(streak('New').querySelector('[aria-hidden="true"]')!.textContent).toBe('0d')
+      expect(streak('New').querySelector('.visually-hidden')!.textContent).toBe('0 day streak')
       click(checkbox('Stretch'))
       expect(streak('Stretch').querySelector('.visually-hidden')!.textContent).toBe('4 day streak')
     })

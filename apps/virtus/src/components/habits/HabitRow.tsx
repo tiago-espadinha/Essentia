@@ -134,15 +134,11 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
         <span className="visually-hidden">{t('More actions for “{name}”', { name: habit.name })}</span>
       </button>
       <p className="habit__streak">
-        {current > 0 && (
-          <>
-            <span aria-hidden="true">{formatNumber(current)}<span className="habit__streak-unit">{t(streakText.short)}</span></span>
-            <span className="visually-hidden">
-              {t(current === 1 || currentLocale() === 'en-GB' ? streakText.one : streakText.many, { count: formatNumber(current) })}
-              {unit === 'd' && MILESTONES.includes(current) && t(' · milestone')}
-            </span>
-          </>
-        )}
+        <span aria-hidden="true">{formatNumber(current)}<span className="habit__streak-unit">{t(streakText.short)}</span></span>
+        <span className="visually-hidden">
+          {t(current === 1 || currentLocale() === 'en-GB' ? streakText.one : streakText.many, { count: formatNumber(current) })}
+          {unit === 'd' && MILESTONES.includes(current) && t(' · milestone')}
+        </span>
       </p>
     </li>
   )

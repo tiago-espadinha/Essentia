@@ -10,7 +10,7 @@ function cellTitle(item: HeatDay) {
 }
 
 /** Days in Monday-first week columns, each shaded by its heat level; drawn for sight only. */
-export function HeatGrid({ weeks, days, today, small = false }: { weeks: (string | null)[][]; days: HeatDay[]; today: string; small?: boolean }) {
+export function HeatGrid({ weeks, days, today, small = false, markToday = false }: { weeks: (string | null)[][]; days: HeatDay[]; today: string; small?: boolean; markToday?: boolean }) {
   const byDay = new Map(days.map((item) => [item.day, item]))
   return (
     <div className={small ? 'year-grid year-grid--small' : 'year-grid'} aria-hidden="true">
@@ -18,7 +18,8 @@ export function HeatGrid({ weeks, days, today, small = false }: { weeks: (string
         const item = day && byDay.get(day)
         if (!item) return <span key={`pad-${index}`} className="year-grid__pad" />
         const later = item.day > today ? ' year-cell--later' : ''
-        return <span key={item.day} className={`year-cell year-cell--${item.level ?? 'none'}${later}`} title={small ? undefined : cellTitle(item)} />
+        const now = markToday && item.day === today ? ' year-cell--today' : ''
+        return <span key={item.day} className={`year-cell year-cell--${item.level ?? 'none'}${later}${now}`} title={small ? undefined : cellTitle(item)} />
       })}
     </div>
   )

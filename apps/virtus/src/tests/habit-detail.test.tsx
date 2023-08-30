@@ -79,6 +79,7 @@ describe('habit page', () => {
     expect(document.querySelectorAll('.detail .year-grid .year-cell')).toHaveLength(26 * 7)
     expect(document.querySelectorAll('.detail .year-grid .year-cell--4')).toHaveLength(1)
     expect(document.querySelectorAll('.detail .year-grid .year-cell--1')).toHaveLength(1)
+    expect(document.querySelectorAll('.detail__heat .year-cell--today')).toHaveLength(1)
     expect($('.detail .year-legend__note').textContent).toBe('Darker means more pages; pale squares are partial days.')
     expect($('#heat-title ~ .visually-hidden caption').textContent).toBe('Read by month, last 26 weeks')
   })

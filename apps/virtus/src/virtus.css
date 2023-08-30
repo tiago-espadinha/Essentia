@@ -943,6 +943,15 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   .month-day[aria-current='date'] .month-day__date { border: 1px solid CanvasText; }
   .habit-days__day { border: 1px solid CanvasText; }
   .habit-days__day--done { background: Highlight; }
+  /* The habit page's 26-week grid: forced colours drop the shades, so the steps are drawn as on the
+     sidebar heatmap: nothing done is hollow, done is solid, days not yet due are dotted, today's outline sits outside. */
+  .detail__heat .year-cell--0 { background: Canvas; outline: 1px solid CanvasText; outline-offset: -1px; }
+  .detail__heat .year-cell--1,
+  .detail__heat .year-cell--2,
+  .detail__heat .year-cell--3,
+  .detail__heat .year-cell--4 { background: CanvasText; }
+  .detail__heat .year-cell--none { background: transparent; box-shadow: none; outline: 1px dotted GrayText; outline-offset: -1px; }
+  .detail__heat .year-cell--today { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 
 /* Habit page: breadcrumb, name and Edit, four figures, the trend, then the

@@ -25,7 +25,7 @@ scripts/
 ```
 
 - There is no server of our own. Every app is a static bundle; the only backend is one Supabase project (Auth and Postgres).
-- The Accent selector in the hub account panel saves a validated Terracotta/Blue/Violet ID under `essentia-accent`. Each app loads the same blocking external startup script through a public symlink before styles/modules; it applies the saved palette and listens for cross-tab changes. Unknown/missing values default to Terracotta. Failed writes keep the current-page choice with feedback; preferences never sync to accounts.
+- The hub account panel picks the accent with three colour buttons (Cobalt, Terracotta, Violet) and saves a validated ID under `essentia-accent`. Each app loads the same blocking external startup script through a public symlink before styles/modules; it applies the saved palette and listens for cross-tab changes. Unknown or missing values default to Cobalt, and a stored `blue` (the old name for Cobalt) counts as Cobalt. Failed writes keep the current-page choice with feedback; preferences never sync to accounts.
 - All apps share one origin, so they share the theme choice (`essentia-theme` in localStorage) and the Supabase session.
 - The Language selector in the hub account panel stores `en-GB` or `pt-PT` under `essentia-locale`.
   A blocking shared startup script sets HTML `lang` and handles cross-tab changes.

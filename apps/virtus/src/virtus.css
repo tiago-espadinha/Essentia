@@ -166,6 +166,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Above the title, so it needs the same space below as above. */
+.workspace > .sync-notice:not(.timer-bar) {
+  margin-bottom: var(--space-3);
+}
+
 .undo__button {
   flex: none;
   min-height: 44px;

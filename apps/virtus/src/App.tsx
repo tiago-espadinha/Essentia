@@ -306,18 +306,17 @@ export default function App() {
           </span>
         </PaneTabs>
         <div className={view === 'month' && !detailFor ? 'workspace workspace--month' : 'workspace'}>
-          {/* Stats has its own, with the range beside it, Week, Month and Year theirs, with the arrows, and a habit's page its name. */}
-          {detailFor ? null : view === 'today'
-            ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
-            : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
-          <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
-
           {syncState === 'failed' && (
             <div className="sync-notice" role="status">
               <span className="sync-notice__text">{t(SYNC_FAILED)}</span>
               <button type="button" className="undo__button" onClick={() => void sync()}>{t("Try again")}</button>
             </div>
           )}
+          {/* Stats has its own, with the range beside it, Week, Month and Year theirs, with the arrows, and a habit's page its name. */}
+          {detailFor ? null : view === 'today'
+            ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
+            : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
+          <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {saveFailed && (
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>

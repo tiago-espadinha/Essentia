@@ -1174,16 +1174,17 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   .heatmap--compact .heatmap__cell--today { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 /* Every heat square is set by hand: corners of 1–3 px repeating every third square, tilts of
-   up to 3° every seventh (the Year's 5 px habit strips keep their square corners). */
+   up to 3° repeating every fifth. Grids run in columns of seven, so a period that divides seven
+   would turn a whole row the same way; five keeps neighbours in a row and in a column apart
+   (the Year's 5 px habit strips keep their square corners). */
 :is(.heatmap__cell, .year-grid:not(.year-grid--small) .year-cell, .habit-days__day, .month-legend__swatch):nth-child(3n + 1) { border-radius: 1px; }
 :is(.heatmap__cell, .year-grid:not(.year-grid--small) .year-cell, .habit-days__day, .month-legend__swatch):nth-child(3n + 2) { border-radius: 2px 3px 3px 2px; }
 :is(.heatmap__cell, .year-grid:not(.year-grid--small) .year-cell, .habit-days__day, .month-legend__swatch):nth-child(3n) { border-radius: 3px 2px 2px 3px; }
-:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 1) { rotate: -3deg; }
-:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 2) { rotate: -1deg; }
-:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 3) { rotate: 1deg; }
-:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 4) { rotate: 3deg; }
-:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n + 5) { rotate: -2deg; }
-:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(7n) { rotate: 2deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(5n + 1) { rotate: -3deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(5n + 2) { rotate: 2deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(5n + 3) { rotate: -1deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(5n + 4) { rotate: 3deg; }
+:is(.heatmap__cell, .year-cell, .habit-days__day, .month-legend__swatch):nth-child(5n) { rotate: -2deg; }
 
 .badges {
   display: grid;

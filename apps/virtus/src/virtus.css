@@ -820,8 +820,9 @@ button.week-cell--done,
   min-height: 44px;
   aspect-ratio: 7 / 6;
   padding: var(--space-1);
-  border: 0;
-  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: 0;
   background: transparent;
   color: var(--color-ink);
   font: inherit;
@@ -838,19 +839,14 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .month-day__dots { display: flex; gap: 3px; min-height: 8px; }
 .month-day__dots .category-marker { margin: 0; box-shadow: 0 0 0 1.5px var(--color-bg); }
 
-.month-day--none { outline: 1px solid var(--color-faint); outline-offset: -1px; }
+.month-day--none { border-image-source: none; outline: 1px solid var(--color-faint); outline-offset: -1px; }
 .month-day--0 { background: var(--color-heat-0); }
 .month-day--1 { background: var(--color-heat-1); }
 .month-day--2 { background: var(--color-heat-2); }
 .month-day--3 { background: var(--color-heat-3); color: var(--color-on-accent); }
 .month-day--4 { background: var(--color-heat-4); color: var(--color-on-accent); }
 .month-day--later { color: var(--color-mid); }
-/* Drawn like the heat squares, more gently for their size: a corner shape per row and column,
-   tilts of up to 1°. */
-.month-cal tr:nth-child(odd) td:nth-child(odd) .month-day { border-radius: 7px 4px 6px 3px / 4px 7px 3px 6px; }
-.month-cal tr:nth-child(odd) td:nth-child(even) .month-day { border-radius: 4px 7px 3px 6px / 6px 3px 7px 4px; }
-.month-cal tr:nth-child(even) td:nth-child(odd) .month-day { border-radius: 3px 6px 7px 4px / 7px 4px 6px 3px; }
-.month-cal tr:nth-child(even) td:nth-child(even) .month-day { border-radius: 6px 3px 4px 7px / 3px 6px 4px 7px; }
+/* Drawn like the Week cells: the sketched line outline, square corners, tilts of up to 1°. */
 .month-cal td:nth-child(7n + 1) { --tilt: -1deg; }
 .month-cal td:nth-child(7n + 2) { --tilt: 0.5deg; }
 .month-cal td:nth-child(7n + 3) { --tilt: -0.5deg; }
@@ -943,7 +939,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 }
 
 @media (forced-colors: active) {
-  .month-day { border: 1px solid CanvasText; }
+  .month-day { border: 1px solid CanvasText; border-image-source: none; }
   button.month-day[aria-pressed='true'] { outline: 3px solid Highlight; }
   .month-day[aria-current='date'] .month-day__date { border: 1px solid CanvasText; }
   .habit-days__day { border: 1px solid CanvasText; }

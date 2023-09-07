@@ -123,6 +123,9 @@
   --radius-end: 0 3px 4px 0 / 0 5px 2px 0;
   --radius-full: 9999px;
 
+  /* Controls: one height for buttons, fields and the create pill at every width. */
+  --control-height: 44px;
+
   /* Motion */
   --duration-fast: 150ms;
   --duration-normal: 250ms;

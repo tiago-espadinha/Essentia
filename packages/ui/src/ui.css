@@ -17,14 +17,14 @@
 .ui-title-row__controls .ui-icon-button:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 .ui-icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Controls are 44 px on phone and 40 px from 768 px (Desk). */
+/* Buttons and fields share --control-height (44 px) at every width. */
 .ui-button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -66,7 +66,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-3);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
@@ -170,7 +170,6 @@
 
 @media (min-width: 768px) {
   .ui-icon-button { min-width: 40px; min-height: 40px; }
-  .ui-button, .ui-field { min-height: 40px; }
   .ui-field__input { min-height: 38px; }
 }
 
@@ -649,7 +648,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   right: var(--space-4);
   bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   z-index: 20;
-  min-height: 48px;
+  min-height: var(--control-height);
   padding: 0 var(--space-6) 0 var(--space-4);
   box-shadow: var(--shadow-overlay);
 }
@@ -751,7 +750,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 /* The pane's "New …": hidden on phone, where the create pill takes over. */
 .ui-pane-tabs__create { display: none; }
 /* Filter: opens the app's filter sheet below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */
-.ui-pane-tabs__filter { min-height: 40px; padding: 0 var(--space-3); }
+.ui-pane-tabs__filter { min-height: var(--control-height); padding: 0 var(--space-3); }
 .ui-pane-tabs__count {
   min-width: 20px;
   padding: 0 var(--space-1);

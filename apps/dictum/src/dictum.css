@@ -164,7 +164,7 @@
 
 .undo__button {
   flex: none;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: none;
   background: transparent;
@@ -550,7 +550,7 @@
 
   .toolbar__button {
     min-width: 44px;
-    min-height: 44px;
+    min-height: var(--control-height);
   }
 }
 

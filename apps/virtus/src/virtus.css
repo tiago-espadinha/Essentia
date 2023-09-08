@@ -64,7 +64,7 @@
 /* The filter sheet below 1024 px: the sidebar's groups, rows tall enough to tap. */
 .filter-sheet__group { display: grid; gap: var(--space-2); }
 .filter-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
-.filter-sheet__group .category-list__row { min-height: 44px; }
+.filter-sheet__group .category-list__row { min-height: var(--control-height); }
 
 /* Phone: room for the create pill; the tab bar names the view, so the title row is hidden,
    except on Week, Month and Year, where it carries the period and its arrows. */
@@ -173,7 +173,7 @@
 
 .undo__button {
   flex: none;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: none;
   background: transparent;
@@ -350,7 +350,7 @@
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
-  .habit__log { min-height: 44px; }
+  .habit__log { min-height: var(--control-height); }
 }
 
 /* With a pointer, the actions float over the end of the name so hidden ones
@@ -404,7 +404,7 @@
 }
 
 .habit__action {
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-2);
   border: none;
   background: transparent;
@@ -497,7 +497,7 @@ select.input { cursor: pointer; }
 
 .days__day {
   min-width: 44px;
-  min-height: 44px;
+  min-height: var(--control-height);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
   border-radius: var(--radius);
@@ -566,7 +566,7 @@ select.input { cursor: pointer; }
 .timer__controls button { justify-content: center; min-height: 48px; }
 
 .timer__discard {
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-3);
   border: none;
   background: none;
@@ -959,7 +959,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
    26-week heatmap beside the history from 1024 px. */
 .detail__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-mid); }
 .detail__back {
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0;
   border: 0;
   background: none;

@@ -203,7 +203,7 @@
 
 .notice__action {
   flex: none;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
@@ -354,7 +354,7 @@
 
 .undo__button {
   flex: none;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0 var(--space-4);
   border: none;
   background: transparent;
@@ -979,7 +979,7 @@
 
 .recurring-form__fix {
   justify-self: start;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 0;
   border: none;
   background: transparent;
@@ -1010,7 +1010,7 @@
   .aurum--month .workspace > .ui-title-row .month-arrows { display: none; }
   .transactions { margin-top: var(--space-6); }
   .filters { flex-basis: 100%; }
-  .row__action { min-height: 44px; }
+  .row__action { min-height: var(--control-height); }
 
   /* Description and amount, then "category · date" under the description. */
   .row--transaction {

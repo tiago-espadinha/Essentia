@@ -8,13 +8,19 @@ setupApp()
 
 // jsdom has no layout or computed colours, so contrast is checked in the browser
 // by the design critique instead. The whole body, so open dialogs are included.
+// The heat grids (Year and a habit's page) are left out: they are aria-hidden drawings of
+// hundreds of empty cells, which nearly doubled the axe run and let it near the time limit
+// under load. Their text alternative, the month tables, is still checked, and a test below
+// keeps the grids hidden and free of controls.
+const context = { include: [document.body], exclude: ['.year-grid'] }
+
 // axe refuses to start while an earlier run is unfinished. A test that times out on a busy
 // machine leaves its run going, so each run waits for the last one to settle first; otherwise
 // that one timeout fails every test after it with "Axe is already running".
 let lastRun: Promise<unknown> = Promise.resolve()
 
 async function seriousViolations(): Promise<string[]> {
-  const run = lastRun.then(() => axe.run(document.body, { rules: { 'color-contrast': { enabled: false } } }))
+  const run = lastRun.then(() => axe.run(context, { rules: { 'color-contrast': { enabled: false } } }))
   lastRun = run.catch(() => undefined)
   const { violations } = await run
   return violations
@@ -50,6 +56,22 @@ describe('accessibility', () => {
     renderApp()
     click(buttonNamed(view))
     expect(await seriousViolations()).toEqual([])
+  })
+
+  it.each([
+    ['Year', () => click(buttonNamed('Year'))],
+    ['a habit’s page', () => openStats('Read')],
+  ])('keeps the heat grids it leaves out hidden and free of controls in %s', (_screen, open) => {
+    seed()
+    renderApp()
+    open()
+    const grids = [...document.querySelectorAll('.year-grid')]
+    expect(grids.length).toBeGreaterThan(0)
+    for (const grid of grids) {
+      expect(grid.getAttribute('aria-hidden')).toBe('true')
+      // Only empty spans, so nothing in a grid can take focus.
+      expect(grid.querySelector(':not(span), [tabindex]')).toBeNull()
+    }
   })
 
   it('has no serious violations in Stats without habits', async () => {

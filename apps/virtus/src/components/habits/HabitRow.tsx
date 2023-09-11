@@ -116,7 +116,10 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
                 <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
               </button>
               <button id={logId(habit)} type="button" className="habit__log" aria-haspopup="dialog" onClick={() => onOpenLog(habit)}>
-                <span className="habit__amount" aria-hidden="true">{amountToday(habit, today)}</span>
+                <span className="habit__amount" aria-hidden="true">
+                  <span className="habit__figure">{figureToday(habit, today)}</span>{' '}
+                  <span className="habit__unit">{habit.unit}</span>
+                </span>
                 <span className="visually-hidden habit__log-label">{logLabel(habit, today, progress)}</span>
               </button>
               <button id={stepId(habit, 1)} type="button" className="habit__step" disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
@@ -170,11 +173,16 @@ function periodText(habit: Habit, today: string): string {
   return t(periodOf(habit) === 'month' ? '{done} of {due} this month' : '{done} of {due} this week', counts)
 }
 
-/** "3 / 5 km", or "3 km" without a daily target. */
-function amountToday(habit: Habit, today: string): string {
+/** "3 / 5", or "3" without a daily target. */
+function figureToday(habit: Habit, today: string): string {
   const logged = formatHabitAmount(habit.log[today] ?? 0)
   const target = dailyTarget(habit)
-  return target === null ? `${logged} ${habit.unit}` : `${logged} / ${formatHabitAmount(target)} ${habit.unit}`
+  return target === null ? logged : `${logged} / ${formatHabitAmount(target)}`
+}
+
+/** "3 / 5 km", or "3 km" without a daily target. */
+function amountToday(habit: Habit, today: string): string {
+  return `${figureToday(habit, today)} ${habit.unit}`
 }
 
 /** The log button's name states the habit and today's progress, so the state never rests on the glyph alone. */

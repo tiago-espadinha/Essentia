@@ -36,6 +36,11 @@ export interface HabitForm {
   remindPartial: boolean
 }
 
+/** The longest unit the form takes; longer ones synced before the limit still load (LIMITS.unit). */
+export const UNIT_LIMIT = 15
+/** The largest daily target or weekly goal: one below a million. */
+export const MAX_TARGET = 999_999
+
 export type FormErrors = Partial<Record<'name' | 'tags' | 'repeat' | 'days' | 'times' | 'every' | 'from' | 'month' | 'unit' | 'target' | 'remind', string>>
 
 export const EMPTY_FORM: HabitForm = {
@@ -155,10 +160,13 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
   const read = readSchedule(form, today)
   if ('error' in read) errors[read.field] = read.error
   if (form.numeric && !form.unit.trim()) errors.unit = 'Name the unit, like pages or minutes.'
+  else if (form.numeric && [...form.unit.trim()].length > UNIT_LIMIT) errors.unit = 'Keep the unit to 15 characters.'
   const typedTarget = form.target.trim() !== ''
   const target = typedTarget ? parseAmount(form.target) : null
   if (form.numeric && typedTarget && target === null) {
     errors.target = 'Use a number above zero, or leave it empty.'
+  } else if (form.numeric && target !== null && target > MAX_TARGET) {
+    errors.target = 'Use a number up to 999,999.'
   } else if (form.numeric && form.repeat === 'amount_week' && target === null) {
     errors.target = 'Set the goal for the week.'
   }

@@ -111,6 +111,8 @@ export const messages: Record<string, string> = {
   "Pick at least one day.": "Escolha pelo menos um dia.",
   "Name the unit, like pages or minutes.": "Indique a unidade, como páginas ou minutos.",
   "Use a number above zero, or leave it empty.": "Use um número superior a zero, com ponto decimal, ou deixe em branco.",
+  "Keep the unit to 15 characters.": "Use no máximo 15 caracteres na unidade.",
+  "Use a number up to 999,999.": "Use um número até 999 999.",
   "Edit": "Editar",
   "Delete": "Eliminar",
   "{count} day streak": "Sequência de {count} dia",

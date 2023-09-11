@@ -32,6 +32,15 @@ describe('habit form', () => {
     }
   })
 
+  it('keeps a unit to 15 characters and a target below a million', () => {
+    const form: HabitForm = { ...EMPTY_FORM, name: 'Read', numeric: true, unit: 'pages' }
+    expect(readForm({ ...form, unit: 'x'.repeat(15) })).toHaveProperty('draft')
+    expect(readForm({ ...form, unit: 'x'.repeat(16) })).toEqual({ errors: { unit: 'Keep the unit to 15 characters.' } })
+    expect(readForm({ ...form, target: '999999' })).toMatchObject({ draft: { target: 999_999 } })
+    expect(readForm({ ...form, target: '999999.01' })).toEqual({ errors: { target: 'Use a number up to 999,999.' } })
+    expect(readForm({ ...form, repeat: 'amount_week', target: '1000000' })).toEqual({ errors: { target: 'Use a number up to 999,999.' } })
+  })
+
   it('reports each missing or invalid field', () => {
     expect(readForm({ ...EMPTY_FORM, repeat: 'some', numeric: true, target: '-2' })).toEqual({
       errors: {

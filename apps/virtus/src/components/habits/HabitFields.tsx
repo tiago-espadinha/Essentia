@@ -1,7 +1,7 @@
 import { Checkbox, SelectBox } from '@essentia/ui'
 import { t } from '../../locale'
 import { timerUnitOf, WEEK, WEEKDAY_NAMES, type Weekday } from '../../domain/habits'
-import type { FormErrors, HabitForm, Repeat } from '../../domain/habitForm'
+import { UNIT_LIMIT, type FormErrors, type HabitForm, type Repeat } from '../../domain/habitForm'
 import { LIMITS } from '../../data/sync'
 import { ReminderField } from './ReminderField'
 
@@ -212,7 +212,7 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
             label={t("Unit")}
             value={form.unit}
             placeholder={t("pages, minutes…")}
-            maxLength={LIMITS.unit}
+            maxLength={UNIT_LIMIT}
             error={errors.unit && t(errors.unit)}
             onChange={(unit) => set({ unit })}
           />

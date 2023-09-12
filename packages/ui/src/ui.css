@@ -38,14 +38,16 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease);
 }
-/* Primary: the accent fill inside an accent sketch drawn 3 px outside it. */
+/* Primary: the accent sketch drawn at the button edge, the fill 3 px inside it, so it spans the same height as a secondary. */
 .ui-button--primary {
   background: var(--color-accent);
+  background-clip: padding-box;
   color: var(--color-on-accent);
   font-weight: 600;
-  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+  border: 3px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px stretch;
 }
-.ui-button--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
+.ui-button--primary:hover:not(:disabled) { background-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 .ui-button--secondary { border-image: var(--sketch-line) 9 / 9px stretch; }
 .ui-button--secondary:hover:not(:disabled) { border-image-source: var(--sketch-ink); }
 .ui-button--text { padding: 0 var(--space-3); }

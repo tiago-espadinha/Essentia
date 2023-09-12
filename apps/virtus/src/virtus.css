@@ -124,6 +124,8 @@
 }
 
 .input::placeholder { color: var(--color-mid); }
+/* Focus redraws the field's own sketch in the accent rather than adding a ring. */
+.input:focus { outline: none; border-image-source: var(--sketch-accent); }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
 .input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
@@ -788,6 +790,7 @@ button.week-cell--done,
   .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit--menu .habit__action, .habit__step,
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
+  .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }
   .week-cell { border: 1px solid CanvasText; border-image-source: none; }
   .week-cell--done,
   button.week-cell--done,
@@ -1287,8 +1290,8 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   background: transparent;
   font-size: var(--text-sm);
 }
-.history__note-input:hover,
-.history__note-input:focus { border-image-source: var(--sketch-line); }
+.history__note-input:hover { border-image-source: var(--sketch-line); }
+.history__note-input:focus { border-image-source: var(--sketch-accent); }
 .history__note-input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 /* Phone: the note takes its own line under the date, cell and state, at full touch height. */

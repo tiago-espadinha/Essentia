@@ -89,7 +89,8 @@
   font-size: var(--text-md);
 }
 .ui-field__input:focus { outline: none; }
-.ui-field:focus-within { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+/* Focus redraws the field's own sketch in the accent rather than adding a ring. */
+.ui-field:focus-within { border-image-source: var(--sketch-accent); }
 
 /* Toggle filter: 30 px, sketched; pressed = ink fill inside an ink sketch 2 px outside. On phone a ::before widens the hit area to 44 px. */
 .ui-chip {
@@ -834,6 +835,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   /* !important outranks the hover, pressed and title-row rules that set their own image. */
   .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-accent select, .ui-accent-choice button, .ui-dialog__header, .ui-segmented { border-image-source: none !important; }
   .ui-view-tab[aria-current='true'] { text-decoration: underline; }
+  .ui-field:focus-within { outline: 2px solid Highlight; outline-offset: var(--space-0-5); }
   .ui-segmented__option:has(input:checked),
   .ui-accent-choice button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }

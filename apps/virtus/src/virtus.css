@@ -289,12 +289,12 @@
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
-  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-image: var(--sketch-small-line) 9 / 9px stretch;
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
 }
-.habit__step:hover:not(:disabled, [aria-disabled='true']) { border-image-source: var(--sketch-ink); }
+.habit__step:hover:not(:disabled, [aria-disabled='true']) { border-image-source: var(--sketch-small-ink); }
 .habit__step:is(:disabled, [aria-disabled='true']) { opacity: 0.4; cursor: default; }
 .habit__step svg { width: 14px; height: 14px; }
 
@@ -582,7 +582,7 @@ select.input { cursor: pointer; }
 .timer__discard:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* The row's timer button marks the habit being timed. */
-.habit__step--timing { background: var(--color-part); color: var(--color-accent); border-image-source: var(--sketch-ink); }
+.habit__step--timing { background: var(--color-part); color: var(--color-accent); border-image-source: var(--sketch-small-ink); }
 
 /* Today's bar for a session whose dialog is closed. */
 .timer-bar { margin-top: 0; margin-bottom: var(--space-3); }

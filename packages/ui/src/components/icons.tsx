@@ -31,4 +31,6 @@ export const TickIcon = () => <LineIcon size={12} view={20} strokeWidth={2.1}><p
 export const FilterIcon = () => <LineIcon><path d="M1.2 4.8C5.8 3.4 10.2 4.8 14.8 3.2M3.6 8.6C6.9 7.3 9.4 8.8 12.4 7.2M6.1 12.5C7.2 11.5 8.1 12.7 9.8 11.4" /></LineIcon>
 export const ExternalIcon = () => <LineIcon><path d="M6.1 3.9C8 4.1 10 3.8 12.1 4.1C11.9 6 12.2 8 11.9 10.1M12 4C9.4 6.7 6.7 9.3 4 12.1" /></LineIcon>
 export const MoreIcon = () => <LineIcon><circle cx="3.5" cy="8" r="0.75" /><circle cx="8" cy="8" r="0.75" /><circle cx="12.5" cy="8" r="0.75" /></LineIcon>
+// The head's loop overshoots where it closes; the shoulders lean, like the search lens.
+export const AccountIcon = () => <LineIcon size={20} view={20}><path d="M9.4 3.5C11.8 3.2 13.6 4.9 13.5 7.1C13.4 9.1 11.8 10.6 9.8 10.4C7.8 10.3 6.4 8.6 6.7 6.7C6.9 5 8.6 3.6 10.7 3.8C11.4 3.9 12 4.2 12.5 4.7M3.1 17.3C3.6 13.9 6.4 11.8 10.1 11.9C13.4 12 15.7 13.8 16.6 16.6" /></LineIcon>
 export const TimerIcon = () => <LineIcon><path d="M8 3.6C11.2 3.4 13.7 5.9 13.5 9.1C13.3 12.2 10.9 14.6 7.8 14.5C4.7 14.4 2.4 11.9 2.6 8.8C2.8 5.9 5 3.7 8.2 3.5M8.1 6.2C7.9 7.2 8.1 8.2 8 9.1C8.7 9.6 9.4 10 10.1 10.6M5.8 1.7C7.2 1.4 8.6 1.6 10.2 1.4" /></LineIcon>

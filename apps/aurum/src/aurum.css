@@ -265,17 +265,18 @@
   gap: var(--space-2);
   min-height: var(--control-height);
   padding: 0 var(--space-4);
-  border: 1px solid transparent;
-  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+  border: 3px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-accent);
+  background-clip: padding-box;
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease);
 }
 
-.button-primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
+.button-primary:hover:not(:disabled, [aria-disabled='true']) { background-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 
 .button-ghost {
   display: inline-flex;
@@ -304,6 +305,9 @@
 }
 
 .input::placeholder { color: var(--color-mid); }
+/* Focus redraws the field's own sketch in the accent rather than adding a ring. */
+.input:focus { outline: none; border-image-source: var(--sketch-accent); }
+@media (forced-colors: active) { .input:focus { outline: 2px solid Highlight; outline-offset: 2px; } }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
 .input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }

@@ -81,17 +81,18 @@
   gap: var(--space-2);
   min-height: var(--control-height);
   padding: 0 var(--space-4);
-  border: 1px solid transparent;
-  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+  border: 3px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-accent);
+  background-clip: padding-box;
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease);
 }
 
-.button-primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
+.button-primary:hover:not(:disabled, [aria-disabled='true']) { background-color: color-mix(in srgb, var(--color-accent) 88%, var(--color-ink)); }
 
 /* Still readable while a request is out; the label says what is happening. */
 .button-primary[aria-disabled='true'] { opacity: 0.7; cursor: default; }
@@ -123,6 +124,8 @@
 }
 
 .input::placeholder { color: var(--color-mid); }
+/* Focus redraws the field's own sketch in the accent rather than adding a ring. */
+.input:focus { outline: none; border-image-source: var(--sketch-accent); }
 
 [aria-invalid='true'] { border-color: var(--color-danger); }
 .input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
@@ -286,12 +289,12 @@
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
-  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-image: var(--sketch-small-line) 9 / 9px stretch;
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
 }
-.habit__step:hover:not(:disabled, [aria-disabled='true']) { border-image-source: var(--sketch-ink); }
+.habit__step:hover:not(:disabled, [aria-disabled='true']) { border-image-source: var(--sketch-small-ink); }
 .habit__step:is(:disabled, [aria-disabled='true']) { opacity: 0.4; cursor: default; }
 .habit__step svg { width: 14px; height: 14px; }
 
@@ -585,7 +588,7 @@ select.input { cursor: pointer; }
 .timer__discard:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* The row's timer button marks the habit being timed. */
-.habit__step--timing { background: var(--color-part); color: var(--color-accent); border-image-source: var(--sketch-ink); }
+.habit__step--timing { background: var(--color-part); color: var(--color-accent); border-image-source: var(--sketch-small-ink); }
 
 /* Today's bar for a session whose dialog is closed. */
 .timer-bar { margin-top: 0; margin-bottom: var(--space-3); }
@@ -793,6 +796,7 @@ button.week-cell--done,
   .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit--menu .habit__action, .habit__step,
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
+  .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }
   .week-cell { border: 1px solid CanvasText; border-image-source: none; }
   .week-cell--done,
   button.week-cell--done,
@@ -1292,8 +1296,8 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   background: transparent;
   font-size: var(--text-sm);
 }
-.history__note-input:hover,
-.history__note-input:focus { border-image-source: var(--sketch-line); }
+.history__note-input:hover { border-image-source: var(--sketch-line); }
+.history__note-input:focus { border-image-source: var(--sketch-accent); }
 .history__note-input[aria-invalid='true'] { border-image-source: var(--sketch-danger); }
 
 /* Phone: the note takes its own line under the date, cell and state, at full touch height. */

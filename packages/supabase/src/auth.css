@@ -43,10 +43,11 @@
 .auth__submit {
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid transparent;
-  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+  border: 3px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px stretch;
   border-radius: var(--radius);
   background: var(--color-accent);
+  background-clip: padding-box;
   color: var(--color-on-accent);
   font-weight: 500;
   cursor: pointer;

@@ -84,9 +84,10 @@
 }
 
 .account__sign-out {
-  border: 1px solid transparent;
-  border-image: var(--sketch-accent) 9 / 9px / 3px stretch;
+  border: 3px solid transparent;
+  border-image: var(--sketch-accent) 9 / 9px stretch;
   background: var(--color-accent);
+  background-clip: padding-box;
   color: var(--color-on-accent);
   font-weight: 500;
   transition: opacity var(--duration-fast) var(--ease);

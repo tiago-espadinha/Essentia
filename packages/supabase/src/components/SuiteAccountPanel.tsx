@@ -1,4 +1,4 @@
-import { Button, Dialog, Preferences, formatDate, useLocale } from '@essentia/ui'
+import { AccountIcon, Button, Dialog, Preferences, formatDate, useLocale } from '@essentia/ui'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { signOut } from '../data/auth'
@@ -95,10 +95,7 @@ export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn
   return (
     <>
       <button id={BUTTON_ID} type="button" className="ui-icon-button" aria-haspopup="dialog" aria-expanded={open !== null} title={t('Account')} onClick={() => setOpen({ view: 'panel', identity, changed: false })}>
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="10" cy="7" r="3.25" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M3.75 16.5a6.25 6.25 0 0 1 12.5 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
+        <AccountIcon />
         <span className="visually-hidden">{t('Account')}</span>
       </button>
       {open && (

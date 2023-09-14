@@ -311,7 +311,6 @@ export function newId(): string {
 /** The id of a row's first control, so focus can be handed to a row after it re-renders. */
 export const controlId = (habit: Habit) => `habit-${habit.id}-control`
 
-export const editId = (habit: Habit) => `habit-${habit.id}-edit`
 export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
 /** The typed amount between the steppers; it opens the log dialog. */
 export const logId = (habit: Habit) => `habit-${habit.id}-log`

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { HabitFields } from './HabitFields'
 import { askToNotify } from '../../data/notify'
 import { formOf, readForm, type FormErrors } from '../../domain/habitForm'
-import { editId, type Habit, type HabitDraft } from '../../domain/habits'
+import { type Habit, type HabitDraft } from '../../domain/habits'
 import { LIMITS } from '../../data/sync'
 
 interface EditDialogProps {
@@ -12,12 +12,11 @@ interface EditDialogProps {
   categories: string[]
   onSave: (draft: HabitDraft) => void
   onClose: () => void
-  /** Defaults to the habit's Edit button in its row. */
-  returnFocusId?: string
+  returnFocusId: string
 }
 
 /** Edits a habit's settings; its check-ins are kept. */
-export function EditDialog({ habit, categories, onSave, onClose, returnFocusId = editId(habit) }: EditDialogProps) {
+export function EditDialog({ habit, categories, onSave, onClose, returnFocusId }: EditDialogProps) {
   const [form, setForm] = useState(() => formOf(habit))
   const [errors, setErrors] = useState<FormErrors>({})
 

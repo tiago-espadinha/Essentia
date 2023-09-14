@@ -99,6 +99,18 @@ export function openStats(name: string) {
   click(button)
 }
 
+/** Opens a habit's edit dialog from its page. */
+export function editHabit(name: string, label = 'Edit habit') {
+  openStats(name)
+  click(buttonNamed(label))
+}
+
+/** Deletes a habit from its page, which goes back to Today. */
+export function deleteHabit(name: string, label = 'Delete') {
+  openStats(name)
+  click(buttonNamed(label))
+}
+
 /** Opens the New habit dialog from the header button. */
 export function openNewHabit() {
   click($('#new-habit'))

@@ -2,7 +2,7 @@ import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addHabit, buttonNamed, click, openNewHabit, openStats, renderApp, setupApp, submit, type } from './testing'
+import { $, addHabit, buttonNamed, click, openNewHabit, openStats, renderApp, setupApp, submit, type, editHabit, deleteHabit } from './testing'
 
 setupApp()
 
@@ -97,14 +97,14 @@ describe('accessibility', () => {
   it('has no serious violations while editing', async () => {
     seed()
     renderApp()
-    click(buttonNamed('Edit “Stretch”'))
+    editHabit('Stretch')
     expect(await seriousViolations()).toEqual([])
   })
 
   it('has no serious violations with the undo notice shown', async () => {
     renderApp()
     addHabit('Gone')
-    click(buttonNamed('Delete “Gone”'))
+    deleteHabit('Gone')
     expect(await seriousViolations()).toEqual([])
   })
 })

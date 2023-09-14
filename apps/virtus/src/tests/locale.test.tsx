@@ -5,7 +5,7 @@ import { EMPTY_FORM, readForm } from '../domain/habitForm'
 import { describeDays, formatAverage, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
 import { messages } from '../locale'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type } from './testing'
+import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type, editHabit, deleteHabit } from './testing'
 
 setupApp()
 afterEach(() => setLocale('en-GB'))
@@ -19,10 +19,10 @@ describe('Portuguese habits', () => {
     addHabit('Read in English')
     expect(habitNames()).toEqual(['Read in English'])
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)[0].category).toBe('General')
-    click(buttonNamed('Editar “Read in English”'))
+    editHabit('Read in English', 'Editar hábito')
     type($<HTMLInputElement>('#edit-name'), 'Ler mais')
     click(buttonNamed('Guardar'))
-    click(buttonNamed('Eliminar “Ler mais”'))
+    deleteHabit('Ler mais', 'Eliminar')
     expect($('.undo').textContent).toContain('«Ler mais» e o respetivo histórico foram eliminados.')
     click(buttonNamed('Anular'))
     expect(habitNames()).toEqual(['Ler mais'])
@@ -89,7 +89,7 @@ describe('Portuguese habits', () => {
     locale('pt-PT')
     expect($('#add-habit-error').textContent).toBe('Dê primeiro um nome ao hábito.')
     addHabit('Read')
-    click(buttonNamed('Editar “Read”'))
+    editHabit('Read', 'Editar hábito')
     const input = $<HTMLInputElement>('#edit-name')
     type(input, 'Unsaved original')
     input.focus()
@@ -98,7 +98,7 @@ describe('Portuguese habits', () => {
     expect(document.activeElement).toBe(input)
     expect(buttonNamed('Save')).toBeTruthy()
     click(buttonNamed('Cancel'))
-    click(buttonNamed('Delete “Read”'))
+    deleteHabit('Read')
     locale('pt-PT')
     expect($('.undo').textContent).toContain('«Read»')
     click(buttonNamed('Anular'))

@@ -118,19 +118,22 @@ export default function App() {
   const filteredOut = habits.length > 0 && filtered.length === 0
   const periodView = view === 'week' || view === 'month' || view === 'year'
   const sections = view === 'today' ? sectionsFor(filtered, today) : []
-  const shown = sections.flatMap((section) => section.habits)
 
   function closeNew() {
     setCreating(false)
     setFocusId(NEW_HABIT_ID)
   }
 
-  // Focus moves to the next row (or the previous one at the end), else to the create action.
-  function deleteHabit(id: string) {
-    const position = shown.findIndex((habit) => habit.id === id)
-    const neighbour = shown[position + 1] ?? shown[position - 1]
-    const habit = shown[position]
-    motion(() => remove(id))
+  // From the habit's page, back to Today: focus moves to the row after it there (or the
+  // one before, at the end), else to the create action.
+  function deleteHabit(habit: Habit) {
+    const rows = sectionsFor(filtered, today).flatMap((section) => section.habits)
+    const position = rows.findIndex((item) => item.id === habit.id)
+    // A sync or an edit can leave the open habit outside the filters, with no neighbour.
+    const neighbour = position < 0 ? undefined : (rows[position + 1] ?? rows[position - 1])
+    setView('today')
+    setDetailHabitId(null)
+    motion(() => remove(habit.id))
     setDeleted({ habit, beforeId: habits[habits.indexOf(habit) + 1]?.id ?? null })
     setFocusId(neighbour ? controlId(neighbour) : NEW_HABIT_ID)
   }
@@ -195,8 +198,6 @@ export default function App() {
       onOpenLog={(habit) => setLogHabitId(habit.id)}
       onStep={stepHabit}
       onShowStats={openDetail}
-      onEdit={setEditing}
-      onDelete={deleteHabit}
       timing={timer.habit}
       onTimer={openTimer}
     />
@@ -335,6 +336,7 @@ export default function App() {
               from={t(VIEW_LABELS[view])}
               onBack={() => closeDetail(detailFor)}
               onEdit={() => setEditing(detailFor)}
+              onDelete={() => deleteHabit(detailFor)}
               onToggle={toggle}
               onLog={log}
               onNote={note}
@@ -409,7 +411,7 @@ export default function App() {
         <EditDialog
           habit={editing}
           categories={categories}
-          returnFocusId={detailFor ? DETAIL_EDIT_ID : undefined}
+          returnFocusId={DETAIL_EDIT_ID}
           onSave={(draft) => {
             update(editing.id, draft)
             setEditing(null)

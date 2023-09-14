@@ -127,8 +127,10 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     first) and Tags (chips). Streak counts are handwritten (20 px).
   - Today: title row with the date and the filter summary, then groups To do, Done
     and Not due today (muted), each with a count. A row is: the 24 px checkbox, the
-    name (opens the habit) over its metadata, then for an amount one less / "20 /
-    30 min" / one more (32 px bordered), for a weekly or monthly goal "1 of 3 this
+    name over its metadata (the name, or any part of the row that is not a control,
+    opens the habit), then for an amount one less / "20 /
+    30 min" / one more (32 px bordered, around a 160 px slot for the amount, so the
+    buttons line up down the list), for a weekly or monthly goal "1 of 3 this
     week" or "2 of 4 this month" (handwritten), a timer button for minute habits (from 768 px in a 40 px column of its own, empty on other rows), and the streak as a 28 px
     handwritten figure with "d", "wk" or "mo" (25 px on phone). When nothing is left to
     do, the To do group gives way to the handwritten line "Everything due today is
@@ -171,7 +173,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     day: keep an every-few-days habit for a month; Month made: meet a monthly
     target; Perfect week: every habit due, every day of one week).
   - Habit detail: a page in place of the tab (no URL), with a breadcrumb back to
-    the tab and the habit's name as its heading; Edit habit opens the form. Four
+    the tab and the habit's name as its heading; Edit habit opens the form and Delete,
+    an outlined danger button beside it, removes the habit and goes back to Today
+    with Undo. Four
     figures (current and best streak, Strength, this week), then the trend over 16
     weeks (a weekly average line with the goal dashed for amounts, the weekly share
     of due days done for yes or no), then a 26-week heatmap beside the history from

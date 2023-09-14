@@ -1,5 +1,5 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { Checkbox, currentLocale, formatNumber, MinusIcon, MoreIcon, PlusIcon, TimerIcon } from '@essentia/ui'
+import type { MouseEvent } from 'react'
+import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
 import { t } from '../../locale'
 import { CategoryMarker } from '../common/CategoryMarker'
 import {
@@ -7,7 +7,6 @@ import {
   dailyTarget,
   describeSchedule,
   describeTags,
-  editId,
   formatHabitAmount,
   isDone,
   isNumeric,
@@ -43,8 +42,6 @@ interface HabitRowProps {
   /** One unit more (1) or less (-1) on today's total. */
   onStep: (habit: Habit, step: 1 | -1) => void
   onShowStats: (habit: Habit) => void
-  onEdit: (habit: Habit) => void
-  onDelete: (id: string) => void
   /** The habit being timed, if any: one timer runs at a time. */
   timing: Habit | undefined
   /** Starts this habit's timer, or opens it when it is already running. */
@@ -52,10 +49,11 @@ interface HabitRowProps {
 }
 
 /**
- * Today's row: the 24 px check (hatched for part of an amount), the name that
- * opens the habit's stats, the amount between its steppers, and the streak.
+ * Today's row: the 24 px check (hatched for part of an amount), the name, the
+ * amount between its steppers, and the streak. The name opens the habit's page,
+ * as does a click anywhere else on the row that is not a control.
  */
-export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStats, onEdit, onDelete, timing, onTimer }: HabitRowProps) {
+export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStats, timing, onTimer }: HabitRowProps) {
   const done = isDone(habit, today)
   const { current } = streaks(habit, today)
   const numeric = isNumeric(habit)
@@ -65,21 +63,13 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
   const periodic = periodOf(habit) !== 'day'
-  // Below 768 px Edit and Delete sit behind the More button (CSS hides the
-  // button above that, and the actions below it until opened).
-  const [menuOpen, setMenuOpen] = useState(false)
-  const moreRef = useRef<HTMLButtonElement>(null)
-  const actionsId = useId()
-
-  function closeOnEscape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !menuOpen) return
-    event.stopPropagation()
-    setMenuOpen(false)
-    moreRef.current?.focus()
+  // The stepper's gaps count as the stepper, so a near miss does not leave the list.
+  function openFromRow(event: MouseEvent) {
+    if (!(event.target as Element).closest('button, .habit__check, .habit__stepper')) onShowStats(habit)
   }
 
   return (
-    <li className={`habit${done ? ' habit--done' : ''}${menuOpen ? ' habit--menu' : ''}`} data-motion-item={habit.id} onKeyDown={closeOnEscape}>
+    <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id} onClick={openFromRow}>
       <Checkbox
         id={controlId(habit)}
         className="habit__check"
@@ -100,12 +90,6 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           <span>{describeSchedule(habit)}</span>
           {describeTags(habit) && <span>{describeTags(habit)}</span>}
         </p>
-        <div id={actionsId} className="habit__actions">
-          <button id={editId(habit)} type="button" className="habit__action" onClick={() => onEdit(habit)}>{t("Edit")}<span className="visually-hidden"> “{habit.name}”</span>
-          </button>
-          <button type="button" className="habit__action" onClick={() => onDelete(habit.id)}>{t("Delete")}<span className="visually-hidden"> “{habit.name}”</span>
-          </button>
-        </div>
       </div>
       {(numeric || periodic) && (
         <div className="habit__progress">
@@ -132,10 +116,6 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
           {periodic && <p className="habit__period">{periodText(habit, today)}</p>}
         </div>
       )}
-      <button ref={moreRef} type="button" className="habit__more" aria-expanded={menuOpen} aria-controls={actionsId} onClick={() => setMenuOpen((open) => !open)}>
-        <MoreIcon />
-        <span className="visually-hidden">{t('More actions for “{name}”', { name: habit.name })}</span>
-      </button>
       <p className="habit__streak">
         <span aria-hidden="true">{formatNumber(current)}<span className="habit__streak-unit">{t(streakText.short)}</span></span>
         <span className="visually-hidden">

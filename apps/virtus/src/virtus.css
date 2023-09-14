@@ -231,13 +231,16 @@
   padding: var(--space-2) var(--space-2);
   margin: 0 calc(-1 * var(--space-2));
   border-bottom: 1px solid var(--color-faint);
+  cursor: pointer;
   transition: background var(--duration-fast) var(--ease);
 }
+/* The stepper does not open the habit's page, gaps included. */
+.habit__stepper { cursor: default; }
 
 .habit:hover,
 .habit:focus-within { background: var(--color-side); }
 
-.habit__body { position: relative; grid-column: 2; min-width: 0; }
+.habit__body { grid-column: 2; min-width: 0; }
 
 .habit__name {
   max-width: 65ch;
@@ -299,7 +302,6 @@
 .habit__step svg { width: 14px; height: 14px; }
 
 .habit__log {
-  min-width: 96px;
   min-height: 32px;
   padding: 0 var(--space-1);
   border: none;
@@ -314,9 +316,11 @@
   cursor: pointer;
 }
 /* The figure never shrinks; a unit too long for the room ends in an ellipsis. */
-.habit__log { display: inline-flex; align-items: center; min-width: 0; max-width: 14rem; }
+/* One width for every row, so the steppers line up whatever the amount reads. */
+.habit__log { display: inline-flex; align-items: center; justify-content: center; width: 10rem; min-width: 0; }
 .habit__amount { display: inline-flex; gap: 0.25em; min-width: 0; max-width: 100%; }
-.habit__figure { flex: none; }
+/* Only a figure wider than the whole slot wraps, on the narrowest phones. */
+.habit__figure { flex: none; max-width: 100%; text-align: center; white-space: normal; }
 .habit__unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .habit__stepper, .habit__progress { min-width: 0; }
 .habit__log:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -359,99 +363,8 @@
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
-  .habit__log { min-height: var(--control-height); }
-}
-
-/* With a pointer, the actions float over the end of the name so hidden ones
-   take no width from it. */
-.habit__actions {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  gap: var(--space-1);
-  background: var(--color-side);
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease);
-}
-
-.habit__actions::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 100%;
-  bottom: 0;
-  width: var(--space-8);
-  background: linear-gradient(to right, transparent, var(--color-side));
-}
-
-.habit:hover .habit__actions,
-.habit:focus-within .habit__actions { opacity: 1; }
-
-/* On touch and narrow screens they are always shown, at the end of the meta
-   line; the negative margins keep their 44 px targets from growing the row. */
-@media (hover: none), (max-width: 480px) {
-  .habit__body {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--space-3);
-  }
-
-  .habit__name { flex-basis: 100%; }
-
-  .habit__meta { flex: 1 1 auto; }
-
-  .habit__actions {
-    position: static;
-    margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) auto;
-    background: none;
-    opacity: 1;
-  }
-
-  .habit__actions::before { content: none; }
-}
-
-.habit__action {
-  min-height: var(--control-height);
-  padding: 0 var(--space-2);
-  border: none;
-  background: transparent;
-  color: var(--color-mid);
-  font-size: var(--text-label);
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease);
-}
-
-.habit__action:hover { color: var(--color-accent); }
-
-/* Phone: one 44 px More button ends every row, in its own column so rows with
-   short and long meta lines line up; Edit and Delete open under the meta line. */
-.habit__more { display: none; }
-
-@media (max-width: 767px) {
-  .habit { grid-template-columns: 28px minmax(0, 1fr) auto 44px; }
-  .habit__more {
-    display: inline-flex;
-    grid-column: 4;
-    grid-row: 1;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
-    border: none;
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--color-mid);
-    cursor: pointer;
-  }
-  .habit__more[aria-expanded='true'] { background: var(--color-faint); color: var(--color-ink); }
-  .habit__progress { grid-column: 2 / -1; }
-  .habit__actions { display: none; flex-basis: 100%; margin: 0; }
-  .habit--menu .habit__actions { display: flex; gap: var(--space-2); }
-  .habit--menu .habit__action { flex: 1; border: 1px solid transparent; border-image: var(--sketch-line) 9 / 9px stretch; border-radius: var(--radius); }
+  /* Leaves room for three 44 px buttons, so rows with a timer line up with the rest. */
+  .habit__log { width: min(10rem, calc(100vw - 13.5rem)); min-height: var(--control-height); }
 }
 
 /* Fields: add options and the edit dialog */
@@ -791,9 +704,9 @@ button.week-cell--done,
 }
 
 @media (forced-colors: active) {
-  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__action, .habit__step, .days__day, .week-strip__chip, .undo:not(:empty), .sync-notice { border-image-source: none !important; }
+  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .days__day, .week-strip__chip, .undo:not(:empty), .sync-notice { border-image-source: none !important; }
   .undo:not(:empty), .sync-notice { border-color: CanvasText; }
-  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit--menu .habit__action, .habit__step,
+  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit__step,
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
   .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }
@@ -990,6 +903,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   padding-bottom: var(--space-4);
 }
 .detail__who { min-width: 0; overflow-wrap: anywhere; }
+.detail__actions { display: flex; gap: var(--space-2); }
 .detail__who h1:focus { outline: none; }
 .detail__who h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .detail__meta { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-mid); }

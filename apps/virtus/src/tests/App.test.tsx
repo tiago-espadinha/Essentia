@@ -17,6 +17,8 @@ import {
   TODAY,
   type,
   unmount,
+  editHabit,
+  deleteHabit,
 } from './testing'
 
 setupApp()
@@ -441,36 +443,28 @@ describe('Virtus', () => {
     })
   })
 
-  describe('row menu', () => {
-    it('reaches Edit and Delete from one More button per row, and Delete keeps its Undo', () => {
+  describe('opening a habit from its row', () => {
+    const page = () => document.querySelector('#habit-detail-title')?.textContent ?? null
+
+    it('keeps no Edit, Delete or More buttons on the rows', () => {
+      store([{ name: 'Read' }, { name: 'Run', unit: 'km', target: 5 }])
       renderApp()
-      addHabit('B')
-      addHabit('A')
-      const more = buttonNamed('More actions for “B”')
-      expect(document.querySelectorAll('.habit__more')).toHaveLength(2)
-      expect(more.getAttribute('aria-expanded')).toBe('false')
-      expect(more.getAttribute('aria-controls')).toBe(buttonNamed('Edit “B”').parentElement?.id)
-
-      click(more)
-      expect(more.getAttribute('aria-expanded')).toBe('true')
-      expect(more.closest('.habit')?.classList.contains('habit--menu')).toBe(true)
-
-      click(buttonNamed('Delete “B”'))
-      expect(habitNames()).toEqual(['A'])
-      expect($('.undo').textContent).toContain('Deleted “B” and its history.')
-      click(buttonNamed('Undo'))
-      expect(habitNames()).toEqual(['A', 'B'])
+      expect([...document.querySelectorAll('.habit button')].map((button) => button.id)).toEqual(['habit-h0-stats', 'habit-h1-stats', 'habit-h1-less', 'habit-h1-log', 'habit-h1-more'])
     })
 
-    it('closes on Escape and returns focus to More', () => {
+    it.each(['.habit', '.habit__name', '.habit__meta', '.habit__streak', '.habit__period'])('opens the page from a click on %s', (target) => {
+      store([{ name: 'Run', unit: 'km', target: 20, schedule: { kind: 'amount_week' } }])
       renderApp()
-      addHabit('A')
-      const more = buttonNamed('More actions for “A”')
-      click(more)
-      buttonNamed('Edit “A”').focus()
-      act(() => { buttonNamed('Edit “A”').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
-      expect(more.getAttribute('aria-expanded')).toBe('false')
-      expect(document.activeElement).toBe(more)
+      click($(target))
+      expect(page()).toBe('Run')
+      expect(document.activeElement).toBe($('#habit-detail-title'))
+    })
+
+    it.each(['.habit__check', '#habit-h0-control', '.habit__stepper', '#habit-h0-less', '#habit-h0-more', '#habit-h0-log', '#habit-h0-timer'])('stays on Today for a click on %s', (target) => {
+      store([{ name: 'Run', unit: 'min', target: 30, showTimer: true, log: { [TODAY]: 1 } }])
+      renderApp()
+      click($(target))
+      expect(page()).toBeNull()
     })
   })
 
@@ -480,8 +474,9 @@ describe('Virtus', () => {
       addHabit('C')
       addHabit('B')
       addHabit('A')
-      click(buttonNamed('Delete “B”'))
+      deleteHabit('B')
 
+      expect(document.querySelector('.detail')).toBeNull()
       expect(habitNames()).toEqual(['A', 'C'])
       expect(document.activeElement).toBe(checkbox('C'))
       expect($('.undo').textContent).toContain('Deleted “B” and its history.')
@@ -496,9 +491,23 @@ describe('Virtus', () => {
     it('moves focus to the New habit button when the last habit goes', () => {
       renderApp()
       addHabit('Only')
-      click(buttonNamed('Delete “Only”'))
+      deleteHabit('Only')
       expect(document.activeElement).toBe($('#new-habit'))
       expect($('#empty-title')).toBeTruthy()
+    })
+
+    it('returns to Today from a page opened in another view', () => {
+      store([{ name: 'Run' }, { name: 'Read' }])
+      renderApp()
+      click(buttonNamed('Week'))
+      click($('#habit-h0-stats'))
+      click(buttonNamed('Delete'))
+
+      expect($('.ui-view-tab[aria-current="true"]').textContent).toBe('Today')
+      expect(habitNames()).toEqual(['Read'])
+      expect(document.activeElement).toBe(checkbox('Read'))
+      click(buttonNamed('Undo'))
+      expect(habitNames()).toEqual(['Run', 'Read'])
     })
   })
 
@@ -536,7 +545,7 @@ describe('editing', () => {
   it('edits the settings in a dialog, keeps the check-ins and returns focus', () => {
     store([{ name: 'Read', log: { [TODAY]: 1 } }])
     renderApp()
-    click(buttonNamed('Edit “Read”'))
+    editHabit('Read')
 
     expect(dialog()?.open).toBe(true)
     expect(document.activeElement).toBe($('#edit-name'))
@@ -549,7 +558,7 @@ describe('editing', () => {
 
     expect(dialog()).toBeNull()
     expect(saved()[0]).toMatchObject({ name: 'Read fiction', category: 'Learning', days: [1], log: { [TODAY]: 1 } })
-    expect(document.activeElement).toBe($('#habit-h0-edit'))
+    expect(document.activeElement).toBe($('#habit-detail-edit'))
   })
 
   it('adds and edits tags, shows them in the row and refuses a broken one under the field', () => {
@@ -560,7 +569,7 @@ describe('editing', () => {
     expect(saved()[0].tags).toEqual(['morning', 'focus'])
     expect(habitRow('Meditate').querySelector('.habit__meta')?.textContent).toContain('#morning #focus')
 
-    click(buttonNamed('Edit “Meditate”'))
+    editHabit('Meditate')
     expect($<HTMLInputElement>('#edit-tags').value).toBe('morning, focus')
     type($<HTMLInputElement>('#edit-tags'), 'c#')
     submit($<HTMLFormElement>('.dialog__body'))
@@ -575,7 +584,7 @@ describe('editing', () => {
   it('refuses an empty name and keeps the dialog open', () => {
     store([{ name: 'Read' }])
     renderApp()
-    click(buttonNamed('Edit “Read”'))
+    editHabit('Read')
     type($<HTMLInputElement>('#edit-name'), ' ')
     submit($<HTMLFormElement>('.dialog__body'))
 
@@ -587,13 +596,13 @@ describe('editing', () => {
   it('discards changes on Cancel and when the dialog closes with Esc', () => {
     store([{ name: 'Read' }])
     renderApp()
-    click(buttonNamed('Edit “Read”'))
+    editHabit('Read')
     type($<HTMLInputElement>('#edit-name'), 'Changed')
     click(buttonNamed('Cancel'))
     expect(dialog()).toBeNull()
-    expect(document.activeElement).toBe($('#habit-h0-edit'))
+    expect(document.activeElement).toBe($('#habit-detail-edit'))
 
-    click(buttonNamed('Edit “Read”'))
+    editHabit('Read')
     type($<HTMLInputElement>('#edit-name'), 'Changed')
     // The browser fires close after Esc.
     act(() => {
@@ -642,7 +651,7 @@ describe('finding and views', () => {
     seed()
     renderApp()
     click(categoryRow('Fitness'))
-    click(buttonNamed('Delete “Run”'))
+    deleteHabit('Run')
     expect(habitNames()).toEqual(['Meditate', 'Journal'])
     expect(document.activeElement).toBe($('#new-habit'))
   })
@@ -661,7 +670,7 @@ describe('finding and views', () => {
   it('focuses the New habit button when the very last habit goes, and the row after an undo from Week', () => {
     store([{ name: 'Only' }])
     renderApp()
-    click(buttonNamed('Delete “Only”'))
+    deleteHabit('Only')
     expect(document.activeElement).toBe($('#new-habit'))
     click(buttonNamed('Week'))
     click(buttonNamed('Undo'))
@@ -671,7 +680,7 @@ describe('finding and views', () => {
   it('keeps focus on the current tab after an undo from Stats', () => {
     store([{ name: 'Only' }])
     renderApp()
-    click(buttonNamed('Delete “Only”'))
+    deleteHabit('Only')
     click(buttonNamed('Stats'))
     click(buttonNamed('Undo'))
     expect(document.activeElement).toBe(buttonNamed('Stats'))
@@ -684,7 +693,7 @@ describe('finding and views', () => {
     click(buttonNamed('Week'))
     click(buttonNamed('Today'))
     expect(habitNames()).toEqual(['Run'])
-    click(buttonNamed('Delete “Run”'))
+    deleteHabit('Run')
     expect(document.activeElement).toBe($('#new-habit'))
   })
 })
@@ -830,7 +839,7 @@ describe('desk sidebar', () => {
     seed()
     renderApp()
     expect([...document.querySelectorAll('.category-list__row')].map((row) => row.textContent)).toEqual(['All habits, 3', 'Fitness, 1', 'Mindfulness, 2'])
-    click(buttonNamed('Delete “Run”'))
+    deleteHabit('Run')
     expect(document.querySelector('.category-list')).toBeNull()
   })
 })
@@ -885,7 +894,7 @@ describe('tag filters', () => {
     expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
 
     click(chip('evening'))
-    click(buttonNamed('Delete “Journal”'))
+    deleteHabit('Journal')
     expect(chip('evening')).toBeUndefined()
     expect(document.querySelector('.ui-filter-chip')).toBeNull()
     expect(habitNames()).toEqual(['Run', 'Meditate'])
@@ -1046,7 +1055,7 @@ describe('category colours', () => {
       { name: 'Meditate', category: 'Mindfulness' },
     ])
     renderApp()
-    click(buttonNamed('Edit “Run”'))
+    editHabit('Run')
     type($<HTMLInputElement>('#edit-category'), '  mindfulness ')
     submit($<HTMLFormElement>('.dialog__body'))
 

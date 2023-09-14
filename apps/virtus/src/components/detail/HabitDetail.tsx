@@ -19,6 +19,7 @@ interface HabitDetailProps {
   from: string
   onBack: () => void
   onEdit: () => void
+  onDelete: () => void
   onToggle: (id: string, day: string) => void
   onLog: (id: string, day: string, value: number) => void
   onNote: (id: string, day: string, text: string) => void
@@ -81,7 +82,7 @@ function RecentHeat({ habit, today }: { habit: Habit; today: string }) {
 }
 
 /** One habit's page in place of its tab: figures, trend, recent heatmap and editable history. */
-export function HabitDetail({ habit, today, from, onBack, onEdit, onToggle, onLog, onNote }: HabitDetailProps) {
+export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onToggle, onLog, onNote }: HabitDetailProps) {
   const trend = weeklyTrend(habit, today)
   return (
     <article className="detail" aria-labelledby={DETAIL_TITLE_ID}>
@@ -95,7 +96,10 @@ export function HabitDetail({ habit, today, from, onBack, onEdit, onToggle, onLo
           <h1 id={DETAIL_TITLE_ID} className="ui-title-row__title" tabIndex={-1}>{habit.name}</h1>
           <p className="detail__meta"><CategoryMarker category={habit.category} />{describe(habit)}</p>
         </div>
-        <Button id={DETAIL_EDIT_ID} onClick={onEdit}>{t('Edit habit')}</Button>
+        <div className="detail__actions">
+          <Button id={DETAIL_EDIT_ID} onClick={onEdit}>{t('Edit habit')}</Button>
+          <Button variant="danger-outline" onClick={onDelete}>{t('Delete')}</Button>
+        </div>
       </div>
       <StatStrip label={t('Summary')} figures={figures(habit, today, trend.at(-1)?.value ?? null)} />
       <TrendChart habit={habit} weeks={trend} />

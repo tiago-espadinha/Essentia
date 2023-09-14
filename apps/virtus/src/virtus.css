@@ -302,7 +302,6 @@
 .habit__step svg { width: 14px; height: 14px; }
 
 .habit__log {
-  min-width: 96px;
   min-height: 32px;
   padding: 0 var(--space-1);
   border: none;
@@ -317,9 +316,11 @@
   cursor: pointer;
 }
 /* The figure never shrinks; a unit too long for the room ends in an ellipsis. */
-.habit__log { display: inline-flex; align-items: center; min-width: 0; max-width: 14rem; }
+/* One width for every row, so the steppers line up whatever the amount reads. */
+.habit__log { display: inline-flex; align-items: center; justify-content: center; width: 10rem; min-width: 0; }
 .habit__amount { display: inline-flex; gap: 0.25em; min-width: 0; max-width: 100%; }
-.habit__figure { flex: none; }
+/* Only a figure wider than the whole slot wraps, on the narrowest phones. */
+.habit__figure { flex: none; max-width: 100%; text-align: center; white-space: normal; }
 .habit__unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .habit__stepper, .habit__progress { min-width: 0; }
 .habit__log:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -362,7 +363,8 @@
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
-  .habit__log { min-height: var(--control-height); }
+  /* Leaves room for three 44 px buttons, so rows with a timer line up with the rest. */
+  .habit__log { width: min(10rem, calc(100vw - 13.5rem)); min-height: var(--control-height); }
 }
 
 /* Fields: add options and the edit dialog */

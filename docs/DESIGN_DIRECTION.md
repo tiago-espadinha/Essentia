@@ -143,7 +143,10 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     week", "142 min / goal 30 a day", "5/7 days done"). Every cell is 48 × 36 px and
     editable in any week, past ones too: yes/no cells toggle; amount cells take a
     typed number in place (decimal comma or point; Tab moves along the week). Cell
-    states: not done (sketched border), part of the amount (sketched accent border
+    states: not done
+    (sketched border with a drawn cross, or a muted 0 for an amount, on every due day
+    up to today, including each day of a weekly or monthly goal; later days stay
+    blank), part of the amount (sketched accent border
     and rising part hatching), done (sketched accent border with a tick and no fill,
     or the number on the part fill), not
     scheduled (dashed faint border, a dash). Typed amounts, totals, daily counts and

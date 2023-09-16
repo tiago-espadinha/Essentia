@@ -261,6 +261,7 @@ export const messages: Record<string, string> = {
   "active": "em uso",
   "{name}, {day}": "{name}, {day}",
   "not scheduled": "não previsto",
+  "not done": "por fazer",
   "this week": "esta semana",
   "goal {target} a day": "meta de {target} por dia",
   "days done": "dias concluídos",

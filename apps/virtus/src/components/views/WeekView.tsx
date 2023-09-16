@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { t } from '../../locale'
 import { addDays, shortDate, weekOf, type Habit } from '../../domain/habits'
 import { firstWeek, stripWeeks, weekPercent } from '../../domain/week'
-import { Tick } from '../common/DayCells'
+import { Cross, Tick } from '../common/DayCells'
 import { WeekTable } from './WeekTable'
 
 interface WeekViewProps {
@@ -67,7 +67,7 @@ function Legend() {
   return (
     <div className="week-legend">
       <ul className="week-legend__states">
-        <li><span className="week-legend__swatch week-cell week-cell--none" aria-hidden="true" />{t('Not done')}</li>
+        <li><span className="week-legend__swatch week-cell week-cell--none" aria-hidden="true"><Cross size={10} /></span>{t('Not done')}</li>
         <li><span className="week-legend__swatch week-cell week-cell--partial" aria-hidden="true" />{t('Part of the amount')}</li>
         <li>
           <span className="week-legend__swatch week-legend__swatch--check week-cell week-cell--done" aria-hidden="true"><Tick size={12} /></span>

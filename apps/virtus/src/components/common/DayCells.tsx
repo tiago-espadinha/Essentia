@@ -1,5 +1,5 @@
 import { formatNumber } from '@essentia/ui'
-import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { dailyTarget, MAX_AMOUNT, parseAmount, type Habit } from '../../domain/habits'
 import type { WeekCell } from '../../domain/week'
 import { t } from '../../locale'
@@ -15,6 +15,18 @@ export function Tick({ size = 20 }: { size?: number }) {
     </svg>
   )
 }
+
+/** The hand-drawn cross of a due yes/no day left empty. */
+export function Cross({ size = 16 }: { size?: number }) {
+  return (
+    <svg className="week-cell__cross" width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M5.2 4.8C8.4 8.2 11.6 11.4 15.2 15.4M15 4.6C11.8 8.4 8.8 11.6 4.8 15.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** A due day up to today with nothing logged: it reads as a cross or a 0, never as blank. */
+const isEmpty = (cell: WeekCell) => !cell.off && !cell.later && cell.progress === 'none'
 
 /** An amount as it is typed back: no grouping, so parseAmount reads it again. */
 const typed = (value: number) => formatNumber(value, { useGrouping: false, maximumFractionDigits: 2 })
@@ -34,6 +46,8 @@ interface AmountCellProps {
 export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: AmountCellProps) {
   const saved = habit.log[cell.day] ?? 0
   const [draft, setDraft] = useState<string | null>(null)
+  const emptyId = useId()
+  const empty = isEmpty(cell)
   const target = dailyTarget(habit)
   const share = target === null ? 0 : Math.min(saved / target, 1)
 
@@ -41,7 +55,8 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
     if (draft === null) return
     setDraft(null)
     const text = draft.trim()
-    const value = text === '' ? 0 : parseAmount(text)
+    // An empty day reads 0, so typing a zero clears it just as emptying the cell does.
+    const value = /^0*([.,]0{1,2})?$/.test(text) ? 0 : parseAmount(text)
     onInvalid(value === null)
     if (value !== null && value !== saved) onLog(value)
   }
@@ -60,25 +75,29 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
       <input
         className="week-cell__input"
         value={draft ?? (saved > 0 ? typed(saved) : '')}
-        placeholder={cell.off ? '–' : undefined}
+        placeholder={cell.off ? '–' : empty ? formatNumber(0) : undefined}
         inputMode="decimal"
         autoComplete="off"
         aria-label={label}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
+        aria-describedby={[empty && emptyId, invalid && errorId].filter(Boolean).join(' ') || undefined}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={save}
         onKeyDown={key}
       />
+      {empty && <span id={emptyId} hidden>{formatNumber(0)}</span>}
     </span>
   )
 }
 
 export function CheckCell({ cell, label, onToggle }: { cell: WeekCell; label: string; onToggle: () => void }) {
   const done = cell.progress === 'done'
+  const emptyId = useId()
+  const empty = isEmpty(cell)
   return (
-    <button type="button" className={stateClass(cell)} aria-label={label} aria-pressed={done} onClick={onToggle}>
-      {done ? <Tick /> : cell.off && <span aria-hidden="true">–</span>}
+    <button type="button" className={stateClass(cell)} aria-label={label} aria-describedby={empty ? emptyId : undefined} aria-pressed={done} onClick={onToggle}>
+      {done ? <Tick /> : cell.off ? <span aria-hidden="true">–</span> : empty && <Cross />}
+      {empty && <span id={emptyId} hidden>{t('not done')}</span>}
     </button>
   )
 }

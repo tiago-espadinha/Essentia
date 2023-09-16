@@ -652,8 +652,10 @@ button.week-cell--done,
   line-height: 1;
   text-align: center;
 }
+.week-cell__cross { color: var(--color-mid); }
 .week-cell__input:focus { outline: none; }
-.week-cell__input::placeholder { color: var(--color-mid); font-family: var(--font-sans); font-size: var(--text-base); }
+.week-cell__input::placeholder { color: var(--color-mid); }
+.week-cell--off .week-cell__input::placeholder { font-family: var(--font-sans); font-size: var(--text-base); }
 .week-cell__input[aria-invalid='true'] { color: var(--color-danger); }
 .week-cell:has(.week-cell__input[aria-invalid='true']) { border: 2px solid var(--color-danger); border-image-source: none; }
 :root[data-theme='dark'] .week-cell--done .week-cell__input { color: var(--color-ink); }

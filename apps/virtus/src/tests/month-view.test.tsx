@@ -63,6 +63,51 @@ describe('month view', () => {
     expect($('.week [aria-label="Read, Wednesday 3 August (pages)"]')).toHaveProperty('value', '12.5')
   })
 
+  it('shows a cross or a 0 on a due day left empty, and says so', () => {
+    store([
+      { name: 'Stretch' },
+      { name: 'Read', unit: 'pages', target: 20 },
+      { name: 'Run', days: [1] },
+    ])
+    renderApp()
+    click(buttonNamed('Month'))
+    click(days()[2])
+    const described = (cell: HTMLElement) => document.getElementById(cell.getAttribute('aria-describedby') ?? '')?.textContent ?? null
+
+    const stretch = editorCell('Stretch, Wednesday 3 August')
+    expect(stretch.querySelector('.week-cell__cross')).not.toBeNull()
+    expect(described(stretch)).toBe('not done')
+    const pages = editorCell('Read, Wednesday 3 August (pages)') as HTMLInputElement
+    expect(pages.placeholder).toBe('0')
+    expect(pages.value).toBe('')
+    expect(described(pages)).toBe('0')
+    // Wednesday is not one of Run's days, so its cell stays as it was.
+    const off = editorCell('Run, Wednesday 3 August not scheduled')
+    expect(off.querySelector('.week-cell__cross')).toBeNull()
+    expect(described(off)).toBeNull()
+
+    click(stretch)
+    expect(stretch.querySelector('.week-cell__cross')).toBeNull()
+    expect(described(stretch)).toBeNull()
+    type(pages, '0')
+    leave(pages)
+    expect(document.querySelector('.amount-error')).toBeNull()
+    expect(saved('Read')).toEqual({})
+    type(pages, '4')
+    leave(pages)
+    expect(described(pages)).toBeNull()
+    expect(saved('Stretch')).toEqual({ '2022-08-03': 1 })
+    expect(saved('Run')).toEqual({})
+
+    // Later days of the week stay blank.
+    click(buttonNamed('Week'))
+    const later = document.querySelectorAll('.week-cell--later')
+    expect(later.length).toBeGreaterThan(0)
+    for (const cell of later) {
+      expect(cell.querySelector('.week-cell__cross, input')).toBeNull()
+    }
+  })
+
   it('keeps the saved amount on a bad entry and says so', () => {
     store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 4 } }])
     renderApp()

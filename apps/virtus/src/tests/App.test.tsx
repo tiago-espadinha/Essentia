@@ -732,12 +732,38 @@ describe('desk sidebar', () => {
     expect(habitNames()).toEqual(['Journal', 'Meditate'])
   })
 
-  it('goes header, sidebar, tabs, then rows in Tab order', () => {
+  it('goes header, sidebar, then rows in Tab order, with no tab row in the pane', () => {
     seed()
     renderApp()
-    const order = [...document.querySelectorAll('header, aside.ui-desk__side, .ui-pane-tabs, .habit')]
-    expect(order.map((element) => element.className.split(' ')[0])).toEqual(['ui-app-header', 'ui-desk__side', 'ui-pane-tabs', 'habit', 'habit', 'habit'])
-    expect($('header').querySelector('.ui-view-tab, #new-habit')).toBeNull()
+    const order = [...document.querySelectorAll('header, aside.ui-desk__side, .habit')]
+    expect(order.map((element) => element.className.split(' ')[0])).toEqual(['ui-app-header', 'ui-desk__side', 'habit', 'habit', 'habit'])
+    expect($('main').querySelector('nav, .ui-view-tab')).toBeNull()
+  })
+
+  it('puts the views, the view menu, New habit, Filter and Search in the header, in that order', () => {
+    seed()
+    renderApp()
+    const header = $('header')
+    expect(header.querySelector('nav')?.getAttribute('aria-label')).toBe('Views')
+    const controls = [...header.querySelectorAll<HTMLElement>('.ui-view-tab, .ui-view-menu__button, #new-habit, #filter-button, .ui-search-trigger')]
+    expect(controls.map((control) => control.id || control.className.split(' ').at(-1))).toEqual(
+      ['ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-menu__button', 'new-habit', 'filter-button', 'ui-search-trigger'])
+    expect(header.className).toContain('ui-app-header--menu')
+  })
+
+  it('switches views from the phone view menu, with a hint for each, and gives focus back to it', () => {
+    seed()
+    renderApp()
+    const menuButton = $<HTMLButtonElement>('.ui-view-menu__button')
+    expect(menuButton.textContent).toBe('Today, Views')
+    click(menuButton)
+    const items = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    expect(items.map((item) => item.querySelector('.ui-view-menu__hint')?.textContent)).toEqual(
+      ['Tick off today', 'Edit the last 7 days', 'The month as a calendar', 'A year of squares', 'Streaks and totals'])
+    click(items[1]!)
+    expect($('.ui-view-tab[aria-current="true"]').textContent).toBe('Week')
+    expect($('.ui-view-menu__button').textContent).toBe('Week, Views')
+    expect(document.activeElement).toBe($('.ui-view-menu__button'))
   })
 
   it('exposes the complementary and search landmarks only, grouping its sections', () => {
@@ -750,25 +776,23 @@ describe('desk sidebar', () => {
     expect(groups).toEqual(['side-streaks', 'side-weeks', 'side-categories', 'side-find'])
   })
 
-  it('marks the current tab, names the filters in a chip and clears them from it', () => {
+  it('marks the current header tab and names the filters under the title', () => {
     seed()
     renderApp()
-    expect($('.ui-pane-tabs .ui-view-tab[aria-current="true"]').textContent).toBe('Today')
-    expect(document.querySelector('.ui-filter-chip')).toBeNull()
+    expect($('header .ui-view-tab[aria-current="true"]').textContent).toBe('Today')
+    expect($('.title-note').textContent).toBe('All habits')
     click(categoryRow('Mindfulness'))
     type($<HTMLInputElement>('#search'), 'med')
-    expect($('.ui-filter-chip').textContent).toBe('Showing Mindfulness and “med”')
-    click($('.ui-filter-chip'))
-    expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
-    expect(categoryRow('All habits').getAttribute('aria-pressed')).toBe('true')
-    expect($<HTMLInputElement>('#search').value).toBe('')
+    expect($('.title-note').textContent).toBe('Showing Mindfulness and “med”')
+    expect(document.querySelector('.ui-filter-chip')).toBeNull()
   })
 
   it('offers the filters in a sheet from the Filter button, counting the active ones', () => {
     seed()
     renderApp()
     const filter = $<HTMLButtonElement>('#filter-button')
-    expect(filter.closest('.ui-pane-tabs')).not.toBeNull()
+    expect(filter.closest('header')).not.toBeNull()
+    expect(filter.nextElementSibling?.classList).toContain('ui-search-trigger')
     expect(filter.textContent).toBe('Filter')
     click(filter)
     const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
@@ -865,7 +889,7 @@ describe('tag filters', () => {
     expect(document.querySelector('#side-tags, .tag-list')).toBeNull()
   })
 
-  it('combines the tag with the category in every tab, names both in the chip and clears them from it', () => {
+  it('combines the tag with the category in every tab, names both under the title and clears them from the sheet', () => {
     seed()
     renderApp()
     click(chip('morning'))
@@ -873,14 +897,15 @@ describe('tag filters', () => {
     expect(habitNames()).toEqual(['Run', 'Meditate'])
     click(categoryRow('Mind'))
     expect(habitNames()).toEqual(['Meditate'])
-    expect($('.ui-filter-chip').textContent).toBe('Showing Mind and #morning')
+    expect($('.title-note').textContent).toBe('Showing Mind and #morning')
     expect($('#filter-button').textContent).toBe('Filter, 2 active')
 
     click(buttonNamed('Week'))
     expect([...document.querySelectorAll('.week__name')].map((name) => name.firstChild?.textContent)).toEqual(['Meditate'])
     click(buttonNamed('Today'))
 
-    click($('.ui-filter-chip'))
+    click($('#filter-button'))
+    click(buttonNamed('Clear all'))
     expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
     expect(chip('morning').getAttribute('aria-pressed')).toBe('false')
   })
@@ -896,7 +921,7 @@ describe('tag filters', () => {
     click(chip('evening'))
     deleteHabit('Journal')
     expect(chip('evening')).toBeUndefined()
-    expect(document.querySelector('.ui-filter-chip')).toBeNull()
+    expect($('.title-note').textContent).toBe('All habits')
     expect(habitNames()).toEqual(['Run', 'Meditate'])
   })
 

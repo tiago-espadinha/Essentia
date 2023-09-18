@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CloseIcon, CreatePill, DeskLayout, FilterIcon, formatDate, formatNumber, PaneTabs, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FilterIcon, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
@@ -22,7 +22,7 @@ import { UndoNotice } from './components/common/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
 import { NewHabitDialog } from './components/habits/NewHabitDialog'
-import { sectionsFor, VIEW_LABELS, type View } from './domain/views'
+import { sectionsFor, VIEW_HINTS, VIEW_LABELS, type View } from './domain/views'
 import { WeekView } from './components/views/WeekView'
 import { MonthView } from './components/views/MonthView'
 import { YearView } from './components/views/YearView'
@@ -76,12 +76,13 @@ export default function App() {
 
   useEffect(() => {
     if (focusNext.current === null) return
-    // The target may be gone (an undo in a view with no rows); the current
-    // view's tab then keeps focus in the page.
+    // The target may be gone (an undo in a view with no rows); focus then goes
+    // to the current view's header tab, or the view menu on phone.
     const target = document.getElementById(focusNext.current) ?? document.querySelector<HTMLElement>('.ui-view-tab[aria-current]')
     target?.focus()
-    // Below 768 px the tab bar's button is hidden and the pill takes over.
+    // Below 768 px the header's New habit and tabs are hidden: the pill and the view menu take over.
     if (document.activeElement !== target && target?.id === NEW_HABIT_ID) document.querySelector<HTMLElement>('.ui-create-pill')?.focus()
+    if (document.activeElement !== target && target?.classList.contains('ui-view-tab')) document.querySelector<HTMLElement>('.ui-view-menu__button')?.focus()
     focusNext.current = null
   })
 
@@ -260,7 +261,20 @@ export default function App() {
       <AppHeader
         name="Virtus"
         icon="virtus"
-        actions={<Search key={searchSession} sessionKey={searchSession}
+        viewMenu
+        views={{
+          label: t('Views'),
+          items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]), hint: t(VIEW_HINTS[id]) })),
+          current: view,
+          onSelect: (id) => {
+            setView(id as View)
+            setDetailHabitId(null)
+          },
+        }}
+        create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
+        actions={<>
+          {habits.length > 0 && <FilterButton count={activeFilters(query)} onClick={() => setFiltering(true)} />}
+          <Search key={searchSession} sessionKey={searchSession}
           sourceLabel={t('Your Habits')}
           sourceState={auth.status === 'loading' ? 'loading' : syncState === 'failed' && habits.length === 0 ? 'unavailable' : 'ready'}
           records={habits.map((habit) => ({ id: habit.id, title: habit.name, text: habit.category }))}
@@ -270,42 +284,12 @@ export default function App() {
             setDetailHabitId(null)
             const habit = habits.find((item) => item.id === id)
             if (habit) setFocusId(controlId(habit))
-          }} />}
+          }} />
+        </>}
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <DeskLayout sidebar={<VirtusSidebar habits={habits} categories={categories} today={today} query={query} onQueryChange={setQuery} />}>
       <main className={`virtus virtus--${detailFor ? 'detail' : view}`} ref={mainRef}>
-        <PaneTabs
-          label={t('Views')}
-          items={(Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]) }))}
-          current={view}
-          onSelect={(id) => {
-            setView(id as View)
-            setDetailHabitId(null)
-          }}
-        >
-          {filterNote && (
-            <button type="button" className="ui-filter-chip" aria-label={`${filterNote}. ${t('Clear filters')}`} onClick={clearFilters}>
-              <span className="ui-filter-chip__text">{filterNote}</span>
-              <CloseIcon />
-            </button>
-          )}
-          {habits.length > 0 && (
-            <Button id={FILTER_BUTTON_ID} className="ui-pane-tabs__filter" icon={<FilterIcon />} aria-haspopup="dialog" onClick={() => setFiltering(true)}>
-              {t('Filter')}
-              {activeFilters(query) > 0 && (
-                <span className="ui-pane-tabs__count">
-                  <span className="visually-hidden">, </span>
-                  {formatNumber(activeFilters(query))}
-                  <span className="visually-hidden"> {t('active')}</span>
-                </span>
-              )}
-            </Button>
-          )}
-          <span className="ui-pane-tabs__create">
-            <Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>
-          </span>
-        </PaneTabs>
         <div className={view === 'month' && !detailFor ? 'workspace workspace--month' : 'workspace'}>
           {syncState === 'failed' && (
             <div className="sync-notice" role="status">
@@ -420,5 +404,22 @@ export default function App() {
         />
       )}
     </CategoryToneContext>
+  )
+}
+
+/** Below 1024 px, where the sidebar's filters are hidden: opens the filter sheet; the badge counts the active filters. */
+function FilterButton({ count, onClick }: { count: number; onClick: () => void }) {
+  return (
+    <button id={FILTER_BUTTON_ID} type="button" className="ui-icon-button ui-header-filter" title={t('Filter')} aria-haspopup="dialog" onClick={onClick}>
+      <FilterIcon />
+      <span className="visually-hidden">{t('Filter')}</span>
+      {count > 0 && (
+        <span className="ui-filter-count">
+          <span className="visually-hidden">, </span>
+          {formatNumber(count)}
+          <span className="visually-hidden"> {t('active')}</span>
+        </span>
+      )}
+    </button>
   )
 }

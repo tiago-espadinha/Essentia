@@ -1,7 +1,7 @@
 /* Virtus: responsive working space on the shared tokens. */
 
-/* Virtus on the desk shell: the sidebar is shared; the pane holds the tab bar
-   and the current tab, its list at most 780 px. */
+/* Virtus on the desk shell: the sidebar is shared; the header holds the views,
+   the pane the current tab, its list at most 780 px. */
 .virtus {
   display: flex;
   flex-direction: column;
@@ -66,7 +66,7 @@
 .filter-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
 .filter-sheet__group .category-list__row { min-height: var(--control-height); }
 
-/* Phone: room for the create pill; the tab bar names the view, so the title row is hidden,
+/* Phone: room for the create pill; the header's view menu names the view, so the title row is hidden,
    except on Week, Month and Year, where it carries the period and its arrows. */
 @media (max-width: 767px) {
   .virtus { gap: var(--space-2); padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }

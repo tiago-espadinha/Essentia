@@ -672,6 +672,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); background: none; }
   .ui-view-tab { flex: none; min-height: 40px; }
 }
+
 /*
  * Desk-shell header (viewMenu): below 768 px the name gives way to a view menu
  * after the icon; from 768 px the views are header tabs, lined up with the pane
@@ -777,66 +778,6 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 .ui-desk-section__title { margin: 0; font-family: var(--font-serif); font-size: var(--text-lg); }
 .ui-desk-section__note { margin: 0; color: var(--color-mid); font-size: var(--text-xs); }
 
-.ui-pane-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-4);
-  min-height: 52px;
-  margin: 0 calc(-1 * var(--space-4));
-  padding: 0 var(--space-4);
-  background: var(--rule-image) bottom / 100% 4px no-repeat;
-}
-.ui-pane-tabs__views { display: flex; align-items: stretch; min-width: 0; flex: 1; }
-.ui-pane-tabs .ui-view-tab { flex: 1; min-height: 52px; font-size: var(--text-base); }
-.ui-pane-tabs__end { display: flex; align-items: center; gap: var(--space-3); }
-/* Filter and "New …" keep their size; only the filter chip gives up room. */
-.ui-pane-tabs__end > *, .ui-pane-tabs__create > * { flex-shrink: 0; }
-/* "Showing …" with a cross: the active filters, and one press to clear them. Shrinks (ellipsis) when the bar is full. */
-.ui-filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  flex-shrink: 1;
-  min-height: 32px;
-  max-width: 100%;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid transparent;
-  border-image: var(--sketch-line) 9 / 9px stretch;
-  background: none;
-  color: var(--color-mid);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-.ui-filter-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-filter-chip > svg { flex-shrink: 0; }
-.ui-filter-chip:hover { color: var(--color-ink); border-image-source: var(--sketch-ink); }
-.ui-filter-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
-@media (max-width: 767px) { .ui-filter-chip { display: none; } }
-/* Phone: tabs keep their whole one-word label; a row that runs out of room scrolls instead of cutting words. */
-@media (max-width: 767px) {
-  .ui-pane-tabs { gap: var(--space-2); }
-  .ui-pane-tabs__views { overflow-x: auto; scrollbar-width: none; }
-  .ui-pane-tabs .ui-view-tab { flex: none; min-width: 44px; padding: 0 var(--space-1); overflow: visible; }
-  .ui-pane-tabs .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-1)) 6px; }
-  .ui-pane-tabs__filter { padding: 0 var(--space-2); }
-}
-/* The pane's "New …": hidden on phone, where the create pill takes over. */
-.ui-pane-tabs__create { display: none; }
-/* Filter: opens the app's filter sheet below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */
-.ui-pane-tabs__filter { min-height: var(--control-height); padding: 0 var(--space-3); }
-.ui-pane-tabs__count {
-  min-width: 20px;
-  padding: 0 var(--space-1);
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 20px;
-  text-align: center;
-}
 /* Filter: an icon button left of Search below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */
 .ui-header-filter { position: relative; }
 .ui-filter-count {
@@ -863,12 +804,6 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   .ui-desk__summary { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); column-gap: var(--space-8); }
   .ui-desk__summary > :not(:first-child) { display: grid; }
   .ui-desk__pane { padding: 0 var(--space-8) var(--space-12); }
-  .ui-pane-tabs { min-height: 58px; margin: 0 calc(-1 * var(--space-8)); padding: 0 var(--space-8); }
-  .ui-pane-tabs__views { flex: none; gap: var(--space-6); }
-  .ui-pane-tabs .ui-view-tab { flex: none; min-height: 58px; padding: 0 var(--space-1); }
-  .ui-pane-tabs .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-1)) 6px; }
-  .ui-pane-tabs__end { margin-left: auto; min-width: 0; }
-  .ui-pane-tabs__create { display: contents; }
 }
 @media (min-width: 1024px) {
   .ui-desk { display: grid; grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
@@ -884,9 +819,8 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   }
   .ui-desk__summary { grid-template-columns: none; }
   .ui-desk__filters { display: grid; gap: var(--space-6); }
-  .ui-pane-tabs__filter, .ui-header-filter { display: none; }
+  .ui-header-filter { display: none; }
   .ui-desk__pane { padding: 0 var(--desk-pane-gutter) var(--space-12); }
-  .ui-pane-tabs { margin: 0 calc(-1 * var(--desk-pane-gutter)); padding: 0 var(--desk-pane-gutter); }
 }
 
 /* A category's colour, chosen or from its name; the text beside it carries the meaning. */

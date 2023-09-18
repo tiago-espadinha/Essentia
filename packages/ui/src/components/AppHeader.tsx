@@ -3,12 +3,14 @@ import type { AppGlyphName } from '../domain/appGlyphs'
 import { AppIcon } from './AppIcon'
 import { HubLink } from './HubLink'
 import { PlusIcon } from './icons'
+import { ViewMenu } from './ViewMenu'
 import '../ui.css'
 
 export interface HeaderViews {
   /** Names the navigation landmark, e.g. "Views". */
   label: string
-  items: { id: string; label: string }[]
+  /** hint: a short line beside the name in the phone view menu. */
+  items: { id: string; label: string; hint?: string }[]
   current: string
   onSelect: (id: string) => void
 }
@@ -21,6 +23,12 @@ interface AppHeaderProps {
   backLink?: boolean
   /** Header tabs from 1024 px; a full-width tab row under the bar below that. */
   views?: HeaderViews
+  /**
+   * Desk-shell apps: the views are header tabs from 768 px, lined up with the pane
+   * from 1024 px, and a view menu after the icon below 768 px. Below 1024 px the
+   * name is visually hidden.
+   */
+  viewMenu?: boolean
   /** The one "New …" button; hidden on phone, where the create pill takes over. */
   create?: ReactNode
   /** Other controls before the theme toggle, shown at every width (the hub's Search). */
@@ -32,15 +40,16 @@ interface AppHeaderProps {
  * Desk header, the same in every app: back link, serif name, views, then on the
  * right the create button, other actions, theme and account, in that order.
  */
-export function AppHeader({ name, icon, backLink = true, views, create, actions, account }: AppHeaderProps) {
+export function AppHeader({ name, icon, backLink = true, views, viewMenu = false, create, actions, account }: AppHeaderProps) {
   return (
-    <header className={['ui-app-header', !backLink && 'ui-app-header--home', views && 'ui-app-header--views'].filter(Boolean).join(' ')}>
+    <header className={['ui-app-header', !backLink && 'ui-app-header--home', views && (viewMenu ? 'ui-app-header--menu' : 'ui-app-header--views')].filter(Boolean).join(' ')}>
       {backLink && <HubLink />}
       <span className="ui-app-header__name">
         {icon && <AppIcon name={icon} />}
         <span className="ui-app-header__title">{name}</span>
       </span>
       {views && <ViewTabs {...views} />}
+      {views && viewMenu && <ViewMenu {...views} />}
       <div className="ui-app-header__actions">
         {create && <div className="ui-app-header__create">{create}</div>}
         {actions}

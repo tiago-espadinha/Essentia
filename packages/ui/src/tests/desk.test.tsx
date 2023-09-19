@@ -1,7 +1,7 @@
 import { act, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DeskLayout, DeskSection, DeskSidebar, FilterSheet, PaneTabs } from '../components/Desk'
+import { DeskLayout, DeskSection, DeskSidebar, FilterSheet } from '../components/Desk'
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean
@@ -37,22 +37,23 @@ function Desk() {
         summary={<p>3/6</p>}
         filters={<DeskSection id="categories" title="Categories"><button type="button">Mind</button></DeskSection>} />
     }>
-      <PaneTabs label="Views" items={VIEWS} current={view} onSelect={setView}>
-        <button type="button">New habit</button>
-      </PaneTabs>
+      <nav aria-label="Views">
+        {VIEWS.map(item => (
+          <button key={item.id} type="button" aria-current={item.id === view ? 'true' : undefined} onClick={() => setView(item.id)}>{item.label}</button>
+        ))}
+      </nav>
       <h1>{view}</h1>
     </DeskLayout>
   )
 }
 
 describe('Desk shell', () => {
-  it('puts a named sidebar before the pane, then the tabs, then the pane content', () => {
+  it('puts a named sidebar before the pane and its content', () => {
     render(<Desk />)
     const side = container.querySelector('aside')!
     expect(side.getAttribute('aria-label')).toBe('Overview and filters')
     const order = [...container.querySelectorAll('aside, nav, h1')].map(element => element.tagName)
     expect(order).toEqual(['ASIDE', 'NAV', 'H1'])
-    expect(container.querySelector('.ui-pane-tabs__end')?.textContent).toBe('New habit')
   })
 
   it('names a sidebar section by its title', () => {
@@ -61,7 +62,7 @@ describe('Desk shell', () => {
     expect(document.getElementById(section.getAttribute('aria-labelledby')!)?.textContent).toBe('Categories')
   })
 
-  it('marks the current tab and swaps only the pane, keeping the same sidebar and its scroll', () => {
+  it('swaps only the pane, keeping the same sidebar and its scroll', () => {
     render(<Desk />)
     const side = container.querySelector('aside')!
     side.scrollTop = 120
@@ -73,12 +74,6 @@ describe('Desk shell', () => {
     expect(tabs[0]!.getAttribute('aria-current')).toBeNull()
     expect(container.querySelector('aside')).toBe(side)
     expect(side.scrollTop).toBe(120)
-  })
-
-  it('names the tab bar and leaves out the end slot when empty', () => {
-    render(<PaneTabs label="Views" items={VIEWS} current="week" onSelect={() => {}} />)
-    expect(container.querySelector('nav')?.getAttribute('aria-label')).toBe('Views')
-    expect(container.querySelector('.ui-pane-tabs__end')).toBeNull()
   })
 
   it('renders the sidebar without filters', () => {

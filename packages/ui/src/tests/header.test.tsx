@@ -79,6 +79,22 @@ describe('AppHeader', () => {
     expect(names(focusable)).toEqual(['Back to Essentia', 'Today', 'New habit', 'Account'])
   })
 
+  it('keeps the old header for apps that do not ask for the view menu', () => {
+    render(<AppHeader name="Merces" views={{ label: 'Views', items: [{ id: 'month', label: 'Month' }], current: 'month', onSelect: vi.fn() }} />)
+    expect(container.querySelector('header')!.className).toBe('ui-app-header ui-app-header--views')
+    expect(container.querySelector('.ui-view-menu')).toBeNull()
+  })
+
+  it('with the view menu has the tabs, the menu button, then create, and keeps the name as text', () => {
+    render(<AppHeader name="Virtus" icon="virtus" viewMenu views={{ label: 'Views', items: [{ id: 'today', label: 'Today' }, { id: 'week', label: 'Week' }], current: 'week', onSelect: vi.fn() }}
+      create={<button type="button">New habit</button>} />)
+    const header = container.querySelector('header')!
+    expect(header.className).toBe('ui-app-header ui-app-header--menu')
+    expect(header.querySelector('.ui-app-header__title')?.textContent).toBe('Virtus')
+    expect(names(header.querySelectorAll('.ui-view-tab'))).toEqual(['Today', 'Week'])
+    expect(names(header.querySelectorAll('a, button'))).toEqual(['Back to Essentia', 'Today', 'Week', 'Week, Views', 'New habit'])
+  })
+
   it('has no nav without views and no create box without a create action', () => {
     render(<AppHeader name="Folio" />)
     expect(container.querySelector('nav')).toBeNull()

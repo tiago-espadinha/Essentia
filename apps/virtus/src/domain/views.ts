@@ -10,6 +10,15 @@ export const VIEW_LABELS: Record<View, string> = {
   stats: 'Stats',
 }
 
+/** One short line beside each view's name in the phone view menu. */
+export const VIEW_HINTS: Record<View, string> = {
+  today: 'Tick off today',
+  week: 'Edit the last 7 days',
+  month: 'The month as a calendar',
+  year: 'A year of squares',
+  stats: 'Streaks and totals',
+}
+
 export interface ListSection {
   id: string
   title: string

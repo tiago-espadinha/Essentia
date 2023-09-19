@@ -69,12 +69,12 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 ## Components and patterns
 | Component | Purpose | Rules and states |
 |---|---|---|
-| App header | Back arrow to Essentia (named "Back to Essentia", no visible text), serif app name, then on the right Search and the account button | 68 px from 768 px, 64 px on phone, hairline below. Theme lives in the account sheet under On this device, not in the header. Views and the "New …" button move into the pane's tab bar. On phone the back link shows only its icon. The hub uses the same header without the back link |
+| App header | Back arrow to Essentia (named "Back to Essentia", no visible text), serif app name, then on the right Search and the account button | 68 px from 768 px, 64 px on phone, hairline below. Theme lives in the account sheet under On this device, not in the header. In the sidebar shell (Virtus) the header also carries the views and the "New …" button: see Sidebar shell under [Responsive behavior](#responsive-behavior). On phone the back link shows only its icon. The hub uses the same header without the back link |
 | Buttons | Primary: the one main action. Secondary, text, danger and danger-outline: everything else | 40 px on desktop, 44 px on phone, the uneven radius, 14 px Plex Sans 600 (primary) or 500. Primary: accent fill with `--color-on-accent` text and the accent sketch 3 px outside; secondary: sketched `--color-line-strong` outline; text: no border; danger-outline: danger text and a sketched danger outline (Delete account…); the destructive confirm is a danger fill. One filled accent button per screen. Focus ring, disabled at half opacity |
 | Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), sketched `--color-line-strong` outline for period arrows, the timer and the amount steppers, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
-| Create action | "New note", "New task", "New habit", "New transaction" | An accent button with a plus icon at the right end of the pane's tab bar on desktop; on phone list screens the same button floating at the bottom right, with its uneven radius and accent sketch |
+| Create action | "New note", "New task", "New habit", "New transaction" | An accent button with a plus icon in the header, just before Search, on desktop; on phone list screens the same button floating at the bottom right, with its uneven radius and accent sketch |
 | Field with icon | Search, quick add | One 40 px box with a sketched outline (44 px on phone), the uneven radius, with a leading 16 px icon; focus ring on the whole box. Acta's quick add: plus icon, Enter adds, no button |
-| Chip | Tags and filters | 30 px, the uneven radius, sketched `--color-line-strong` outline, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text and a sketched ink outline 2 px outside. Active filters show once more as a removable chip ("Showing Mind and #morning ×") in the tab bar. A 44 px hit area on phone |
+| Chip | Tags and filters | 30 px, the uneven radius, sketched `--color-line-strong` outline, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text and a sketched ink outline 2 px outside. Active filters show in the sidebar from 1024 px and as the Filter button's count below that. A 44 px hit area on phone |
 | Checkbox | Done state, and progress for amounts | A 24 px hand-drawn box (four sketched strokes, 1.5 px, overshooting at the corners; the tick 2.4 px): `--color-line-strong` when open, accent when partly or fully done. Partial = fine diagonal hatching in the accent rising from the bottom by the share of the goal; done = a hand-drawn accent tick that overshoots the box, no fill. A 44 px hit area on phone |
 | Overview figure | The top of the 280 px sidebar | 13 px muted line ("Today, Sunday 6 December"), 56 px handwritten figure ("3/6"), 13 px muted caption, a drawn 4 px accent meter that repeats the text |
 | Stat strip | Stats views | Four figures, serif numbers, two by two on phone |
@@ -89,8 +89,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 
 ## Responsive behavior
 - 375px: full-width working views with 16 px gutters, no horizontal page overflow,
-  and touch targets at least 44 px. Phone means below 768 px: 64 px header, a 52 px
-  tab row under it, 44 px controls, bottom-sheet dialogs and the create pill. On
+  and touch targets at least 44 px. Phone means below 768 px: 64 px header (the
+  sidebar shell puts its view menu in it; Acta and Merces keep a 52 px tab row under
+  it), 44 px controls, bottom-sheet dialogs and the create pill. On
   phones categories and tags sit behind a Filter button that opens a sheet (Clear
   all, Done). Folio uses one pane at a time with a back control.
 - 768px: preserve clear task priority and readable text. Folio can show list/editor;
@@ -100,18 +101,26 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   reading/editing line lengths rather than forcing a single narrow page column.
 - Sidebar shell (direction D): from 1024 px a 280 px sidebar on the sidebar surface
   (24 px padding, 32 px on the outer edge, hairline on its right) beside the pane
-  (36 px side padding). The pane opens with a 58 px tab bar: the app's views as
-  15 px tabs with a sketched accent underline on the current one, then on the right the
-  active-filter chip, the Filter button (below 1024 px only) and the "New …" button.
+  (36 px side padding). The pane has no tab bar and opens with its content. The
+  views are 15 px tabs in the header, between the app name and the actions, with a
+  sketched accent underline on the current one; from 1024 px the first tab lines up
+  with the pane's content. The "New …" button sits in the header before Search.
   Tabs swap only the pane; the sidebar, its scroll position and its filters stay.
   Filters apply in every tab and stay set when you switch. Below 1024 px the summary
   sits above the pane and the filters go behind the Filter button, which shows a
   small accent badge counting the active filters and opens a sheet (the filters as
   in the sidebar, rows 44 px tall, applied as they change; Clear all on the left,
-  Done on the right). 768–1023 px (confirmed in the rendered review): the summary's
-  blocks sit side by side in a band on the sidebar surface above a 58 px tab bar;
-  on phones the band keeps only the figure and the tab bar is 52 px, with the chip
-  hidden and the badge standing in for it. Acta and Merces move to this shell when
+  Done on the right). Below 1024 px the Filter button is an icon button just left of
+  Search, and the header is compact: the app name and the Search label are hidden
+  (both stay as accessible names). 768–1023 px (confirmed in the rendered review):
+  the summary's blocks sit side by side in a band on the sidebar surface, and the
+  header keeps the tabs. On phones the band keeps only the figure; after the app icon
+  the header shows a view menu button (the current view's name with the accent
+  underline and a chevron, named "Today, Views"). It opens a menu of the views, each
+  a 44 px row with a short hint, the current one underlined; arrow keys move, Escape
+  closes and returns focus to the button. "New …" is the create pill. There is no
+  active-filter chip: the sidebar shows the filters from 1024 px and the Filter badge
+  counts them below that (owner decisions 2026-12-11). Acta and Merces move to this shell when
   the shared sidebar reaches them; until then their 320 px layouts below still hold.
 - Acta (Desk): from 1024 px a 320 px sidebar (overview figure, the Today,
   Upcoming, Someday and Done lists, then categories) beside a workspace of at most
@@ -197,7 +206,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     and the session can be discarded.
   - Reminders: a notification at the set time only while a Virtus tab is open. No
     push and no server work; the form says so next to the time.
-  - Phone: header, a 52 px tab row, the Filter button; the week editor scrolls by
+  - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the
+    last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
+    "Streaks and totals") and the Filter icon button; the week editor scrolls by
     week with the same cells at 44 px; the create pill for New habit.
 - Merces (Desk; drawn as Aurum on the boards): one month at a time. Month has a
   320 px overview column (overview figure "Left in {month}" with "of {income} in"

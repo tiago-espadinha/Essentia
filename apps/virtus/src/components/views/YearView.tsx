@@ -5,6 +5,7 @@ import { t } from '../../locale'
 import { describeSchedule, formatHabitAmount, isNumeric, statsId, type Habit } from '../../domain/habits'
 import { firstYear, habitHeat, percent, tally as habitTally, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../../domain/stats'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { UnitLine } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from './HeatGrid'
 import { amountExtra, monthName } from './heatText'
 
@@ -32,7 +33,7 @@ function habitSummary(habit: Habit, days: HabitHeatDay[], year: number, today: s
   const tally = habitTally(habit, `${year}-01-01`, today, `${year}-12-31`)
   const rate = percent(tally)
   const lead = isNumeric(habit)
-    ? `${formatHabitAmount(days.reduce((sum, item) => sum + item.value, 0))} ${habit.unit}`
+    ? <UnitLine figure={formatHabitAmount(days.reduce((sum, item) => sum + item.value, 0))} unit={habit.unit} />
     : t(tally.done === 1 ? '{count} day done' : '{count} days done', { count: formatNumber(tally.done) })
   return { lead, rate: rate === null ? t('Nothing due') : t('{rate}% of due days', { rate: formatNumber(rate) }) }
 }

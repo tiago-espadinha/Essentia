@@ -1,10 +1,11 @@
+import type { ReactNode } from 'react'
 import '../ui.css'
 
 interface Figure {
   label: string
   /** Already formatted for the locale. */
   value: string
-  caption?: string
+  caption?: ReactNode
 }
 
 /**

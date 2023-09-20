@@ -2,6 +2,7 @@ import { formatNumber } from '@essentia/ui'
 import { t } from '../../locale'
 import { dailyTarget, formatHabitAmount, isNumeric, periodOf, scheduleOf, shortDate, type Habit } from '../../domain/habits'
 import type { TrendWeek } from '../../domain/stats'
+import { UnitLine } from '../common/UnitText'
 
 // The plot is drawn in a 100 × 100 box stretched to its slot; strokes keep their width.
 const x = (index: number, count: number) => (count > 1 ? (index / (count - 1)) * 100 : 50)
@@ -79,7 +80,7 @@ export function TrendChart({ habit, weeks }: { habit: Habit; weeks: TrendWeek[] 
             {weeks.map((week) => (
               <tr key={week.start}>
                 <th scope="row">{shortDate(week.start)}</th>
-                <td>{week.value === null ? t(numeric ? 'Nothing logged' : 'Nothing due') : `${show(week.value)}${numeric ? ` ${habit.unit}` : ''}`}</td>
+                <td>{week.value === null ? t(numeric ? 'Nothing logged' : 'Nothing due') : numeric ? <UnitLine figure={show(week.value)} unit={habit.unit} /> : show(week.value)}</td>
               </tr>
             ))}
           </tbody>

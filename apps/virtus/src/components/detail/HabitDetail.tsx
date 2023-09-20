@@ -4,6 +4,7 @@ import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, form
 import { habitHeat, strength, weeklyTrend } from '../../domain/stats'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { HabitHistory } from './HabitHistory'
+import { UnitSentence } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from '../views/HeatGrid'
 import { amountExtra } from '../views/heatText'
 import { TrendChart } from './TrendChart'
@@ -37,8 +38,8 @@ function describe(habit: Habit) {
 
 /** This week's figure: a weekly amount's total, an amount's average a day, or a share done. */
 function weekFigure(habit: Habit, value: number) {
-  if (scheduleOf(habit).kind === 'amount_week') return { value: formatHabitAmount(value), caption: t('{unit} this week', { unit: habit.unit }) }
-  if (isNumeric(habit)) return { value: formatAverage(value), caption: t('{unit} a day', { unit: habit.unit }) }
+  if (scheduleOf(habit).kind === 'amount_week') return { value: formatHabitAmount(value), caption: <UnitSentence template="{unit} this week" unit={habit.unit} /> }
+  if (isNumeric(habit)) return { value: formatAverage(value), caption: <UnitSentence template="{unit} a day" unit={habit.unit} /> }
   const caption = periodOf(habit) === 'day' ? t('of due days done') : t('of the goal reached')
   return { value: `${formatNumber(value)}%`, caption }
 }

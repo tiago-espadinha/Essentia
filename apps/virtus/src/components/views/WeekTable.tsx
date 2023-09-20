@@ -1,11 +1,12 @@
 import { formatNumber } from '@essentia/ui'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { t } from '../../locale'
 import { describeSchedule, formatHabitAmount, isNumeric, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../../domain/habits'
 import { dailyDone, weekCell, weekPercent, weekTotal } from '../../domain/week'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { AmountCell, AmountError, CheckCell } from '../common/DayCells'
 import { cellLabel, longDay, stateClass } from '../common/cellText'
+import { UnitLine } from '../common/UnitText'
 
 interface WeekTableProps {
   habits: Habit[]
@@ -18,14 +19,14 @@ interface WeekTableProps {
 
 const WEEK_ERROR_ID = 'week-error'
 
-function totalText(habit: Habit, days: string[], start: string): [string, string] {
+function totalText(habit: Habit, days: string[], start: string): [ReactNode, string] {
   const total = weekTotal(habit, days, start)
   if (total.kind === 'amount') {
     const sub = total.target === null ? t('this week') : t('goal {target} a day', { target: formatHabitAmount(total.target) })
-    return [`${formatHabitAmount(total.total)} ${habit.unit}`, sub]
+    return [<UnitLine figure={formatHabitAmount(total.total)} unit={habit.unit} />, sub]
   }
   if (total.kind === 'week_amount') {
-    return [`${formatHabitAmount(total.total)} ${habit.unit}`, t('goal {target} a week', { target: formatHabitAmount(total.goal) })]
+    return [<UnitLine figure={formatHabitAmount(total.total)} unit={habit.unit} />, t('goal {target} a week', { target: formatHabitAmount(total.goal) })]
   }
   if (total.kind === 'times') {
     const done = formatNumber(total.done)

@@ -2,6 +2,7 @@ import { t } from '../../locale'
 import { Dialog, formatNumber } from '@essentia/ui'
 import { useState, type FormEvent } from 'react'
 import { addAmount, dailyTarget, formatHabitAmount, logId, MAX_AMOUNT, parseAmount, type Habit } from '../../domain/habits'
+import { UnitSentence, UnitText } from '../common/UnitText'
 
 interface LogDialogProps {
   habit: Habit
@@ -33,10 +34,10 @@ export function LogDialog({ habit, today, onLog, onClose }: LogDialogProps) {
       <form className="dialog__body" onSubmit={submit} noValidate>
         <p className="amount__today">
           <span className="amount__value">{formatHabitAmount(logged)}</span>
-          {target !== null && ` / ${formatHabitAmount(target)}`} {habit.unit} {t('today')}
+          {target !== null && ` / ${formatHabitAmount(target)}`} <UnitText unit={habit.unit} /> {t('today')}
         </p>
         <div className="field">
-          <label className="label" htmlFor="log-amount">{t('Add {unit}', { unit: habit.unit })}</label>
+          <label className="label" htmlFor="log-amount"><UnitSentence template="Add {unit}" unit={habit.unit} /></label>
           <input
             id="log-amount"
             className="input amount__input"

@@ -322,6 +322,12 @@
 /* Only a figure wider than the whole slot wraps, on the narrowest phones. */
 .habit__figure { flex: none; max-width: 100%; text-align: center; white-space: normal; }
 .habit__unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A unit too long for its cell ends in an ellipsis; the figure before it never shrinks. */
+.unit-cut { display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.unit-line { display: inline-flex; align-items: baseline; gap: 0.25em; min-width: 0; max-width: 100%; }
+.unit-line__figure { flex: none; white-space: nowrap; }
+/* A stat strip caption may narrow below its unit, so a long unit is cut inside the strip. */
+.ui-stat-strip__figure > dd { min-width: 0; }
 .habit__stepper, .habit__progress { min-width: 0; }
 .habit__log:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 

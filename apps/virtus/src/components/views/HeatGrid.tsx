@@ -1,4 +1,5 @@
 import { formatNumber } from '@essentia/ui'
+import type { ReactNode } from 'react'
 import { t } from '../../locale'
 import { shortDate } from '../../domain/habits'
 import { heatMonths, type HeatDay } from '../../domain/stats'
@@ -26,7 +27,7 @@ export function HeatGrid({ weeks, days, today, small = false, markToday = false 
 }
 
 /** A heatmap's text alternative: each month's due days done, and one more figure if given. */
-export function MonthTable({ days, caption, extra }: { days: HeatDay[]; caption: string; extra?: { label: string; cell: (row: MonthRow) => string } }) {
+export function MonthTable({ days, caption, extra }: { days: HeatDay[]; caption: string; extra?: { label: string; cell: (row: MonthRow) => ReactNode } }) {
   return (
     // Tables ignore the hidden class's size and overflow, so a wrapper hides it.
     <div className="visually-hidden">

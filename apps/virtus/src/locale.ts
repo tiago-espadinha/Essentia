@@ -310,7 +310,6 @@ export const messages: Record<string, string> = {
   "of due days done": "dos dias previstos concluídos",
   "Last {count} weeks": "Últimas {count} semanas",
   "{name} by month, last {count} weeks": "{name} por mês, últimas {count} semanas",
-  "Breadcrumb": "Caminho",
   "Back to {view}": "Voltar a {view}",
   "Summary": "Resumo",
   "Running": "A decorrer",

@@ -16,7 +16,7 @@ const HEAT_WEEKS = 26
 interface HabitDetailProps {
   habit: Habit
   today: string
-  /** The tab the page was opened from, which the breadcrumb goes back to. */
+  /** The tab the page was opened from, which the back link returns to. */
   from: string
   onBack: () => void
   onEdit: () => void
@@ -81,11 +81,7 @@ export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onTo
   const trend = weeklyTrend(habit, today)
   return (
     <article className="detail" aria-labelledby={DETAIL_TITLE_ID}>
-      <nav className="detail__crumbs" aria-label={t('Breadcrumb')}>
-        <button type="button" className="detail__back" aria-label={t('Back to {view}', { view: from })} onClick={onBack}>{from}</button>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">{habit.name}</span>
-      </nav>
+      <button type="button" className="detail__back" aria-label={t('Back to {view}', { view: from })} onClick={onBack}>{from}</button>
       <div className="detail__top">
         <div className="detail__who">
           <h1 id={DETAIL_TITLE_ID} className="ui-title-row__title" tabIndex={-1}>{habit.name}</h1>

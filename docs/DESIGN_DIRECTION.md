@@ -182,7 +182,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     target 4 weeks running; Full measure: reach a weekly amount target; Every other
     day: keep an every-few-days habit for a month; Month made: meet a monthly
     target; Perfect week: every habit due, every day of one week).
-  - Habit detail: a page in place of the tab (no URL), with a breadcrumb back to
+  - Habit detail: a page in place of the tab (no URL), with a back link to
     the tab and the habit's name as its heading; Edit habit opens the form and Delete,
     an outlined danger button beside it, removes the habit and goes back to Today
     with Undo. Four

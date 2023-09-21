@@ -28,6 +28,7 @@ describe('habit page', () => {
     expect(currentTab()).toBe('Year')
     expect($('.detail__back').textContent).toBe('Year')
     expect($('.detail__back').getAttribute('aria-label')).toBe('Back to Year')
+    expect(document.querySelector('.detail__crumbs, .detail nav')).toBeNull()
 
     click($('.detail__back'))
     expect(document.querySelector('.detail')).toBeNull()

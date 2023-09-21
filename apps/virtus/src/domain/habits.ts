@@ -283,6 +283,20 @@ export function formatHabitAmount(value: number): string {
   return formatNumber(value, { maximumSignificantDigits: 21, notation })
 }
 
+/**
+ * An amount in a cell or checkbox: from 1,000 up it keeps three significant digits and rounds
+ * down, so 15000 reads "15k", 1500 "1.5k" and 999,999 "999k". Smaller amounts read in full.
+ */
+export function formatAmountShort(value: number): string {
+  if (value < 1000) return formatHabitAmount(value)
+  const thousands = value / 1000
+  const decimals = thousands < 10 ? 2 : thousands < 100 ? 1 : 0
+  const scale = 10 ** decimals
+  // Whole hundredths keep the rounding exact, so 1.15k is never cut to 1.14k by float error.
+  const units = Math.floor((Math.round(value * 100) * scale) / 100000)
+  return `${formatNumber(units / scale, { maximumFractionDigits: decimals })}k`
+}
+
 /** An average a day, to one decimal at most, as the habit page's "This week" shows it. */
 export function formatAverage(value: number): string {
   return formatNumber(value, { maximumFractionDigits: 1 })
@@ -419,17 +433,18 @@ export function progressOf(habit: Habit, day: string): Progress {
   return (habit.log[day] ?? 0) > 0 ? 'partial' : 'none'
 }
 
-export const MAX_AMOUNT = 1_000_000
+export const MAX_AMOUNT = 999_999
 
 /**
  * Reads a typed amount: digits with at most 2 decimals after a point or a comma, above
- * zero and up to MAX_AMOUNT. Grouping, signs, exponents and hex are refused (null).
+ * zero and up to `max` (MAX_AMOUNT unless a caller asks otherwise). Grouping, signs, exponents
+ * and hex are refused (null).
  */
-export function parseAmount(text: string): number | null {
+export function parseAmount(text: string, max = MAX_AMOUNT): number | null {
   const match = /^(\d*)(?:[.,](\d{1,2}))?$/.exec(text.trim())
   if (!match || (match[1] === '' && match[2] === undefined)) return null
   const value = Number(`${match[1] || '0'}.${match[2] ?? '0'}`)
-  return value > 0 && value <= MAX_AMOUNT ? value : null
+  return value > 0 && value <= max ? value : null
 }
 
 /** Today's total after adding an amount, rounded to hundredths so 0.1 + 0.2 reads 0.3. */

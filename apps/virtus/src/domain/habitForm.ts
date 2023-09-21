@@ -162,7 +162,8 @@ export function readForm(form: HabitForm, today: string = todayKey()): { draft: 
   if (form.numeric && !form.unit.trim()) errors.unit = 'Name the unit, like pages or minutes.'
   else if (form.numeric && [...form.unit.trim()].length > UNIT_LIMIT) errors.unit = 'Keep the unit to 15 characters.'
   const typedTarget = form.target.trim() !== ''
-  const target = typedTarget ? parseAmount(form.target) : null
+  // Read without the cap so an over-cap target gets its own message, not "above zero".
+  const target = typedTarget ? parseAmount(form.target, Infinity) : null
   if (form.numeric && typedTarget && target === null) {
     errors.target = 'Use a number above zero, or leave it empty.'
   } else if (form.numeric && target !== null && target > MAX_TARGET) {

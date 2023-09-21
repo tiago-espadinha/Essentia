@@ -292,7 +292,7 @@ describe('Virtus', () => {
         const input = $<HTMLInputElement>('#log-amount')
         expect(input.getAttribute('aria-invalid')).toBe('true')
         expect(input.getAttribute('aria-describedby')).toContain('log-amount-error')
-        expect($('#log-amount-error').textContent).toBe('Use a number from 0.01 to 1,000,000.')
+        expect($('#log-amount-error').textContent).toBe('Use a number from 0.01 to 999,999.')
       })
 
       it('fills to the goal from the check, keeping focus on it, and clears it again', () => {
@@ -1002,6 +1002,20 @@ describe('Today on Desk', () => {
   describe('amount steppers', () => {
     const more = () => $<HTMLButtonElement>('#habit-h0-more')
     const less = () => $<HTMLButtonElement>('#habit-h0-less')
+
+    it('shows a logged amount of 1,000 and above shortened on the checkbox, and in full for its name', () => {
+      store([{ name: 'Steps', unit: 'steps', target: 20000, log: { [TODAY]: 15000 } }])
+      renderApp()
+      expect(habitRow('Steps').querySelector('.habit__figure')!.textContent).toBe('15k / 20k')
+      expect(checkbox('Steps').getAttribute('aria-label')).toBe('Steps, 15,000 / 20,000 steps today')
+    })
+
+    it('stops the stepper at 999,999', () => {
+      store([{ name: 'Steps', unit: 'steps', target: null, log: { [TODAY]: 999999 } }])
+      renderApp()
+      expect(more().disabled).toBe(true)
+      expect(saved()[0].log).toEqual({ [TODAY]: 999999 })
+    })
 
     it('adds and takes away one unit, keeping focus on the stepper and the log dialog on the figure', () => {
       store([{ name: 'Water', unit: 'glasses', target: 8, log: { [TODAY]: 6.5 } }])

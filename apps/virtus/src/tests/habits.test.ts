@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   activeFilters,
   addAmount,
+  formatAmountShort,
   addDays,
   applyDraft,
   createHabit,
@@ -215,10 +216,10 @@ describe('amounts', () => {
     expect(parseAmount(' 12 ')).toBe(12)
     expect(parseAmount(',25')).toBe(0.25)
     expect(parseAmount('0.01')).toBe(0.01)
-    expect(parseAmount('1000000')).toBe(MAX_AMOUNT)
+    expect(parseAmount('999999')).toBe(MAX_AMOUNT)
   })
 
-  it.each(['', '  ', '0', '0.00', '-3', '+3', '1000000.01', '1.234', '1,234.5', '1.234,5', '1 000', '1e3', '0x10', 'Infinity', 'NaN', 'abc', '1.', '.', '1..5'])(
+  it.each(['', '  ', '0', '0.00', '-3', '+3', '1000000', '1000000.01', '1.234', '1,234.5', '1.234,5', '1 000', '1e3', '0x10', 'Infinity', 'NaN', 'abc', '1.', '.', '1..5'])(
     'refuses %j',
     (text) => expect(parseAmount(text)).toBeNull(),
   )
@@ -234,5 +235,17 @@ describe('amounts', () => {
     expect(progressOf(amount({ [day]: 5 }, 5), day)).toBe('done')
     expect(progressOf(amount({}, null), day)).toBe('none')
     expect(progressOf(amount({ [day]: 0.5 }, null), day)).toBe('done')
+  })
+})
+
+describe('formatAmountShort', () => {
+  it('keeps amounts under 1,000 in full and shortens from 1,000 with three significant digits, rounded down', () => {
+    expect(formatAmountShort(999)).toBe('999')
+    expect(formatAmountShort(1500)).toBe('1.5k')
+    expect(formatAmountShort(15000)).toBe('15k')
+    expect(formatAmountShort(1234)).toBe('1.23k')
+    expect(formatAmountShort(1150)).toBe('1.15k')
+    expect(formatAmountShort(12345)).toBe('12.3k')
+    expect(formatAmountShort(999999)).toBe('999k')
   })
 })

@@ -7,6 +7,7 @@ import {
   dailyTarget,
   describeSchedule,
   describeTags,
+  formatAmountShort,
   formatHabitAmount,
   isDone,
   isNumeric,
@@ -153,16 +154,16 @@ function periodText(habit: Habit, today: string): string {
   return t(periodOf(habit) === 'month' ? '{done} of {due} this month' : '{done} of {due} this week', counts)
 }
 
-/** "3 / 5", or "3" without a daily target. */
-function figureToday(habit: Habit, today: string): string {
-  const logged = formatHabitAmount(habit.log[today] ?? 0)
+/** "3 / 5", or "3" without a daily target; shortened on the checkbox, in full where a name needs it. */
+function figureToday(habit: Habit, today: string, format: (value: number) => string = formatAmountShort): string {
+  const logged = format(habit.log[today] ?? 0)
   const target = dailyTarget(habit)
-  return target === null ? logged : `${logged} / ${formatHabitAmount(target)}`
+  return target === null ? logged : `${logged} / ${format(target)}`
 }
 
-/** "3 / 5 km", or "3 km" without a daily target. */
+/** "3 / 5 km", or "3 km" without a daily target, in full for the accessible name. */
 function amountToday(habit: Habit, today: string): string {
-  return `${figureToday(habit, today)} ${habit.unit}`
+  return `${figureToday(habit, today, formatHabitAmount)} ${habit.unit}`
 }
 
 /** The log button's name states the habit and today's progress, so the state never rests on the glyph alone. */

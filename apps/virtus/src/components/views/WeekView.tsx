@@ -4,7 +4,6 @@ import { flushSync } from 'react-dom'
 import { t } from '../../locale'
 import { addDays, shortDate, weekOf, type Habit } from '../../domain/habits'
 import { firstWeek, stripWeeks, weekPercent } from '../../domain/week'
-import { Cross, Tick } from '../common/DayCells'
 import { WeekTable } from './WeekTable'
 
 interface WeekViewProps {
@@ -63,24 +62,6 @@ function WeekStrip({ habits, today, shown, onPick }: { habits: Habit[]; today: s
   )
 }
 
-function Legend() {
-  return (
-    <div className="week-legend">
-      <ul className="week-legend__states">
-        <li><span className="week-legend__swatch week-cell week-cell--none" aria-hidden="true"><Cross size={10} /></span>{t('Not done')}</li>
-        <li><span className="week-legend__swatch week-cell week-cell--partial" aria-hidden="true" />{t('Part of the amount')}</li>
-        <li>
-          <span className="week-legend__swatch week-legend__swatch--check week-cell week-cell--done" aria-hidden="true"><Tick size={12} /></span>
-          <span className="week-legend__swatch week-cell week-cell--done" aria-hidden="true" />
-          {t('Done')}
-        </li>
-        <li><span className="week-legend__swatch week-cell week-cell--none week-cell--off" aria-hidden="true" />{t('Not scheduled')}</li>
-      </ul>
-      <p className="week-legend__note">{t('Every cell can be changed, in past weeks too. Type amounts; Tab moves along the week.')}</p>
-    </div>
-  )
-}
-
 /** Any week, Monday first, from the oldest habit's first week to this one. The shown week is not stored. */
 export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekViewProps) {
   const current = weekOf(today)[0]
@@ -108,7 +89,6 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
       </TitleRow>
       <WeekStrip habits={habits} today={today} shown={monday} onPick={setMonday} />
       <WeekTable key={monday} habits={habits} days={weekOf(monday)} today={today} onToggle={onToggle} onLog={onLog} onShowStats={onShowStats} />
-      <Legend />
     </>
   )
 }

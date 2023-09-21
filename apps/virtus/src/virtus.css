@@ -639,8 +639,7 @@ button.week-cell:hover { border-image-source: var(--sketch-ink); }
 .week-cell--partial { background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 5px) bottom / 100% calc(var(--week-share, 0.5) * 100%) no-repeat; }
 .week-cell--done { background: var(--color-part); color: var(--color-accent); }
 /* A ticked yes/no day is a tick on bare paper in Week, the day editor and history; only a typed amount keeps the fill. */
-button.week-cell--done,
-.week-cell.week-legend__swatch--check { background: transparent; }
+button.week-cell--done { background: transparent; }
 .week-cell--off { border: 1.5px dashed var(--color-faint); border-image-source: none; color: var(--color-mid); }
 .week-cell--later { border: 1px solid var(--color-faint); border-image-source: none; opacity: 0.6; }
 .week-cell:focus-within, button.week-cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
@@ -696,19 +695,12 @@ button.week-cell--done,
 .week-strip__fill { stroke: var(--color-accent); }
 .week-strip__rate { display: block; margin-top: var(--space-0-5); font-size: var(--text-2xs); color: var(--color-mid); }
 
-.week-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-mid); }
-.week-legend__states { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; }
-.week-legend__states li { display: flex; align-items: center; gap: var(--space-1); }
-.week-legend__swatch.week-cell { width: 14px; height: 14px; border-image-width: 5px; }
-.week-legend__note { flex-grow: 1; text-align: right; }
-
 /* Phone: a narrower habit column stays in place while the days scroll under it. */
 @media (max-width: 767px) {
   .week { min-width: 37rem; }
   .week-cell { height: 44px; width: 44px; }
   .week__day { width: 56px; }
   .week .week__habit { position: sticky; left: 0; z-index: 1; padding-inline-end: var(--space-2); background: var(--color-bg); }
-  .week-legend__note { text-align: left; }
 }
 
 @media (forced-colors: active) {
@@ -720,8 +712,7 @@ button.week-cell--done,
   .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }
   .week-cell { border: 1px solid CanvasText; border-image-source: none; }
   .week-cell--done,
-  button.week-cell--done,
-  .week-cell.week-legend__swatch--check { background: Highlight; color: HighlightText; }
+  button.week-cell--done { background: Highlight; color: HighlightText; }
   .week-cell--off { border-style: dashed; }
 }
 
@@ -789,7 +780,6 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 
 .month-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-mid); }
 .month-legend__swatch { width: 10px; height: 10px; border-radius: 2px; }
-.month-legend__note { flex-basis: 100%; margin-top: var(--space-1); }
 
 .day-editor__title { margin: 0 0 var(--space-2); font-size: var(--text-md); font-weight: 600; }
 .day-editor__list { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
@@ -842,7 +832,6 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 
 .year-legend { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--color-mid); }
 .year-legend .year-cell { width: 10px; height: 10px; }
-.year-legend__note { margin-right: auto; }
 /* The shades and their two words wrap as one, never apart from each other. */
 .year-legend__scale { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 

@@ -102,7 +102,7 @@ export function YearView({ habits, today, onShowStats }: YearViewProps) {
         <ul className="year-habits">
           {habits.map((habit) => <HabitYear key={habit.id} habit={habit} year={year} today={today} onShowStats={onShowStats} />)}
         </ul>
-        {habits.some(isNumeric) && <Legend note={t('For amounts, darker means more logged.')} />}
+        {habits.length > 0 && <Legend binary={!habits.some(isNumeric)} />}
       </section>
     </>
   )

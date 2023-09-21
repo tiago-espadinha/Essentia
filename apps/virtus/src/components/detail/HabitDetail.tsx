@@ -65,19 +65,13 @@ function RecentHeat({ habit, today }: { habit: Habit; today: string }) {
   const keys = daysBetween(first, addDays(first, 7 * HEAT_WEEKS - 1))
   const weeks = Array.from({ length: HEAT_WEEKS }, (_, index) => keys.slice(index * 7, index * 7 + 7))
   const heat = habitHeat(habit, keys, today)
-  let note: string | undefined
-  if (isNumeric(habit)) {
-    note = dailyTarget(habit) === null
-      ? t('Darker means more {unit}.', { unit: habit.unit })
-      : t('Darker means more {unit}; pale squares are partial days.', { unit: habit.unit })
-  }
   return (
     <section className="detail__section detail__heat" aria-labelledby="heat-title">
       <h2 id="heat-title" className="detail__title detail__head">{t('Last {count} weeks', { count: formatNumber(HEAT_WEEKS) })}</h2>
       <HeatGrid weeks={weeks} days={heat} today={today} markToday />
       <MonthTable days={heat} caption={t('{name} by month, last {count} weeks', { name: habit.name, count: formatNumber(HEAT_WEEKS) })}
         extra={isNumeric(habit) ? amountExtra(habit, heat) : undefined} />
-      <Legend note={note} binary={!isNumeric(habit)} />
+      <Legend binary={!isNumeric(habit)} />
     </section>
   )
 }

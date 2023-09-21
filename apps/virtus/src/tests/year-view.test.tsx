@@ -27,6 +27,7 @@ describe('year view', () => {
     expect(buttonNamed('Later').disabled).toBe(true)
     expect(buttonNamed('Earlier').disabled).toBe(true)
     expect(document.querySelector('.year-months')!.textContent).toBe('JanFebMarAprMayJunJulAugSeptOctNovDec')
+    expect([...document.querySelectorAll('.year-legend')].map((legend) => legend.textContent)).toEqual(['LessMore', 'LessMore'])
   })
 
   it('shades every habit a day and gives each month in a table', () => {

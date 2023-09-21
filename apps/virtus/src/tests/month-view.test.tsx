@@ -36,6 +36,7 @@ describe('month view', () => {
     expect($('#day-editor-title').textContent).toBe('Monday 15 August')
     expect(buttonNamed('Later').disabled).toBe(true)
     expect(buttonNamed('Earlier').disabled).toBe(true)
+    expect($('.month-legend').textContent).toBe('LessMore')
   })
 
   it('edits the picked day with the same cells and records as Week', () => {
@@ -57,6 +58,7 @@ describe('month view', () => {
 
     // Week shows the same records on the same day.
     click(buttonNamed('Week'))
+    expect(document.querySelector('[class*="legend"]')).toBeNull()
     click(buttonNamed('Earlier'))
     click(buttonNamed('Earlier'))
     expect($<HTMLElement>('.week [aria-label="Stretch, Wednesday 3 August"]').getAttribute('aria-pressed')).toBe('true')

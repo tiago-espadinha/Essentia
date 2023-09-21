@@ -5,6 +5,7 @@ import { t } from '../../locale'
 import { describeSchedule, formatHabitAmount, isNumeric, statsId, type Habit } from '../../domain/habits'
 import { firstYear, habitHeat, percent, tally as habitTally, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../../domain/stats'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { openFromRow } from '../common/rowOpen'
 import { UnitLine } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from './HeatGrid'
 import { amountExtra, monthName } from './heatText'
@@ -42,7 +43,7 @@ function HabitYear({ habit, year, today, onShowStats }: { habit: Habit; year: nu
   const days = habitHeat(habit, yearDays(year), today)
   const { lead, rate } = habitSummary(habit, days, year, today)
   return (
-    <li className="year-habit">
+    <li className="year-habit" onClick={(event) => openFromRow(event, () => onShowStats(habit))}>
       <span className="year-habit__who">
         <button id={statsId(habit)} type="button" className="week__name" onClick={() => onShowStats(habit)}>
           <CategoryMarker category={habit.category} />

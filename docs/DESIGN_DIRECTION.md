@@ -175,6 +175,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     one heatmap for all habits (share of due habits done each day), then a thin strip
     per habit with its total and share of due days; amount habits shade by amount. A habit's name opens
     its page.
+  - Habit rows in Week, Month's day editor and Year open the habit's page from a
+    click outside their cells, as Today's rows do (pointer cursor, the side tint on
+    hover); the name stays the keyboard control.
   - Stats: the stat strip, Strength, last 30 days per habit (current and best streak,
     check-ins), and the badge shelf: each badge with its icon, name, what earns it,
     and "Earned 5 Dec 2026" or its progress ("3 of 4 weeks"). Fifteen badges: the

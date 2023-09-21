@@ -1,7 +1,7 @@
-import type { MouseEvent } from 'react'
 import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
 import { t } from '../../locale'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { openFromRow } from '../common/rowOpen'
 import {
   controlId,
   dailyTarget,
@@ -64,13 +64,8 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
   const periodic = periodOf(habit) !== 'day'
-  // The stepper's gaps count as the stepper, so a near miss does not leave the list.
-  function openFromRow(event: MouseEvent) {
-    if (!(event.target as Element).closest('button, .habit__check, .habit__stepper')) onShowStats(habit)
-  }
-
   return (
-    <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id} onClick={openFromRow}>
+    <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id} onClick={(event) => openFromRow(event, () => onShowStats(habit), '.habit__stepper')}>
       <Checkbox
         id={controlId(habit)}
         className="habit__check"

@@ -608,6 +608,16 @@ select.input { cursor: pointer; }
 .week__name:hover { color: var(--color-accent); }
 .week__schedule { font-size: var(--text-xs); color: var(--color-mid); }
 
+/* As on Today, a habit's row opens its page; its cells keep editing, so they drop the row's pointer. */
+.week__row,
+.day-editor__row,
+.year-habit { cursor: pointer; transition: background var(--duration-fast) var(--ease); }
+.week__row:hover,
+.day-editor__row:hover,
+.year-habit:hover { background: var(--color-side); }
+.week__row .week__cell,
+.day-editor__row .week-cell:not(button) { cursor: auto; }
+
 .week .week__total { width: 96px; text-align: right; }
 .week__figure { font-family: var(--font-hand); font-size: var(--hand-sm); font-weight: 600; line-height: var(--leading-hand); color: var(--color-ink); }
 .week__total .week__figure { display: block; }
@@ -701,6 +711,7 @@ button.week-cell--done { background: transparent; }
   .week-cell { height: 44px; width: 44px; }
   .week__day { width: 56px; }
   .week .week__habit { position: sticky; left: 0; z-index: 1; padding-inline-end: var(--space-2); background: var(--color-bg); }
+  .week__row:hover .week__habit { background: var(--color-side); }
 }
 
 @media (forced-colors: active) {

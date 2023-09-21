@@ -3,6 +3,7 @@ import { t } from '../../locale'
 import { describeSchedule, isNumeric, statsId, type Habit } from '../../domain/habits'
 import { weekCell } from '../../domain/week'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { openFromRow } from '../common/rowOpen'
 import { AmountCell, AmountError, CheckCell } from '../common/DayCells'
 import { cellLabel, longDay } from '../common/cellText'
 
@@ -18,7 +19,7 @@ interface DayEditorProps {
 
 const DAY_ERROR_ID = 'day-error'
 
-/** Every habit on one day, in Week's cells, so a change here is the same change as in Week. */
+/** Every habit on one day, in Week's cells, so a change here is the same change as in Week; a row opens its habit's page as in Week. */
 export function DayEditor({ habits, day, today, onToggle, onLog, onShowStats }: DayEditorProps) {
   // The habit whose typed amount could not be read.
   const [invalid, setInvalid] = useState<string | null>(null)
@@ -32,7 +33,7 @@ export function DayEditor({ habits, day, today, onToggle, onLog, onShowStats }: 
           const cell = weekCell(habit, day, today)
           const label = cellLabel(habit, cell)
           return (
-            <li key={habit.id} className="day-editor__row">
+            <li key={habit.id} className="day-editor__row" onClick={(event) => openFromRow(event, () => onShowStats(habit), '.week-cell')}>
               <CategoryMarker category={habit.category} />
               <span className="week__who">
                 <button id={statsId(habit)} type="button" className="week__name" onClick={() => onShowStats(habit)}>

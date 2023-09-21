@@ -4,6 +4,7 @@ import { t } from '../../locale'
 import { describeSchedule, formatHabitAmount, isNumeric, startOf, statsId, weekdayOf, WEEKDAY_NAMES, type Habit } from '../../domain/habits'
 import { dailyDone, weekCell, weekPercent, weekTotal } from '../../domain/week'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { openFromRow } from '../common/rowOpen'
 import { AmountCell, AmountError, CheckCell } from '../common/DayCells'
 import { cellLabel, longDay, stateClass } from '../common/cellText'
 import { UnitLine } from '../common/UnitText'
@@ -48,12 +49,13 @@ interface WeekRowProps {
   onShowStats: () => void
 }
 
-/** A habit's week: its name and schedule, a cell per day, then its total. */
+/** A habit's week: its name and schedule, a cell per day, then its total. A click outside the cells opens its page. */
 function WeekRow({ habit, days, today, invalidDay, onToggle, onLog, onInvalid, onShowStats }: WeekRowProps) {
   const start = startOf(habit)
   const [total, sub] = totalText(habit, days, start)
+  // A day's cell edits it, padding included, so a near miss does not leave the week.
   return (
-    <tr>
+    <tr className="week__row" onClick={(event) => openFromRow(event, onShowStats, '.week__cell')}>
       <th scope="row" className="week__habit">
         <span className="week__habit-inner">
           <CategoryMarker category={habit.category} />

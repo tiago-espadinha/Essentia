@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { EMPTY_FORM, readForm } from '../domain/habitForm'
-import { describeDays, formatAverage, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
+import { describeDays, formatAmountShort, formatAverage, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
 import { messages } from '../locale'
 import { STORAGE_KEY } from '../data/storage'
 import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type, editHabit, deleteHabit } from './testing'
@@ -117,7 +117,7 @@ describe('Portuguese habits', () => {
     click($('.habit__log'))
     type($<HTMLInputElement>('#log-amount'), '1,2345')
     submit($<HTMLFormElement>('dialog form'))
-    expect($('#log-amount-error').textContent).toBe(`Use um número de 0,01 a ${new Intl.NumberFormat('pt-PT').format(1e6)}.`)
+    expect($('#log-amount-error').textContent).toBe(`Use um número de 0,01 a ${new Intl.NumberFormat('pt-PT').format(999999)}.`)
     type($<HTMLInputElement>('#log-amount'), '1,5')
     submit($<HTMLFormElement>('dialog form'))
     expect($('.habit__amount').textContent).toBe('1,5 / 1,5 pages')
@@ -195,5 +195,13 @@ describe('Portuguese habits', () => {
     submit($<HTMLFormElement>('dialog form'))
     expect($('#add-target-error').textContent).toBe('Use a number above zero, or leave it empty.')
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+})
+
+describe('shortened amounts', () => {
+  it('writes the decimal with a comma in Portuguese', () => {
+    setLocale('pt-PT')
+    expect(formatAmountShort(1500)).toBe('1,5k')
+    expect(formatAmountShort(15000)).toBe('15k')
   })
 })

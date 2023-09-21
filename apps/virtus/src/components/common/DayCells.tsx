@@ -1,6 +1,6 @@
 import { formatNumber } from '@essentia/ui'
 import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { dailyTarget, MAX_AMOUNT, parseAmount, type Habit } from '../../domain/habits'
+import { dailyTarget, formatAmountShort, MAX_AMOUNT, parseAmount, type Habit } from '../../domain/habits'
 import type { WeekCell } from '../../domain/week'
 import { t } from '../../locale'
 import { stateClass } from './cellText'
@@ -46,6 +46,7 @@ interface AmountCellProps {
 export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: AmountCellProps) {
   const saved = habit.log[cell.day] ?? 0
   const [draft, setDraft] = useState<string | null>(null)
+  const [focused, setFocused] = useState(false)
   const emptyId = useId()
   const empty = isEmpty(cell)
   const target = dailyTarget(habit)
@@ -74,15 +75,20 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
     <span className={stateClass(cell)} style={cell.progress === 'partial' ? { '--week-share': share } as CSSProperties : undefined}>
       <input
         className="week-cell__input"
-        value={draft ?? (saved > 0 ? typed(saved) : '')}
+        value={draft ?? (saved <= 0 ? '' : focused || saved < 1000 ? typed(saved) : formatAmountShort(saved))}
         placeholder={cell.off ? '–' : empty ? formatNumber(0) : undefined}
         inputMode="decimal"
         autoComplete="off"
-        aria-label={label}
+        // A shortened amount is named in full, so a screen reader hears 15000, not "15k".
+        aria-label={saved >= 1000 ? `${label}, ${typed(saved)}` : label}
         aria-invalid={invalid || undefined}
         aria-describedby={[empty && emptyId, invalid && errorId].filter(Boolean).join(' ') || undefined}
         onChange={(event) => setDraft(event.target.value)}
-        onBlur={save}
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          save()
+          setFocused(false)
+        }}
         onKeyDown={key}
       />
       {empty && <span id={emptyId} hidden>{formatNumber(0)}</span>}

@@ -63,6 +63,20 @@ describe('habit history', () => {
     expect(document.querySelector('.history__more')).toBeNull()
   })
 
+  it('shortens an amount of 1,000 and above in its cell, and shows it in full while it is edited', () => {
+    store({ unit: 'pages', target: 10, log: { [TODAY]: 15000, '2022-08-14': 1500, '2022-08-12': 999 } })
+    renderApp()
+    openHistory()
+    const inputs = () => [...document.querySelectorAll<HTMLInputElement>('.history .week-cell__input')]
+
+    expect(inputs().map((input) => input.value)).toEqual(['15k', '1.5k', '', '999'])
+    expect(inputs()[0].getAttribute('aria-label')).toBe('Read, Monday 15 August (pages), 15000')
+    act(() => inputs()[0].focus())
+    expect(inputs()[0].value).toBe('15000')
+    leave(inputs()[0])
+    expect(inputs()[0].value).toBe('15k')
+  })
+
   it('shows the stored day, the amount in Week’s cell and whether the target was met, in words', () => {
     store({ unit: 'pages', target: 10, log: { [TODAY]: 12, '2022-08-14': 9.5, '2022-08-12': 10 } })
     renderApp()

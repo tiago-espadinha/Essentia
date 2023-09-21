@@ -80,11 +80,11 @@ describe('habit page', () => {
     expect(document.querySelectorAll('.detail .year-grid .year-cell--4')).toHaveLength(1)
     expect(document.querySelectorAll('.detail .year-grid .year-cell--1')).toHaveLength(1)
     expect(document.querySelectorAll('.detail__heat .year-cell--today')).toHaveLength(1)
-    expect($('.detail .year-legend__note').textContent).toBe('Darker means more pages; pale squares are partial days.')
+    expect($('.detail .year-legend').textContent).toBe('LessMore')
     expect($('#heat-title ~ .visually-hidden caption').textContent).toBe('Read by month, last 26 weeks')
   })
 
-  it('shows a yes/no habit’s weekly share of due days done, with a two-shade legend', () => {
+  it('shows a yes/no habit’s weekly share of due days done, with a two-shade less-to-more legend', () => {
     store([{ name: 'Stretch', log: { '2022-08-13': 1, '2022-08-14': 1 } }])
     renderApp()
     openStats('Stretch')
@@ -93,7 +93,8 @@ describe('habit page', () => {
     expect($('#trend-title').textContent).toBe('Due days done, by week')
     expect(trendRows().slice(-2)).toEqual([['8 Aug', '29%'], ['15 Aug', 'Nothing due']])
     expect(document.querySelector('#trend-title + .label')).toBeNull()
-    expect($('.detail .year-legend').textContent).toBe('Not doneDone')
+    expect($('.detail .year-legend').textContent).toBe('LessMore')
+    expect(document.querySelectorAll('.detail .year-legend .year-cell')).toHaveLength(2)
   })
 
   it('edits the habit from its page and returns focus to Edit habit', () => {

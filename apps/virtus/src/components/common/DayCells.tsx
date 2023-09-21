@@ -8,18 +8,18 @@ import { stateClass } from './cellText'
 // One habit on one day, as Week edits it: a yes/no cell toggles, an amount cell is typed in place.
 
 /** The hand-drawn tick of a done yes/no day. */
-export function Tick({ size = 20 }: { size?: number }) {
+function Tick() {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg width={20} height={20} viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d="M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
 /** The hand-drawn cross of a due yes/no day left empty. */
-export function Cross({ size = 16 }: { size?: number }) {
+function Cross() {
   return (
-    <svg className="week-cell__cross" width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg className="week-cell__cross" width={16} height={16} viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d="M5.2 4.8C8.4 8.2 11.6 11.4 15.2 15.4M15 4.6C11.8 8.4 8.8 11.6 4.8 15.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   )

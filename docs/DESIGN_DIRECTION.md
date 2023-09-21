@@ -159,8 +159,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     and rising part hatching), done (sketched accent border with a tick and no fill,
     or the number on the part fill), not
     scheduled (dashed faint border, a dash). Typed amounts, totals, daily counts and
-    the week's percentage are handwritten. A footer row counts daily habits done per day and for the week; a legend
-    names the four states, with both looks of done. A log on a day the habit is not scheduled keeps the dashed
+    the week's percentage are handwritten. A footer row counts daily habits done per day and for the week. A log on a day the habit is not scheduled keeps the dashed
     border and shows its value. An amount that cannot be read keeps the saved one: the
     cell takes a danger border and the message sits between the strip and the table.
     Below 768 px cells are 44 × 44 px in 56 px columns, the habit column narrows and
@@ -174,8 +173,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     the calendar and a pick scrolls to it. Below, a habit-by-day strip for the month.
   - Year: the calendar year (January to December, arrows for earlier years), first
     one heatmap for all habits (share of due habits done each day), then a thin strip
-    per habit with its total and share of due days; amount habits shade by amount
-    ("darker means more pages; pale squares are partial days"). A habit's name opens
+    per habit with its total and share of due days; amount habits shade by amount. A habit's name opens
     its page.
   - Stats: the stat strip, Strength, last 30 days per habit (current and best streak,
     check-ins), and the badge shelf: each badge with its icon, name, what earns it,

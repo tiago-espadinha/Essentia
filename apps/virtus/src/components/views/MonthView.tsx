@@ -88,7 +88,6 @@ function Legend() {
       {t('Less')}
       {([0, 1, 2, 3, 4] as const).map((level) => <span key={level} className={`month-legend__swatch month-day--${level}`} />)}
       {t('More')}
-      <span className="month-legend__note">{t('Dots mark the categories with a habit done.')}</span>
     </p>
   )
 }

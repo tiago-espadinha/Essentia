@@ -54,16 +54,15 @@ export function MonthTable({ days, caption, extra }: { days: HeatDay[]; caption:
   )
 }
 
-/** The shades from less to more; a yes/no habit's grid has only two, so its legend names them. */
-export function Legend({ note, binary = false }: { note?: string; binary?: boolean }) {
+/** The shades from less to more; a yes/no habit's grid has only the two ends. */
+export function Legend({ binary = false }: { binary?: boolean }) {
   const levels = binary ? ([0, 4] as const) : ([0, 1, 2, 3, 4] as const)
   return (
     <p className="year-legend" aria-hidden="true">
-      {note && <span className="year-legend__note">{note}</span>}
       <span className="year-legend__scale">
-        {binary ? t('Not done') : t('Less')}
+        {t('Less')}
         {levels.map((level) => <span key={level} className={`year-cell year-cell--${level}`} />)}
-        {binary ? t('Done') : t('More')}
+        {t('More')}
       </span>
     </p>
   )

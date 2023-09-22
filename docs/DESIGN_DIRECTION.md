@@ -118,7 +118,14 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   the header shows a view menu button (the current view's name with the accent
   underline and a chevron, named "Today, Views"). It opens a menu of the views, each
   a 44 px row with a short hint, the current one underlined; arrow keys move, Escape
-  closes and returns focus to the button. "New …" is the create pill. There is no
+  closes and returns focus to the button. The shared select (Language, and Virtus's
+  Sort and Stats range) uses the same drawn tray instead of the browser's list: the
+  sketched field with its chevron opens a tray of 44 px options, the current one at
+  500 weight with the accent underline, below the field or above it when there is
+  more room, kept 16 px inside the window and never clipped by the account sheet.
+  Arrows, Home, End and type-ahead move; Enter or Space picks; Escape closes and
+  returns focus. Other apps' selects stay native until they move to it.
+  "New …" is the create pill. There is no
   active-filter chip: the sidebar shows the filters from 1024 px and the Filter badge
   counts them below that (owner decisions 2026-12-11). Acta and Merces move to this shell when
   the shared sidebar reaches them; until then their 320 px layouts below still hold.
@@ -295,8 +302,8 @@ close button. Sections are separated by hairlines with 17 px serif headings:
    lose them.", with Try again; Sign out then becomes Sign out anyway.
 3. **On this device.** Theme (Light, Dark, Match system), Language, Accent (Cobalt,
    Terracotta, Violet), with "Applies to every app in this browser." Theme is a
-   segmented radio group; Match system follows the operating system. Language is a
-   native select. Accent is a group of three equal-width buttons, 40 px (44 px on
+   segmented radio group; Match system follows the operating system. Language is the
+   shared drawn select (below). Accent is a group of three equal-width buttons, 40 px (44 px on
    phone), each a 14 px dot in that accent for the current theme beside its name, in a
    sketched `--color-line-strong` outline; the chosen one has an ink outline, 600
    weight and `aria-pressed`. There is no theme toggle in the header.
@@ -357,7 +364,7 @@ status and category colors retain their meaning. Palette switching has no color 
 
 ## Locale preference
 
-The hub account panel offers a native Language selector with English (UK) and Português
+The hub account panel offers a drawn Language select with English (UK) and Português
 (Portugal), using their self-names. English is the default and fallback without
 browser-language detection. Selection updates all current apps and open tabs on
 the same origin; it stays on this browser rather than the account. Failed saves

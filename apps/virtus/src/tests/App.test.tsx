@@ -11,6 +11,7 @@ import {
   habitNames,
   openNewHabit,
   openStats,
+  pick,
   renderApp,
   setupApp,
   submit,
@@ -641,9 +642,9 @@ describe('finding and views', () => {
     expect(habitNames()).toEqual(['Run'])
     click(categoryRow('All habits'))
 
-    choose($<HTMLSelectElement>('#sort'), 'name')
+    pick($('#sort'), 'Name')
     expect(habitNames()).toEqual(['Journal', 'Meditate', 'Run'])
-    choose($<HTMLSelectElement>('#sort'), 'streak')
+    pick($('#sort'), 'Longest streak')
     expect(habitNames()).toEqual(['Meditate', 'Run', 'Journal'])
   })
 
@@ -714,7 +715,7 @@ describe('desk sidebar', () => {
     const sidebar = side()
     sidebar.scrollTop = 120
     click(categoryRow('Mindfulness'))
-    choose($<HTMLSelectElement>('#sort'), 'name')
+    pick($('#sort'), 'Name')
     expect(habitNames()).toEqual(['Journal', 'Meditate'])
 
     click(buttonNamed('Week'))
@@ -728,7 +729,7 @@ describe('desk sidebar', () => {
     expect([...document.querySelectorAll('.categories__row')].map((row) => row.querySelector('.categories__name')?.textContent)).toEqual(['Mindfulness'])
 
     click(buttonNamed('Today'))
-    expect($<HTMLSelectElement>('#sort').value).toBe('name')
+    expect($('#sort').textContent).toBe('Name')
     expect(habitNames()).toEqual(['Journal', 'Meditate'])
   })
 
@@ -1274,11 +1275,14 @@ describe('stats view', () => {
     const tiles = () => [...document.querySelectorAll('.ui-stat-strip__figure')].map((tile) => tile.textContent)
     expect($('.ui-title-row__title').textContent).toBe('Stats')
     expect($('label[for="stats-range"]').textContent).toBe('Range')
-    expect([...$<HTMLSelectElement>('#stats-range').options].map((option) => option.text)).toEqual(['Last 7 days', 'Last 30 days', 'Last 90 days'])
+    expect($('#stats-range').getAttribute('aria-haspopup')).toBe('listbox')
+    click($('#stats-range'))
+    expect([...document.querySelectorAll('[role="option"]')].map((option) => option.textContent)).toEqual(['Last 7 days', 'Last 30 days', 'Last 90 days'])
+    click($('#stats-range'))
     // 30 days from 17 July, both created on 1 August: Stretch 2 of 14, Call home 1 of 2.
     expect(tiles()[0]).toBe('Completion19%3 of 16 due days')
     expect(tiles()[2]).toBe('Current best2dStretch')
-    choose($<HTMLSelectElement>('#stats-range'), '7')
+    pick($('#stats-range'), 'Last 7 days')
     expect(tiles()[0]).toBe('Completion43%3 of 7 due days')
     expect($('[role="group"][aria-label="Last 7 days"] .ui-stat-strip')).toBeTruthy()
 

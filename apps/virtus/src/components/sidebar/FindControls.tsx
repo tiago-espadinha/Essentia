@@ -1,4 +1,4 @@
-import { SelectBox } from '@essentia/ui'
+import { Select } from '@essentia/ui'
 import { t } from '../../locale'
 import { SORT_LABELS, type ListQuery, type SortMode } from '../../domain/habits'
 
@@ -26,14 +26,10 @@ export function FindControls({ query, onChange, idPrefix = '', autoFocusSort = f
         autoComplete="off"
         onChange={(event) => set({ search: event.target.value })}
       />
-      <label className="visually-hidden" htmlFor={`${idPrefix}sort`}>{t('Sort habits')}</label>
-      <SelectBox>
-        <select id={`${idPrefix}sort`} data-autofocus={autoFocusSort ? '' : undefined} className="input" value={query.sort} onChange={(event) => set({ sort: event.target.value as SortMode })}>
-          {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
-            <option key={mode} value={mode}>{t(SORT_LABELS[mode])}</option>
-          ))}
-        </select>
-      </SelectBox>
+      <label id={`${idPrefix}sort-label`} className="visually-hidden" htmlFor={`${idPrefix}sort`}>{t('Sort habits')}</label>
+      <Select id={`${idPrefix}sort`} labelledBy={`${idPrefix}sort-label`} autoFocus={autoFocusSort} className="input" value={query.sort}
+        options={(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => ({ value: mode, label: t(SORT_LABELS[mode]) }))}
+        onChange={(sort) => set({ sort })} />
     </div>
   )
 }

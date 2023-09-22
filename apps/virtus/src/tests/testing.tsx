@@ -80,6 +80,14 @@ export function choose(select: HTMLSelectElement, value: string) {
   })
 }
 
+/** Opens a drawn select's tray and picks the option with that text. */
+export function pick(trigger: HTMLElement, label: string) {
+  act(() => trigger.click())
+  const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent === label)
+  if (!option) throw new Error(`No option named ${label}`)
+  act(() => option.click())
+}
+
 export function submit(form: HTMLFormElement) {
   act(() => form.requestSubmit())
 }

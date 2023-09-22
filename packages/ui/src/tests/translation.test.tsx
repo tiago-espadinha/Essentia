@@ -38,15 +38,12 @@ it('keeps the selector focused and announces failed saving in the chosen languag
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
   act(() => root.render(<LocaleSelect />))
-  const select = host.querySelector('select')!
-  select.focus()
+  const select = host.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-  act(() => {
-    select.value = 'pt-PT'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  act(() => select.click())
+  act(() => host.querySelector<HTMLElement>('[role="option"][lang="pt-PT"]')!.click())
   expect(document.activeElement).toBe(select)
-  expect(select.value).toBe('pt-PT')
+  expect(select.textContent).toBe('Português (Portugal)')
   expect(host.querySelector('label')?.textContent).toBe('Idioma')
   expect(host.querySelector('[role="status"]')?.textContent).toContain('não conseguiu guardá-lo')
   expect(select.getAttribute('aria-describedby')).toBe(host.querySelector('[role="status"]')?.id)

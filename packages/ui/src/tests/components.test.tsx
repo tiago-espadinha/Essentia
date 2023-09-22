@@ -238,17 +238,15 @@ describe('Preferences', () => {
   it('keeps every choice for the page and shows each save failure', () => {
     render(<Preferences />)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })
-    const language = container.querySelector('select')!
+    const language = container.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!
     const violet = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Violet')!
     act(() => container.querySelector<HTMLInputElement>('input[value="dark"]')!.click())
     act(() => violet.click())
-    act(() => {
-      language.value = 'pt-PT'
-      language.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    act(() => language.click())
+    act(() => container.querySelector<HTMLElement>('[role="option"][lang="pt-PT"]')!.click())
     expect(violet.getAttribute('aria-pressed')).toBe('true')
     expect(violet.textContent).toBe('Violeta')
-    expect(language.value).toBe('pt-PT')
+    expect(language.textContent).toBe('Português (Portugal)')
     expect(document.documentElement.dataset.theme).toBe('dark')
     const messages = [...container.querySelectorAll('[role="status"]')].map((status) => status.textContent)
     expect(messages).toEqual([

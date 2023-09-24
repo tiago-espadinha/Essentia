@@ -318,13 +318,15 @@ dialog.ui-dialog--sheet:modal {
   place-items: center;
   min-height: 40px;
   padding: 0 var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--radius);
   font-size: var(--text-sm);
   text-align: center;
   cursor: pointer;
 }
 .ui-segmented__option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.ui-segmented__option:has(input:checked) { background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
+/* The chosen option is a square ink block with the same sketched edge as a pressed chip, not a rounded pill. */
+.ui-segmented__option:has(input:checked) { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; border-radius: 0; background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
 .ui-segmented__option:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 767px) { .ui-segmented__option { min-height: 44px; } }
 
@@ -895,7 +897,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 /* High contrast: the drawn images carry fixed colours, so fall back to system borders. */
 @media (forced-colors: active) {
   /* !important outranks the hover, pressed and title-row rules that set their own image. */
-  .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-listbox__button, .ui-accent-choice button, .ui-dialog__header, .ui-segmented { border-image-source: none !important; }
+  .ui-button, .ui-icon-button, .ui-field, .ui-chip, .ui-listbox__button, .ui-accent-choice button, .ui-dialog__header, .ui-segmented, .ui-segmented__option { border-image-source: none !important; }
   .ui-listbox__tray { border: 1px solid CanvasText; border-image-source: none; }
   .ui-listbox__option[aria-selected='true'] .ui-listbox__label { text-decoration: underline; }
   .ui-listbox__option.is-active { forced-color-adjust: none; background: Highlight; color: HighlightText; }

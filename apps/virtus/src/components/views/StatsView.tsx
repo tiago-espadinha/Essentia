@@ -59,7 +59,7 @@ export function StatsView({ habits, today }: StatsViewProps) {
       <StatStrip label={t('Last {count} days', { count: range })} figures={figures} />
 
       <div className="stats__grid">
-        <StatsSection id="stats-categories" title={t('By category, last {count} days', { count: range })}>
+        <StatsSection id="stats-categories" title={t('By category, last {count} days', { count: range })} caption={t('Share of due days done in each category')}>
           <ul className="categories">
             {categoryTallies(habits, from, today).map(({ category, tally: value }) => (
               <li key={category} className="categories__row" data-category-tone={tone(category)}>
@@ -73,11 +73,11 @@ export function StatsView({ habits, today }: StatsViewProps) {
           </ul>
         </StatsSection>
 
-        <StatsSection id="stats-week" title={t("Last 7 days")}>
+        <StatsSection id="stats-week" title={t("Last 7 days")} caption={t('Habits done out of due, each day')}>
           <WeeklyChart habits={habits} today={today} />
         </StatsSection>
 
-        <StatsSection id="stats-heatmap" title={t("Last 12 weeks")}>
+        <StatsSection id="stats-heatmap" title={t("Last 12 weeks")} caption={t('Share of due habits done each day, one column per week')}>
           <Heatmap habits={habits} today={today} />
         </StatsSection>
 
@@ -87,7 +87,8 @@ export function StatsView({ habits, today }: StatsViewProps) {
   )
 }
 
-function StatsSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** A chart's section: the title names the group of marks below it, the caption describes it. */
+function StatsSection({ id, title, caption, children }: { id: string; title: string; caption: string; children: ReactNode }) {
   return (
     <section className="stats__section" aria-labelledby={id}>
       <div className="section-row">
@@ -96,7 +97,10 @@ function StatsSection({ id, title, children }: { id: string; title: string; chil
         </h2>
         <span className="section-row__rule" />
       </div>
-      {children}
+      <p id={`${id}-caption`} className="stats__caption">{caption}</p>
+      <div role="group" aria-labelledby={id} aria-describedby={`${id}-caption`}>
+        {children}
+      </div>
     </section>
   )
 }

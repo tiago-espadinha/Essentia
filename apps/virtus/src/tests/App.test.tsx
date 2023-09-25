@@ -1286,6 +1286,12 @@ describe('stats view', () => {
     expect(tiles()[0]).toBe('Completion43%3 of 7 due days')
     expect($('[role="group"][aria-label="Last 7 days"] .ui-stat-strip')).toBeTruthy()
 
+    const charts = [...document.querySelectorAll('.stats__section [role="group"][aria-describedby]')]
+    expect(charts.map((chart) => [chart.getAttribute('aria-labelledby'), document.getElementById(chart.getAttribute('aria-describedby')!)?.textContent])).toEqual([
+      ['stats-categories', 'Share of due days done in each category'],
+      ['stats-week', 'Habits done out of due, each day'],
+      ['stats-heatmap', 'Share of due habits done each day, one column per week'],
+    ])
     expect([...document.querySelectorAll('.categories__row')].map((row) => row.textContent)).toEqual(['Health33%', 'Social100%'])
     expect(document.querySelectorAll('.chart__day')).toHaveLength(7)
     expect($('.chart__day:nth-child(7) .visually-hidden').textContent).toBe('Monday: 0 of 0 done')

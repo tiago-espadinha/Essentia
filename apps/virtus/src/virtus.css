@@ -964,6 +964,13 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 
 .stats__section .section-row { margin-top: 0; }
 
+/* A chart's one-line caption, under its title. */
+.stats__caption {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--color-mid);
+  font-size: var(--text-xs);
+}
+
 @media (min-width: 768px) {
   .stats__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* The badge shelf runs across both columns, so its fifteen cards sit in a few wide rows. */
@@ -1161,8 +1168,9 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-3);
-  border: 1px solid var(--color-faint);
-  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-image: var(--sketch-ink) 9 / 9px stretch;
+  border-radius: 0;
 }
 
 .badge__icon { color: var(--color-accent); }
@@ -1184,10 +1192,8 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 
 .badge:not(.badge--locked) .badge__status { color: var(--color-ink); }
 
-.badge--locked { border-style: dashed; border-color: var(--badge-locked-edge, var(--color-faint)); }
-/* Dark: faint is about 1.2:1, so a dashed edge halfway to the control border shows without outshining earned cards. */
-:root[data-theme='dark'] .badge--locked { --badge-locked-edge: color-mix(in srgb, var(--color-line-strong) 60%, var(--color-faint)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .badge--locked { --badge-locked-edge: color-mix(in srgb, var(--color-line-strong) 60%, var(--color-faint)); } }
+/* Locked: the lighter sketch, which stays visible in dark (control-border grey, not the decorative faint). */
+.badge--locked { border-image-source: var(--sketch-line); }
 .badge--locked .badge__icon,
 .badge--locked .badge__name { color: var(--color-mid); }
 

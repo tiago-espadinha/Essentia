@@ -19,6 +19,8 @@ interface AppHeaderProps {
   name: string
   /** The app's own icon, drawn before the name. */
   icon?: AppGlyphName
+  /** The app's voice, handwritten in the accent before the name from 1280 px; hidden below that. */
+  tagline?: string
   /** The hub is home, so it has no back link. */
   backLink?: boolean
   /** Header tabs from 1024 px; a full-width tab row under the bar below that. */
@@ -40,12 +42,13 @@ interface AppHeaderProps {
  * Desk header, the same in every app: back link, serif name, views, then on the
  * right the create button, other actions, theme and account, in that order.
  */
-export function AppHeader({ name, icon, backLink = true, views, viewMenu = false, create, actions, account }: AppHeaderProps) {
+export function AppHeader({ name, icon, tagline, backLink = true, views, viewMenu = false, create, actions, account }: AppHeaderProps) {
   return (
     <header className={['ui-app-header', !backLink && 'ui-app-header--home', views && (viewMenu ? 'ui-app-header--menu' : 'ui-app-header--views')].filter(Boolean).join(' ')}>
       {backLink && <HubLink />}
       <span className="ui-app-header__name">
         {icon && <AppIcon name={icon} />}
+        {tagline && <span className="ui-app-header__tagline">{tagline}</span>}
         <span className="ui-app-header__title">{name}</span>
       </span>
       {views && <ViewTabs {...views} />}

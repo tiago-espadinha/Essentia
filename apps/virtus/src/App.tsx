@@ -261,6 +261,7 @@ export default function App() {
       <AppHeader
         name="Virtus"
         icon="virtus"
+        tagline={t('Your habits')}
         viewMenu
         views={{
           label: t('Views'),

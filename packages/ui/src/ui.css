@@ -658,6 +658,16 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   line-height: var(--leading-tight);
 }
 .ui-app-header__name > .ui-app-icon { flex: none; color: var(--color-accent); }
+.ui-app-header__tagline {
+  display: none;
+  flex: none;
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: var(--hand-xs); /* the header's name column is fixed to line the tabs up with the pane: Virtus's pt-PT line has 14 px to spare at this size */
+  line-height: var(--leading-hand);
+  white-space: nowrap;
+}
 .ui-app-header__title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ui-app-header__actions { grid-area: actions; display: flex; align-items: center; gap: var(--space-2); }
 .ui-app-header__create { display: none; }
@@ -713,6 +723,10 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   .ui-app-header--home.ui-app-header--views { grid-template-areas: 'name name views actions'; }
   .ui-app-header__views { align-self: stretch; gap: var(--space-1); margin: 0 0 0 var(--space-4); background: none; }
   .ui-view-tab { flex: none; min-height: 40px; }
+}
+
+@media (min-width: 1280px) {
+  .ui-app-header__tagline { display: block; }
 }
 
 /*

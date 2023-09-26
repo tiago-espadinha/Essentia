@@ -43,6 +43,15 @@ describe('AppHeader', () => {
     expect(names(header.querySelectorAll('button'))).toEqual(['New task', 'Account'])
   })
 
+  it('draws the tagline once, before the name, only when one is given', () => {
+    render(<AppHeader name="Virtus" tagline="Your habits" />)
+    const name = container.querySelector('.ui-app-header__name')!
+    expect(names(name.children)).toEqual(['Your habits', 'Virtus'])
+    expect(name.querySelectorAll('[aria-hidden], [aria-label]')).toHaveLength(0)
+    render(<AppHeader name="Virtus" />)
+    expect(container.querySelector('.ui-app-header__tagline')).toBeNull()
+  })
+
   it('on the hub has no back link and puts Search before the theme toggle', () => {
     render(<AppHeader name="Essentia" backLink={false} actions={<button type="button">Search</button>} account={<button type="button">Account</button>} />)
     const header = container.querySelector('header')!

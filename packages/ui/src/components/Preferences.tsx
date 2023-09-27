@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useLocale } from '../domain/locale'
 import { t } from '../locale'
 import { AccentSelect } from './AccentSelect'
@@ -6,8 +6,8 @@ import { LocaleSelect } from './LocaleSelect'
 import { ThemeSelect } from './ThemeSelect'
 import '../ui.css'
 
-/** Theme, Language and Accent, kept in this browser only; no account sync. */
-export function Preferences() {
+/** Theme, Language and Accent, kept in this browser only; no account sync. An app can add its own rows after them. */
+export function Preferences({ children }: { children?: ReactNode }) {
   useLocale()
   const id = useId()
   return (
@@ -17,6 +17,7 @@ export function Preferences() {
       <ThemeSelect />
       <LocaleSelect />
       <AccentSelect />
+      {children}
     </section>
   )
 }

@@ -235,6 +235,12 @@ describe('Preferences', () => {
     expect(container.textContent).toContain('Applies to every app in this browser.')
   })
 
+  it('shows an app\'s own rows after the shared ones', () => {
+    render(<Preferences><p id="app-row">Open on</p></Preferences>)
+    const section = container.querySelector('section')!
+    expect(section.lastElementChild?.id).toBe('app-row')
+  })
+
   it('keeps every choice for the page and shows each save failure', () => {
     render(<Preferences />)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked') })

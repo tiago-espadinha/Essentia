@@ -22,6 +22,7 @@ import { UndoNotice } from './components/common/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
 import { NewHabitDialog } from './components/habits/NewHabitDialog'
+import { rememberView, startView } from './data/startView'
 import { sectionsFor, VIEW_HINTS, VIEW_LABELS, type View } from './domain/views'
 import { WeekView } from './components/views/WeekView'
 import { MonthView } from './components/views/MonthView'
@@ -63,7 +64,8 @@ export default function App() {
   useReminders(habits)
   const [timerReturnId, setTimerReturnId] = useState<string | null>(null)
   if (timerReturnId !== null && !timer.habit) setTimerReturnId(null)
-  const [view, setView] = useState<View>('today')
+  const [view, setView] = useState<View>(startView)
+  useEffect(() => rememberView(view), [view])
   const [query, setQuery] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
   const [filtering, setFiltering] = useState(false)

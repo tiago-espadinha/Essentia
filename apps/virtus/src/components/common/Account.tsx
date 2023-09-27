@@ -2,6 +2,7 @@ import { useLocale } from '@essentia/ui'
 import { SuiteAccountPanel, type AppSync, type Auth, type SyncState } from '@essentia/supabase'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { t } from '../../locale'
+import { OpenOnSelect } from './OpenOnSelect'
 import { SYNC_FAILED } from '../../hooks/useHabits'
 
 const TEXT: { intro: string; sync: AppSync['text'] } = {
@@ -30,5 +31,5 @@ export function Account({ auth, client, syncState, onSync }: AccountProps) {
     onSync,
     text: { off: t(TEXT.sync.off), syncing: t(TEXT.sync.syncing), synced: t(TEXT.sync.synced), failed: t(TEXT.sync.failed) },
   }
-  return <SuiteAccountPanel auth={auth} client={client} intro={t(TEXT.intro)} signedOut={t('Virtus keeps your habits on this device only. Sign in to sync them and use them on your other devices.')} sync={sync} />
+  return <SuiteAccountPanel auth={auth} client={client} intro={t(TEXT.intro)} signedOut={t('Virtus keeps your habits on this device only. Sign in to sync them and use them on your other devices.')} sync={sync} preferences={<OpenOnSelect />} />
 }

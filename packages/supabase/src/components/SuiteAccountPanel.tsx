@@ -30,6 +30,8 @@ interface Props {
   sync?: AppSync
   /** False when the page itself shows the sign-in form, so the panel doesn't open a second one. */
   signIn?: boolean
+  /** This app's own rows in On this device, after Theme, Language and Accent. */
+  preferences?: ReactNode
 }
 
 interface Open {
@@ -44,7 +46,7 @@ interface Open {
  * this app's sync, this device's preferences and signing out, with Change password and Sign in as
  * sub-views that lead back to it.
  */
-export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn = true }: Props) {
+export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn = true, preferences }: Props) {
   useLocale()
   const identity = auth.status === 'signed-in' ? auth.userId : auth.status
   const [open, setOpen] = useState<Open | null>(null)
@@ -80,7 +82,7 @@ export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn
       ? <PasswordForm client={client} userId={auth.userId} onPending={setPending} focusFirst={false}
           onChanged={() => go('panel', CHANGE_ID, true)} />
       : <SignedIn userId={auth.userId} email={auth.email} client={client} sync={sync} syncedAt={syncedAt} changed={open.changed} onPending={setPending}
-          onPassword={() => go('password', TITLE_ID)} />
+          onPassword={() => go('password', TITLE_ID)} preferences={preferences} />
   } else if (open && view === 'sign-in' && auth.status === 'signed-out' && client && signIn) {
     body = <AuthForm client={client} intro={intro} />
   } else if (open && auth.status !== 'signed-in') {
@@ -88,7 +90,7 @@ export function SuiteAccountPanel({ auth, client, intro, signedOut, sync, signIn
       <section className="account__section">
         <AccountState auth={auth} explanation={signedOut} onSignIn={signIn && client ? () => go('sign-in', TITLE_ID) : undefined} />
       </section>
-      <Preferences />
+      <Preferences>{preferences}</Preferences>
     </>
   }
 
@@ -157,10 +159,11 @@ interface SignedInProps {
   changed: boolean
   onPending: (pending: boolean) => void
   onPassword: () => void
+  preferences?: ReactNode
 }
 
 /** Account, then this app's sync (or, in the hub, the apps), On this device, Sign out and, last and apart, Delete account. */
-function SignedIn({ userId, email, client, sync, syncedAt, changed, onPending, onPassword }: SignedInProps) {
+function SignedIn({ userId, email, client, sync, syncedAt, changed, onPending, onPassword, preferences }: SignedInProps) {
   // Set once a sign-out found the latest changes couldn't be sent; the next press signs out anyway.
   const [unsynced, setUnsynced] = useState(false)
   // The hub can't check the apps' sync, so its sign-out asks first.
@@ -263,7 +266,7 @@ function SignedIn({ userId, email, client, sync, syncedAt, changed, onPending, o
       </section>
     )}
 
-    <Preferences />
+    <Preferences>{preferences}</Preferences>
 
     <section className="account__section">
       <h3 className="account__heading">{t('Sign out')}</h3>

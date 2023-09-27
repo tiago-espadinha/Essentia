@@ -47,7 +47,7 @@ describe('Virtus', () => {
     expect([...document.querySelectorAll('button')].some((b) => b.textContent === 'Sign in')).toBe(false)
     act(() => document.querySelector<HTMLButtonElement>('#account-button')!.click())
     expect(document.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
-    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language'])
+    expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Open Virtus on'])
     expect([...document.querySelectorAll('dialog button[aria-pressed]')].map((button) => button.textContent)).toEqual(['Cobalt', 'Terracotta', 'Violet'])
     expect(document.querySelector('.sync-notice')).toBeNull()
     expect(saved().map((habit) => habit.name)).toEqual(['Read'])

@@ -218,6 +218,40 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
     "Streaks and totals") and the Filter icon button; the week editor scrolls by
     week with the same cells at 44 px; the create pill for New habit.
+  - Phone layout, picked 2026-12-13 from the proposal canvas (a pick is a decision;
+    the descriptions above change in the build task that delivers it, not before):
+    - Today: a one-line summary ("1/5 done today") in place of the band, on Today
+      only; the Done group folded to one row ("Done · 1") that opens on tap; the
+      create pill on Today only, with New habit also in the view menu. An amount
+      habit has no one less / one more steppers (all widths): its checkbox is the
+      input. The row shows the box, the name over its metadata and the streak; the
+      box shows a tick when the goal is met, rising hatching for part of it, and
+      tapping it opens a small number field (point or comma) pre-filled with
+      the current amount, Enter saves, Escape cancels; a yes/no habit still toggles.
+      The amount and the timer button stay reachable from the row (details in the
+      build task).
+    - Find: Filter and Search become one "Find" sheet (search field, then the filters
+      with Clear all and Done), opened from one header icon.
+    - Week: one table for all habits. The seven days of the shown week always fit the
+      width (no horizontal scroll): the first column holds only the habit's name
+      (no dot or schedule, truncated with an ellipsis, full name as the cell's
+      accessible name), then seven equal day columns headed by the weekday letter
+      over the date, today's in the accent, and the footer row of daily counts. Cells
+      are the same drawn cells as the desktop editor (tick, cross, dash, number, part
+      hatching), editable in any week. The Week total column is dropped on phone; the
+      week's percentage stays in the title row beside Earlier, Later and This week.
+      The strip of ten weeks stays. From 768 px the table is the existing editor.
+    - Month: a Calendar / By habit switch (one at a time); the calendar's category dots
+      are dropped, leaving the heatmap shade with its Less / More legend; the picked
+      day's editor sits under the calendar.
+    - Stats: compact figures (two by two), each chart captioned, the badge shelf
+      limited to the first few with "See all", and the 12-week heatmap left to Year.
+    - Habit page: no breadcrumb (the back link stays); Edit and Delete sit in a ⋯
+      menu; the history shows the last 7 days with "All history" opening the heatmap
+      and the full list.
+    - Account sheet: unchanged (the Open Virtus on row is already built).
+    Overlaps folded in: legends (single scale), breadcrumb, badges and the select
+    tray are already built; the picks only reuse them.
 - Merces (Desk; drawn as Aurum on the boards): one month at a time. Month has a
   320 px overview column (overview figure "Left in {month}" with "of {income} in"
   and a meter of what is left of income, or "Over in {month}" when more went out;

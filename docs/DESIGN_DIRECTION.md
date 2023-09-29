@@ -71,7 +71,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 |---|---|---|
 | App header | Back arrow to Essentia (named "Back to Essentia", no visible text), serif app name, then on the right Search and the account button | 68 px from 768 px, 64 px on phone, hairline below. Theme lives in the account sheet under On this device, not in the header. In the sidebar shell (Virtus) the header also carries the views and the "New …" button: see Sidebar shell under [Responsive behavior](#responsive-behavior). On phone the back link shows only its icon. The hub uses the same header without the back link |
 | Buttons | Primary: the one main action. Secondary, text, danger and danger-outline: everything else | 40 px on desktop, 44 px on phone, the uneven radius, 14 px Plex Sans 600 (primary) or 500. Primary: accent fill with `--color-on-accent` text and the accent sketch 3 px outside; secondary: sketched `--color-line-strong` outline; text: no border; danger-outline: danger text and a sketched danger outline (Delete account…); the destructive confirm is a danger fill. One filled accent button per screen. Focus ring, disabled at half opacity |
-| Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), sketched `--color-line-strong` outline for period arrows, the timer and the amount steppers, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
+| Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), sketched `--color-line-strong` outline for period arrows and the timer, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
 | Create action | "New note", "New task", "New habit", "New transaction" | An accent button with a plus icon in the header, just before Search, on desktop; on phone list screens the same button floating at the bottom right, with its uneven radius and accent sketch |
 | Field with icon | Search, quick add | One 40 px box with a sketched outline (44 px on phone), the uneven radius, with a leading 16 px icon; focus ring on the whole box. Acta's quick add: plus icon, Enter adds, no button |
 | Chip | Tags and filters | 30 px, the uneven radius, sketched `--color-line-strong` outline, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text and a sketched ink outline 2 px outside. Active filters show in the sidebar from 1024 px and as the Filter button's count below that. A 44 px hit area on phone |
@@ -144,9 +144,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   - Today: title row with the date and the filter summary, then groups To do, Done
     and Not due today (muted), each with a count. A row is: the 24 px checkbox, the
     name over its metadata (the name, or any part of the row that is not a control,
-    opens the habit), then for an amount one less / "20 /
-    30 min" / one more (32 px bordered, around a 160 px slot for the amount, so the
-    buttons line up down the list), for a weekly or monthly goal "1 of 3 this
+    opens the habit), then for an amount "20 / 30 min" (handwritten; the box is
+    its input and opens a small field under it, on a raised sheet with the sketched
+    line and the overlay shadow), for a weekly or monthly goal "1 of 3 this
     week" or "2 of 4 this month" (handwritten), a timer button for minute habits (from 768 px in a 40 px column of its own, empty on other rows), and the streak as a 28 px
     handwritten figure with "d", "wk" or "mo" (25 px on phone). When nothing is left to
     do, the To do group gives way to the handwritten line "Everything due today is

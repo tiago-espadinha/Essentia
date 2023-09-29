@@ -141,7 +141,7 @@
   appearance: none;
   cursor: inherit;
 }
-.ui-checkbox:has(:checked), .ui-checkbox--partial { color: var(--color-accent); }
+.ui-checkbox:has(:checked), .ui-checkbox--checked, .ui-checkbox--partial { color: var(--color-accent); }
 /* Fine diagonal hatching in the part colour, as tall as the share of the goal,
    inside the drawn box, whose strokes run about a sixth of the size in from each edge. */
 .ui-checkbox__fill {
@@ -165,9 +165,12 @@
   pointer-events: none;
 }
 .ui-checkbox__tick { visibility: hidden; }
-.ui-checkbox__input:checked ~ .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
+:is(.ui-checkbox__input:checked, .ui-checkbox--checked > .ui-checkbox__input) ~ .ui-checkbox__mark .ui-checkbox__tick { visibility: visible; }
 @media (max-width: 767px) {
   .ui-checkbox:not(.ui-checkbox--inline) { padding: 10px; margin: -10px; } /* 44 px hit area */
+  /* A span cannot pass a tap on its padding to the button, so the button reaches over it. */
+  button.ui-checkbox__input { position: relative; }
+  button.ui-checkbox__input::after { content: ''; position: absolute; inset: -10px; }
   .ui-chip::before { content: ''; position: absolute; inset: -7px 0; } /* 30 + 14 = 44 px */
 }
 

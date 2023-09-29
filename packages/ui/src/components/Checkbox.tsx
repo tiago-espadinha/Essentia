@@ -1,4 +1,4 @@
-import type { CSSProperties, InputHTMLAttributes, Ref } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, Ref } from 'react'
 import '../ui.css'
 
 type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
@@ -28,11 +28,42 @@ export function Checkbox({ inline = false, progress = 0, className, ref, ...prop
   return (
     <label className={['ui-checkbox', inline && 'ui-checkbox--inline', partial && 'ui-checkbox--partial', className].filter(Boolean).join(' ')}>
       <input ref={ref} {...props} type="checkbox" className="ui-checkbox__input" />
+      <Drawing partial={partial} progress={progress} />
+    </label>
+  )
+}
+
+type CheckButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
+  /** Draws the tick, as a checked Checkbox does. */
+  checked: boolean
+  /** As Checkbox's progress: hatching for part of an amount, when not checked. */
+  progress?: number
+  ref?: Ref<HTMLButtonElement>
+}
+
+/**
+ * The same 24 px drawn box as a button, for a box that opens something (an amount
+ * field) instead of toggling. The caller names it and states the amount.
+ */
+export function CheckButton({ checked, progress = 0, className, ref, ...props }: CheckButtonProps) {
+  const partial = !checked && progress > 0
+  const classes = ['ui-checkbox', checked && 'ui-checkbox--checked', partial && 'ui-checkbox--partial', className]
+  return (
+    <span className={classes.filter(Boolean).join(' ')}>
+      <button ref={ref} {...props} type="button" className="ui-checkbox__input" />
+      <Drawing partial={partial} progress={progress} />
+    </span>
+  )
+}
+
+function Drawing({ partial, progress }: { partial: boolean; progress: number }) {
+  return (
+    <>
       {partial && <span className="ui-checkbox__fill" style={{ '--checkbox-progress': Math.min(progress, 1) } as CSSProperties} />}
       <svg className="ui-checkbox__mark" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={BOX} strokeWidth="1.5" />
         <path className="ui-checkbox__tick" d={TICK} strokeWidth="2.4" />
       </svg>
-    </label>
+    </>
   )
 }

@@ -1,6 +1,7 @@
-import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
+import { Checkbox, currentLocale, formatNumber, TimerIcon } from '@essentia/ui'
 import { t } from '../../locale'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { AmountBox } from './AmountBox'
 import { openFromRow } from '../common/rowOpen'
 import {
   controlId,
@@ -11,15 +12,12 @@ import {
   formatHabitAmount,
   isDone,
   isNumeric,
-  logId,
-  MAX_AMOUNT,
   MILESTONES,
   periodOf,
   periodProgress,
   progressOf,
   showsTimer,
   statsId,
-  stepId,
   streaks,
   timerId,
   streakUnit,
@@ -37,11 +35,10 @@ const STREAK_TEXT = {
 interface HabitRowProps {
   habit: Habit
   today: string
-  /** Checks a yes/no habit in, or fills an amount to its goal; either clears when done. */
+  /** Checks a yes/no habit in, or clears it. */
   onToggle: (habit: Habit) => void
-  onOpenLog: (habit: Habit) => void
-  /** One unit more (1) or less (-1) on today's total. */
-  onStep: (habit: Habit, step: 1 | -1) => void
+  /** Sets an amount habit's total for today (0 clears it). */
+  onLog: (habit: Habit, value: number) => void
   onShowStats: (habit: Habit) => void
   /** The habit being timed, if any: one timer runs at a time. */
   timing: Habit | undefined
@@ -50,32 +47,25 @@ interface HabitRowProps {
 }
 
 /**
- * Today's row: the 24 px check (hatched for part of an amount), the name, the
- * amount between its steppers, and the streak. The name opens the habit's page,
- * as does a click anywhere else on the row that is not a control.
+ * Today's row: the 24 px box (for an amount, hatched for part of it, and it opens the
+ * amount's field), the name, the amount and its timer, and the streak. The name opens
+ * the habit's page, as does a click anywhere else on the row that is not a control.
  */
-export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStats, timing, onTimer }: HabitRowProps) {
+export function HabitRow({ habit, today, onToggle, onLog, onShowStats, timing, onTimer }: HabitRowProps) {
   const done = isDone(habit, today)
   const { current } = streaks(habit, today)
   const numeric = isNumeric(habit)
   const progress = progressOf(habit, today)
-  const logged = habit.log[today] ?? 0
-  const target = dailyTarget(habit)
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
   const periodic = periodOf(habit) !== 'day'
   return (
-    <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id} onClick={(event) => openFromRow(event, () => onShowStats(habit), '.habit__stepper')}>
-      <Checkbox
-        id={controlId(habit)}
-        className="habit__check"
-        checked={done}
-        progress={target ? logged / target : 0}
-        onChange={() => onToggle(habit)}
-        {...(numeric
-          ? { 'aria-label': `${habit.name}, ${amountToday(habit, today)} ${t('today')}` }
-          : { 'aria-labelledby': statsId(habit) })}
-      />
+    <li className={`habit${done ? ' habit--done' : ''}`} data-motion-item={habit.id} onClick={(event) => openFromRow(event, () => onShowStats(habit), '.amount-box')}>
+      {numeric ? (
+        <AmountBox habit={habit} today={today} label={boxLabel(habit, today, progress)} onLog={(value) => onLog(habit, value)} />
+      ) : (
+        <Checkbox id={controlId(habit)} className="habit__check" checked={done} onChange={() => onToggle(habit)} aria-labelledby={statsId(habit)} />
+      )}
       <div className="habit__body">
         <button id={statsId(habit)} type="button" className="habit__name" onClick={() => onShowStats(habit)}>
           {habit.name}
@@ -90,22 +80,11 @@ export function HabitRow({ habit, today, onToggle, onOpenLog, onStep, onShowStat
       {(numeric || periodic) && (
         <div className="habit__progress">
           {numeric && (
-            <div className="habit__stepper">
-              <button id={stepId(habit, -1)} type="button" className="habit__step" disabled={logged === 0} onClick={() => onStep(habit, -1)}>
-                <MinusIcon />
-                <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
-              </button>
-              <button id={logId(habit)} type="button" className="habit__log" aria-haspopup="dialog" onClick={() => onOpenLog(habit)}>
-                <span className="habit__amount" aria-hidden="true">
-                  <span className="habit__figure">{figureToday(habit, today)}</span>{' '}
-                  <span className="habit__unit">{habit.unit}</span>
-                </span>
-                <span className="visually-hidden habit__log-label">{logLabel(habit, today, progress)}</span>
-              </button>
-              <button id={stepId(habit, 1)} type="button" className="habit__step" disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
-                <PlusIcon />
-                <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
-              </button>
+            <div className="habit__tally">
+              <p className="habit__amount" aria-hidden="true">
+                <span className="habit__figure">{figureToday(habit, today)}</span>{' '}
+                <span className="habit__unit">{habit.unit}</span>
+              </p>
               {showsTimer(habit) && <TimerButton habit={habit} timing={timing} onTimer={onTimer} />}
             </div>
           )}
@@ -161,8 +140,8 @@ function amountToday(habit: Habit, today: string): string {
   return `${figureToday(habit, today, formatHabitAmount)} ${habit.unit}`
 }
 
-/** The log button's name states the habit and today's progress, so the state never rests on the glyph alone. */
-function logLabel(habit: Habit, today: string, progress: Progress): string {
+/** The box's name states the habit and today's progress, so the state never rests on the glyph alone. */
+function boxLabel(habit: Habit, today: string, progress: Progress): string {
   const action = t('Log {unit} for “{name}”', { unit: habit.unit, name: habit.name })
   if (progress === 'none') return `${action}, ${t('nothing logged today')}`
   const state = dailyTarget(habit) === null ? t('logged') : t(progress === 'done' ? 'target met' : 'below target')

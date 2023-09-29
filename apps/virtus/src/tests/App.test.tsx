@@ -210,112 +210,123 @@ describe('Virtus', () => {
     })
 
     describe('amount habits', () => {
-      const mark = () => $<HTMLButtonElement>('#habit-h0-log')
-      const check = () => $<HTMLInputElement>('#habit-h0-control')
-      const partial = () => check().closest('.ui-checkbox')!.classList.contains('ui-checkbox--partial')
-      // The log button's name; its visible figure ("12 / 20 pages") is hidden from assistive tech.
-      const markLabel = () => mark().querySelector('.habit__log-label')!.textContent
-      const dialog = () => document.querySelector('dialog')
-      const logAmount = (amount: string) => {
-        click(mark())
-        type($<HTMLInputElement>('#log-amount'), amount)
-        submit($<HTMLFormElement>('dialog form'))
+      // The box is a button that opens the amount's field; its name states the habit and today's amount.
+      const box = () => $<HTMLButtonElement>('#habit-h0-control')
+      const drawn = () => box().closest('.ui-checkbox')!.classList
+      const field = () => document.querySelector<HTMLInputElement>('.amount-pop input')
+      const press = (key: string) => act(() => { field()!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })) })
+      const setAmount = (amount: string) => {
+        click(box())
+        type(field()!, amount)
+        submit($<HTMLFormElement>('.amount-pop'))
       }
 
-      it('keeps the row compact: its typed amount is a button that opens a labelled log dialog', () => {
-        store([{ name: 'Read', unit: 'pages', target: 20 }])
+      it('has no steppers or log dialog: the box opens a labelled field pre-filled with today\'s amount', () => {
+        store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 12 } }])
         renderApp()
-        expect(document.querySelector('.habit form, .habit input:not([type="checkbox"])')).toBeNull()
-        expect(mark().tagName).toBe('BUTTON')
-        expect(mark().getAttribute('aria-haspopup')).toBe('dialog')
-        expect(markLabel()).toBe('Log pages for “Read”, nothing logged today')
-        expect($('.habit__amount').textContent).toBe('0 / 20 pages')
+        expect(document.querySelectorAll('.habit button:not(.habit__name, .ui-checkbox__input)')).toHaveLength(0)
+        expect(document.querySelector('.habit input:not([type="checkbox"])')).toBeNull()
+        expect(box().getAttribute('aria-haspopup')).toBe('dialog')
+        expect(box().getAttribute('aria-expanded')).toBe('false')
+        expect(box().getAttribute('aria-label')).toBe('Log pages for “Read”, 12 / 20 pages today, below target')
+        expect($('.habit__amount').textContent).toBe('12 / 20 pages')
 
-        click(mark())
-        expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)!.textContent).toBe('Log “Read”')
-        expect(document.activeElement).toBe($('#log-amount'))
-        expect(dialog()!.querySelector('.amount__clear')).toBeNull()
-
-        type($<HTMLInputElement>('#log-amount'), '5')
-        click(buttonNamed('Cancel'))
-        expect(dialog()).toBeNull()
-        expect(saved()[0].log).toEqual({})
-        expect(document.activeElement).toBe(mark())
+        click(box())
+        expect(box().getAttribute('aria-expanded')).toBe('true')
+        expect($('.amount-pop').getAttribute('aria-label')).toBe('Read')
+        expect(field()!.labels![0]!.textContent).toBe('pages today')
+        expect(field()!.value).toBe('12')
+        expect(document.activeElement).toBe(field())
       })
 
-      it('adds to today, shows partial progress and completes only at the target', () => {
+      it('sets today\'s amount with Enter, shows part and met states, and clears it when emptied', () => {
         store([{ name: 'Read', unit: 'pages', target: 20 }])
         renderApp()
+        expect(drawn().contains('ui-checkbox--partial')).toBe(false)
+        expect(box().getAttribute('aria-label')).toBe('Log pages for “Read”, nothing logged today')
 
-        logAmount('12')
-        expect(dialog()).toBeNull()
+        setAmount('12')
+        expect(field()).toBeNull()
+        expect(saved()[0].log).toEqual({ [TODAY]: 12 })
         expect(section('section-due')).toEqual(['Read'])
-        expect(partial()).toBe(true)
-        expect(check().checked).toBe(false)
-        expect(check().getAttribute('aria-label')).toBe('Read, 12 / 20 pages today')
-        expect(markLabel()).toBe('Log pages for “Read”, 12 / 20 pages today, below target')
-        expect(document.activeElement).toBe(mark())
+        expect(drawn().contains('ui-checkbox--partial')).toBe(true)
+        expect($<HTMLElement>('.habit .ui-checkbox__fill').style.getPropertyValue('--checkbox-progress')).toBe('0.6')
+        expect(document.activeElement).toBe(box())
 
-        logAmount('8')
-        expect(section('section-done')).toEqual(['Read'])
+        setAmount('20')
         expect(saved()[0].log).toEqual({ [TODAY]: 20 })
-        expect(check().checked).toBe(true)
-        expect(partial()).toBe(false)
-        expect(markLabel()).toBe('Log pages for “Read”, 20 / 20 pages today, target met')
-        expect(document.activeElement).toBe(mark())
+        expect(section('section-done')).toEqual(['Read'])
+        expect(drawn().contains('ui-checkbox--checked')).toBe(true)
+        expect(drawn().contains('ui-checkbox--partial')).toBe(false)
+        expect(box().getAttribute('aria-label')).toBe('Log pages for “Read”, 20 / 20 pages today, target met')
+        expect(document.activeElement).toBe(box())
 
-        click(mark())
-        click(buttonNamed('Clear today'))
+        setAmount('')
         expect(saved()[0].log).toEqual({})
         expect(section('section-due')).toEqual(['Read'])
-        expect(check().checked).toBe(false)
-        expect(partial()).toBe(false)
-        expect(document.activeElement).toBe(mark())
+        expect(drawn().contains('ui-checkbox--checked')).toBe(false)
+        expect(document.activeElement).toBe(box())
+
+        setAmount('3')
+        setAmount('0')
+        expect(saved()[0].log).toEqual({})
       })
 
-      it('takes a point or a comma and adds decimals without float noise', () => {
-        store([{ name: 'Run', unit: 'km', target: null }])
+      it('sets rather than adds, with a point or a comma', () => {
+        store([{ name: 'Run', unit: 'km', target: null, log: { [TODAY]: 3 } }])
         renderApp()
-        logAmount('0,1')
-        logAmount('0.2')
-        expect(saved()[0].log).toEqual({ [TODAY]: 0.3 })
-        expect(check().checked).toBe(true)
-        expect(markLabel()).toBe('Log km for “Run”, 0.3 km today, logged')
+        setAmount('2,5')
+        expect(saved()[0].log).toEqual({ [TODAY]: 2.5 })
+        setAmount('0.25')
+        expect(saved()[0].log).toEqual({ [TODAY]: 0.25 })
+        expect(box().getAttribute('aria-label')).toBe('Log km for “Run”, 0.25 km today, logged')
       })
 
-      it.each(['', '0', '-3', '1.234', '1,234.5', '1e3', '0x10', '1000001', 'abc'])('refuses %j inline and keeps the dialog open', (amount) => {
-        store([{ name: 'Read', unit: 'pages', target: null, log: { [TODAY]: 2 } }])
-        renderApp()
-        logAmount(amount)
-
-        expect(saved()[0].log).toEqual({ [TODAY]: 2 })
-        expect(dialog()).not.toBeNull()
-        const input = $<HTMLInputElement>('#log-amount')
-        expect(input.getAttribute('aria-invalid')).toBe('true')
-        expect(input.getAttribute('aria-describedby')).toContain('log-amount-error')
-        expect($('#log-amount-error').textContent).toBe('Use a number from 0.01 to 999,999.')
-      })
-
-      it('fills to the goal from the check, keeping focus on it, and clears it again', () => {
+      it('keeps the saved amount on Escape, on leaving the field and on a second tap of the box', () => {
         store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 5 } }])
         renderApp()
-        click(check())
-        expect(saved()[0].log).toEqual({ [TODAY]: 20 })
-        expect(section('section-done')).toEqual(['Read'])
-        expect(document.activeElement).toBe(check())
+        click(box())
+        type(field()!, '9')
+        press('Escape')
+        expect(field()).toBeNull()
+        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+        expect(document.activeElement).toBe(box())
 
-        click(check())
-        expect(saved()[0].log).toEqual({})
-        expect(section('section-due')).toEqual(['Read'])
-        expect(document.activeElement).toBe(check())
+        click(box())
+        type(field()!, '9')
+        act(() => $<HTMLButtonElement>('#habit-h0-stats').focus())
+        expect(field()).toBeNull()
+        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+
+        click(box())
+        click(box())
+        expect(field()).toBeNull()
+        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+
+        // Focus moving within the field, onto the sheet itself, keeps it open.
+        click(box())
+        act(() => $<HTMLFormElement>('.amount-pop').focus())
+        expect(field()).not.toBeNull()
       })
 
-      it('logs one unit from the check when there is no goal', () => {
-        store([{ name: 'Run', unit: 'km', target: null }])
+      it.each(['-3', '1.234', '1,234.5', '1e3', '0x10', '1000000', 'abc'])('refuses %j inline and keeps the field open', (amount) => {
+        store([{ name: 'Read', unit: 'pages', target: null, log: { [TODAY]: 2 } }])
         renderApp()
-        click(check())
-        expect(saved()[0].log).toEqual({ [TODAY]: 1 })
-        expect(check().checked).toBe(true)
+        setAmount(amount)
+
+        expect(saved()[0].log).toEqual({ [TODAY]: 2 })
+        expect(field()!.getAttribute('aria-invalid')).toBe('true')
+        const error = document.getElementById(field()!.getAttribute('aria-describedby')!)!
+        expect(error.textContent).toBe('Use a number from 0.01 to 999,999.')
+      })
+
+      it('does not open the habit page from a click inside the field', () => {
+        store([{ name: 'Read', unit: 'pages', target: 20 }])
+        renderApp()
+        click(box())
+        click($('.amount-pop'))
+        expect(document.querySelector('.amount-pop')).not.toBeNull()
+        expect(section('section-due')).toEqual(['Read'])
       })
     })
 
@@ -417,27 +428,28 @@ describe('Virtus', () => {
       it('asks when an amount habit gets its first amount of the day, not when topped up', () => {
         store([{ name: 'Run', unit: 'km', target: 5, askNote: true }])
         renderApp()
-        click($('#habit-h0-log'))
-        type($<HTMLInputElement>('#log-amount'), '2')
-        submit($<HTMLFormElement>('dialog form'))
+        const setAmount = (amount: string) => {
+          click($('#habit-h0-control'))
+          type($<HTMLInputElement>('.amount-pop input'), amount)
+          submit($<HTMLFormElement>('.amount-pop'))
+        }
+        setAmount('2')
         expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)!.textContent).toBe('Note for “Run”')
         expect(document.activeElement).toBe(noteInput())
         type(noteInput(), 'Easy pace')
         submit($<HTMLFormElement>('dialog form'))
         expect(saved()[0].notes).toEqual({ [TODAY]: 'Easy pace' })
-        expect(document.activeElement).toBe($('#habit-h0-log'))
+        expect(document.activeElement).toBe($('#habit-h0-control'))
 
-        click($('#habit-h0-log'))
-        type($<HTMLInputElement>('#log-amount'), '3')
-        submit($<HTMLFormElement>('dialog form'))
+        setAmount('5')
         expect(dialog()).toBeNull()
         expect(saved()[0].log).toEqual({ [TODAY]: 5 })
 
-        // The check control fills an empty day to its goal, and asks.
-        click($('#habit-h0-control'))
+        // Clearing the day does not ask; a new first amount does, with the note kept.
+        setAmount('')
         expect(saved()[0].log).toEqual({})
         expect(dialog()).toBeNull()
-        click($('#habit-h0-control'))
+        setAmount('5')
         expect(saved()[0].log).toEqual({ [TODAY]: 5 })
         expect(noteInput().value).toBe('Easy pace')
       })
@@ -450,10 +462,10 @@ describe('Virtus', () => {
     it('keeps no Edit, Delete or More buttons on the rows', () => {
       store([{ name: 'Read' }, { name: 'Run', unit: 'km', target: 5 }])
       renderApp()
-      expect([...document.querySelectorAll('.habit button')].map((button) => button.id)).toEqual(['habit-h0-stats', 'habit-h1-stats', 'habit-h1-less', 'habit-h1-log', 'habit-h1-more'])
+      expect([...document.querySelectorAll('.habit button')].map((button) => button.id)).toEqual(['habit-h0-stats', 'habit-h1-control', 'habit-h1-stats'])
     })
 
-    it.each(['.habit', '.habit__name', '.habit__meta', '.habit__streak', '.habit__period'])('opens the page from a click on %s', (target) => {
+    it.each(['.habit', '.habit__name', '.habit__meta', '.habit__amount', '.habit__streak', '.habit__period'])('opens the page from a click on %s', (target) => {
       store([{ name: 'Run', unit: 'km', target: 20, schedule: { kind: 'amount_week' } }])
       renderApp()
       click($(target))
@@ -461,7 +473,7 @@ describe('Virtus', () => {
       expect(document.activeElement).toBe($('#habit-detail-title'))
     })
 
-    it.each(['.habit__check', '#habit-h0-control', '.habit__stepper', '#habit-h0-less', '#habit-h0-more', '#habit-h0-log', '#habit-h0-timer'])('stays on Today for a click on %s', (target) => {
+    it.each(['.habit__check', '#habit-h0-control', '#habit-h0-timer'])('stays on Today for a click on %s', (target) => {
       store([{ name: 'Run', unit: 'min', target: 30, showTimer: true, log: { [TODAY]: 1 } }])
       renderApp()
       click($(target))
@@ -1000,56 +1012,24 @@ describe('Today on Desk', () => {
     expect(habitRow('Gym').querySelector('.habit__meta')!.textContent).not.toContain('this week')
   })
 
-  describe('amount steppers', () => {
-    const more = () => $<HTMLButtonElement>('#habit-h0-more')
-    const less = () => $<HTMLButtonElement>('#habit-h0-less')
-
-    it('shows a logged amount of 1,000 and above shortened on the checkbox, and in full for its name', () => {
+  describe('amounts on the row', () => {
+    it('shows a logged amount of 1,000 and above shortened on the row, in full in the box name and the field', () => {
       store([{ name: 'Steps', unit: 'steps', target: 20000, log: { [TODAY]: 15000 } }])
       renderApp()
       expect(habitRow('Steps').querySelector('.habit__figure')!.textContent).toBe('15k / 20k')
-      expect(checkbox('Steps').getAttribute('aria-label')).toBe('Steps, 15,000 / 20,000 steps today')
+      expect($('#habit-h0-control').getAttribute('aria-label')).toBe('Log steps for “Steps”, 15,000 / 20,000 steps today, below target')
+      click($('#habit-h0-control'))
+      expect($<HTMLInputElement>('.amount-pop input').value).toBe('15000')
     })
 
-    it('stops the stepper at 999,999', () => {
-      store([{ name: 'Steps', unit: 'steps', target: null, log: { [TODAY]: 999999 } }])
+    it('takes the largest amount, 999,999', () => {
+      store([{ name: 'Steps', unit: 'steps', target: null }])
       renderApp()
-      expect(more().disabled).toBe(true)
+      click($('#habit-h0-control'))
+      type($<HTMLInputElement>('.amount-pop input'), '999999')
+      submit($<HTMLFormElement>('.amount-pop'))
       expect(saved()[0].log).toEqual({ [TODAY]: 999999 })
-    })
-
-    it('adds and takes away one unit, keeping focus on the stepper and the log dialog on the figure', () => {
-      store([{ name: 'Water', unit: 'glasses', target: 8, log: { [TODAY]: 6.5 } }])
-      renderApp()
-      expect(more().textContent).toBe('One more for “Water” (glasses)')
-      expect($('#habit-h0-log .habit__amount').textContent).toBe('6.5 / 8 glasses')
-
-      click(more())
-      expect(saved()[0].log).toEqual({ [TODAY]: 7.5 })
-      expect(document.activeElement).toBe(more())
-      click(more())
-      expect(saved()[0].log).toEqual({ [TODAY]: 8.5 })
-      // Reaching the target moves the row to Done; focus follows it.
-      expect(section('section-done')).toEqual(['Water'])
-      expect(document.activeElement).toBe(more())
       expect(figure()).toBe('1/1 daily habits done')
-
-      click(less())
-      expect(saved()[0].log).toEqual({ [TODAY]: 7.5 })
-      expect(document.activeElement).toBe(less())
-
-      click($('#habit-h0-log'))
-      expect(document.querySelector('dialog')).not.toBeNull()
-    })
-
-    it('clears the day at nothing logged, then disables one less and moves focus to the figure', () => {
-      store([{ name: 'Water', unit: 'glasses', target: 8, log: { [TODAY]: 0.5 } }])
-      renderApp()
-      click(less())
-      expect(saved()[0].log).toEqual({})
-      expect(less().disabled).toBe(true)
-      expect(document.activeElement).toBe($('#habit-h0-log'))
-      expect($('#habit-h0-log .habit__amount').textContent).toBe('0 / 8 glasses')
     })
   })
 })

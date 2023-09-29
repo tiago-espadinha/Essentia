@@ -9,7 +9,6 @@ import { EditDialog } from './components/habits/EditDialog'
 import { HabitRow } from './components/habits/HabitRow'
 import { HabitSection } from './components/habits/HabitSection'
 import { DETAIL_EDIT_ID, DETAIL_TITLE_ID, HabitDetail } from './components/detail/HabitDetail'
-import { LogDialog } from './components/habits/LogDialog'
 import { NoteDialog } from './components/habits/NoteDialog'
 import { TimerDialog } from './components/timer/TimerDialog'
 import { TIMER_BAR_ID, TimerBar } from './components/timer/TimerBar'
@@ -17,7 +16,7 @@ import { useTimer } from './hooks/useTimer'
 import { useReminders } from './hooks/useReminders'
 import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/sidebar/HabitFilterSheet'
 import { VirtusSidebar } from './components/sidebar/VirtusSidebar'
-import { activeFilters, addAmount, categoriesOf, controlId, dailyTarget, isDone, isNumeric, logId, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, categoriesOf, controlId, isDone, queryHabits, statsId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/common/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
@@ -50,10 +49,6 @@ export default function App() {
   // By id, so the habit's page shows it as it is now, after a sync or an edit.
   const [detailHabitId, setDetailHabitId] = useState<string | null>(null)
   const detailFor = habits.find((habit) => habit.id === detailHabitId)
-  // The amount log dialog is held the same way, and also closes if a synced edit makes the habit yes/no.
-  const [logHabitId, setLogHabitId] = useState<string | null>(null)
-  const logFor = habits.find((habit) => habit.id === logHabitId && isNumeric(habit))
-  if (logHabitId !== null && !logFor) setLogHabitId(null)
   // Checking in on Today asks for a note when the habit wants one; held by id the same way.
   const [notePrompt, setNotePrompt] = useState<{ habitId: string; day: string; returnFocusId: string } | null>(null)
   const noteFor = habits.find((habit) => habit.id === notePrompt?.habitId)
@@ -150,14 +145,6 @@ export default function App() {
     setFocusId(queryHabits([deleted.habit], query, today).length > 0 ? rowControl : NEW_HABIT_ID)
   }
 
-  // One unit on today's total; focus stays on the stepper, or moves to the typed
-  // amount once there is nothing left to take away.
-  function stepHabit(habit: Habit, step: 1 | -1) {
-    const next = Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
-    log(habit.id, today, next)
-    setFocusId(step < 0 && next === 0 ? logId(habit) : stepId(habit, step))
-  }
-
   // Focus goes back to the control once the list has re-rendered, or, when the day goes from
   // nothing logged to logged on a habit that asks for a note, into the note dialog, which
   // returns it there when it closes. Topping up or clearing a day does not ask.
@@ -192,14 +179,14 @@ export default function App() {
       habit={habit}
       today={today}
       onToggle={(habit) => {
-        // An amount fills to its goal (one unit without one) or clears.
-        const value = isDone(habit, today) ? 0 : (dailyTarget(habit) ?? 1)
-        if (isNumeric(habit)) log(habit.id, today, value)
-        else toggle(habit.id, today)
+        toggle(habit.id, today)
+        afterCheckIn(habit, isDone(habit, today) ? 0 : 1, controlId(habit))
+      }}
+      onLog={(habit, value) => {
+        log(habit.id, today, value)
+        // Reaching or leaving the goal moves the row to another section, remounting it.
         afterCheckIn(habit, value, controlId(habit))
       }}
-      onOpenLog={(habit) => setLogHabitId(habit.id)}
-      onStep={stepHabit}
       onShowStats={openDetail}
       timing={timer.habit}
       onTimer={openTimer}
@@ -355,19 +342,6 @@ export default function App() {
 
       {unclaimed > 0 && auth.status === 'signed-in' && (
         <ClaimDialog count={unclaimed} noun={[t('habit'), t('habits')]} email={auth.email} onAnswer={answer} />
-      )}
-
-      {logFor && (
-        <LogDialog
-          habit={logFor}
-          today={today}
-          onLog={(value) => {
-            log(logFor.id, today, value)
-            // Backstop: reaching or leaving the target moves the row to another section, remounting it.
-            afterCheckIn(logFor, value, logId(logFor))
-          }}
-          onClose={() => setLogHabitId(null)}
-        />
       )}
 
       {timer.habit && timer.session && timerReturnId !== null && (

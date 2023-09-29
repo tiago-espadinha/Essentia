@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Button, IconButton } from '../components/Button'
 import { Field } from '../components/Field'
 import { Chip } from '../components/Chip'
-import { Checkbox } from '../components/Checkbox'
+import { CheckButton, Checkbox } from '../components/Checkbox'
 import { PlusIcon, SearchIcon } from '../components/icons'
 
 declare global {
@@ -165,5 +165,28 @@ describe('Checkbox', () => {
   it('marks the inline size', () => {
     render(<Checkbox aria-label="Done" inline />)
     expect(container.querySelector('label')?.className).toBe('ui-checkbox ui-checkbox--inline')
+  })
+})
+
+describe('CheckButton', () => {
+  it('is a button named by the caller, drawn as the box, with the tick when checked', () => {
+    const onClick = vi.fn()
+    render(<CheckButton aria-label="Water, 8 / 8 glasses today" aria-haspopup="dialog" checked onClick={onClick} />)
+    const box = container.querySelector('button')!
+    expect(box.type).toBe('button')
+    expect(box.getAttribute('aria-label')).toBe('Water, 8 / 8 glasses today')
+    expect(box.closest('.ui-checkbox')!.classList.contains('ui-checkbox--checked')).toBe(true)
+    expect(container.querySelector('svg.ui-checkbox__mark')!.getAttribute('aria-hidden')).toBe('true')
+    act(() => box.click())
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it('hatches part of an amount, and draws neither with nothing logged', () => {
+    render(<CheckButton aria-label="Read" checked={false} progress={0.25} />)
+    expect(container.querySelector('.ui-checkbox')!.classList.contains('ui-checkbox--partial')).toBe(true)
+    expect(container.querySelector<HTMLElement>('.ui-checkbox__fill')!.style.getPropertyValue('--checkbox-progress')).toBe('0.25')
+    render(<CheckButton aria-label="Read" checked={false} progress={0} />)
+    expect(container.querySelector('.ui-checkbox')!.className).toBe('ui-checkbox')
+    expect(container.querySelector('.ui-checkbox__fill')).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 import { formatNumber } from '@essentia/ui'
 import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { dailyTarget, formatAmountShort, MAX_AMOUNT, parseAmount, type Habit } from '../../domain/habits'
+import { dailyTarget, formatAmountShort, MAX_AMOUNT, parseDayAmount, typedAmount, type Habit } from '../../domain/habits'
 import type { WeekCell } from '../../domain/week'
 import { t } from '../../locale'
 import { stateClass } from './cellText'
@@ -28,9 +28,6 @@ function Cross() {
 /** A due day up to today with nothing logged: it reads as a cross or a 0, never as blank. */
 const isEmpty = (cell: WeekCell) => !cell.off && !cell.later && cell.progress === 'none'
 
-/** An amount as it is typed back: no grouping, so parseAmount reads it again. */
-const typed = (value: number) => formatNumber(value, { useGrouping: false, maximumFractionDigits: 2 })
-
 interface AmountCellProps {
   habit: Habit
   cell: WeekCell
@@ -55,9 +52,7 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
   function save() {
     if (draft === null) return
     setDraft(null)
-    const text = draft.trim()
-    // An empty day reads 0, so typing a zero clears it just as emptying the cell does.
-    const value = /^0*([.,]0{1,2})?$/.test(text) ? 0 : parseAmount(text)
+    const value = parseDayAmount(draft)
     onInvalid(value === null)
     if (value !== null && value !== saved) onLog(value)
   }
@@ -75,12 +70,12 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
     <span className={stateClass(cell)} style={cell.progress === 'partial' ? { '--week-share': share } as CSSProperties : undefined}>
       <input
         className="week-cell__input"
-        value={draft ?? (saved <= 0 ? '' : focused || saved < 1000 ? typed(saved) : formatAmountShort(saved))}
+        value={draft ?? (saved <= 0 ? '' : focused || saved < 1000 ? typedAmount(saved) : formatAmountShort(saved))}
         placeholder={cell.off ? '–' : empty ? formatNumber(0) : undefined}
         inputMode="decimal"
         autoComplete="off"
         // A shortened amount is named in full, so a screen reader hears 15000, not "15k".
-        aria-label={saved >= 1000 ? `${label}, ${typed(saved)}` : label}
+        aria-label={saved >= 1000 ? `${label}, ${typedAmount(saved)}` : label}
         aria-invalid={invalid || undefined}
         aria-describedby={[empty && emptyId, invalid && errorId].filter(Boolean).join(' ') || undefined}
         onChange={(event) => setDraft(event.target.value)}

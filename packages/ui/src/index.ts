@@ -20,7 +20,7 @@ export { AccountIcon, BackIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIc
 export { AppIcon } from './components/AppIcon'
 export { appGlyphs, type AppGlyphName } from './domain/appGlyphs'
 export { Chip } from './components/Chip'
-export { Checkbox } from './components/Checkbox'
+export { CheckButton, Checkbox } from './components/Checkbox'
 export { OverviewFigure, StatStrip } from './components/Overview'
 export { TitleRow } from './components/TitleRow'
 export { AppHeader, CreatePill, type HeaderViews } from './components/AppHeader'

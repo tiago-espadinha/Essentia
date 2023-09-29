@@ -326,11 +326,7 @@ export function newId(): string {
 export const controlId = (habit: Habit) => `habit-${habit.id}-control`
 
 export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
-/** The typed amount between the steppers; it opens the log dialog. */
-export const logId = (habit: Habit) => `habit-${habit.id}-log`
-/** The amount steppers either side of a numeric habit's log button. */
-export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-${step > 0 ? 'more' : 'less'}`
-/** The row's timer button, after the steppers. */
+/** The row's timer button, after the amount. */
 export const timerId = (habit: Habit) => `habit-${habit.id}-timer`
 
 export const isNumeric = (habit: Pick<Habit, 'unit'>) => habit.unit !== ''
@@ -446,6 +442,15 @@ export function parseAmount(text: string, max = MAX_AMOUNT): number | null {
   const value = Number(`${match[1] || '0'}.${match[2] ?? '0'}`)
   return value > 0 && value <= max ? value : null
 }
+
+/**
+ * Reads a day's amount as typed into a cell or field: empty or a zero clears the day (0),
+ * anything else must be a valid amount (null when it is not).
+ */
+export const parseDayAmount = (text: string): number | null => (/^0*([.,]0{1,2})?$/.test(text.trim()) ? 0 : parseAmount(text))
+
+/** An amount as it is typed back: no grouping, so parseAmount reads it again. */
+export const typedAmount = (value: number) => formatNumber(value, { useGrouping: false, maximumFractionDigits: 2 })
 
 /** Today's total after adding an amount, rounded to hundredths so 0.1 + 0.2 reads 0.3. */
 export const addAmount = (logged: number, value: number) => Math.round((logged + value) * 100) / 100

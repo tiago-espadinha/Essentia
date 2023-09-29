@@ -216,11 +216,11 @@
 .habit-group__title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
 .habit-group__count { color: var(--color-mid); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
 /* Muted by colour, not opacity, so the rows keep their contrast; they can still be checked in. */
-.habit-group--not-due :is(.habit__name, .habit__log, .habit__period, .habit__streak) { color: var(--color-mid); }
+.habit-group--not-due :is(.habit__name, .habit__amount, .habit__period, .habit__streak) { color: var(--color-mid); }
 
 .habits { list-style: none; }
 
-/* Check, name and meta, the amount between its steppers, the streak. */
+/* Box, name and meta, the amount and its timer, the streak. */
 .habit {
   position: relative;
   display: grid;
@@ -234,8 +234,8 @@
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease);
 }
-/* The stepper does not open the habit's page, gaps included. */
-.habit__stepper { cursor: default; }
+/* The amount's field does not open the habit's page, gaps included. */
+.amount-pop { cursor: default; }
 
 .habit:hover,
 .habit:focus-within { background: var(--color-side); }
@@ -269,11 +269,11 @@
 .habit__meta .category-marker { margin-right: var(--space-0-5); }
 .habit__meta > span:not(.category-marker):not(:last-child)::after { content: ' ·'; }
 
-/* An amount's stepper and a weekly or monthly goal's progress, stacked at the end. */
+/* An amount with its timer and a weekly or monthly goal's progress, stacked at the end. */
 .habit__progress { grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-0-5); }
 
-/* An amount: one less, the typed figure (it opens the log dialog), one more. */
-.habit__stepper { display: flex; align-items: center; gap: var(--space-1); }
+/* An amount: today's figure as text (the box sets it), then the timer. */
+.habit__tally { display: flex; align-items: center; gap: var(--space-2); }
 
 .habit__period {
   color: var(--color-accent);
@@ -301,11 +301,11 @@
 .habit__step:is(:disabled, [aria-disabled='true']) { opacity: 0.4; cursor: default; }
 .habit__step svg { width: 14px; height: 14px; }
 
-.habit__log {
-  min-height: 32px;
-  padding: 0 var(--space-1);
-  border: none;
-  background: none;
+.habit__amount {
+  display: inline-flex;
+  gap: 0.25em;
+  min-width: 0;
+  max-width: 100%;
   color: var(--color-accent);
   font-family: var(--font-hand);
   font-size: var(--hand-md);
@@ -313,14 +313,9 @@
   line-height: var(--leading-hand);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  cursor: pointer;
 }
 /* The figure never shrinks; a unit too long for the room ends in an ellipsis. */
-/* One width for every row, so the steppers line up whatever the amount reads. */
-.habit__log { display: inline-flex; align-items: center; justify-content: center; width: 10rem; min-width: 0; }
-.habit__amount { display: inline-flex; gap: 0.25em; min-width: 0; max-width: 100%; }
-/* Only a figure wider than the whole slot wraps, on the narrowest phones. */
-.habit__figure { flex: none; max-width: 100%; text-align: center; white-space: normal; }
+.habit__figure { flex: none; }
 .habit__unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* A unit too long for its cell ends in an ellipsis; the figure before it never shrinks. */
 .unit-cut { display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
@@ -328,8 +323,7 @@
 .unit-line__figure { flex: none; white-space: nowrap; }
 /* A stat strip caption may narrow below its unit, so a long unit is cut inside the strip. */
 .ui-stat-strip__figure > dd { min-width: 0; }
-.habit__stepper, .habit__progress { min-width: 0; }
-.habit__log:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.habit__tally, .habit__progress { min-width: 0; }
 
 .habit__streak {
   grid-column: 4;
@@ -343,7 +337,7 @@
 }
 .habit__streak-unit { margin-left: 2px; color: var(--color-mid); font-size: var(--hand-xs); }
 
-:is(.habit__step, .habit__log, .habit__name):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+:is(.habit__step, .habit__name):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 .all-done {
   margin-top: var(--space-6);
@@ -363,14 +357,12 @@
   .habit__timer { position: absolute; top: 0; inset-inline-end: var(--space-1); }
 }
 
-/* Phone: the amount drops under the name, steppers grow to 44 px. */
+/* Phone: the amount drops under the name, the timer grows to 44 px. */
 @media (max-width: 767px) {
   .habit { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: var(--space-2); }
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
-  /* Leaves room for three 44 px buttons, so rows with a timer line up with the rest. */
-  .habit__log { width: min(10rem, calc(100vw - 13.5rem)); min-height: var(--control-height); }
 }
 
 /* Fields: add options and the edit dialog */
@@ -440,19 +432,24 @@ select.input { cursor: pointer; }
   color: var(--color-ink);
 }
 
-/* Amount log dialog */
-.amount__today { color: var(--color-mid); }
-
-.amount__value {
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  color: var(--color-ink);
+/* Today's amount field: a small sheet under the box, over the rows below. */
+.amount-box { position: relative; display: inline-grid; }
+.amount-pop {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  inset-inline-start: calc(-1 * var(--space-2));
+  z-index: 10;
+  display: grid;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-2);
+  border: 9px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: var(--color-raised);
+  box-shadow: var(--shadow-overlay);
 }
-
-.amount__input { width: 8rem; }
-
-/* Clear empties the day: set apart from Cancel and Add. */
-.amount__clear { margin-right: auto; }
+.amount-pop__input { width: 9rem; }
 
 /* Timer: the clock in its ring, what Stop logs, then the session's controls. */
 .timer { justify-items: center; text-align: center; }
@@ -715,9 +712,9 @@ button.week-cell--done { background: transparent; }
 }
 
 @media (forced-colors: active) {
-  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .days__day, .week-strip__chip, .undo:not(:empty), .sync-notice { border-image-source: none !important; }
+  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .amount-pop, .days__day, .week-strip__chip, .undo:not(:empty), .sync-notice { border-image-source: none !important; }
   .undo:not(:empty), .sync-notice { border-color: CanvasText; }
-  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit__step,
+  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit__step, .amount-pop,
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
   .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }

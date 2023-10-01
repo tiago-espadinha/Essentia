@@ -786,6 +786,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 }
 .ui-view-menu__name { padding: var(--space-3) 0 var(--space-2); }
 .ui-view-menu__item[aria-checked='true'] .ui-view-menu__name { font-weight: 500; background: var(--underline-accent) bottom 2px left / 100% 6px no-repeat; }
+.ui-view-menu__rule { height: 4px; margin: var(--space-1) var(--space-2); background: var(--rule-image) center / 100% 4px no-repeat; }
 .ui-view-menu__hint { color: var(--color-mid); font-size: var(--text-xs); white-space: nowrap; }
 .ui-view-menu__item:hover { background: var(--color-bg); }
 :is(.ui-view-menu__button, .ui-view-menu__item):focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }

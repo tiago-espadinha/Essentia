@@ -114,11 +114,13 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   Search, and the header is compact: the app name and the Search label are hidden
   (both stay as accessible names). 768–1023 px (confirmed in the rendered review):
   the summary's blocks sit side by side in a band on the sidebar surface, and the
-  header keeps the tabs. On phones the band keeps only the figure; after the app icon
+  header keeps the tabs. On phones the band keeps only the figure (Virtus's Today
+  drops it for a one-line summary, below); after the app icon
   the header shows a view menu button (the current view's name with the accent
   underline and a chevron, named "Today, Views"). It opens a menu of the views, each
-  a 44 px row with a short hint, the current one underlined; arrow keys move, Escape
-  closes and returns focus to the button. The shared select (Language, and Virtus's
+  a 44 px row with a short hint, the current one underlined, and may end with the
+  app's New … action after a rule; arrow keys move, Escape closes and returns focus
+  to the button. The shared select (Language, and Virtus's
   Sort and Stats range) uses the same drawn tray instead of the browser's list: the
   sketched field with its chevron opens a tray of 44 px options, the current one at
   500 weight with the accent underline, below the field or above it when there is
@@ -217,7 +219,11 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the
     last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
     "Streaks and totals") and the Filter icon button; the week editor scrolls by
-    week with the same cells at 44 px; the create pill for New habit.
+    week with the same cells at 44 px. Today: a one-line handwritten summary in the
+    accent ("1/5 done today", or "Nothing due today") under the date in place of the
+    band; the Done group folded to one 44 px row ("Done · 1", chevron) that opens on
+    tap, folded again on each visit; the create pill for New habit on Today only, with
+    New habit also last in the view menu on every view.
   - Phone layout, picked 2026-12-13 from the proposal canvas (a pick is a decision;
     the descriptions above change in the build task that delivers it, not before):
     - Today: a one-line summary ("1/5 done today") in place of the band, on Today

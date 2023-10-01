@@ -121,4 +121,20 @@ describe('ViewMenu', () => {
     key(menu()!, 'Tab')
     expect(menu()).toBeNull()
   })
+
+  it('ends with the action after a rule: arrow keys reach it, and it closes the menu and runs', () => {
+    const onAction = vi.fn()
+    render(<ViewMenu label="Views" items={ITEMS} current="week" onSelect={vi.fn()} action={{ label: 'New habit', onSelect: onAction }} />)
+    act(() => button().click())
+    const action = container.querySelector<HTMLButtonElement>('[role="menuitem"]')!
+    expect(action.textContent).toBe('New habit')
+    expect(action.previousElementSibling!.getAttribute('role')).toBe('separator')
+    key(menu()!, 'End')
+    expect(document.activeElement).toBe(action)
+    key(menu()!, 'ArrowDown')
+    expect(document.activeElement).toBe(items()[0])
+    act(() => action.click())
+    expect(onAction).toHaveBeenCalledOnce()
+    expect(menu()).toBeNull()
+  })
 })

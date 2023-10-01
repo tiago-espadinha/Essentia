@@ -20,6 +20,7 @@ import { activeFilters, categoriesOf, controlId, isDone, queryHabits, statsId, t
 import { UndoNotice } from './components/common/UndoNotice'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
+import { todayOverview } from './domain/stats'
 import { NewHabitDialog } from './components/habits/NewHabitDialog'
 import { rememberView, startView } from './data/startView'
 import { sectionsFor, VIEW_HINTS, VIEW_LABELS, type View } from './domain/views'
@@ -78,7 +79,10 @@ export default function App() {
     const target = document.getElementById(focusNext.current) ?? document.querySelector<HTMLElement>('.ui-view-tab[aria-current]')
     target?.focus()
     // Below 768 px the header's New habit and tabs are hidden: the pill and the view menu take over.
-    if (document.activeElement !== target && target?.id === NEW_HABIT_ID) document.querySelector<HTMLElement>('.ui-create-pill')?.focus()
+    // The pill is on Today only; elsewhere New habit is in the view menu.
+    if (document.activeElement !== target && target?.id === NEW_HABIT_ID) (document.querySelector<HTMLElement>('.ui-create-pill') ?? document.querySelector<HTMLElement>('.ui-view-menu__button'))?.focus()
+    // A row that moved into the folded Done group on phone: its fold button.
+    if (document.activeElement !== target && target?.closest('.habits--folded')) target.closest('.habit-group')?.querySelector<HTMLElement>('.habit-group__fold')?.focus()
     if (document.activeElement !== target && target?.classList.contains('ui-view-tab')) document.querySelector<HTMLElement>('.ui-view-menu__button')?.focus()
     focusNext.current = null
   })
@@ -223,7 +227,7 @@ export default function App() {
     return (
       <>
         {sections.map((section) => (
-          <HabitSection key={section.id} id={section.id} title={t(section.title)} count={section.habits.length}>
+          <HabitSection key={section.id} id={section.id} title={t(section.title)} count={section.habits.length} foldable={section.id === 'section-done'}>
             {section.habits.map(row)}
           </HabitSection>
         ))}
@@ -260,6 +264,7 @@ export default function App() {
             setView(id as View)
             setDetailHabitId(null)
           },
+          action: { label: t('New habit'), onSelect: () => setCreating(true) },
         }}
         create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
         actions={<>
@@ -291,6 +296,7 @@ export default function App() {
           {detailFor ? null : view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
             : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
+          {!detailFor && view === 'today' && <TodaySummary habits={habits} today={today} />}
           <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
 
           {saveFailed && (
@@ -322,7 +328,7 @@ export default function App() {
       </main>
       </DeskLayout>
 
-      <CreatePill label={t('New habit')} onClick={() => setCreating(true)} />
+      {view === 'today' && !detailFor && <CreatePill label={t('New habit')} onClick={() => setCreating(true)} />}
       {creating && (
         <NewHabitDialog
           categories={categories}
@@ -381,6 +387,16 @@ export default function App() {
         />
       )}
     </CategoryToneContext>
+  )
+}
+
+/** Below 768 px, in place of the sidebar's figure band on Today: "1/5 done today". */
+function TodaySummary({ habits, today }: { habits: Habit[]; today: string }) {
+  const { done, due } = todayOverview(habits, today)
+  return (
+    <p className="today-summary">
+      {due ? t('{done}/{due} done today', { done: formatNumber(done), due: formatNumber(due) }) : t('Nothing due today')}
+    </p>
   )
 }
 

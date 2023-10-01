@@ -13,6 +13,8 @@ export interface HeaderViews {
   items: { id: string; label: string; hint?: string }[]
   current: string
   onSelect: (id: string) => void
+  /** The view menu's last item, after a rule (the app's New …); the tabs leave it out. */
+  action?: { label: string; onSelect: () => void }
 }
 
 interface AppHeaderProps {

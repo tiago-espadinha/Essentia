@@ -66,10 +66,11 @@
 .filter-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
 .filter-sheet__group .category-list__row { min-height: var(--control-height); }
 
-/* Phone: room for the create pill; the header's view menu names the view, so the title row is hidden,
-   except on Week, Month and Year, where it carries the period and its arrows. */
+/* Phone: room for the create pill on Today; the header's view menu names the view, so the title row is
+   hidden, except on Week, Month and Year, where it carries the period and its arrows. */
 @media (max-width: 767px) {
-  .virtus { gap: var(--space-2); padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
+  .virtus { gap: var(--space-2); }
+  .virtus--today { padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
   .virtus:not(.virtus--week):not(.virtus--month):not(.virtus--year) :is(.workspace, .workspace__view) > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
@@ -363,6 +364,37 @@
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
+}
+
+/* Phone, Today: a one-line summary in place of the sidebar's figure band, and Done
+   folded to one "Done · N" row that opens on tap. From 768 px, as before. */
+.today-summary, .habit-group__fold { display: none; }
+@media (max-width: 767px) {
+  .ui-desk:has(.virtus--today) .ui-desk__side { display: none; }
+  .today-summary { display: block; margin-top: var(--space-1); font-family: var(--font-hand); font-size: var(--hand-lg); line-height: var(--leading-hand); color: var(--color-accent); }
+  /* Kept for heading navigation; the fold button below is what shows. */
+  .habit-group--done .habit-group__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .habit-group__fold {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--space-6);
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-faint);
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .habit-group__fold[aria-expanded='true'] svg { rotate: 180deg; }
+  .habit-group__fold:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
+  .habits--folded { display: none; }
 }
 
 /* Fields: add options and the edit dialog */

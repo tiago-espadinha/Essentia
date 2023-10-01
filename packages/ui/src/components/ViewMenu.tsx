@@ -6,11 +6,12 @@ import '../ui.css'
 /**
  * Phone view switcher (menu button pattern): the button shows the current view
  * with the accent underline; the menu lists every view with its hint. Arrow keys,
- * Home and End move, Escape closes and gives focus back to the button.
+ * Home and End move, Escape closes and gives focus back to the button. An
+ * optional action (the app's New …) closes the list after a rule.
  */
-const itemsIn = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+const itemsIn = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')]
 
-export function ViewMenu({ label, items, current, onSelect }: HeaderViews) {
+export function ViewMenu({ label, items, current, onSelect, action }: HeaderViews) {
   const id = useId()
   const [open, setOpen] = useState(false)
   // Which item takes focus when the menu opens: the current view, or the last one from ArrowUp.
@@ -85,6 +86,18 @@ export function ViewMenu({ label, items, current, onSelect }: HeaderViews) {
               {item.hint && <span id={`${id}-${item.id}-hint`} className="ui-view-menu__hint" aria-hidden="true">{item.hint}</span>}
             </button>
           ))}
+          {action && (
+            <>
+              <div role="separator" className="ui-view-menu__rule" />
+              <button type="button" role="menuitem" tabIndex={-1} className="ui-view-menu__item ui-view-menu__action"
+                onClick={() => {
+                  close()
+                  action.onSelect()
+                }}>
+                <span className="ui-view-menu__name">{action.label}</span>
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -61,10 +61,10 @@
 
 .find { display: grid; gap: var(--space-2); }
 
-/* The filter sheet below 1024 px: the sidebar's groups, rows tall enough to tap. */
-.filter-sheet__group { display: grid; gap: var(--space-2); }
-.filter-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
-.filter-sheet__group .category-list__row { min-height: var(--control-height); }
+/* The find sheet below 1024 px: the sidebar's groups, rows tall enough to tap. */
+.find-sheet__group { display: grid; gap: var(--space-2); }
+.find-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
+.find-sheet__group .category-list__row { min-height: var(--control-height); }
 
 /* Phone: room for the create pill on Today; the header's view menu names the view, so the title row is
    hidden, except on Week, Month and Year, where it carries the period and its arrows. */

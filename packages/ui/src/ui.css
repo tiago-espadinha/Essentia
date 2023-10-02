@@ -792,7 +792,8 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 :is(.ui-view-menu__button, .ui-view-menu__item):focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
 @media (max-width: 1023px) {
   .ui-app-header--menu .ui-app-header__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ui-app-header--menu .ui-search-trigger__label { display: none; }
+  /* The app's Find button stands in for Search; Ctrl+K still opens it. */
+  .ui-app-header--menu .ui-search-trigger { display: none; }
 }
 @media (min-width: 768px) {
   .ui-app-header--menu .ui-view-menu { display: none; }
@@ -811,7 +812,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
  * Desk shell: from 1024 px a 280 px sidebar on the sidebar surface (24 px padding,
  * 32 px on the outer edge, hairline on its right), sticky with its own scroll,
  * beside the pane (36 px side padding). Below 1024 px the summary sits above the
- * pane and the filters leave for the app's Filter sheet.
+ * pane and the filters leave for the app's Find sheet.
  */
 .ui-desk__side {
   display: grid;
@@ -838,8 +839,8 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 .ui-desk-section__title { margin: 0; font-family: var(--font-serif); font-size: var(--text-lg); }
 .ui-desk-section__note { margin: 0; color: var(--color-mid); font-size: var(--text-xs); }
 
-/* Filter: an icon button left of Search below 1024 px, where the sidebar's filters are hidden; the badge counts the active ones. */
-.ui-header-filter { position: relative; }
+/* Find: stands in for Search and the sidebar's filters below 1024 px; the badge counts the active filters. */
+.ui-header-find { position: relative; }
 .ui-filter-count {
   position: absolute;
   top: 0;
@@ -854,9 +855,9 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   line-height: 18px;
   text-align: center;
 }
-.ui-filter-sheet { display: grid; gap: var(--space-6); }
+.ui-find-sheet { display: grid; gap: var(--space-6); }
 /* Clear all sits left of Done, like a danger action. */
-.ui-dialog__footer > .ui-filter-sheet__clear { margin-right: auto; margin-left: calc(-1 * var(--space-3)); }
+.ui-dialog__footer > .ui-find-sheet__clear { margin-right: auto; margin-left: calc(-1 * var(--space-3)); }
 
 @media (min-width: 768px) {
   .ui-desk__side { padding: var(--space-6) var(--space-8); }
@@ -879,7 +880,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   }
   .ui-desk__summary { grid-template-columns: none; }
   .ui-desk__filters { display: grid; gap: var(--space-6); }
-  .ui-header-filter { display: none; }
+  .ui-header-find { display: none; }
   .ui-desk__pane { padding: 0 var(--desk-pane-gutter) var(--space-12); }
 }
 

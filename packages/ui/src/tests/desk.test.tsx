@@ -1,7 +1,7 @@
 import { act, useState, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { DeskLayout, DeskSection, DeskSidebar, FilterSheet } from '../components/Desk'
+import { DeskLayout, DeskSection, DeskSidebar, FindSheet } from '../components/Desk'
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean
@@ -81,18 +81,18 @@ describe('Desk shell', () => {
     expect(container.querySelector('.ui-desk__filters')).toBeNull()
   })
 
-  it('starts the filter sheet on the marked control even when a text field comes first', () => {
-    render(<FilterSheet returnFocusId="filter" onClear={vi.fn()} onClose={vi.fn()}><input aria-label="Search" /><button data-autofocus>Sort</button></FilterSheet>)
+  it('starts the find sheet on the marked control even when a text field comes first', () => {
+    render(<FindSheet returnFocusId="find" onClear={vi.fn()} onClose={vi.fn()}><input aria-label="Search" /><button data-autofocus>Sort</button></FindSheet>)
     expect(document.activeElement).toBe(container.querySelector('button[data-autofocus]'))
   })
 
-  it('frames the app\'s filters in a titled sheet with Clear all and Done', () => {
+  it('frames the app\'s search and filters in a titled sheet with Clear all and Done', () => {
     const onClear = vi.fn()
     const onClose = vi.fn()
-    render(<FilterSheet returnFocusId="filter" onClear={onClear} onClose={onClose}><input aria-label="Search" /></FilterSheet>)
+    render(<FindSheet returnFocusId="find" onClear={onClear} onClose={onClose}><input aria-label="Search" /></FindSheet>)
     const dialog = container.querySelector('dialog')!
     expect(dialog.open).toBe(true)
-    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Filter')
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Find')
     expect(document.activeElement).toBe(dialog.querySelector('input'))
     const footer = [...dialog.querySelectorAll<HTMLButtonElement>('.ui-dialog__footer button')]
     expect(footer.map(button => button.textContent)).toEqual(['Clear all', 'Done'])

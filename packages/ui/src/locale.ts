@@ -30,7 +30,7 @@ export const messages = {
   "Theme changed for this page. Your browser could not save it.": "Tema alterado nesta página. O navegador não conseguiu guardá-lo.",
   "Back to ": "Voltar a ",
   "Close": "Fechar",
-  "Filter": "Filtrar",
+  "Find": "Encontrar",
   "Clear all": "Limpar tudo",
   "Done": "Concluir",
   "Categories": "Categorias",

@@ -30,7 +30,8 @@ interface AppHeaderProps {
   /**
    * Desk-shell apps: the views are header tabs from 768 px, lined up with the pane
    * from 1024 px, and a view menu after the icon below 768 px. Below 1024 px the
-   * name is visually hidden.
+   * name is visually hidden and Search is hidden, so the app passes its own Find
+   * button in `actions`.
    */
   viewMenu?: boolean
   /** The one "New …" button; hidden on phone, where the create pill takes over. */

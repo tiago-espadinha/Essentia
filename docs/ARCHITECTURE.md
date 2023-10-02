@@ -204,7 +204,7 @@ Signup confirmation now requests `/merces/`; allow this destination alongside ol
 
 ## Keyboard search
 
-The shared header search opens with Ctrl+K (Cmd+K on macOS) or its visible control.
+The shared header search opens with Ctrl+K (Cmd+K on macOS) or its visible control (which Virtus hides below 1024 px).
 The hub and anonymous shared-document pages search suite destinations only. Each
 working app additionally supplies its existing in-memory records: tasks, notes,
 habits, markdown documents or transactions. Matching is case-insensitive across

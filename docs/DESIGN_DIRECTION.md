@@ -54,7 +54,7 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 - Spacing scale: 4 px base: 2, 4, 8, 12, 16, 24, 32, 48, 64, 96 (`--space-*`).
 - Borders, radius, elevation: hairlines in `--color-faint`, drawn as a slightly wavy line (an SVG border image) rather than a ruled one; one uneven radius, `5px 3px 4px 2px / 3px 5px 2px 4px`, for buttons, inputs, chips, checkboxes, cells, dialogs and sheets (`--radius-full` only for category dots); flat by default, `--shadow-overlay` only for popovers, menus, dialogs and sheets, plus the phone create pill, which floats over scrolling content.
 - Hand-drawn shapes: control outlines are a sketched box stretched as a 9-slice SVG border image, in `--color-line-strong` for bordered controls, the danger colour for danger-outline buttons and the accent for selected states; filled accent buttons get the accent sketch 3 px outside the fill. The current tab's underline is a sketched 2.4 px accent stroke; meters and week-chip bars are drawn strokes; heatmap squares are slightly uneven and turned up to 3°. Every sketched edge keeps the 3:1 control contrast of the colour it is drawn in. The amount of wobble is the one in the approved boards, carried along long edges (owner decision 2026-12-10) so a wide button does not turn ruled; do not add more.
-- Iconography: simple line icons, 1.5 px stroke, `currentColor`, 16 and 20 px; always paired with a text label or an accessible name. The shared parts draw their own (back, close, plus, minus, search, account, chevrons, filter, timer, tick, open-in), in the same hand-drawn line as the outlines; no text glyphs such as × or ↗ stand in for icons. App icons are the one exception to "line": each app has its own 24 px glyph (Essentia a classical column, Folio a ringed notepad, Acta two task rows, Virtus a grid of habit dots, Merces a stack of coins beside a euro coin) drawn with the same strokes, plus small solid marks where a filled shape says "done". They come from `AppIcon` in `@essentia/ui` at 20 px in `--color-accent` (5.0:1 or more on the background and sidebar for every accent and theme), and always sit before the app's name, so they are decorative (`aria-hidden`) and the name stays the accessible name: on hub cards and in each app header. Favicons and home-screen icons are the same glyph in white on the default cobalt tile (6.5:1); static files cannot follow the chosen accent. Dictum, retired into Folio, wears Folio's.
+- Iconography: simple line icons, 1.5 px stroke, `currentColor`, 16 and 20 px; always paired with a text label or an accessible name. The shared parts draw their own (back, close, plus, minus, search, account, chevrons, timer, tick, open-in), in the same hand-drawn line as the outlines; no text glyphs such as × or ↗ stand in for icons. App icons are the one exception to "line": each app has its own 24 px glyph (Essentia a classical column, Folio a ringed notepad, Acta two task rows, Virtus a grid of habit dots, Merces a stack of coins beside a euro coin) drawn with the same strokes, plus small solid marks where a filled shape says "done". They come from `AppIcon` in `@essentia/ui` at 20 px in `--color-accent` (5.0:1 or more on the background and sidebar for every accent and theme), and always sit before the app's name, so they are decorative (`aria-hidden`) and the name stays the accessible name: on hub cards and in each app header. Favicons and home-screen icons are the same glyph in white on the default cobalt tile (6.5:1); static files cannot follow the chosen accent. Dictum, retired into Folio, wears Folio's.
 - Motion: use existing `--duration-fast` 150 ms and `--duration-normal` 250 ms for brief theme and app-entry transitions. Theme palettes switch immediately to preserve contrast; nothing interpolates text and background colors. Record-create/delete transitions are approved for tasks, notes, habits, documents and transactions: animate entering records and the resulting row reflow or empty/Undo feedback, with immediate state updates. Do not delay navigation, focus, feedback or undo; zero nonessential motion under `prefers-reduced-motion`. Finance chart bars ease to new values over `--duration-normal` with `--ease` when the interval changes, never on first draw; labels and the table switch at once, and the bars stay still under `prefers-reduced-motion`. Custom app-management motion and other decorative chart motion need separate decisions.
 - Imagery: none; data visualizations (heatmap, charts) use the accent, heatmap steps, ink and mid tokens.
 - Content voice: short, plain, lowercase-friendly labels; no exclamation marks; errors say what happened and what to do.
@@ -74,7 +74,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 | Icon button | Search, account, close, period arrows, timer | 36–40 px (44 px on phone), sketched `--color-line-strong` outline for period arrows and the timer, none in the header; line icon, accessible name also shown as tooltip; pressed or expanded state where it toggles |
 | Create action | "New note", "New task", "New habit", "New transaction" | An accent button with a plus icon in the header, just before Search, on desktop; on phone list screens the same button floating at the bottom right, with its uneven radius and accent sketch |
 | Field with icon | Search, quick add | One 40 px box with a sketched outline (44 px on phone), the uneven radius, with a leading 16 px icon; focus ring on the whole box. Acta's quick add: plus icon, Enter adds, no button |
-| Chip | Tags and filters | 30 px, the uneven radius, sketched `--color-line-strong` outline, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text and a sketched ink outline 2 px outside. Active filters show in the sidebar from 1024 px and as the Filter button's count below that. A 44 px hit area on phone |
+| Chip | Tags and filters | 30 px, the uneven radius, sketched `--color-line-strong` outline, 13 px Plex Sans 500, `#tag` then its count at 70 % opacity; pressed = ink fill with background text and a sketched ink outline 2 px outside. Active filters show in the sidebar from 1024 px and as the Find button's count below that. A 44 px hit area on phone |
 | Checkbox | Done state, and progress for amounts | A 24 px hand-drawn box (four sketched strokes, 1.5 px, overshooting at the corners; the tick 2.4 px): `--color-line-strong` when open, accent when partly or fully done. Partial = fine diagonal hatching in the accent rising from the bottom by the share of the goal; done = a hand-drawn accent tick that overshoots the box, no fill. A 44 px hit area on phone |
 | Overview figure | The top of the 280 px sidebar | 13 px muted line ("Today, Sunday 6 December"), 56 px handwritten figure ("3/6"), 13 px muted caption, a drawn 4 px accent meter that repeats the text |
 | Stat strip | Stats views | Four figures, serif numbers, two by two on phone |
@@ -92,8 +92,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   and touch targets at least 44 px. Phone means below 768 px: 64 px header (the
   sidebar shell puts its view menu in it; Acta and Merces keep a 52 px tab row under
   it), 44 px controls, bottom-sheet dialogs and the create pill. On
-  phones categories and tags sit behind a Filter button that opens a sheet (Clear
-  all, Done). Folio uses one pane at a time with a back control.
+  phones search, categories and tags sit behind one Find button that opens a sheet
+  (Clear all, Done). Folio uses one pane at a time with a back control.
 - 768px: preserve clear task priority and readable text. Folio can show list/editor;
   exact pane breakpoints for the unified workspace remain TBD.
 - 1280px and wider: Acta, Virtus and Merces use available desktop width with
@@ -107,12 +107,14 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   with the pane's content. The "New …" button sits in the header before Search.
   Tabs swap only the pane; the sidebar, its scroll position and its filters stay.
   Filters apply in every tab and stay set when you switch. Below 1024 px the summary
-  sits above the pane and the filters go behind the Filter button, which shows a
-  small accent badge counting the active filters and opens a sheet (the filters as
-  in the sidebar, rows 44 px tall, applied as they change; Clear all on the left,
-  Done on the right). Below 1024 px the Filter button is an icon button just left of
-  Search, and the header is compact: the app name and the Search label are hidden
-  (both stay as accessible names). 768–1023 px (confirmed in the rendered review):
+  sits above the pane and search and filters share one Find icon button (the lens),
+  which shows a small accent badge counting the active filters, search included, and
+  opens the Find sheet: the search field, the filters as in the sidebar (rows 44 px
+  tall), then Sort, all applied as they change; Clear all on the left, Done on the
+  right. Focus starts on the filters, not the search field, so the phone keyboard
+  stays down. The suite's Search button is hidden there (Ctrl+K/Cmd+K still opens
+  it), and the header is compact: the app name is hidden but stays as an accessible
+  name. 768–1023 px (confirmed in the rendered review):
   the summary's blocks sit side by side in a band on the sidebar surface, and the
   header keeps the tabs. On phones the band keeps only the figure (Virtus's Today
   drops it for a one-line summary, below); after the app icon
@@ -128,7 +130,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   Arrows, Home, End and type-ahead move; Enter or Space picks; Escape closes and
   returns focus. Other apps' selects stay native until they move to it.
   "New …" is the create pill. There is no
-  active-filter chip: the sidebar shows the filters from 1024 px and the Filter badge
+  active-filter chip: the sidebar shows the filters from 1024 px and the Find badge
   counts them below that (owner decisions 2026-12-11). Acta and Merces move to this shell when
   the shared sidebar reaches them; until then their 320 px layouts below still hold.
 - Acta (Desk): from 1024 px a 320 px sidebar (overview figure, the Today,
@@ -218,7 +220,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     push and no server work; the form says so next to the time.
   - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the
     last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
-    "Streaks and totals") and the Filter icon button; the week editor scrolls by
+    "Streaks and totals") and the Find icon button; the week editor scrolls by
     week with the same cells at 44 px. Today: a one-line handwritten summary in the
     accent ("1/5 done today", or "Nothing due today") under the date in place of the
     band; the Done group folded to one 44 px row ("Done · 1", chevron) that opens on

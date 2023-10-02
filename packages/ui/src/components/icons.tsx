@@ -28,7 +28,6 @@ export const MinusIcon = () => <LineIcon view={14}><path d={MINUS} /></LineIcon>
 export const PlusIcon = () => <LineIcon view={14}><path d={`${MINUS}M7.3 2.4C6.9 5.3 7.4 8.6 6.8 11.6`} /></LineIcon>
 export const SearchIcon = () => <LineIcon view={18}><path d="M9 2.2C12.2 2.1 14 4.8 13.8 8.2C13.6 11.3 11.2 13.8 7.8 13.6C4.6 13.4 2.1 11 2.3 7.7C2.5 4.6 4.9 2.3 7.6 2.4M12 12.1C13.5 13.6 14.8 14.9 16.6 16.9" /></LineIcon>
 export const TickIcon = () => <LineIcon size={12} view={20} strokeWidth={2.1}><path d="M4 10.6C5.4 11.7 6.6 13.1 7.6 15C9.8 10.4 12.6 6.6 17.2 3.2" /></LineIcon>
-export const FilterIcon = () => <LineIcon><path d="M1.2 4.8C5.8 3.4 10.2 4.8 14.8 3.2M3.6 8.6C6.9 7.3 9.4 8.8 12.4 7.2M6.1 12.5C7.2 11.5 8.1 12.7 9.8 11.4" /></LineIcon>
 export const ExternalIcon = () => <LineIcon><path d="M6.1 3.9C8 4.1 10 3.8 12.1 4.1C11.9 6 12.2 8 11.9 10.1M12 4C9.4 6.7 6.7 9.3 4 12.1" /></LineIcon>
 export const MoreIcon = () => <LineIcon><circle cx="3.5" cy="8" r="0.75" /><circle cx="8" cy="8" r="0.75" /><circle cx="12.5" cy="8" r="0.75" /></LineIcon>
 // The head's loop overshoots where it closes; the shoulders lean, like the search lens.

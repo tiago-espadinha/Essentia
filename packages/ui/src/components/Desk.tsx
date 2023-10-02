@@ -7,7 +7,7 @@ import '../ui.css'
 /**
  * The desk shell: from 1024 px a 280 px sticky sidebar beside the pane; below
  * that the sidebar's summary sits above the pane and its filters are hidden
- * (the app offers them behind a Filter button instead). The sidebar stays
+ * (the app offers them behind a Find button instead). The sidebar stays
  * mounted while the pane changes, so its scroll and filters keep.
  */
 export function DeskLayout({ sidebar, children }: { sidebar: ReactNode; children: ReactNode }) {
@@ -54,21 +54,21 @@ export function DeskSection({ id, title, note, children }: { id: string; title: 
 }
 
 /**
- * The sidebar's filters below 1024 px, opened from the header's Filter button
- * (returnFocusId). The app's controls apply as they change; Clear all keeps the
+ * The sidebar's search and filters below 1024 px, opened from the header's Find
+ * button (returnFocusId). The app's controls apply as they change; Clear all keeps the
  * sheet open, Done, Esc or the backdrop close it.
  */
-export function FilterSheet({ returnFocusId, onClear, onClose, children }: { returnFocusId: string; onClear: () => void; onClose: () => void; children: ReactNode }) {
+export function FindSheet({ returnFocusId, onClear, onClose, children }: { returnFocusId: string; onClear: () => void; onClose: () => void; children: ReactNode }) {
   return (
-    <Dialog title={t('Filter')} titleId="filter-sheet-title" returnFocusId={returnFocusId} onClose={onClose} focusMarked
+    <Dialog title={t('Find')} titleId="find-sheet-title" returnFocusId={returnFocusId} onClose={onClose} focusMarked
       footer={
         <>
-          <Button variant="text" className="ui-filter-sheet__clear" onClick={onClear}>{t('Clear all')}</Button>
+          <Button variant="text" className="ui-find-sheet__clear" onClick={onClear}>{t('Clear all')}</Button>
           <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
         </>
       }
     >
-      <div className="ui-filter-sheet">{children}</div>
+      <div className="ui-find-sheet">{children}</div>
     </Dialog>
   )
 }

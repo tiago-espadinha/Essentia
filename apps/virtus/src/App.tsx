@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, DeskLayout, FilterIcon, formatDate, formatNumber, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, formatDate, formatNumber, PlusIcon, Search, SearchIcon, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
@@ -14,7 +14,7 @@ import { TimerDialog } from './components/timer/TimerDialog'
 import { TIMER_BAR_ID, TimerBar } from './components/timer/TimerBar'
 import { useTimer } from './hooks/useTimer'
 import { useReminders } from './hooks/useReminders'
-import { FILTER_BUTTON_ID, HabitFilterSheet } from './components/sidebar/HabitFilterSheet'
+import { FIND_BUTTON_ID, HabitFindSheet } from './components/sidebar/HabitFindSheet'
 import { VirtusSidebar } from './components/sidebar/VirtusSidebar'
 import { activeFilters, categoriesOf, controlId, isDone, queryHabits, statsId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { UndoNotice } from './components/common/UndoNotice'
@@ -64,7 +64,7 @@ export default function App() {
   useEffect(() => rememberView(view), [view])
   const [query, setQuery] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
-  const [filtering, setFiltering] = useState(false)
+  const [finding, setFinding] = useState(false)
   const [deleted, setDeleted] = useState<{ habit: Habit; beforeId: string | null } | null>(null)
   // The control to focus once the list has re-rendered: rows remount when they
   // change section, and a delete or an undo moves focus to another row.
@@ -268,7 +268,7 @@ export default function App() {
         }}
         create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
         actions={<>
-          {habits.length > 0 && <FilterButton count={activeFilters(query)} onClick={() => setFiltering(true)} />}
+          {habits.length > 0 && <FindButton count={activeFilters(query)} onClick={() => setFinding(true)} />}
           <Search key={searchSession} sessionKey={searchSession}
           sourceLabel={t('Your Habits')}
           sourceState={auth.status === 'loading' ? 'loading' : syncState === 'failed' && habits.length === 0 ? 'unavailable' : 'ready'}
@@ -341,9 +341,9 @@ export default function App() {
         />
       )}
 
-      {filtering && (
-        <HabitFilterSheet habits={habits} categories={categories} query={query} onQueryChange={setQuery}
-          onClear={() => setQuery(NO_FILTER)} onClose={() => setFiltering(false)} />
+      {finding && (
+        <HabitFindSheet habits={habits} categories={categories} query={query} onQueryChange={setQuery}
+          onClear={() => setQuery(NO_FILTER)} onClose={() => setFinding(false)} />
       )}
 
       {unclaimed > 0 && auth.status === 'signed-in' && (
@@ -400,12 +400,12 @@ function TodaySummary({ habits, today }: { habits: Habit[]; today: string }) {
   )
 }
 
-/** Below 1024 px, where the sidebar's filters are hidden: opens the filter sheet; the badge counts the active filters. */
-function FilterButton({ count, onClick }: { count: number; onClick: () => void }) {
+/** Below 1024 px, where the sidebar's filters and the header's Search are hidden: opens the Find sheet; the badge counts the active filters, search included. */
+function FindButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
-    <button id={FILTER_BUTTON_ID} type="button" className="ui-icon-button ui-header-filter" title={t('Filter')} aria-haspopup="dialog" onClick={onClick}>
-      <FilterIcon />
-      <span className="visually-hidden">{t('Filter')}</span>
+    <button id={FIND_BUTTON_ID} type="button" className="ui-icon-button ui-header-find" title={t('Find')} aria-haspopup="dialog" onClick={onClick}>
+      <SearchIcon />
+      <span className="visually-hidden">{t('Find')}</span>
       {count > 0 && (
         <span className="ui-filter-count">
           <span className="visually-hidden">, </span>

@@ -753,14 +753,14 @@ describe('desk sidebar', () => {
     expect($('main').querySelector('nav, .ui-view-tab')).toBeNull()
   })
 
-  it('puts the views, the view menu, New habit, Filter and Search in the header, in that order', () => {
+  it('puts the views, the view menu, New habit, Find and Search in the header, in that order', () => {
     seed()
     renderApp()
     const header = $('header')
     expect(header.querySelector('nav')?.getAttribute('aria-label')).toBe('Views')
-    const controls = [...header.querySelectorAll<HTMLElement>('.ui-view-tab, .ui-view-menu__button, #new-habit, #filter-button, .ui-search-trigger')]
+    const controls = [...header.querySelectorAll<HTMLElement>('.ui-view-tab, .ui-view-menu__button, #new-habit, #find-button, .ui-search-trigger')]
     expect(controls.map((control) => control.id || control.className.split(' ').at(-1))).toEqual(
-      ['ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-menu__button', 'new-habit', 'filter-button', 'ui-search-trigger'])
+      ['ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-tab', 'ui-view-menu__button', 'new-habit', 'find-button', 'ui-search-trigger'])
     expect(header.className).toContain('ui-app-header--menu')
   })
 
@@ -800,43 +800,51 @@ describe('desk sidebar', () => {
     expect(document.querySelector('.ui-filter-chip')).toBeNull()
   })
 
-  it('offers the filters in a sheet from the Filter button, counting the active ones', () => {
+  it('offers the search and the filters in a sheet from the Find button, counting the active ones', () => {
     seed()
     renderApp()
-    const filter = $<HTMLButtonElement>('#filter-button')
-    expect(filter.closest('header')).not.toBeNull()
-    expect(filter.nextElementSibling?.classList).toContain('ui-search-trigger')
-    expect(filter.textContent).toBe('Filter')
-    click(filter)
-    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
+    const find = $<HTMLButtonElement>('#find-button')
+    expect(find.closest('header')).not.toBeNull()
+    expect(find.nextElementSibling?.classList).toContain('ui-search-trigger')
+    expect(find.textContent).toBe('Find')
+    click(find)
+    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="find-sheet-title"]')
     expect(sheet.open).toBe(true)
     // Not the search field: it would raise the phone keyboard over the sheet.
     expect(document.activeElement).toBe(sheet.querySelector('.category-list__row[aria-pressed="true"]'))
     expect(document.activeElement?.textContent).toMatch(/^All habits/)
+    // Search comes first in the sheet, then the filters, then Sort.
+    expect([...sheet.querySelectorAll('[role="search"], h3')].map((part) => part.getAttribute('aria-label') ?? part.textContent)).toEqual(['Find habits', 'Categories', 'Sort'])
 
     click([...sheet.querySelectorAll<HTMLButtonElement>('.category-list__row')].find((row) => row.textContent?.startsWith('Mindfulness'))!)
     type($<HTMLInputElement>('#sheet-search'), 'med')
     expect(habitNames()).toEqual(['Meditate'])
     // The sidebar shows the same filters, set from the sheet.
     expect($<HTMLInputElement>('#search').value).toBe('med')
-    expect(filter.textContent).toBe('Filter, 2 active')
+    expect(find.textContent).toBe('Find, 2 active')
 
     click(buttonNamed('Clear all'))
     expect(sheet.open).toBe(true)
     expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
-    expect(filter.textContent).toBe('Filter')
+    expect(find.textContent).toBe('Find')
 
+    type($<HTMLInputElement>('#sheet-search'), 'run')
     click(buttonNamed('Done'))
-    expect(document.querySelector('dialog[aria-labelledby="filter-sheet-title"]')).toBeNull()
-    expect(document.activeElement).toBe($('#filter-button'))
+    click(buttonNamed('Week'))
+    expect(find.textContent).toBe('Find, 1 active')
+    click(find)
+    expect($<HTMLInputElement>('#sheet-search').value).toBe('run')
+    click(buttonNamed('Done'))
+    expect(document.querySelector('dialog[aria-labelledby="find-sheet-title"]')).toBeNull()
+    expect(document.activeElement).toBe($('#find-button'))
   })
 
   it('starts the sheet on the pressed category, not the search field', () => {
     seed()
     renderApp()
     click(categoryRow('Mindfulness'))
-    click($('#filter-button'))
-    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
+    click($('#find-button'))
+    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="find-sheet-title"]')
     expect(document.activeElement).toBe(sheet.querySelector('.category-list__row[aria-pressed="true"]'))
     expect(document.activeElement?.textContent).toMatch(/^Mindfulness/)
   })
@@ -844,32 +852,46 @@ describe('desk sidebar', () => {
   it('starts the sheet on the first tag with one category, and on Sort with neither', () => {
     store([{ name: 'Run', tags: ['morning'] }, { name: 'Read' }])
     renderApp()
-    click($('#filter-button'))
+    click($('#find-button'))
     expect(document.activeElement?.textContent).toMatch(/^#morning/)
     unmount()
     store([{ name: 'Run' }, { name: 'Read' }])
     renderApp()
-    click($('#filter-button'))
+    click($('#find-button'))
     expect(document.activeElement).toBe($('#sheet-sort'))
   })
 
-  it('returns focus to the Filter button on Esc and on the backdrop', () => {
+  it('returns focus to the Find button on Esc and on the backdrop', () => {
     seed()
     renderApp()
-    const sheetSelector = 'dialog[aria-labelledby="filter-sheet-title"]'
-    click($('#filter-button'))
+    const sheetSelector = 'dialog[aria-labelledby="find-sheet-title"]'
+    click($('#find-button'))
     act(() => $(sheetSelector).dispatchEvent(new Event('close')))
     expect(document.querySelector(sheetSelector)).toBeNull()
-    expect(document.activeElement).toBe($('#filter-button'))
-    click($('#filter-button'))
+    expect(document.activeElement).toBe($('#find-button'))
+    click($('#find-button'))
     click($(sheetSelector))
     expect(document.querySelector(sheetSelector)).toBeNull()
-    expect(document.activeElement).toBe($('#filter-button'))
+    expect(document.activeElement).toBe($('#find-button'))
   })
 
-  it('leaves out the Filter button with no habits', () => {
+  it('closes on Escape in the search field, keeping its text', () => {
+    seed()
     renderApp()
-    expect(document.querySelector('#filter-button')).toBeNull()
+    click($('#find-button'))
+    type($<HTMLInputElement>('#sheet-search'), 'med')
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    act(() => $('#sheet-search').dispatchEvent(escape))
+    // Left alone, the browser would erase the field on this key.
+    expect(escape.defaultPrevented).toBe(true)
+    expect(document.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe($('#find-button'))
+    expect($('#find-button').textContent).toBe('Find, 1 active')
+  })
+
+  it('leaves out the Find button with no habits', () => {
+    renderApp()
+    expect(document.querySelector('#find-button')).toBeNull()
   })
 
   it('shows a category row per category, with counts, only with two or more', () => {
@@ -911,13 +933,13 @@ describe('tag filters', () => {
     click(categoryRow('Mind'))
     expect(habitNames()).toEqual(['Meditate'])
     expect($('.title-note').textContent).toBe('Showing Mind and #morning')
-    expect($('#filter-button').textContent).toBe('Filter, 2 active')
+    expect($('#find-button').textContent).toBe('Find, 2 active')
 
     click(buttonNamed('Week'))
     expect([...document.querySelectorAll('.week__name')].map((name) => name.firstChild?.textContent)).toEqual(['Meditate'])
     click(buttonNamed('Today'))
 
-    click($('#filter-button'))
+    click($('#find-button'))
     click(buttonNamed('Clear all'))
     expect(habitNames()).toEqual(['Run', 'Meditate', 'Journal'])
     expect(chip('morning').getAttribute('aria-pressed')).toBe('false')
@@ -938,11 +960,11 @@ describe('tag filters', () => {
     expect(habitNames()).toEqual(['Run', 'Meditate'])
   })
 
-  it('offers the tags in the Filter sheet, set alike in the sidebar', () => {
+  it('offers the tags in the Find sheet, set alike in the sidebar', () => {
     seed()
     renderApp()
-    click($('#filter-button'))
-    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="filter-sheet-title"]')
+    click($('#find-button'))
+    const sheet = $<HTMLDialogElement>('dialog[aria-labelledby="find-sheet-title"]')
     click(chip('outdoors', sheet))
     expect(habitNames()).toEqual(['Run'])
     expect(chip('outdoors').getAttribute('aria-pressed')).toBe('true')

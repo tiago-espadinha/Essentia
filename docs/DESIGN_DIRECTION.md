@@ -31,12 +31,12 @@ The suite is for daily personal use, so it has to be calm enough to open many ti
 - Tone: calm, precise, compact, unhurried; a printed template you write on.
 - Typography:
   - IBM Plex Serif (400, 500): app names, view titles, section headings and printed figures (amounts in Stats, money). Figures use lining numerals.
-  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px), "1 of 3 this week" (20 px), and the all-done empty state line (26 px). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
+  - Caveat (600, in `--color-accent`, line height 0.9): handwriting, for what a person would fill in by hand on a printed template and nothing else. The overview figure (56 px), streaks on rows (28 px, 25 px on phone) and in the sidebar list (20 px), the typed measure of an amount on Today (23 px), typed amounts, totals, daily counts and percentages in the Week editor (21 px; on phone the percentage is 25 px, and long amounts and counts are Plex), "1 of 3 this week" (20 px), and the all-done empty state line (26 px). Labels, habit names, headings and body text never use it. In dark Week cells with the part fill, the typed amount stays in `--color-ink`, because the accent on the part fill is 4.2:1 there.
   - IBM Plex Sans (400, 500, 600): everything else. 14 px for UI and body, 16 px in inputs (no zoom on phones), 13 px for field labels and secondary lines, 12 px for metadata and captions.
   - Fonts are self-hosted woff2 from the tokens package, not loaded from a font service. IBM Plex and Caveat are both under the SIL Open Font License; their notices go in `THIRD_PARTY_NOTICES.md`.
   - Labels are sentence case in Plex Sans 500. No uppercase tracked labels and no mono labels; JetBrains Mono is retired with the Instrument fonts. Times, dates and counts use tabular numerals in Plex Sans instead.
   - Lora: Folio's editor body only.
-  - Scale: 11 / 12 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 26 / 40 px. Nothing below 11 px (11 px only for the small "new" badge tag and week-chip captions). Caveat sets smaller than Plex at the same size, so it has its own steps: 20 / 21 / 23 / 25 / 26 / 28 / 56 px, never below 20 px.
+  - Scale: 11 / 12 / 13 / 14 / 15 / 16 / 17 / 20 / 22 / 26 / 40 px. Nothing below 11 px (11 px only for the small "new" badge tag, week-chip captions and long amounts and counts in Week on phone). Caveat sets smaller than Plex at the same size, so it has its own steps: 20 / 21 / 23 / 25 / 26 / 28 / 56 px, never below 20 px.
   - Instrument Serif, Instrument Sans, JetBrains Mono and Playfair Display are retired.
 - Color roles (light paper / warm charcoal). Ratios are the lower of the background and the sidebar surface, in light with the grain at its darkest:
   - Background `--color-bg` #FCFAF6 / #1A1917; sidebar surface `--color-side` #F5F1E9 / #201F1C; raised panel (sheet, dialog) #FFFFFF / #1C1C20, without grain.
@@ -89,7 +89,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 
 ## Responsive behavior
 - 375px: full-width working views with 16 px gutters, no horizontal page overflow,
-  and touch targets at least 44 px. Phone means below 768 px: 64 px header (the
+  and touch targets at least 44 px (Week's cells may be narrower on phone). Phone means below 768 px: 64 px header (the
   sidebar shell puts its view menu in it; Acta and Merces keep a 52 px tab row under
   it), 44 px controls, bottom-sheet dialogs and the create pill. On
   phones search, categories and tags sit behind one Find button that opens a sheet
@@ -173,8 +173,16 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     the week's percentage are handwritten. A footer row counts daily habits done per day and for the week. A log on a day the habit is not scheduled keeps the dashed
     border and shows its value. An amount that cannot be read keeps the saved one: the
     cell takes a danger border and the message sits between the strip and the table.
-    Below 768 px cells are 44 × 44 px in 56 px columns, the habit column narrows and
-    stays in place, and the days and the Week total scroll under it.
+    Below 768 px the table always fits the width, with no sideways scroll: a 64 px
+    column with the habit's name only (one line, ellipsis), then seven equal day columns
+    headed by the weekday letter over the date. Cells are 44 px tall and as wide as their
+    column allows, up to 44 px: about 38 px at 375 px and 30 px at 320 px, the one
+    exception to the 44 px touch width. Once the cells reach 44 px, the name column takes
+    the rest. An amount or daily count of four or more characters ("12.5k", "10/12") is set in 11 px Plex, since
+    handwriting would be cut short, and ends in an ellipsis if it still does not fit;
+    while it is being typed it is handwritten as elsewhere. The Week total column is
+    dropped and the week's percentage (handwritten, 25 px, accent) sits in the title row
+    before This week and the arrows.
   - Month: title row with the month, Earlier and Later arrows and This month (kept
     on phone), then a calendar of daily completion in the heatmap steps (up to three
     category dots per day; today's date on a paper chip; the picked day ringed
@@ -220,8 +228,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     push and no server work; the form says so next to the time.
   - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the
     last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
-    "Streaks and totals") and the Find icon button; the week editor scrolls by
-    week with the same cells at 44 px. Today: a one-line handwritten summary in the
+    "Streaks and totals") and the Find icon button; the week editor
+    fits all seven days (see Week). Today: a one-line handwritten summary in the
     accent ("1/5 done today", or "Nothing due today") under the date in place of the
     band; the Done group folded to one 44 px row ("Done · 1", chevron) that opens on
     tap, folded again on each visit; the create pill for New habit on Today only, with
@@ -240,7 +248,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
       build task).
     - Find: Filter and Search become one "Find" sheet (search field, then the filters
       with Clear all and Done), opened from one header icon.
-    - Week: one table for all habits. The seven days of the shown week always fit the
+    - Week (built, described above): one table for all habits. The seven days of the shown week always fit the
       width (no horizontal scroll): the first column holds only the habit's name
       (no dot or schedule, truncated with an ellipsis, full name as the cell's
       accessible name), then seven equal day columns headed by the weekday letter

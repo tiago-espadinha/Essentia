@@ -27,7 +27,7 @@
   --font-reading: 'Lora', Georgia, serif; /* Folio editor body only */
   --font-code: ui-monospace, monospace; /* code and markdown source only, never labels */
 
-  --text-2xs: 11px;  /* the minimum: badge tags and week-chip captions */
+  --text-2xs: 11px;  /* the minimum: badge tags, week-chip captions and long Week amounts on phone */
   --text-xs: 12px;   /* metadata and captions */
   --text-label: 13px; /* field labels, secondary lines, label chips */
   --text-sm: 14px;   /* UI body */
@@ -43,7 +43,7 @@
   --hand-xs: 20px;   /* sidebar streaks, "1 of 3 this week" */
   --hand-sm: 21px;   /* week editor amounts */
   --hand-md: 23px;   /* typed measure on Today */
-  --hand-lg: 25px;   /* row streaks on phone */
+  --hand-lg: 25px;   /* row streaks and Week's percentage on phone */
   --hand-xl: 26px;   /* the all-done line */
   --hand-2xl: 28px;  /* row streaks */
   --hand-figure: 56px; /* the overview figure */

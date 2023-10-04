@@ -7,6 +7,9 @@ import type { WeekCell } from '../../domain/week'
 
 export const longDay = (day: string) => formatDate(new Date(`${day}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })
 
+/** Too long for a phone's Week column in handwriting, so the styles set it smaller there. */
+export const isLong = (text: string | null) => text !== null && text.length >= 4
+
 export function cellLabel(habit: Habit, cell: WeekCell) {
   const parts = [t('{name}, {day}', { name: habit.name, day: longDay(cell.day) })]
   if (isNumeric(habit)) parts.push(`(${habit.unit})`)

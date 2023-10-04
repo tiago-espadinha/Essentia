@@ -6,7 +6,7 @@ import { dailyDone, weekCell, weekPercent, weekTotal } from '../../domain/week'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { openFromRow } from '../common/rowOpen'
 import { AmountCell, AmountError, CheckCell } from '../common/DayCells'
-import { cellLabel, longDay, stateClass } from '../common/cellText'
+import { cellLabel, isLong, longDay, stateClass } from '../common/cellText'
 import { UnitLine } from '../common/UnitText'
 
 interface WeekTableProps {
@@ -99,9 +99,10 @@ function WeekFoot({ habits, days, today }: { habits: Habit[]; days: string[]; to
     <tfoot>
       <tr>
         <th scope="row" className="week__habit">{t('Daily habits done')}</th>
-        {dailyDone(habits, days, today).map((tally, index) => (
-          <td key={days[index]} className="week__figure">{tally && `${formatNumber(tally.done)}/${formatNumber(tally.due)}`}</td>
-        ))}
+        {dailyDone(habits, days, today).map((tally, index) => {
+          const count = tally && `${formatNumber(tally.done)}/${formatNumber(tally.due)}`
+          return <td key={days[index]} className="week__figure" data-long={isLong(count) || undefined}>{count}</td>
+        })}
         <td className="week__total week__figure">{rate === null ? '—' : `${formatNumber(rate)}%`}</td>
       </tr>
     </tfoot>
@@ -119,7 +120,7 @@ export function WeekTable({ habits, days, today, onToggle, onLog, onShowStats }:
 
   return (
     <>
-      {/* Above the table, so it shows on a phone too, where the table runs past the screen. */}
+      {/* Between the strip and the table, outside the scrolling region. */}
       {invalid && <AmountError id={WEEK_ERROR_ID} />}
       <div className="week-scroll" role="region" aria-label={t('Week editor')} tabIndex={0}>
         <table className="week">
@@ -129,9 +130,10 @@ export function WeekTable({ habits, days, today, onToggle, onLog, onShowStats }:
               <th scope="col" className="week__habit">{t('Habit')}</th>
               {days.map((day) => {
                 const name = t(WEEKDAY_NAMES[weekdayOf(day)])
+                const short = t(WEEKDAY_NAMES[weekdayOf(day)].slice(0, 3))
                 return (
                   <th key={day} scope="col" className="week__day" aria-current={day === today ? 'date' : undefined}>
-                    <abbr title={name} aria-label={name}>{t(WEEKDAY_NAMES[weekdayOf(day)].slice(0, 3))}</abbr>
+                    <abbr title={name} aria-label={name}>{short[0]}<span className="week__day-rest">{short.slice(1)}</span></abbr>
                     <span className="week__date">{formatNumber(Number(day.slice(8)))}</span>
                   </th>
                 )

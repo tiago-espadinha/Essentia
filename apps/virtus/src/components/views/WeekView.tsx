@@ -22,7 +22,11 @@ function weekTitle(monday: string) {
   return new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(date(monday), date(addDays(monday, 6)))
 }
 
-const rateText = (rate: number | null) => (rate === null ? '—' : `${formatNumber(rate)}%`)
+/** "78%", heard as "78% done"; a dash with nothing due. */
+function RateText({ rate }: { rate: number | null }) {
+  if (rate === null) return '—'
+  return <>{formatNumber(rate)}%<span className="visually-hidden"> {t('done')}</span></>
+}
 
 /** The last ten weeks, each with its completion; the shown one is pressed. */
 function WeekStrip({ habits, today, shown, onPick }: { habits: Habit[]; today: string; shown: string; onPick: (monday: string) => void }) {
@@ -52,8 +56,7 @@ function WeekStrip({ habits, today, shown, onPick }: { habits: Habit[]; today: s
               {rate !== null && <path d={METER} pathLength={100} strokeDasharray={`${rate} 100`} className="week-strip__fill" />}
             </svg>
             <span className="week-strip__rate">
-              {rateText(rate)}
-              {rate !== null && <span className="visually-hidden"> {t('done')}</span>}
+              <RateText rate={rate} />
             </span>
           </button>
         )
@@ -69,6 +72,7 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const first = firstWeek(habits, today)
+  const rate = weekPercent(habits, monday, today)
 
   // An arrow that reaches its end hands focus to the other, so the keyboard is not dropped.
   // The week is committed first, so the button taking focus is no longer disabled.
@@ -81,6 +85,10 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
   return (
     <>
       <TitleRow title={weekTitle(monday)}>
+        {/* Phone only: wider screens read it at the end of the table's footer. */}
+        <span className="week-rate">
+          <RateText rate={rate} />
+        </span>
         {monday !== current && (
           <Button onClick={() => show(current)}>{t('This week')}</Button>
         )}

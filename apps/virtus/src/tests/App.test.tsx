@@ -1134,6 +1134,31 @@ describe('week and habit stats', () => {
     expect([...document.querySelectorAll('.week tfoot td')].map((td) => td.textContent)).toEqual(['0/2', '', '', '', '', '', '', '—'])
   })
 
+  it('shows the week’s percentage in the title row, or a dash with nothing due', () => {
+    const rate = () => $('.ui-title-row .week-rate').textContent
+    store([{ name: 'Steps', unit: 'steps', target: 10000, createdAt: '2022-08-08T09:00:00.000Z', log: { '2022-08-08': 12500, '2022-08-09': 10000 } }])
+    renderApp()
+    click(buttonNamed('Week'))
+    expect(rate()).toBe('—')
+    click(buttonNamed('Earlier'))
+    expect(rate()).toBe('29% done')
+  })
+
+  it('marks amounts and counts of four or more characters as long, except while typing', () => {
+    store(Array.from({ length: 10 }, (_, i) => ({ name: `Steps ${i}`, unit: 'steps', target: 10000, createdAt: '2022-08-08T09:00:00.000Z', log: { '2022-08-08': 12500, '2022-08-09': 150, '2022-08-10': 12.5 } })))
+    renderApp()
+    click(buttonNamed('Week'))
+    click(buttonNamed('Earlier'))
+    const [monday, tuesday, wednesday] = document.querySelectorAll<HTMLInputElement>('.week tbody input')
+    expect([monday.value, monday.dataset.long]).toEqual(['12.5k', 'true'])
+    expect([tuesday.value, tuesday.dataset.long]).toEqual(['150', undefined])
+    expect([wednesday.value, wednesday.dataset.long]).toEqual(['12.5', 'true'])
+    const count = $('.week tfoot td')
+    expect([count.textContent, count.dataset.long]).toEqual(['10/10', 'true'])
+    act(() => monday.focus())
+    expect([monday.value, monday.dataset.long]).toEqual(['12500', undefined])
+  })
+
   it('edits any past week: toggles, types, clears and keeps the amount on a bad entry', () => {
     store([
       { name: 'Stretch', log: { '2022-08-14': 1 } },

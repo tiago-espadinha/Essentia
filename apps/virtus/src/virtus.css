@@ -734,13 +734,26 @@ button.week-cell--done { background: transparent; }
 .week-strip__fill { stroke: var(--color-accent); }
 .week-strip__rate { display: block; margin-top: var(--space-0-5); font-size: var(--text-2xs); color: var(--color-mid); }
 
-/* Phone: a narrower habit column stays in place while the days scroll under it. */
+/* The week's percentage in the title row, on phones, where the table has no total column. */
+.week-rate { display: none; }
+
+/* Phone: names and the seven days fit the width. The days share what a 64 px name leaves until
+   their columns reach about 50 px; from there the name takes the rest. */
 @media (max-width: 767px) {
-  .week { min-width: 37rem; }
+  .week { min-width: 0; }
   .week-cell { height: 44px; width: 44px; }
-  .week__day { width: 56px; }
-  .week .week__habit { position: sticky; left: 0; z-index: 1; padding-inline-end: var(--space-2); background: var(--color-bg); }
-  .week__row:hover .week__habit { background: var(--color-side); }
+  .week .week-cell { width: calc(100% - 2px); max-width: 44px; }
+  .week__day { width: auto; }
+  .week__day::first-letter { text-transform: uppercase; }
+  .week__day-rest, .week .week__total, .week .week__schedule, .week .category-marker { display: none; }
+  .week .week__habit { width: max(64px, 100vw - 24rem); padding-inline-end: var(--space-1); }
+  .week .week__habit-inner, .week .week__who { display: block; }
+  .week .week__name { width: 100%; min-height: 44px; }
+  .week :is(.week-cell__input, .week__figure) { letter-spacing: -0.04em; text-overflow: ellipsis; }
+  .week .week-cell__input[data-long],
+  .week tfoot .week__figure[data-long] { font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: 500; }
+  .week-rate { display: block; margin-inline-end: auto; font-family: var(--font-hand); font-size: var(--hand-lg); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
+  .virtus--week .ui-title-row__controls { flex: 1; justify-content: flex-end; }
 }
 
 @media (forced-colors: active) {

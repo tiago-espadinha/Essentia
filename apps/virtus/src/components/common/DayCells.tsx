@@ -3,7 +3,7 @@ import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { dailyTarget, formatAmountShort, MAX_AMOUNT, parseDayAmount, typedAmount, type Habit } from '../../domain/habits'
 import type { WeekCell } from '../../domain/week'
 import { t } from '../../locale'
-import { stateClass } from './cellText'
+import { isLong, stateClass } from './cellText'
 
 // One habit on one day, as Week edits it: a yes/no cell toggles, an amount cell is typed in place.
 
@@ -47,6 +47,7 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
   const emptyId = useId()
   const empty = isEmpty(cell)
   const target = dailyTarget(habit)
+  const shown = saved <= 0 ? '' : focused || saved < 1000 ? typedAmount(saved) : formatAmountShort(saved)
   const share = target === null ? 0 : Math.min(saved / target, 1)
 
   function save() {
@@ -70,7 +71,9 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
     <span className={stateClass(cell)} style={cell.progress === 'partial' ? { '--week-share': share } as CSSProperties : undefined}>
       <input
         className="week-cell__input"
-        value={draft ?? (saved <= 0 ? '' : focused || saved < 1000 ? typedAmount(saved) : formatAmountShort(saved))}
+        value={draft ?? shown}
+        // Typing goes back to full size.
+        data-long={(!focused && isLong(shown)) || undefined}
         placeholder={cell.off ? '–' : empty ? formatNumber(0) : undefined}
         inputMode="decimal"
         autoComplete="off"

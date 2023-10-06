@@ -1043,6 +1043,14 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 
 @media (max-width: 767px) {
   .stats__range { min-height: 44px; }
+  /* Compact: smaller figures; Year has the long heatmap. */
+  .stats > [role='group'] { margin-top: var(--space-3); }
+  .stats .ui-stat-strip { gap: var(--space-3) var(--space-4); padding: var(--space-3) 0; }
+  .stats .ui-stat-strip__figure { gap: 0; }
+  .stats .ui-stat-strip__value { font-size: var(--hand-2xl); }
+  .stats .ui-overview__caption { overflow-wrap: anywhere; }
+  .stats__section--heatmap,
+  .badges--short .badge--extra { display: none; }
 }
 
 .categories { list-style: none; }
@@ -1225,6 +1233,15 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: var(--space-3);
   list-style: none;
+}
+
+/* Only phones shorten the shelf, two cards across from 320 px. */
+@media (max-width: 767px) {
+  .badges { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+  .badges__toggle { margin-inline-end: calc(-1 * var(--space-3)); }
+}
+@media (min-width: 768px) {
+  .section-row .badges__toggle { display: none; }
 }
 
 .badge {

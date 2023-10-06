@@ -1339,5 +1339,15 @@ describe('stats view', () => {
     expect(shelf['Three in a row']).toBe('2 of 3 days')
     expect(shelf['Steady weeks']).toBe('0 of 4 weeks')
     expect(shelf['Perfect week']).toBeNull()
+
+    // Phones start with four: the three earned, then the first locked one.
+    const list = $(`#${buttonNamed('See all').getAttribute('aria-controls')}`)
+    const kept = [...list.querySelectorAll('.badge:not(.badge--extra) .badge__name')].map((name) => name.textContent)
+    expect(kept).toEqual(['First step', 'Ambitious', 'Getting started', 'Perfect day'])
+    expect([list.className, buttonNamed('See all').getAttribute('aria-expanded')]).toEqual(['badges badges--short', 'false'])
+    click(buttonNamed('See all'))
+    expect([list.className, buttonNamed('Show fewer').getAttribute('aria-expanded')]).toEqual(['badges', 'true'])
+    click(buttonNamed('Show fewer'))
+    expect(list.className).toBe('badges badges--short')
   })
 })

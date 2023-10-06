@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badges } from '../domain/badges'
+import { badges, shortShelf } from '../domain/badges'
 import { daysBetween, type Habit } from '../domain/habits'
 
 // A Monday.
@@ -28,6 +28,13 @@ const checked = (...days: string[]) => Object.fromEntries(days.map((day) => [day
 const everyOther = (from: string, to: string) => daysBetween(from, to).filter((_, i) => i % 2 === 0)
 
 describe('badges', () => {
+  it('shortens the shelf to the latest earned, then locked ones in shelf order', () => {
+    const item = (id: string, earnedOn: string | null) => ({ id, name: id, description: '', icon: 'leaf' as const, earnedOn })
+    const ids = (all: ReturnType<typeof item>[]) => shortShelf(all, 4).map(({ id }) => id)
+    expect(ids([item('a', '2022-08-01'), item('b', '2022-08-05'), item('c', null), item('d', '2022-08-09'), item('e', '2022-08-05'), item('f', '2022-08-02')])).toEqual(['d', 'b', 'e', 'f'])
+    expect(ids([item('a', null), item('b', '2022-08-05'), item('c', null), item('d', null), item('e', null)])).toEqual(['b', 'a', 'c', 'd'])
+  })
+
   it('lists all fifteen, earns nothing without habits, and counts from zero', () => {
     const all = badges([], today)
     expect(all).toHaveLength(15)

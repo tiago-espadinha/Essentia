@@ -187,6 +187,8 @@ export const messages: Record<string, string> = {
   "{day}: {done} of {due} done": "{day}: {done} de {due} concluídos",
   "habit": "hábito",
   "Badges": "Distintivos",
+  "See all": "Ver todos",
+  "Show fewer": "Mostrar menos",
   "{earned} of {total}": "{earned} de {total}",
   ", not earned yet": ", ainda não obtido",
   "First step": "Primeiro passo",

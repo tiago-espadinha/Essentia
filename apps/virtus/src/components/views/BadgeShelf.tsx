@@ -1,6 +1,7 @@
-import { formatDate } from '@essentia/ui'
+import { Button, formatDate } from '@essentia/ui'
+import { useState } from 'react'
 import { t } from '../../locale'
-import { badges, type Badge, type BadgeIcon } from '../../domain/badges'
+import { badges, shortShelf, type Badge, type BadgeIcon } from '../../domain/badges'
 import type { Habit } from '../../domain/habits'
 
 interface BadgeShelfProps {
@@ -32,9 +33,15 @@ function statusText({ earnedOn, progress }: Badge): string | null {
   return progress ? t(PROGRESS[progress.unit], { value: progress.value, goal: progress.goal }) : null
 }
 
+/** How many badges phones show before See all. */
+const SHORT_SHELF = 4
+
+/** Every badge; phones hide all but a few until See all opens the whole shelf in place. */
 export function BadgeShelf({ habits, today }: BadgeShelfProps) {
   const all = badges(habits, today)
   const earned = all.filter((badge) => badge.earnedOn).length
+  const short = shortShelf(all, SHORT_SHELF)
+  const [open, setOpen] = useState(false)
 
   return (
     <section className="stats__section stats__section--wide" aria-labelledby="stats-badges">
@@ -44,12 +51,15 @@ export function BadgeShelf({ habits, today }: BadgeShelfProps) {
         <span className="label">
           {t('{earned} of {total}', { earned, total: all.length })}
         </span>
+        <Button variant="text" className="badges__toggle" aria-expanded={open} aria-controls="stats-badge-list" onClick={() => setOpen(!open)}>
+          {t(open ? 'Show fewer' : 'See all')}
+        </Button>
       </div>
-      <ul className="badges">
+      <ul id="stats-badge-list" className={open ? 'badges' : 'badges badges--short'}>
         {all.map((badge) => {
           const status = statusText(badge)
           return (
-            <li key={badge.id} className={`badge${badge.earnedOn ? '' : ' badge--locked'}`}>
+            <li key={badge.id} className={`badge${badge.earnedOn ? '' : ' badge--locked'}${short.includes(badge) ? '' : ' badge--extra'}`}>
               <svg className="badge__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path
                   d={ICON_PATHS[badge.earnedOn ? badge.icon : 'lock']}

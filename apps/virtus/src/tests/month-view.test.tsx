@@ -139,6 +139,25 @@ describe('month view', () => {
     expect(document.activeElement).toBe(buttonNamed('Earlier'))
   })
 
+  it('switches phones between the calendar and the habits, keeping the choice from month to month', () => {
+    store([{ name: 'Stretch', log: { '2022-06-20': 1 } }])
+    renderApp()
+    click(buttonNamed('Month'))
+    const part = () => $('.month-view').dataset.part
+    const pressed = () => [buttonNamed('Calendar'), buttonNamed('By habit')].map((button) => button.getAttribute('aria-pressed'))
+    expect([part(), ...pressed()]).toEqual(['calendar', 'true', 'false'])
+    click(buttonNamed('By habit'))
+    expect([part(), ...pressed()]).toEqual(['habits', 'false', 'true'])
+    click(buttonNamed('Earlier'))
+    expect(part()).toBe('habits')
+    click(buttonNamed('Calendar'))
+    expect(part()).toBe('calendar')
+    click(buttonNamed('By habit'))
+    click(buttonNamed('Week'))
+    click(buttonNamed('Month'))
+    expect(part()).toBe('calendar')
+  })
+
   it('lists each habit across the month with its due days done', () => {
     store([{ name: 'Stretch', log: { '2022-08-02': 1, '2022-08-03': 1 } }])
     renderApp()

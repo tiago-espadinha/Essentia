@@ -9,6 +9,13 @@ import { DayEditor } from './DayEditor'
 import { HabitDays } from './HabitDays'
 import { longDay } from '../common/cellText'
 
+type Part = 'calendar' | 'habits'
+
+const PARTS: { part: Part; label: string }[] = [
+  { part: 'calendar', label: 'Calendar' },
+  { part: 'habits', label: 'By habit' },
+]
+
 interface MonthViewProps {
   habits: Habit[]
   today: string
@@ -98,12 +105,14 @@ const EDITOR_PEEK = 96
 /** The day opened with a month: today in this one, the last day in an earlier one. */
 const pickFor = (month: string, today: string) => (month === monthOf(today) ? today : monthDays(month).at(-1)!)
 
-/** Any month from the oldest habit's first to this one, a day of it in the editor. Neither is stored. */
+/** Any month from the oldest habit's first to this one, a day of it in the editor. On phones the
+    calendar and the habits take turns behind a switch. None of these choices is stored. */
 export function MonthView({ habits, today, onToggle, onLog, onShowStats }: MonthViewProps) {
   const current = monthOf(today)
   const first = firstMonth(habits, today)
   const [month, setMonth] = useState(current)
   const [picked, setPicked] = useState(today)
+  const [part, setPart] = useState<Part>('calendar')
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const editor = useRef<HTMLDivElement>(null)
@@ -129,12 +138,17 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
   }
 
   return (
-    <>
+    <div className="month-view" data-part={part}>
       <TitleRow title={monthTitle(month)}>
         {month !== current && <Button onClick={() => show(current)}>{t('This month')}</Button>}
         <IconButton ref={earlier} label={t('Earlier')} icon={<ChevronLeftIcon />} disabled={month <= first} onClick={() => show(addMonths(month, -1))} />
         <IconButton ref={later} label={t('Later')} icon={<ChevronRightIcon />} disabled={month >= current} onClick={() => show(addMonths(month, 1))} />
       </TitleRow>
+      <div className="month-switch" role="group" aria-label={t('Show')}>
+        {PARTS.map(({ part: value, label }) => (
+          <button key={value} type="button" className="month-switch__button" aria-pressed={part === value} onClick={() => setPart(value)}>{t(label)}</button>
+        ))}
+      </div>
       <div className="month">
         <div className="month__calendar">
           <Calendar habits={habits} month={month} today={today} picked={picked} onPick={pick} />
@@ -145,6 +159,6 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
         </div>
       </div>
       <HabitDays habits={habits} month={month} today={today} title={monthTitle(month)} />
-    </>
+    </div>
   )
 }

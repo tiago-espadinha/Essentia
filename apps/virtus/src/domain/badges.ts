@@ -217,6 +217,13 @@ const RULES: Rule[] = [
   { id: 'perfect-week', name: 'Perfect week', description: 'Do every habit due, every day of one week', icon: 'sun', read: perfectWeek },
 ]
 
+/** Which badges a short shelf keeps: the latest earned, filled up with the first locked ones. */
+export function shortShelf(all: Badge[], size: number): Badge[] {
+  const earned = all.filter((badge) => badge.earnedOn).sort((a, b) => b.earnedOn!.localeCompare(a.earnedOn!))
+  const locked = all.filter((badge) => !badge.earnedOn)
+  return [...earned, ...locked].slice(0, size)
+}
+
 export function badges(habits: Habit[], today: string): Badge[] {
   const started = withStarts(habits)
   const history: History = {

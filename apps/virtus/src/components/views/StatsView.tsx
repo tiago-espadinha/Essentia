@@ -77,7 +77,7 @@ export function StatsView({ habits, today }: StatsViewProps) {
           <WeeklyChart habits={habits} today={today} />
         </StatsSection>
 
-        <StatsSection id="stats-heatmap" title={t("Last 12 weeks")} caption={t('Share of due habits done each day, one column per week')}>
+        <StatsSection id="stats-heatmap" className="stats__section--heatmap" title={t("Last 12 weeks")} caption={t('Share of due habits done each day, one column per week')}>
           <Heatmap habits={habits} today={today} />
         </StatsSection>
 
@@ -88,9 +88,9 @@ export function StatsView({ habits, today }: StatsViewProps) {
 }
 
 /** A chart's section: the title names the group of marks below it, the caption describes it. */
-function StatsSection({ id, title, caption, children }: { id: string; title: string; caption: string; children: ReactNode }) {
+function StatsSection({ id, title, caption, className = '', children }: { id: string; title: string; caption: string; className?: string; children: ReactNode }) {
   return (
-    <section className="stats__section" aria-labelledby={id}>
+    <section className={`stats__section ${className}`.trim()} aria-labelledby={id}>
       <div className="section-row">
         <h2 id={id} className="label">
           {title}

@@ -190,6 +190,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     editor beside the calendar from 1024 px (calendar up to 36rem, editor up to
     28rem), where Week's cells save to that day; below 1024 px the editor sits under
     the calendar and a pick scrolls to it. Below, a habit-by-day strip for the month.
+    Below 768 px a Calendar / By habit switch (two text buttons, the chosen one over
+    the accent underline) sits under the title row and shows the calendar with its
+    editor or the strip, one at a time; the calendar drops its category dots there.
   - Year: the calendar year (January to December, arrows for earlier years), first
     one heatmap for all habits (share of due habits done each day), then a thin strip
     per habit with its total and share of due days; amount habits shade by amount. A habit's name opens
@@ -203,7 +206,10 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     ten existing ones plus five for the new schedules (Steady weeks: meet a weekly
     target 4 weeks running; Full measure: reach a weekly amount target; Every other
     day: keep an every-few-days habit for a month; Month made: meet a monthly
-    target; Perfect week: every habit due, every day of one week).
+    target; Perfect week: every habit due, every day of one week). Below 768 px the
+    figures are two by two at 28 px, the 12-week heatmap is left to Year, and the
+    shelf shows four badges in shelf order (the latest earned, filled up with the
+    first locked ones) with "See all" opening the rest in place.
   - Habit detail: a page in place of the tab (no URL), with a back link to
     the tab and the habit's name as its heading; Edit habit opens the form and Delete,
     an outlined danger button beside it, removes the habit and goes back to Today
@@ -257,10 +263,10 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
       hatching), editable in any week. The Week total column is dropped on phone; the
       week's percentage stays in the title row beside Earlier, Later and This week.
       The strip of ten weeks stays. From 768 px the table is the existing editor.
-    - Month: a Calendar / By habit switch (one at a time); the calendar's category dots
+    - Month (built, described above): a Calendar / By habit switch (one at a time); the calendar's category dots
       are dropped, leaving the heatmap shade with its Less / More legend; the picked
       day's editor sits under the calendar.
-    - Stats: compact figures (two by two), each chart captioned, the badge shelf
+    - Stats (built, described above): compact figures (two by two), each chart captioned, the badge shelf
       limited to the first few with "See all", and the 12-week heatmap left to Year.
     - Habit page: no breadcrumb (the back link stays); Edit and Delete sit in a ⋯
       menu; the history shows the last 7 days with "All history" opening the heatmap

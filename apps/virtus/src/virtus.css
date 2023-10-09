@@ -980,6 +980,43 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 }
 .detail__who { min-width: 0; overflow-wrap: anywhere; }
 .detail__actions { display: flex; gap: var(--space-2); }
+.detail__actions .ui-icon-button { border-image: var(--sketch-line) 9 / 9px stretch; }
+/* On a phone the ⋯ button stays at the title's right edge, so its menu opens inward. */
+@media (max-width: 767px) {
+  .detail__top { flex-wrap: nowrap; align-items: flex-start; }
+  .detail__who { flex: 1; }
+  .detail__actions { flex: none; }
+}
+.more-menu { position: relative; }
+.more-menu__list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 11rem;
+  padding: var(--space-1);
+  border: 9px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: var(--color-raised);
+  box-shadow: var(--shadow-overlay);
+}
+.more-menu__item {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-base);
+  text-align: left;
+  cursor: pointer;
+}
+.more-menu__item:hover { background: var(--color-bg); }
+.more-menu__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
+.more-menu__item--danger { color: var(--color-danger); }
+.history__all { margin-bottom: var(--space-2); }
+.history__quiet { margin: var(--space-3) 0 0; }
 .detail__who h1:focus { outline: none; }
 .detail__who h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .detail__meta { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-mid); }

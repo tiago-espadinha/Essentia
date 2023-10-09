@@ -2,7 +2,10 @@ import { Button, formatNumber, StatStrip } from '@essentia/ui'
 import { t } from '../../locale'
 import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatAverage, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../../domain/stats'
+import { useState } from 'react'
+import { useNarrow } from '../../hooks/useNarrow'
 import { CategoryMarker } from '../common/CategoryMarker'
+import { MoreMenu } from '../common/MoreMenu'
 import { HabitHistory } from './HabitHistory'
 import { UnitSentence } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from '../views/HeatGrid'
@@ -79,6 +82,9 @@ function RecentHeat({ habit, today }: { habit: Habit; today: string }) {
 /** One habit's page in place of its tab: figures, trend, recent heatmap and editable history. */
 export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onToggle, onLog, onNote }: HabitDetailProps) {
   const trend = weeklyTrend(habit, today)
+  const narrow = useNarrow()
+  // A phone opens on the last 7 days; All history adds the heatmap and the full list.
+  const [all, setAll] = useState(false)
   return (
     <article className="detail" aria-labelledby={DETAIL_TITLE_ID}>
       <button type="button" className="detail__back" aria-label={t('Back to {view}', { view: from })} onClick={onBack}>{from}</button>
@@ -88,15 +94,22 @@ export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onTo
           <p className="detail__meta"><CategoryMarker category={habit.category} />{describe(habit)}</p>
         </div>
         <div className="detail__actions">
-          <Button id={DETAIL_EDIT_ID} onClick={onEdit}>{t('Edit habit')}</Button>
-          <Button variant="danger-outline" onClick={onDelete}>{t('Delete')}</Button>
+          {narrow ? (
+            <MoreMenu id={DETAIL_EDIT_ID} label={t('More actions')}
+              items={[{ label: t('Edit habit'), onSelect: onEdit }, { label: t('Delete'), danger: true, onSelect: onDelete }]} />
+          ) : (
+            <>
+              <Button id={DETAIL_EDIT_ID} onClick={onEdit}>{t('Edit habit')}</Button>
+              <Button variant="danger-outline" onClick={onDelete}>{t('Delete')}</Button>
+            </>
+          )}
         </div>
       </div>
       <StatStrip label={t('Summary')} figures={figures(habit, today, trend.at(-1)?.value ?? null)} />
       <TrendChart habit={habit} weeks={trend} />
       <div className="detail__lower">
-        <RecentHeat habit={habit} today={today} />
-        <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} onNote={onNote} />
+        {(!narrow || all) && <RecentHeat habit={habit} today={today} />}
+        <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} onNote={onNote} narrow={narrow} all={all} onAll={setAll} />
       </div>
     </article>
   )

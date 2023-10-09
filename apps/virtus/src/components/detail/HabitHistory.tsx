@@ -1,6 +1,6 @@
-import { formatDate, formatNumber } from '@essentia/ui'
+import { Button, formatDate, formatNumber } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
-import { isNumeric, noteOf, type Habit } from '../../domain/habits'
+import { addDays, isNumeric, noteOf, type Habit } from '../../domain/habits'
 import { ENTRY_STATE_LABELS, groupByMonth, HISTORY_BATCH, historyOf } from '../../domain/history'
 import { weekCell } from '../../domain/week'
 import { t } from '../../locale'
@@ -14,7 +14,14 @@ interface HabitHistoryProps {
   onToggle: (id: string, day: string) => void
   onLog: (id: string, day: string, value: number) => void
   onNote: (id: string, day: string, text: string) => void
+  /** On a phone the list starts at the last 7 days; All history, here, opens the rest. */
+  narrow: boolean
+  all: boolean
+  onAll: (all: boolean) => void
 }
+
+/** How many days a phone lists before All history. */
+const RECENT_DAYS = 7
 
 // Day keys are read at local noon, as elsewhere in Virtus, so the shown date is the stored one.
 const monthName = (month: string) => formatDate(new Date(`${month}-01T12:00:00`), { month: 'long', year: 'numeric' })
@@ -23,7 +30,7 @@ const entryId = (day: string) => `history-day-${day}`
 const HISTORY_ERROR_ID = 'history-error'
 
 /** Every due or logged day of a habit, newest first by month, a batch at a time, each in Week's cell with its note. */
-export function HabitHistory({ habit, today, onToggle, onLog, onNote }: HabitHistoryProps) {
+export function HabitHistory({ habit, today, onToggle, onLog, onNote, narrow, all, onAll }: HabitHistoryProps) {
   // Days listed once stay listed, so clearing a bonus day does not pull its row away mid-edit.
   const [listed] = useState(() => new Set<string>())
   const entries = historyOf(habit, today, listed)
@@ -39,8 +46,10 @@ export function HabitHistory({ habit, today, onToggle, onLog, onNote }: HabitHis
     focusDay.current = null
   }, [shown])
 
-  const months = groupByMonth(entries, shown)
-  const remaining = Math.max(0, entries.length - shown)
+  const recentOnly = narrow && !all
+  const recent = recentOnly ? entries.filter(({ day }) => day > addDays(today, -RECENT_DAYS)) : entries
+  const months = groupByMonth(recent, recentOnly ? recent.length : shown)
+  const remaining = recentOnly ? 0 : Math.max(0, entries.length - shown)
 
   return (
     <section className="detail__section history" aria-labelledby="history-title">
@@ -48,6 +57,12 @@ export function HabitHistory({ habit, today, onToggle, onLog, onNote }: HabitHis
         <h2 id="history-title" className="detail__title">{t('History')}</h2>
         <span className="label">{logged === 0 ? t('No check-ins yet.') : t(logged === 1 ? '{count} day logged' : '{count} days logged', { count: formatNumber(logged) })}</span>
       </div>
+      {narrow && entries.length > 0 && (
+        <Button variant="text" className="history__all" aria-expanded={all} onClick={() => onAll(!all)}>
+          {t(all ? 'Last 7 days' : 'All history')}
+        </Button>
+      )}
+      {recentOnly && entries.length > 0 && recent.length === 0 && <p className="label history__quiet">{t('Nothing in the last 7 days.')}</p>}
       {invalid && <AmountError id={HISTORY_ERROR_ID} />}
       {months.map(({ month, total, entries: rows }) => (
         <section key={month} className="history__month" aria-labelledby={`history-month-${month}`}>

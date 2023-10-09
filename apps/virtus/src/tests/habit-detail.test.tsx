@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
 import { $, buttonNamed, click, openStats, renderApp, setupApp, submit, type } from './testing'
@@ -108,5 +109,78 @@ describe('habit page', () => {
 
     expect($('h1').textContent).toBe('Stretch more')
     expect(document.activeElement).toBe($('#habit-detail-edit'))
+  })
+
+  describe('on a phone', () => {
+    const phone = () => vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const rows = () => document.querySelectorAll('.history__entry').length
+    const key = (element: Element, name: string) => act(() => { element.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true })) })
+    const menuItems = () => [...document.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent)
+
+    it('keeps Edit and Delete in a ⋯ menu that the keyboard operates', () => {
+      phone()
+      store([{ name: 'Stretch' }])
+      renderApp()
+      openStats('Stretch')
+      expect(document.querySelectorAll('.detail__actions button')).toHaveLength(1)
+
+      const more = $('#habit-detail-edit')
+      expect(more.getAttribute('aria-haspopup')).toBe('menu')
+      key(more, 'ArrowDown')
+      expect(menuItems()).toEqual(['Edit habit', 'Delete'])
+      expect(document.activeElement?.textContent).toBe('Edit habit')
+      key(document.activeElement!, 'ArrowDown')
+      expect(document.activeElement?.textContent).toBe('Delete')
+      key(document.activeElement!, 'Escape')
+      expect(document.querySelector('[role="menu"]')).toBeNull()
+      expect(document.activeElement).toBe(more)
+    })
+
+    it('edits from the menu and returns focus to the ⋯ button', () => {
+      phone()
+      store([{ name: 'Stretch' }])
+      renderApp()
+      openStats('Stretch')
+      click($('#habit-detail-edit'))
+      click(buttonNamed('Edit habit'))
+      type($<HTMLInputElement>('#edit-name'), 'Stretch more')
+      submit($<HTMLFormElement>('dialog form'))
+
+      expect($('h1').textContent).toBe('Stretch more')
+      expect(document.activeElement).toBe($('#habit-detail-edit'))
+    })
+
+    it('deletes from the menu, back on Today with Undo', () => {
+      phone()
+      store([{ name: 'Stretch' }])
+      renderApp()
+      openStats('Stretch')
+      click($('#habit-detail-edit'))
+      click(buttonNamed('Delete'))
+
+      expect(document.querySelector('.detail')).toBeNull()
+      expect(currentTab()).toBe('Today')
+      click(buttonNamed('Undo'))
+      expect($('.habit__name').textContent).toBe('Stretch')
+    })
+
+    it('lists the last 7 days, with All history adding the heatmap and the whole list', () => {
+      phone()
+      store([{ name: 'Stretch' }])
+      renderApp()
+      openStats('Stretch')
+      expect(rows()).toBe(7)
+      expect(document.querySelector('.detail__heat')).toBeNull()
+      expect(buttonNamed('All history').getAttribute('aria-expanded')).toBe('false')
+
+      click(buttonNamed('All history'))
+      expect(rows()).toBe(15)
+      expect($('.detail__heat')).not.toBeNull()
+      expect(buttonNamed('Last 7 days').getAttribute('aria-expanded')).toBe('true')
+
+      click(buttonNamed('Last 7 days'))
+      expect(rows()).toBe(7)
+      expect(document.querySelector('.detail__heat')).toBeNull()
+    })
   })
 })

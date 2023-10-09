@@ -213,7 +213,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   - Habit detail: a page in place of the tab (no URL), with a back link to
     the tab and the habit's name as its heading; Edit habit opens the form and Delete,
     an outlined danger button beside it, removes the habit and goes back to Today
-    with Undo. Four
+    with Undo. Below 768 px
+    the two sit in a ⋯ menu beside the name, and the history starts at the last 7
+    days with an "All history" button that adds the heatmap and the whole list. Four
     figures (current and best streak, Strength, this week), then the trend over 16
     weeks (a weekly average line with the goal dashed for amounts, the weekly share
     of due days done for yes or no), then a 26-week heatmap beside the history from
@@ -268,7 +270,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
       day's editor sits under the calendar.
     - Stats (built, described above): compact figures (two by two), each chart captioned, the badge shelf
       limited to the first few with "See all", and the 12-week heatmap left to Year.
-    - Habit page: no breadcrumb (the back link stays); Edit and Delete sit in a ⋯
+    - Habit page (built, described above): no breadcrumb (the back link stays); Edit and Delete sit in a ⋯
       menu; the history shows the last 7 days with "All history" opening the heatmap
       and the full list.
     - Account sheet: unchanged (the Open Virtus on row is already built).

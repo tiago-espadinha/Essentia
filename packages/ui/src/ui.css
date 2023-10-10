@@ -898,19 +898,19 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   width: 8px;
   height: 8px;
   margin-right: var(--space-1);
+  flex: none;
+  /* Round, so a halo box-shadow around the dot stays round. */
   border-radius: var(--radius-full);
-  background: var(--category-color);
+  color: var(--category-color);
 }
+.category-marker svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; stroke: none; }
 
 /* The default category gets a ring, so it never reads as a hue. */
-.category-marker[data-category-tone='0'] {
-  border: 1.5px solid var(--category-color);
-  background: transparent;
-}
+.category-marker[data-category-tone='0'] svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 
 /* Forced colours drop the fill; an outline keeps the dot in place. */
 @media (forced-colors: active) {
-  .category-marker { border: 1px solid CanvasText; }
+  .category-marker { color: CanvasText; }
 }
 
 /* High contrast: the drawn images carry fixed colours, so fall back to system borders. */

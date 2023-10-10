@@ -33,3 +33,4 @@ export const MoreIcon = () => <LineIcon><circle cx="3.5" cy="8" r="0.75" /><circ
 // The head's loop overshoots where it closes; the shoulders lean, like the search lens.
 export const AccountIcon = () => <LineIcon size={20} view={20}><path d="M9.4 3.5C11.8 3.2 13.6 4.9 13.5 7.1C13.4 9.1 11.8 10.6 9.8 10.4C7.8 10.3 6.4 8.6 6.7 6.7C6.9 5 8.6 3.6 10.7 3.8C11.4 3.9 12 4.2 12.5 4.7M3.1 17.3C3.6 13.9 6.4 11.8 10.1 11.9C13.4 12 15.7 13.8 16.6 16.6" /></LineIcon>
 export const TimerIcon = () => <LineIcon><path d="M8 3.6C11.2 3.4 13.7 5.9 13.5 9.1C13.3 12.2 10.9 14.6 7.8 14.5C4.7 14.4 2.4 11.9 2.6 8.8C2.8 5.9 5 3.7 8.2 3.5M8.1 6.2C7.9 7.2 8.1 8.2 8 9.1C8.7 9.6 9.4 10 10.1 10.6M5.8 1.7C7.2 1.4 8.6 1.6 10.2 1.4" /></LineIcon>
+export const ClockIcon = () => <LineIcon><path d="M8.1 2.4C11.3 2.3 13.7 4.8 13.6 8C13.5 11.2 11 13.7 7.8 13.6C4.7 13.5 2.3 11 2.4 7.9C2.5 4.8 4.9 2.5 8 2.5M8 4.8C7.9 6 8.1 6.9 8 8.1C8.9 8.6 9.8 9.1 10.6 9.7" /></LineIcon>

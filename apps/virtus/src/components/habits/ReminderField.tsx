@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { ClockIcon } from '@essentia/ui'
 import { t } from '../../locale'
 import { notifyAccess } from '../../data/notify'
 
@@ -41,6 +42,7 @@ export function ReminderField({ id, value, partial, error, onChange }: ReminderF
     <div className="field">
       <label className="label" htmlFor={id}>{t('Remind me')}</label>
       <div className="reminder-field__row">
+        <div className="reminder-field__time">
         <input
           ref={inputRef}
           id={id}
@@ -52,13 +54,17 @@ export function ReminderField({ id, value, partial, error, onChange }: ReminderF
           onChange={(event) => onChange(event.target.value, event.target.validity.badInput)}
           onBlur={(event) => onChange(event.target.value, event.target.validity.badInput)}
         />
+        {/* The browser's own clock is hidden; this opens the same picker where there is one. */}
+        <button type="button" className="reminder-field__clock" aria-label={t('Choose a time')} onClick={() => inputRef.current?.showPicker?.()}>
+          <ClockIcon />
+        </button>
+        </div>
         {(value || partial) && (
           <button type="button" className="button-ghost reminder-field__clear" onClick={clear}>
             {t('Clear time')}
           </button>
         )}
       </div>
-      <p id={`${id}-hint`} className="field-hint">{t('Works only while Virtus is open in a tab.')}</p>
       {note && <p id={`${id}-access`} className="field-hint">{note}</p>}
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">

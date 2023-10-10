@@ -5,7 +5,7 @@ import { EMPTY_FORM, readForm } from '../domain/habitForm'
 import { describeDays, formatAmountShort, formatAverage, formatHabitAmount, shortDate, weekOf } from '../domain/habits'
 import { messages } from '../locale'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addHabit, buttonNamed, choose, click, habitNames, openNewHabit, renderApp, setupApp, submit, type, editHabit, deleteHabit } from './testing'
+import { $, addHabit, buttonNamed, optionsOf, pick, click, habitNames, openNewHabit, renderApp, setupApp, submit, type, editHabit, deleteHabit } from './testing'
 
 setupApp()
 afterEach(() => setLocale('en-GB'))
@@ -54,7 +54,7 @@ describe('Portuguese habits', () => {
     renderApp()
     click(buttonNamed('Novo hábito'))
     expect($('label[for="add-schedule"]').textContent).toBe('Repete-se')
-    expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual([
+    expect(optionsOf($('#add-schedule'))).toEqual([
       'Todos os dias',
       'Nos dias escolhidos',
       'Um número de vezes por semana',
@@ -110,7 +110,7 @@ describe('Portuguese habits', () => {
     renderApp()
     openNewHabit()
     type($<HTMLInputElement>('#add-habit'), 'Ler')
-    choose($<HTMLSelectElement>('#add-kind'), 'amount')
+    pick($('#add-kind'), 'Uma quantidade')
     type($<HTMLInputElement>('#add-unit'), 'pages')
     type($<HTMLInputElement>('#add-target'), '1.5')
     submit($<HTMLFormElement>('dialog form'))
@@ -191,9 +191,9 @@ describe('Portuguese habits', () => {
     renderApp()
     openNewHabit()
     type($<HTMLInputElement>('#add-habit'), 'Tiny target')
-    choose($<HTMLSelectElement>('#add-kind'), 'amount')
+    pick($('#add-kind'), 'An amount')
     type($<HTMLInputElement>('#add-unit'), 'litres')
-    type($<HTMLInputElement>('#add-target'), '0.0001')
+    type($<HTMLInputElement>('#add-target'), '0.00')
     submit($<HTMLFormElement>('dialog form'))
     expect($('#add-target-error').textContent).toBe('Use a number above zero, or leave it empty.')
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()

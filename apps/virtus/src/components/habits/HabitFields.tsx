@@ -1,4 +1,5 @@
-import { Checkbox, SelectBox } from '@essentia/ui'
+import { useState } from 'react'
+import { Checkbox, Select } from '@essentia/ui'
 import { t } from '../../locale'
 import { timerUnitOf, WEEK, WEEKDAY_NAMES, type Weekday } from '../../domain/habits'
 import { UNIT_LIMIT, type FormErrors, type HabitForm, type Repeat } from '../../domain/habitForm'
@@ -14,6 +15,10 @@ const REPEATS: [Repeat, string][] = [
   ['monthly', 'Monthly'],
 ]
 
+
+/** Fixed text, so it can be translated. */
+const TARGET_REFUSED = 'Use up to 6 digits and 2 decimals.'
+
 interface HabitFieldsProps {
   /** Prefixes the field ids, so the add form and the edit dialog can coexist. */
   idPrefix: string
@@ -26,7 +31,25 @@ interface HabitFieldsProps {
 /** Category, schedule and tracking settings, shared by the add options and the edit dialog. */
 export function HabitFields({ idPrefix, form, errors, categories, onChange }: HabitFieldsProps) {
   const id = (name: string) => `${idPrefix}-${name}`
+  // Translated here, not once at load, so a language change shows.
+  const repeatOptions = REPEATS.map(([value, label]) => ({ value, label: t(label) }))
+  const kindOptions = [
+    { value: 'check', label: t('Done or not') },
+    { value: 'amount', label: t('An amount') },
+  ]
+  const monthlyOptions: { value: 'times' | 'day'; label: string }[] = [
+    { value: 'times', label: t('A number of times') },
+    { value: 'day', label: t('On one day') },
+  ]
   const set = (patch: Partial<HabitForm>) => onChange({ ...form, ...patch })
+
+  // A key the amount cannot hold is refused and said so, rather than left to a later submit.
+  const [targetRefused, setTargetRefused] = useState(false)
+  function setTarget(target: string) {
+    const fits = target === '' || /^\d{0,6}([.,]\d{0,2})?$/.test(target)
+    setTargetRefused(!fits)
+    if (fits) set({ target })
+  }
 
   function toggleDay(day: Weekday) {
     set({ days: form.days.includes(day) ? form.days.filter((value) => value !== day) : [...form.days, day] })
@@ -58,7 +81,6 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           label={t("Tags")}
           value={form.tags}
           placeholder={t("morning, focus")}
-          hint={t("Separate tags with commas or spaces.")}
           error={errors.tags && t(errors.tags)}
           onChange={(tags) => set({ tags })}
         />
@@ -66,25 +88,17 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
 
       <div className="field-row">
         <div className="field">
-          <label className="label" htmlFor={id('schedule')}>{t("Repeats")}</label>
-          <SelectBox>
-            <select
-              id={id('schedule')}
-              className="input"
-              value={form.repeat}
-              aria-invalid={errors.repeat !== undefined}
-              aria-describedby={errors.repeat ? id('schedule-error') : undefined}
-              // A weekly amount is a total of the unit, so picking it switches to An amount.
-              onChange={(event) => {
-                const repeat = event.target.value as Repeat
-                set(repeat === 'amount_week' ? { repeat, numeric: true } : { repeat })
-              }}
-            >
-              {REPEATS.map(([value, label]) => (
-                <option key={value} value={value}>{t(label)}</option>
-              ))}
-            </select>
-          </SelectBox>
+          <label className="label" id={id('schedule-label')} htmlFor={id('schedule')}>{t("Repeats")}</label>
+          <Select
+            id={id('schedule')}
+            labelledBy={id('schedule-label')}
+            className="input"
+            value={form.repeat}
+            describedBy={errors.repeat ? id('schedule-error') : undefined}
+            options={repeatOptions}
+            // A weekly amount is a total of the unit, so picking it switches to An amount.
+            onChange={(repeat) => set(repeat === 'amount_week' ? { repeat, numeric: true } : { repeat })}
+          />
           {errors.repeat && (
             <p id={id('schedule-error')} className="field-error" role="alert">
               {t(errors.repeat)}
@@ -92,18 +106,15 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           )}
         </div>
         <div className="field">
-          <label className="label" htmlFor={id('kind')}>{t("Log as")}</label>
-          <SelectBox>
-            <select
-              id={id('kind')}
-              className="input"
-              value={form.numeric ? 'amount' : 'check'}
-              onChange={(event) => set({ numeric: event.target.value === 'amount' })}
-            >
-              <option value="check">{t("Done or not")}</option>
-              <option value="amount">{t("An amount")}</option>
-            </select>
-          </SelectBox>
+          <label className="label" id={id('kind-label')} htmlFor={id('kind')}>{t("Log as")}</label>
+          <Select
+            id={id('kind')}
+            labelledBy={id('kind-label')}
+            className="input"
+            value={form.numeric ? 'amount' : 'check'}
+            options={kindOptions}
+            onChange={(kind) => set({ numeric: kind === 'amount' })}
+          />
         </div>
       </div>
 
@@ -138,7 +149,6 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           label={t('Times a week')}
           value={form.timesWeek}
           inputMode="numeric"
-          hint={t('Up to 6, on any days. For 7, choose Every day.')}
           error={errors.times && t(errors.times)}
           onChange={(timesWeek) => set({ timesWeek })}
         />
@@ -159,7 +169,6 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
             label={t('Starting on')}
             type="date"
             value={form.from}
-            hint={t('Empty starts today.')}
             error={errors.from && t(errors.from)}
             onChange={(from) => set({ from })}
           />
@@ -169,18 +178,15 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
       {form.repeat === 'monthly' && (
         <div className="field-row">
           <div className="field">
-            <label className="label" htmlFor={id('monthly')}>{t('Each month')}</label>
-            <SelectBox>
-              <select
-                id={id('monthly')}
-                className="input"
-                value={form.monthly}
-                onChange={(event) => set({ monthly: event.target.value === 'day' ? 'day' : 'times' })}
-              >
-                <option value="times">{t('A number of times')}</option>
-                <option value="day">{t('On one day')}</option>
-              </select>
-            </SelectBox>
+            <label className="label" id={id('monthly-label')} htmlFor={id('monthly')}>{t('Each month')}</label>
+            <Select
+              id={id('monthly')}
+              labelledBy={id('monthly-label')}
+              className="input"
+              value={form.monthly}
+              options={monthlyOptions}
+              onChange={(monthly) => set({ monthly })}
+            />
           </div>
           {form.monthly === 'times' ? (
             <TextField
@@ -197,7 +203,6 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
               label={t('Day of the month')}
               value={form.monthDay}
               inputMode="numeric"
-              hint={t('The last day in a shorter month.')}
               error={errors.month && t(errors.month)}
               onChange={(monthDay) => set({ monthDay })}
             />
@@ -218,13 +223,12 @@ export function HabitFields({ idPrefix, form, errors, categories, onChange }: Ha
           />
           <TextField
             id={id('target')}
-            label={form.repeat === 'amount_week' ? t('Weekly goal') : t('Daily target')}
+            label={t('Target')}
             value={form.target}
             placeholder={form.repeat === 'amount_week' ? undefined : t('Optional')}
             inputMode="decimal"
-            hint={t('Up to 2 decimals, with a point or a comma.')}
-            error={errors.target && t(errors.target)}
-            onChange={(target) => set({ target })}
+            error={targetRefused ? t(TARGET_REFUSED) : errors.target && t(errors.target)}
+            onChange={setTarget}
           />
         </div>
       )}

@@ -88,6 +88,14 @@ export function pick(trigger: HTMLElement, label: string) {
   act(() => option.click())
 }
 
+/** The option texts of a drawn select, read by opening its tray and closing it again. */
+export function optionsOf(trigger: HTMLElement): string[] {
+  act(() => trigger.click())
+  const texts = [...document.querySelectorAll<HTMLElement>('[role="option"]')].map((item) => item.textContent ?? '')
+  act(() => trigger.click())
+  return texts
+}
+
 export function submit(form: HTMLFormElement) {
   act(() => form.requestSubmit())
 }

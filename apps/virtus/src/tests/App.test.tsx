@@ -6,7 +6,7 @@ import {
   $,
   addHabit,
   buttonNamed,
-  choose,
+  optionsOf,
   click,
   habitNames,
   openNewHabit,
@@ -103,7 +103,7 @@ describe('Virtus', () => {
       renderApp()
       openNewHabit()
       expect($('label[for="add-schedule"]').textContent).toBe('Repeats')
-      expect([...$<HTMLSelectElement>('#add-schedule').options].map((option) => option.text)).toEqual([
+      expect(optionsOf($('#add-schedule'))).toEqual([
         'Every day',
         'On chosen days',
         'A number of times a week',
@@ -112,11 +112,11 @@ describe('Virtus', () => {
         'Monthly',
       ])
       expect($('label[for="add-kind"]').textContent).toBe('Log as')
-      expect([...$<HTMLSelectElement>('#add-kind').options].map((option) => option.text)).toEqual(['Done or not', 'An amount'])
-      choose($<HTMLSelectElement>('#add-schedule'), 'some')
+      expect(optionsOf($('#add-kind'))).toEqual(['Done or not', 'An amount'])
+      pick($('#add-schedule'), 'On chosen days')
       click($('.days__day[aria-label="Monday"]'))
       click($('.days__day[aria-label="Wednesday"]'))
-      choose($<HTMLSelectElement>('#add-kind'), 'amount')
+      pick($('#add-kind'), 'An amount')
       type($<HTMLInputElement>('#add-unit'), 'pages')
       type($<HTMLInputElement>('#add-target'), '20')
       type($<HTMLInputElement>('#add-category'), 'Learning')
@@ -127,24 +127,41 @@ describe('Virtus', () => {
       expect($('.habit__meta').textContent).toContain('Mon, Wed')
     })
 
+    it('refuses a target that is not digits, 6 integer digits and 2 decimals', () => {
+      renderApp()
+      openNewHabit()
+      pick($('#add-kind'), 'An amount')
+      const target = $<HTMLInputElement>('#add-target')
+      type(target, '12,5')
+      expect(target.value).toBe('12,5')
+      for (const refused of ['12,5x', '1234567', '1.234']) {
+        type(target, refused)
+        expect(target.value).toBe('12,5')
+        expect($('#add-target-error').textContent).toBe('Use up to 6 digits and 2 decimals.')
+      }
+      type(target, '123456.75')
+      expect(target.value).toBe('123456.75')
+      expect(document.querySelector('#add-target-error')).toBeNull()
+    })
+
     it('adds habits on each new schedule from the dialog', () => {
       renderApp()
       openNewHabit()
-      choose($<HTMLSelectElement>('#add-schedule'), 'times_week')
+      pick($('#add-schedule'), 'A number of times a week')
       type($<HTMLInputElement>('#add-times'), '3')
       addHabit('Swim')
 
       openNewHabit()
-      choose($<HTMLSelectElement>('#add-schedule'), 'amount_week')
-      expect($<HTMLSelectElement>('#add-kind').value).toBe('amount')
-      expect($('label[for="add-target"]').textContent).toBe('Weekly goal')
+      pick($('#add-schedule'), 'A weekly amount')
+      expect($('#add-kind-value').textContent).toBe('An amount')
+      expect($('label[for="add-target"]').textContent).toBe('Target')
       type($<HTMLInputElement>('#add-unit'), 'km')
       type($<HTMLInputElement>('#add-target'), '20')
       addHabit('Run')
 
       openNewHabit()
-      choose($<HTMLSelectElement>('#add-schedule'), 'monthly')
-      choose($<HTMLSelectElement>('#add-monthly'), 'day')
+      pick($('#add-schedule'), 'Monthly')
+      pick($('#add-monthly'), 'On one day')
       expect($('label[for="add-month-count"]').textContent).toBe('Day of the month')
       type($<HTMLInputElement>('#add-month-count'), '31')
       addHabit('Pay rent')
@@ -159,7 +176,7 @@ describe('Virtus', () => {
     it('keeps the dialog open when a schedule count is out of range', () => {
       renderApp()
       openNewHabit()
-      choose($<HTMLSelectElement>('#add-schedule'), 'every_few')
+      pick($('#add-schedule'), 'Every few days')
       type($<HTMLInputElement>('#add-every'), '1')
       addHabit('Water plants')
 
@@ -171,7 +188,7 @@ describe('Virtus', () => {
     it('keeps the dialog open to show a settings error', () => {
       renderApp()
       openNewHabit()
-      choose($<HTMLSelectElement>('#add-kind'), 'amount')
+      pick($('#add-kind'), 'An amount')
       addHabit('Read')
 
       expect(saved()).toEqual([])
@@ -565,7 +582,7 @@ describe('editing', () => {
     expect($<HTMLInputElement>('#edit-name').value).toBe('Read')
     type($<HTMLInputElement>('#edit-name'), 'Read fiction')
     type($<HTMLInputElement>('#edit-category'), 'Learning')
-    choose($<HTMLSelectElement>('#edit-schedule'), 'some')
+    pick($('#edit-schedule'), 'On chosen days')
     click($('.days__day[aria-label="Monday"]'))
     submit($<HTMLFormElement>('.dialog__body'))
 

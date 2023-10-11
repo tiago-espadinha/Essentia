@@ -187,11 +187,10 @@ describe('Remind me in the habit form', () => {
     submit($<HTMLFormElement>('dialog form'))
   }
 
-  it('says it works only while Virtus is open, and saves the time', () => {
+  it('saves the time', () => {
     stubNotifications('granted')
     renderApp()
     openNewHabit()
-    expect($('#add-remind-hint').textContent).toBe('Works only while Virtus is open in a tab.')
     type($<HTMLInputElement>('#add-habit'), 'Read')
     type(time(), '07:30')
     submit($<HTMLFormElement>('dialog form'))

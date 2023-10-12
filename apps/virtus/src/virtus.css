@@ -153,33 +153,40 @@
   color: var(--color-danger);
 }
 
-/* Undo, and a failed sync */
-.undo:not(:empty),
-.sync-notice {
+/* Toasts: a deleted habit with Undo, a failed sync with Try again. They float over the page, so nothing moves. */
+.toasts {
+  position: fixed;
+  inset: auto var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-top: var(--space-3);
+  width: min(100%, 32rem);
   padding-left: var(--space-4);
   border: 1px solid transparent;
   border-image: var(--sketch-line) 9 / 9px stretch;
   background: var(--color-side);
-  color: var(--color-mid);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-overlay);
+  pointer-events: auto;
+  animation: toast-in 0.18s ease-out;
 }
 
-.undo__text,
-.sync-notice__text {
+.toast__text {
   min-width: 0;
+  padding-block: var(--space-2);
   overflow-wrap: anywhere;
 }
 
-/* Above the title, so it needs the same space below as above. */
-.workspace > .sync-notice:not(.timer-bar) {
-  margin-bottom: var(--space-3);
-}
-
-.undo__button {
+.bar-action {
   flex: none;
   min-height: var(--control-height);
   padding: 0 var(--space-4);
@@ -191,7 +198,15 @@
   cursor: pointer;
 }
 
-.undo__button:hover { color: var(--color-ink); }
+.bar-action:hover { color: var(--color-ink); }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* Phone: above the create pill. */
+@media (max-width: 767px) {
+  .toasts { bottom: calc(var(--space-4) + var(--control-height) + var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+}
 
 /* List */
 .section-row {
@@ -543,7 +558,18 @@ select.input { cursor: pointer; }
 .habit__step--timing { background: var(--color-part); color: var(--color-accent); border-image-source: var(--sketch-small-ink); }
 
 /* Today's bar for a session whose dialog is closed. */
-.timer-bar { margin-top: 0; margin-bottom: var(--space-3); }
+.timer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding-left: var(--space-4);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  background: var(--color-side);
+  color: var(--color-mid);
+}
 .timer-bar__text { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .timer-bar__text svg { flex: none; width: 16px; height: 16px; color: var(--color-accent); }
 .timer-bar__name { min-width: 0; overflow: hidden; color: var(--color-ink); text-overflow: ellipsis; white-space: nowrap; }
@@ -762,8 +788,8 @@ button.week-cell--done { background: transparent; }
 }
 
 @media (forced-colors: active) {
-  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .amount-pop, .days__day, .week-strip__chip, .undo:not(:empty), .sync-notice { border-image-source: none !important; }
-  .undo:not(:empty), .sync-notice { border-color: CanvasText; }
+  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .amount-pop, .days__day, .week-strip__chip, .toast, .timer-bar { border-image-source: none !important; }
+  .toast, .timer-bar { border-color: CanvasText; }
   .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit__step, .amount-pop,
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }

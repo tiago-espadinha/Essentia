@@ -16,14 +16,14 @@ interface TimerBarProps {
 export function TimerBar({ habit, session, onOpen }: TimerBarProps) {
   const now = useNow(session.since !== null)
   return (
-    <div className="sync-notice timer-bar">
+    <div className="timer-bar">
       <span className="timer-bar__text">
         <TimerIcon />
         <span className="timer-bar__name">{habit.name}</span>
         <span className="timer-bar__clock">{formatClock(elapsedOf(session, now))}</span>
         {session.since === null && <span>{t('Paused')}</span>}
       </span>
-      <button id={TIMER_BAR_ID} type="button" className="undo__button" aria-haspopup="dialog" onClick={onOpen}>
+      <button id={TIMER_BAR_ID} type="button" className="bar-action" aria-haspopup="dialog" onClick={onOpen}>
         {t('Open timer')}<span className="visually-hidden"> “{habit.name}”</span>
       </button>
     </div>

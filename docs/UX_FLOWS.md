@@ -63,7 +63,7 @@ four-app destination is specified separately below; it is not yet delivered.
 | Interaction | Expected behavior | Keyboard / a11y | Failure and recovery |
 |---|---|---|---|
 | Add item (any app) | Appears at once, input clears and keeps focus | Enter submits; labelled input | Inline validation; nothing lost |
-| Delete item | Removed at once with an Undo notice (Acta, Folio, Virtus, Merces); in Folio, Undo reopens the note, a shared note asks first because its link stops working, and its Undo says the link works again and offers Stop sharing; in Acta, deletion and Undo are each synced as a new version | Undo notice is a status region, so the deletion is announced | Save failure shown as an alert; the change lasts until the page closes |
+| Delete item | Removed at once with an Undo notice (Acta, Folio, Virtus, Merces; Virtus shows it as a bottom toast that closes after 5 s, and waits while hovered or focused); in Folio, Undo reopens the note, a shared note asks first because its link stops working, and its Undo says the link works again and offers Stop sharing; in Acta, deletion and Undo are each synced as a new version | Undo notice is a status region, so the deletion is announced (Virtus toasts the same way, without taking focus) | Save failure shown as an alert; the change lasts until the page closes |
 | Theme | Light, Dark or Match system in the account panel; switches all apps and tabs | Segmented radio group with named options | Falls back to system preference |
 | Sign in | One form, session shared across apps | Labelled fields, errors announced | Plain error, retry; local mode still usable (except Merces) |
 | Sync | Background; status in the account panel | Status text, not only colour | Notice with Try again on the page; local copy kept |

@@ -17,7 +17,7 @@ import { useReminders } from './hooks/useReminders'
 import { FIND_BUTTON_ID, HabitFindSheet } from './components/sidebar/HabitFindSheet'
 import { VirtusSidebar } from './components/sidebar/VirtusSidebar'
 import { activeFilters, categoriesOf, controlId, isDone, queryHabits, statsId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
-import { UndoNotice } from './components/common/UndoNotice'
+import { Toast, Toasts } from './components/common/Toasts'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
 import { todayOverview } from './domain/stats'
@@ -66,6 +66,13 @@ export default function App() {
   const [creating, setCreating] = useState(false)
   const [finding, setFinding] = useState(false)
   const [deleted, setDeleted] = useState<{ habit: Habit; beforeId: string | null } | null>(null)
+  // A failed sync toasts once each time it fails, then closes; the account panel keeps the state.
+  const [syncToast, setSyncToast] = useState(false)
+  const [seenSync, setSeenSync] = useState(syncState)
+  if (seenSync !== syncState) {
+    setSeenSync(syncState)
+    setSyncToast(syncState === 'failed')
+  }
   // The control to focus once the list has re-rendered: rows remount when they
   // change section, and a delete or an undo moves focus to another row.
   const focusNext = useRef<string | null>(null)
@@ -286,19 +293,11 @@ export default function App() {
       <DeskLayout sidebar={<VirtusSidebar habits={habits} categories={categories} today={today} query={query} onQueryChange={setQuery} />}>
       <main className={`virtus virtus--${detailFor ? 'detail' : view}`} ref={mainRef}>
         <div className={view === 'month' && !detailFor ? 'workspace workspace--month' : 'workspace'}>
-          {syncState === 'failed' && (
-            <div className="sync-notice" role="status">
-              <span className="sync-notice__text">{t(SYNC_FAILED)}</span>
-              <button type="button" className="undo__button" onClick={() => void sync()}>{t("Try again")}</button>
-            </div>
-          )}
           {/* Stats has its own, with the range beside it, Week, Month and Year theirs, with the arrows, and a habit's page its name. */}
           {detailFor ? null : view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
             : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
           {!detailFor && view === 'today' && <TodaySummary habits={habits} today={today} />}
-          <UndoNotice deleted={deleted?.habit ?? null} onUndo={undoDelete} />
-
           {saveFailed && (
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
           )}
@@ -326,6 +325,15 @@ export default function App() {
           <div className="workspace__view" hidden={detailFor !== undefined}>{list()}</div>
         </div>
       </main>
+      <Toasts>
+        {deleted && (
+          // Keyed by habit, so two deletes of same-named habits are both announced.
+          <Toast key={deleted.habit.id} text={t('Deleted “{name}” and its history.', { name: deleted.habit.name })} actionLabel={t('Undo')} onAction={undoDelete} onClose={() => setDeleted(null)} />
+        )}
+        {syncToast && (
+          <Toast text={t(SYNC_FAILED)} actionLabel={t('Try again')} onAction={() => void sync()} onClose={() => setSyncToast(false)} />
+        )}
+      </Toasts>
       </DeskLayout>
 
       {view === 'today' && !detailFor && <CreatePill label={t('New habit')} onClick={() => setCreating(true)} />}

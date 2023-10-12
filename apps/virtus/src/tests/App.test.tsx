@@ -49,7 +49,7 @@ describe('Virtus', () => {
     expect(document.querySelector('dialog')?.textContent).toContain('Account unavailable in this build.')
     expect([...document.querySelectorAll('dialog label')].map((label) => label.textContent)).toEqual(['Light', 'Dark', 'Match system', 'Language', 'Open Virtus on'])
     expect([...document.querySelectorAll('dialog button[aria-pressed]')].map((button) => button.textContent)).toEqual(['Cobalt', 'Terracotta', 'Violet'])
-    expect(document.querySelector('.sync-notice')).toBeNull()
+    expect(document.querySelector('.toast')).toBeNull()
     expect(saved().map((habit) => habit.name)).toEqual(['Read'])
   })
 
@@ -509,13 +509,13 @@ describe('Virtus', () => {
       expect(document.querySelector('.detail')).toBeNull()
       expect(habitNames()).toEqual(['A', 'C'])
       expect(document.activeElement).toBe(checkbox('C'))
-      expect($('.undo').textContent).toContain('Deleted “B” and its history.')
+      expect($('.toasts').textContent).toContain('Deleted “B” and its history.')
 
       click(buttonNamed('Undo'))
       expect(habitNames()).toEqual(['A', 'B', 'C'])
       expect(saved().map((habit) => habit.name)).toEqual(['A', 'B', 'C'])
       expect(document.activeElement).toBe(checkbox('B'))
-      expect($('.undo').textContent).toBe('')
+      expect($('.toasts').textContent).toBe('')
     })
 
     it('moves focus to the New habit button when the last habit goes', () => {

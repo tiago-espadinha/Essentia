@@ -1393,6 +1393,8 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 }
 
 .history__state {
+  /* Always the last column, so it stays put when a habit has no note field. */
+  grid-column: 4;
   color: var(--color-mid);
   text-align: right;
 }
@@ -1416,6 +1418,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   .history__entries { grid-template-columns: 6.5rem auto minmax(0, 1fr); }
   /* The note sits close under its own day; the gap comes before the next one. */
   .history__entry { row-gap: 0; padding-bottom: var(--space-2); }
+  .history__state { grid-column: auto; }
   .history__note { grid-column: 1 / -1; grid-row: 2; padding: 0; }
   .history__note-input { min-height: 44px; font-size: var(--text-md); }
 }

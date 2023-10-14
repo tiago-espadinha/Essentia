@@ -29,7 +29,7 @@ const dayName = (day: string) => formatDate(new Date(`${day}T12:00:00`), { weekd
 const entryId = (day: string) => `history-day-${day}`
 const HISTORY_ERROR_ID = 'history-error'
 
-/** Every due or logged day of a habit, newest first by month, a batch at a time, each in Week's cell with its note. */
+/** Every due or logged day of a habit, newest first by month, a batch at a time, each in Week's cell, with its note when the habit asks for notes. */
 export function HabitHistory({ habit, today, onToggle, onLog, onNote, narrow, all, onAll }: HabitHistoryProps) {
   // Days listed once stay listed, so clearing a bonus day does not pull its row away mid-edit.
   const [listed] = useState(() => new Set<string>())
@@ -83,8 +83,10 @@ export function HabitHistory({ habit, today, onToggle, onLog, onNote, narrow, al
                   ) : (
                     <CheckCell cell={cell} label={label} onToggle={() => onToggle(habit.id, day)} />
                   )}
-                  <NoteField id={`history-note-${day}`} note={noteOf(habit, day)} label={t('Note for {date}', { date: dayName(day) })}
-                    onNote={(text) => onNote(habit.id, day, text)} />
+                  {habit.askNote && (
+                    <NoteField id={`history-note-${day}`} note={noteOf(habit, day)} label={t('Note for {date}', { date: dayName(day) })}
+                      onNote={(text) => onNote(habit.id, day, text)} />
+                  )}
                   <span className={`history__state${state ? ` history__state--${state}` : ''}`}>{state && t(ENTRY_STATE_LABELS[state])}</span>
                 </li>
               )

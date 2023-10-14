@@ -151,7 +151,7 @@ describe('history notes', () => {
   const enter = (input: HTMLInputElement) => act(() => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
 
   it('saves a note when the field is left, edits it, and clears it when emptied', () => {
-    store({ log: days(2) })
+    store({ askNote: true, log: days(2) })
     renderApp()
     openHistory()
     expect(note(yesterday).placeholder).toBe('Add a note')
@@ -169,7 +169,7 @@ describe('history notes', () => {
   })
 
   it('refuses a note over 280 characters with its own message, keeping the stored one', () => {
-    store({ notes: { [TODAY]: 'Kept' } })
+    store({ askNote: true, notes: { [TODAY]: 'Kept' } })
     renderApp()
     openHistory()
     type(note(TODAY), 'a'.repeat(281))
@@ -180,7 +180,7 @@ describe('history notes', () => {
   })
 
   it('takes a note on a missed day, and keeps it when the check-in is cleared', () => {
-    store({ log: { [TODAY]: 1 } })
+    store({ askNote: true, log: { [TODAY]: 1 } })
     renderApp()
     openHistory()
     type(note(yesterday), 'Sick')
@@ -190,5 +190,14 @@ describe('history notes', () => {
     click(row(TODAY).querySelector<HTMLElement>('button[aria-pressed]')!)
     expect(stored().log).toEqual({})
     expect(stored().notes).toEqual({ [yesterday]: 'Sick', [TODAY]: 'Short walk' })
+  })
+
+  it('shows no note field on a habit without Ask for a note, and keeps its stored notes', () => {
+    store({ days: [1, 3], log: days(2), notes: { [yesterday]: 'Kept', '2022-08-13': 'Old' } })
+    renderApp()
+    openHistory()
+    expect(document.querySelector('.history__note')).toBeNull()
+    expect(shownDays()).not.toContain('2022-08-13')
+    expect(stored().notes).toEqual({ [yesterday]: 'Kept', '2022-08-13': 'Old' })
   })
 })

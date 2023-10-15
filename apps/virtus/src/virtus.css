@@ -938,18 +938,20 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .year-legend__scale { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
 
 .year-habits { list-style: none; margin: 0; padding: 0; }
-.year-habit { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 7rem; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); }
+.year-habit { display: grid; grid-template-columns: 11rem minmax(0, 1fr) minmax(7rem, max-content); align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); }
 .year-habit .week__name { display: flex; align-items: center; gap: var(--space-2); text-align: left; overflow-wrap: anywhere; }
 .year-habit .category-marker { margin: 0; flex: none; }
-.year-habit__count { display: grid; text-align: right; font-variant-numeric: tabular-nums; }
-.year-habit__lead { font-weight: 500; }
+.year-habit__count { display: grid; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* A long total keeps its figure whole; only the unit is cut, so the column widens to fit the figure. */
+.year-habit__lead { font-weight: 500; min-width: 0; }
 
 /* Phone: thinner squares so the year still fits, and each habit's name above its strip. */
 @media (max-width: 767px) {
   .year-months, .year-grid { gap: 1px; }
   .year .year-grid:not(.year-grid--small) { grid-template-rows: repeat(7, 8px); }
   .year-habit { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); }
-  .year-habit .year-grid { grid-column: 1 / -1; grid-row: 2; }
+  .year-habit__count { grid-column: 1 / -1; grid-row: 2; row-gap: var(--space-1); text-align: left; }
+  .year-habit .year-grid { grid-column: 1 / -1; grid-row: 3; }
 }
 
 /* Phone: each habit's name above its month; a day's shade alone tells how full it was. */

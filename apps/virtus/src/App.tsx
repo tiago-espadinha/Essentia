@@ -16,7 +16,7 @@ import { useTimer } from './hooks/useTimer'
 import { useReminders } from './hooks/useReminders'
 import { FIND_BUTTON_ID, HabitFindSheet } from './components/sidebar/HabitFindSheet'
 import { VirtusSidebar } from './components/sidebar/VirtusSidebar'
-import { activeFilters, categoriesOf, controlId, isDone, queryHabits, statsId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, isDone, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { Toast, Toasts } from './components/common/Toasts'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
@@ -197,6 +197,13 @@ export default function App() {
         log(habit.id, today, value)
         // Reaching or leaving the goal moves the row to another section, remounting it.
         afterCheckIn(habit, value, controlId(habit))
+      }}
+      onStep={(habit, step) => {
+        const next = Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
+        log(habit.id, today, next)
+        // Focus stays on the stepper that was pressed, or on the other one when this one is disabled by running out.
+        const ranOut = step < 0 ? next === 0 : next >= MAX_AMOUNT
+        afterCheckIn(habit, next, stepId(habit, ranOut ? (-step as 1 | -1) : step))
       }}
       onShowStats={openDetail}
       timing={timer.habit}

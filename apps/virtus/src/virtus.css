@@ -293,6 +293,7 @@
 .habit__progress { grid-column: 3; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-0-5); }
 
 /* An amount: today's figure as text (the box sets it), then the timer. */
+.habit__stepper { display: flex; align-items: center; gap: var(--space-1); }
 .habit__tally { display: flex; align-items: center; gap: var(--space-2); }
 
 .habit__period {
@@ -383,6 +384,8 @@
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
+  /* The steppers are for a pointer on a wide screen; on a phone the box's field sets the amount. */
+  .habit__step--adjust { display: none; }
 }
 
 /* Phone, Today: a one-line summary in place of the sidebar's figure band, and Done
@@ -726,10 +729,14 @@ button.week-cell--done { background: transparent; }
   font-weight: 600;
   line-height: 1;
   text-align: center;
+  /* The hand font's digits sit about 5 px right of their advance box; this puts them back in the middle. */
+  padding-inline-end: 5px;
 }
 .week-cell__cross { color: var(--color-mid); }
 .week-cell__input:focus { outline: none; }
 .week-cell__input::placeholder { color: var(--color-mid); }
+/* A 0 or a dash is only a hint: once the cell is being edited it goes, so there is nothing to delete. */
+.week-cell__input:focus::placeholder { color: transparent; }
 .week-cell--off .week-cell__input::placeholder { font-family: var(--font-sans); font-size: var(--text-base); }
 .week-cell__input[aria-invalid='true'] { color: var(--color-danger); }
 .week-cell:has(.week-cell__input[aria-invalid='true']) { border: 2px solid var(--color-danger); border-image-source: none; }
@@ -781,6 +788,7 @@ button.week-cell--done { background: transparent; }
   .week .week__habit-inner, .week .week__who { display: block; }
   .week .week__name { width: 100%; min-height: 44px; }
   .week :is(.week-cell__input, .week__figure) { letter-spacing: -0.04em; text-overflow: ellipsis; }
+  .week .week-cell__input[data-long] { padding-inline-end: 0; }
   .week .week-cell__input[data-long],
   .week tfoot .week__figure[data-long] { font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: 500; }
   .week-rate { display: block; margin-inline-end: auto; font-family: var(--font-hand); font-size: var(--hand-lg); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }

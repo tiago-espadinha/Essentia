@@ -238,10 +238,10 @@ describe('Virtus', () => {
         submit($<HTMLFormElement>('.amount-pop'))
       }
 
-      it('has no steppers or log dialog: the box opens a labelled field pre-filled with today\'s amount', () => {
+      it('has only the steppers and no log dialog: the box opens a labelled field pre-filled with today\'s amount', () => {
         store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 12 } }])
         renderApp()
-        expect(document.querySelectorAll('.habit button:not(.habit__name, .ui-checkbox__input)')).toHaveLength(0)
+        expect(document.querySelectorAll('.habit button:not(.habit__name, .ui-checkbox__input, .habit__step)')).toHaveLength(0)
         expect(document.querySelector('.habit input:not([type="checkbox"])')).toBeNull()
         expect(box().getAttribute('aria-haspopup')).toBe('dialog')
         expect(box().getAttribute('aria-expanded')).toBe('false')
@@ -297,6 +297,21 @@ describe('Virtus', () => {
         setAmount('0.25')
         expect(saved()[0].log).toEqual({ [TODAY]: 0.25 })
         expect(box().getAttribute('aria-label')).toBe('Log km for “Run”, 0.25 km today, logged')
+      })
+
+      it('steps today\'s amount by one, stops at zero, and keeps focus on the stepper', () => {
+        store([{ name: 'Run', unit: 'km', target: 5, log: { [TODAY]: 0.5 } }])
+        renderApp()
+        const more = () => $<HTMLButtonElement>('#habit-h0-step-more')
+        const less = () => $<HTMLButtonElement>('#habit-h0-step-less')
+        click(more())
+        expect(saved()[0].log).toEqual({ [TODAY]: 1.5 })
+        expect(document.activeElement).toBe(more())
+        click(less())
+        click(less())
+        expect(saved()[0].log).toEqual({})
+        expect(less().disabled).toBe(true)
+        expect(document.activeElement).toBe(more())
       })
 
       it('keeps the saved amount on Escape, on leaving the field and on a second tap of the box', () => {
@@ -479,7 +494,7 @@ describe('Virtus', () => {
     it('keeps no Edit, Delete or More buttons on the rows', () => {
       store([{ name: 'Read' }, { name: 'Run', unit: 'km', target: 5 }])
       renderApp()
-      expect([...document.querySelectorAll('.habit button')].map((button) => button.id)).toEqual(['habit-h0-stats', 'habit-h1-control', 'habit-h1-stats'])
+      expect([...document.querySelectorAll('.habit button')].map((button) => button.id)).toEqual(['habit-h0-stats', 'habit-h1-control', 'habit-h1-stats', 'habit-h1-step-less', 'habit-h1-step-more'])
     })
 
     it.each(['.habit', '.habit__name', '.habit__meta', '.habit__amount', '.habit__streak', '.habit__period'])('opens the page from a click on %s', (target) => {

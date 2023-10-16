@@ -1,4 +1,4 @@
-import { Checkbox, currentLocale, formatNumber, TimerIcon } from '@essentia/ui'
+import { Checkbox, currentLocale, formatNumber, MinusIcon, PlusIcon, TimerIcon } from '@essentia/ui'
 import { t } from '../../locale'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { AmountBox } from './AmountBox'
@@ -12,12 +12,14 @@ import {
   formatHabitAmount,
   isDone,
   isNumeric,
+  MAX_AMOUNT,
   MILESTONES,
   periodOf,
   periodProgress,
   progressOf,
   showsTimer,
   statsId,
+  stepId,
   streaks,
   timerId,
   streakUnit,
@@ -39,6 +41,8 @@ interface HabitRowProps {
   onToggle: (habit: Habit) => void
   /** Sets an amount habit's total for today (0 clears it). */
   onLog: (habit: Habit, value: number) => void
+  /** One unit more (1) or less (-1) on today's total; the steppers show from 768 px. */
+  onStep: (habit: Habit, step: 1 | -1) => void
   onShowStats: (habit: Habit) => void
   /** The habit being timed, if any: one timer runs at a time. */
   timing: Habit | undefined
@@ -51,11 +55,12 @@ interface HabitRowProps {
  * amount's field), the name, the amount and its timer, and the streak. The name opens
  * the habit's page, as does a click anywhere else on the row that is not a control.
  */
-export function HabitRow({ habit, today, onToggle, onLog, onShowStats, timing, onTimer }: HabitRowProps) {
+export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, timing, onTimer }: HabitRowProps) {
   const done = isDone(habit, today)
   const { current } = streaks(habit, today)
   const numeric = isNumeric(habit)
   const progress = progressOf(habit, today)
+  const logged = habit.log[today] ?? 0
   const unit = streakUnit(habit)
   const streakText = STREAK_TEXT[unit]
   const periodic = periodOf(habit) !== 'day'
@@ -81,10 +86,20 @@ export function HabitRow({ habit, today, onToggle, onLog, onShowStats, timing, o
         <div className="habit__progress">
           {numeric && (
             <div className="habit__tally">
-              <p className="habit__amount" aria-hidden="true">
-                <span className="habit__figure">{figureToday(habit, today)}</span>{' '}
-                <span className="habit__unit">{habit.unit}</span>
-              </p>
+              <div className="habit__stepper">
+                <button id={stepId(habit, -1)} type="button" className="habit__step habit__step--adjust" aria-describedby={`${stepId(habit, 1)}-amount`} disabled={logged === 0} onClick={() => onStep(habit, -1)}>
+                  <MinusIcon />
+                  <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
+                </button>
+                <p id={`${stepId(habit, 1)}-amount`} className="habit__amount" aria-hidden="true">
+                  <span className="habit__figure">{figureToday(habit, today)}</span>{' '}
+                  <span className="habit__unit">{habit.unit}</span>
+                </p>
+                <button id={stepId(habit, 1)} type="button" className="habit__step habit__step--adjust" aria-describedby={`${stepId(habit, 1)}-amount`} disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
+                  <PlusIcon />
+                  <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
+                </button>
+              </div>
               {showsTimer(habit) && <TimerButton habit={habit} timing={timing} onTimer={onTimer} />}
             </div>
           )}

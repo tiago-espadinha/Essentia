@@ -326,6 +326,8 @@ export function newId(): string {
 export const controlId = (habit: Habit) => `habit-${habit.id}-control`
 
 export const statsId = (habit: Habit) => `habit-${habit.id}-stats`
+/** One of a row's steppers (1 more, -1 less): wide screens only. */
+export const stepId = (habit: Habit, step: 1 | -1) => `habit-${habit.id}-step-${step > 0 ? 'more' : 'less'}`
 /** The row's timer button, after the amount. */
 export const timerId = (habit: Habit) => `habit-${habit.id}-timer`
 

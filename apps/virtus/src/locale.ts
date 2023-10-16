@@ -136,6 +136,8 @@ export const messages: Record<string, string> = {
   "Use a number from {min} to {max}.": "Use um número de {min} a {max}.",
   "today": "hoje",
   "{unit} today": "{unit} hoje",
+  "One less for “{name}” ({unit})": "Menos um em «{name}» ({unit})",
+  "One more for “{name}” ({unit})": "Mais um em «{name}» ({unit})",
   "Strength": "Força",
   "Not enough days yet": "Ainda poucos dias",
   "out of 100": "de 100",

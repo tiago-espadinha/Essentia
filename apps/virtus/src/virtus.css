@@ -729,10 +729,14 @@ button.week-cell--done { background: transparent; }
 }
 .week-cell__cross { color: var(--color-mid); }
 .week-cell__input:focus { outline: none; }
+  /* The hand font's digits sit about 5 px right of their advance box; this puts them back in the middle. */
+  padding-inline-end: 5px;
 .week-cell__input::placeholder { color: var(--color-mid); }
 .week-cell--off .week-cell__input::placeholder { font-family: var(--font-sans); font-size: var(--text-base); }
 .week-cell__input[aria-invalid='true'] { color: var(--color-danger); }
 .week-cell:has(.week-cell__input[aria-invalid='true']) { border: 2px solid var(--color-danger); border-image-source: none; }
+/* A 0 or a dash is only a hint: once the cell is being edited it goes, so there is nothing to delete. */
+.week-cell__input:focus::placeholder { color: transparent; }
 :root[data-theme='dark'] .week-cell--done .week-cell__input { color: var(--color-ink); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .week-cell--done .week-cell__input { color: var(--color-ink); } }
 
@@ -784,6 +788,7 @@ button.week-cell--done { background: transparent; }
   .week .week-cell__input[data-long],
   .week tfoot .week__figure[data-long] { font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: 500; }
   .week-rate { display: block; margin-inline-end: auto; font-family: var(--font-hand); font-size: var(--hand-lg); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
+  .week .week-cell__input[data-long] { padding-inline-end: 0; }
   .virtus--week .ui-title-row__controls { flex: 1; justify-content: flex-end; }
 }
 

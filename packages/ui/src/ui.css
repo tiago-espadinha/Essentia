@@ -492,6 +492,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 .ui-dialog.ui-search { width: min(100% - 2 * var(--space-4), var(--width-hub)); }
 .ui-search__label { display: block; margin-bottom: var(--space-2); font-size: var(--text-sm); }
 .ui-search__status, .ui-search__hint { margin: var(--space-3) 0; color: var(--color-mid); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.ui-search__keys { display: inline-flex; gap: var(--space-1); margin-right: var(--space-2); vertical-align: middle; }
 .ui-search__results { max-height: 40vh; overflow-y: auto; }
 .ui-search__heading { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-label); font-weight: 500; color: var(--color-mid); }
 .ui-search__result {
@@ -661,6 +662,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   line-height: var(--leading-tight);
 }
 .ui-app-header__name > .ui-app-icon { flex: none; color: var(--color-accent); }
+.ui-app-header__start { display: flex; }
 .ui-app-header__tagline {
   display: none;
   flex: none;

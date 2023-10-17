@@ -1,4 +1,4 @@
-import { Button, formatNumber, StatStrip } from '@essentia/ui'
+import { BackIcon, Button, formatNumber, StatStrip } from '@essentia/ui'
 import { t } from '../../locale'
 import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatAverage, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../../domain/stats'
@@ -87,7 +87,7 @@ export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onTo
   const [all, setAll] = useState(false)
   return (
     <article className="detail" aria-labelledby={DETAIL_TITLE_ID}>
-      <button type="button" className="detail__back" aria-label={t('Back to {view}', { view: from })} onClick={onBack}>{from}</button>
+      <button type="button" className="detail__back" aria-label={t('Back to {view}', { view: from })} onClick={onBack}><BackIcon />{from}</button>
       <div className="detail__top">
         <div className="detail__who">
           <h1 id={DETAIL_TITLE_ID} className="ui-title-row__title" tabIndex={-1}>{habit.name}</h1>

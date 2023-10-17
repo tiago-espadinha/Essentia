@@ -47,13 +47,23 @@ interface AppHeaderProps {
  */
 export function AppHeader({ name, icon, tagline, backLink = true, views, viewMenu = false, create, actions, account }: AppHeaderProps) {
   return (
-    <header className={['ui-app-header', !backLink && 'ui-app-header--home', views && (viewMenu ? 'ui-app-header--menu' : 'ui-app-header--views')].filter(Boolean).join(' ')}>
-      {backLink && <HubLink />}
-      <span className="ui-app-header__name">
-        {icon && <AppIcon name={icon} />}
-        {tagline && <span className="ui-app-header__tagline">{tagline}</span>}
-        <span className="ui-app-header__title">{name}</span>
-      </span>
+    <header
+      className={[
+        "ui-app-header",
+        !backLink && "ui-app-header--home",
+        views && (viewMenu ? "ui-app-header--menu" : "ui-app-header--views"),
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <div className="ui-app-header__start">
+        {backLink && <HubLink />}
+        <span className="ui-app-header__name">
+          {icon && <AppIcon name={icon} />}
+          <span className="ui-app-header__title">{name}</span>
+          {tagline && <span className="ui-app-header__tagline">{tagline}</span>}
+        </span>
+      </div>
       {views && <ViewTabs {...views} />}
       {views && viewMenu && <ViewMenu {...views} />}
       <div className="ui-app-header__actions">

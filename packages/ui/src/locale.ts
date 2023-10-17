@@ -13,7 +13,7 @@ export const messages = {
   "Search results": "Resultados da pesquisa",
   "Apps": "Aplicações",
   "Untitled": "Sem título",
-  "↑ ↓ to choose · Enter to open · Esc to close": "↑ ↓ para escolher · Enter para abrir · Esc para fechar",
+  "to choose · Enter to open · Esc to close": "para escolher · Enter para abrir · Esc para fechar",
   "Language": "Idioma",
   "Language changed for this page. Your browser could not save it.": "Idioma alterado nesta página. O navegador não conseguiu guardá-lo.",
   "Accent": "Cor de destaque",

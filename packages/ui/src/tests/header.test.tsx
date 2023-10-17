@@ -43,10 +43,10 @@ describe('AppHeader', () => {
     expect(names(header.querySelectorAll('button'))).toEqual(['New task', 'Account'])
   })
 
-  it('draws the tagline once, before the name, only when one is given', () => {
+  it('draws the tagline once, after the name, only when one is given', () => {
     render(<AppHeader name="Virtus" tagline="Your habits" />)
     const name = container.querySelector('.ui-app-header__name')!
-    expect(names(name.children)).toEqual(['Your habits', 'Virtus'])
+    expect(names(name.children)).toEqual(['Virtus', 'Your habits'])
     expect(name.querySelectorAll('[aria-hidden], [aria-label]')).toHaveLength(0)
     render(<AppHeader name="Virtus" />)
     expect(container.querySelector('.ui-app-header__tagline')).toBeNull()

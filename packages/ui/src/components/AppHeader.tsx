@@ -56,7 +56,7 @@ export function AppHeader({ name, icon, tagline, backLink = true, views, viewMen
         .filter(Boolean)
         .join(" ")}
     >
-      <div style={{ display: "flex" }}>
+      <div className="ui-app-header__start">
         {backLink && <HubLink />}
         <span className="ui-app-header__name">
           {icon && <AppIcon name={icon} />}

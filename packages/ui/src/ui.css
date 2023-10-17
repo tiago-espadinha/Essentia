@@ -662,6 +662,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   line-height: var(--leading-tight);
 }
 .ui-app-header__name > .ui-app-icon { flex: none; color: var(--color-accent); }
+.ui-app-header__start { display: flex; }
 .ui-app-header__tagline {
   display: none;
   flex: none;

@@ -3,7 +3,7 @@ import { formatNumber, useLocale } from '../domain/locale'
 import { t } from '../locale'
 import { Field } from './Field'
 import { IconButton } from './Button'
-import { ChevronDownIcon, ChevronUpIcon, CloseIcon, ExternalIcon, SearchIcon } from './icons'
+import { ArrowDownIcon, ArrowUpIcon, CloseIcon, ExternalIcon, SearchIcon } from './icons'
 import '../ui.css'
 
 export interface SearchRecord {
@@ -173,7 +173,7 @@ function SearchDialog({ records = [], onSelect, sourceLabel, sourceState = 'read
           </button>)}
         </div>}
       </div>
-      <p className="ui-search__hint"><span className="ui-search__keys"><ChevronUpIcon /><ChevronDownIcon /></span>{t('to choose · Enter to open · Esc to close')}</p>
+      <p className="ui-search__hint"><span className="ui-search__keys"><ArrowUpIcon /><ArrowDownIcon /></span>{t('to choose · Enter to open · Esc to close')}</p>
     </div>
   </dialog>
 }

@@ -19,6 +19,9 @@ const MINUS = 'M2.6 7.4C5.4 6.8 8.6 7.3 11.5 6.7'
 // The back arrow overshoots its tip and leaves the chevron's line ends uneven; the chevron stays as drawn.
 const BACK = 'M11 2.2C9 4.4 7 6.2 4.2 8.3C6.7 10.1 8.6 11.7 10.4 14.1'
 export const BackIcon = () => <LineIcon><path d={BACK} /></LineIcon>
+// The back arrow turned to point up or down, so the vertical arrows match its hand-drawn stroke.
+export const ArrowUpIcon = () => <LineIcon><path transform="rotate(90 8 8)" d={BACK} /></LineIcon>
+export const ArrowDownIcon = () => <LineIcon><path transform="rotate(-90 8 8)" d={BACK} /></LineIcon>
 export const ChevronLeftIcon = () => <LineIcon><path d={LEFT} /></LineIcon>
 export const ChevronRightIcon = () => <LineIcon><path d="M5.8 2.8C7.4 4.6 9.1 6.4 10.9 8.1C9.2 9.8 7.5 11.4 6 13.3" /></LineIcon>
 export const ChevronUpIcon = () => <LineIcon><path d="M2.8 10.2C4.6 8.6 6.4 6.9 8.1 5.1C9.8 6.8 11.4 8.5 13.3 10" /></LineIcon>

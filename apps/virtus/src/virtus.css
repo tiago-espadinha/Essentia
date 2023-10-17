@@ -997,6 +997,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .detail__back {
   display: flex;
   align-items: center;
+  gap: 0.4em;
   width: fit-content;
   min-height: var(--control-height);
   padding: 0;
@@ -1009,7 +1010,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.detail__back::before { content: "\2190\00a0"; display: inline-block; }
+.detail__back svg { flex: none; }
 .detail__back:hover { color: var(--color-ink); }
 .detail__back:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .detail__top {

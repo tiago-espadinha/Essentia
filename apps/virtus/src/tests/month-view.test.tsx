@@ -162,7 +162,46 @@ describe('month view', () => {
     store([{ name: 'Stretch', log: { '2022-08-02': 1, '2022-08-03': 1 } }])
     renderApp()
     click(buttonNamed('Month'))
-    expect($('.habit-days tbody tr').textContent).toBe('Stretch2 of 14')
+    expect($('.habit-days tbody tr').textContent).toBe('Stretch, open its page2 of 14')
     expect(document.querySelectorAll('.habit-days__day')).toHaveLength(31)
+  })
+
+  describe('habits by day rows', () => {
+    const page = () => document.querySelector('#habit-detail-title')?.textContent ?? null
+    const open = () => {
+      store([{ name: 'Stretch' }, { name: 'Run' }])
+      renderApp()
+      click(buttonNamed('Month'))
+    }
+
+    it('opens the habit from a click on its row', () => {
+      open()
+      click($('.habit-days__row:nth-child(2)'))
+      expect(page()).toBe('Run')
+    })
+
+    it.each(['.habit-days__days', '.habit-days__count'])('opens the habit from a click on %s', (target) => {
+      open()
+      click($(`.habit-days__row:nth-child(2) ${target}`))
+      expect(page()).toBe('Run')
+    })
+
+    it('has a focusable button named for the habit that opens it', () => {
+      open()
+      const name = $<HTMLButtonElement>('.habit-days__row:nth-child(2) button.week__name')
+      expect(name.textContent).toBe('Run, open its page')
+      name.focus()
+      expect(document.activeElement).toBe(name)
+      click(name)
+      expect(page()).toBe('Run')
+    })
+
+    it('does not open the habit when a drag selected text in the row', () => {
+      open()
+      window.getSelection()!.selectAllChildren($('.habit-days__row:nth-child(2) .habit-days__count'))
+      click($('.habit-days__row:nth-child(2)'))
+      expect(page()).toBeNull()
+      window.getSelection()!.removeAllRanges()
+    })
   })
 })

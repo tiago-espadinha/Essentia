@@ -158,7 +158,7 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
           <DayEditor key={picked} habits={habits} day={picked} today={today} onToggle={onToggle} onLog={onLog} onShowStats={onShowStats} />
         </div>
       </div>
-      <HabitDays habits={habits} month={month} today={today} title={monthTitle(month)} />
+      <HabitDays habits={habits} month={month} today={today} title={monthTitle(month)} onShowStats={onShowStats} />
     </div>
   )
 }

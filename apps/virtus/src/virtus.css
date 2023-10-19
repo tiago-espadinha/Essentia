@@ -676,10 +676,12 @@ select.input { cursor: pointer; }
 /* As on Today, a habit's row opens its page; its cells keep editing, so they drop the row's pointer. */
 .week__row,
 .day-editor__row,
-.year-habit { cursor: pointer; transition: background var(--duration-fast) var(--ease); }
+.year-habit,
+.habit-days__row { cursor: pointer; transition: background var(--duration-fast) var(--ease); }
 .week__row:hover,
 .day-editor__row:hover,
-.year-habit:hover { background: var(--color-side); }
+.year-habit:hover,
+.habit-days__row:hover { background: var(--color-side); }
 .week__row .week__cell,
 .day-editor__row .week-cell:not(button) { cursor: auto; }
 
@@ -864,9 +866,10 @@ button.week-cell--done { background: transparent; }
 }
 button.month-day { cursor: pointer; }
 button.month-day:hover { box-shadow: inset 0 0 0 1px var(--color-line-strong); }
+/* The picked day redraws its own border in ink; a day with nothing due borrows the same stroke. */
+button.month-day[aria-pressed='true'] { border-image-source: var(--sketch-ink); outline: 0; }
+/* After the picked rule, so a focused picked day keeps its ring. */
 button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-/* The picked ring sits outside the cell, in the calendar's spacing, clear of the date. */
-button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0 0 0 3px var(--color-ink); }
 .month-day__date { align-self: start; font-size: var(--text-sm); font-weight: 500; line-height: 1; }
 /* Today: its date on a paper chip, legible on every shade. */
 .month-day[aria-current='date'] .month-day__date { margin: calc(-1 * var(--space-0-5)) 0 0 calc(-1 * var(--space-0-5)); padding: var(--space-0-5) var(--space-1); border-radius: var(--radius); background: var(--color-bg); color: var(--color-accent); font-weight: 700; }
@@ -910,6 +913,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 .habit-days__table th, .habit-days__table td { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-faint); }
 .habit-days__habit { width: 12rem; padding-inline-end: var(--space-3); font-weight: 500; text-align: left; overflow-wrap: anywhere; }
 .habit-days__habit .category-marker { margin-right: var(--space-2); }
+.habit-days__habit .week__name { display: inline-flex; align-items: center; max-width: 100%; text-align: left; }
 .habit-days__days { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
 .habit-days__day { height: 14px; border-radius: 2px; }
 .habit-days__day--done { background: var(--color-heat-4); }
@@ -977,7 +981,7 @@ button.month-day[aria-pressed='true'] { box-shadow: 0 0 0 1px var(--color-bg), 0
 @media (forced-colors: active) {
   .month-switch__button[aria-pressed='true'] { text-decoration: underline; }
   .month-day { border: 1px solid CanvasText; border-image-source: none; }
-  button.month-day[aria-pressed='true'] { outline: 3px solid Highlight; }
+  button.month-day[aria-pressed='true'] { border: 3px solid Highlight; }
   .month-day[aria-current='date'] .month-day__date { border: 1px solid CanvasText; }
   .habit-days__day { border: 1px solid CanvasText; }
   .habit-days__day--done { background: Highlight; }

@@ -1,7 +1,8 @@
 import { CheckButton, formatNumber } from '@essentia/ui'
 import { useId, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from 'react'
-import { controlId, dailyTarget, isDone, MAX_AMOUNT, parseDayAmount, typedAmount, type Habit } from '../../domain/habits'
+import { controlId, dailyTarget, formatAmountShort, isDone, MAX_AMOUNT, parseDayAmount, typedAmount, type Habit } from '../../domain/habits'
 import { t } from '../../locale'
+import { isLong } from '../common/cellText'
 import { UnitSentence } from '../common/UnitText'
 
 interface AmountBoxProps {
@@ -16,7 +17,8 @@ interface AmountBoxProps {
 /**
  * An amount habit's box on Today: the drawn box (tick at the goal, hatching for part of it)
  * opens a small field under it that sets today's amount. Enter saves, Escape or leaving
- * the field cancels, an empty field clears the day.
+ * the field cancels, an empty field clears the day. On phones the logged amount is written
+ * in the box in place of the tick.
  */
 export function AmountBox({ habit, today, label, onLog }: AmountBoxProps) {
   const saved = habit.log[today] ?? 0
@@ -27,6 +29,7 @@ export function AmountBox({ habit, today, label, onLog }: AmountBoxProps) {
   const ids = useId()
   const [fieldId, errorId, popId] = [`${ids}field`, `${ids}error`, `${ids}pop`]
   const open = draft !== null
+  const figure = saved > 0 ? formatAmountShort(saved) : null
 
   function close(refocus: boolean) {
     setDraft(null)
@@ -63,6 +66,7 @@ export function AmountBox({ habit, today, label, onLog }: AmountBoxProps) {
       <CheckButton ref={box} id={controlId(habit)} className="habit__check" checked={isDone(habit, today)}
         progress={target ? saved / target : 0} aria-label={label} aria-haspopup="dialog" aria-expanded={open}
         aria-controls={open ? popId : undefined} onPointerDown={(event) => open && event.preventDefault()} onClick={() => (open ? close(true) : setDraft(saved > 0 ? typedAmount(saved) : ''))} />
+      {figure && <span className="amount-box__figure" data-long={isLong(figure) || undefined} aria-hidden="true">{figure}</span>}
       {open && (
         <form id={popId} role="dialog" aria-label={habit.name} className="amount-pop" tabIndex={-1} noValidate onSubmit={save} onKeyDown={key} onBlur={leave}>
           <label className="label" htmlFor={fieldId}><UnitSentence template="{unit} today" unit={habit.unit} /></label>

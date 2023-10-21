@@ -147,6 +147,18 @@
 .reminder-field__clock { position: absolute; inset-block: 0; inset-inline-end: var(--space-1); display: inline-flex; align-items: center; padding: var(--space-1); border: 0; background: none; color: var(--color-mid); cursor: pointer; }
 .reminder-field__clock:hover { color: var(--color-ink); }
 .reminder-field__clear { flex: none; border-image: var(--sketch-line) 9 / 9px stretch; }
+/* Phones: the time opens its steppers below, in place of the browser's picker. */
+.reminder-field__trigger { display: flex; flex: 1; align-items: center; justify-content: space-between; min-width: 0; color: var(--color-ink); text-align: start; cursor: pointer; }
+.reminder-field__trigger[aria-expanded='true'] { border-image-source: var(--sketch-accent); }
+.reminder-field__trigger:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.reminder-field__trigger svg { flex: none; color: var(--color-mid); }
+
+.time-steps { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: var(--space-2); padding: var(--space-3); border: 1px solid transparent; border-image: var(--sketch-line) 9 / 9px stretch; }
+.time-steps__part { display: grid; justify-items: center; gap: var(--space-1); }
+.time-steps__part .habit__step { width: 72px; height: 44px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.time-steps__figure, .time-steps__colon { font-family: var(--font-hand); font-size: var(--hand-figure); font-weight: 600; line-height: 1; color: var(--color-accent); }
+.time-steps__figure { width: 96px; padding: 0; border: 0; background: none; text-align: center; }
+.time-steps__figure:focus { outline: none; background: var(--underline-accent) bottom / 72px 8px no-repeat; }
 
 .notice {
   margin-top: var(--space-4);
@@ -826,7 +838,8 @@ button.week-cell--done { background: transparent; }
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
   .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }
-  .week-cell { border: 1px solid CanvasText; border-image-source: none; }
+  .week-cell, .time-steps { border: 1px solid CanvasText; border-image-source: none; }
+  .time-steps__figure:focus { outline: 2px solid Highlight; }
   .week-cell--done,
   button.week-cell--done { background: Highlight; color: HighlightText; }
   .week-cell--off { border-style: dashed; }

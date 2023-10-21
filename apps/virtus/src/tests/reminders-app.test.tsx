@@ -5,7 +5,7 @@ import type { Habit } from '../domain/habits'
 import { useReminders } from '../hooks/useReminders'
 import { STORAGE_KEY } from '../data/storage'
 import { showNotification } from '../data/notify'
-import { $, click, openNewHabit, renderApp, setupApp, submit, type } from './testing'
+import { $, buttonNamed, click, openNewHabit, openStats, renderApp, setupApp, submit, type } from './testing'
 
 // Local times, so results do not depend on the time zone. 2022-09-22 is a Thursday.
 const at = (hours: number, minutes = 0, date = 22) => new Date(2022, 8, date, hours, minutes)
@@ -255,5 +255,96 @@ describe('Remind me in the habit form', () => {
     expect($('#add-remind-error').textContent).toBe('Enter a full time, or clear it.')
     expect(saved()).toEqual([])
     expect([...document.querySelectorAll('button')].some((button) => button.textContent === 'Clear time')).toBe(true)
+  })
+})
+
+describe('Remind me on a phone', () => {
+  setupApp()
+  beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })))
+
+  const saved = (): Habit[] => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+  const field = () => $<HTMLButtonElement>('#add-remind')
+  const step = (label: string) => $<HTMLButtonElement>(`.time-steps [aria-label="${label}"]`)
+  const pointer = (element: Element, name: string) => act(() => { element.dispatchEvent(new MouseEvent(name, { bubbles: true })) })
+
+  function openSteppers() {
+    renderApp()
+    openNewHabit()
+    type($<HTMLInputElement>('#add-habit'), 'Read')
+    click(field())
+  }
+
+  it('opens drawn steppers from 08:00 and saves the stepped time', () => {
+    openSteppers()
+    expect(document.querySelector('input[type="time"]')).toBeNull()
+    expect(field().textContent).toBe('08:00')
+    click(step('One hour earlier'))
+    click(step('Five minutes later'))
+    expect(field().textContent).toBe('07:05')
+    submit($<HTMLFormElement>('dialog form'))
+    expect(saved()[0].remindAt).toBe('07:05')
+  })
+
+  it('clears a set time, closes the steppers and returns to the field', () => {
+    openSteppers()
+    click(buttonNamed('Clear time'))
+    expect(field().textContent).toBe('No reminder')
+    expect(document.querySelector('.time-steps')).toBeNull()
+    expect(document.activeElement).toBe(field())
+    submit($<HTMLFormElement>('dialog form'))
+    expect(saved()[0]).not.toHaveProperty('remindAt')
+  })
+
+  it('clears a saved time from the edit dialog', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([habit({ createdAt: '2022-08-01T08:00:00.000Z' })]))
+    renderApp()
+    openStats('Read')
+    click($('#habit-detail-edit'))
+    click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((item) => item.textContent === 'Edit habit')!)
+    expect($('#edit-remind').textContent).toBe('07:00')
+    click(buttonNamed('Clear time'))
+    submit($<HTMLFormElement>('dialog form'))
+    expect(saved()[0].remindAt ?? null).toBeNull()
+  })
+
+  it('takes any typed minute, and no digits the clock cannot hold', () => {
+    openSteppers()
+    const minute = $<HTMLInputElement>('#add-remind-steps-minute')
+    type(minute, '3')
+    expect(minute.value).toBe('3')
+    type(minute, '33')
+    expect(field().textContent).toBe('08:33')
+    type(minute, '75')
+    expect(minute.value).toBe('33')
+    type($<HTMLInputElement>('#add-remind-steps-hour'), '24')
+    expect(field().textContent).toBe('08:33')
+  })
+
+  it('selects the figure again when tapped or stepped, so the next digit replaces it', () => {
+    openSteppers()
+    const minute = $<HTMLInputElement>('#add-remind-steps-minute')
+    const selected = () => minute.value.slice(minute.selectionStart!, minute.selectionEnd!)
+    act(() => minute.focus())
+    type(minute, '33')
+    minute.setSelectionRange(2, 2)
+    click(minute)
+    expect(selected()).toBe('33')
+    act(() => { minute.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })) })
+    expect(minute.value).toBe('35')
+    expect(selected()).toBe('35')
+  })
+
+  it('keeps stepping while an arrow is held, and stops on release', () => {
+    openSteppers()
+    vi.useFakeTimers()
+    const later = step('One hour later')
+    pointer(later, 'pointerdown')
+    act(() => vi.advanceTimersByTime(450))
+    act(() => vi.advanceTimersByTime(110))
+    expect(field().textContent).toBe('10:00')
+    pointer(later, 'pointerup')
+    act(() => { later.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })) })
+    act(() => vi.advanceTimersByTime(1000))
+    expect(field().textContent).toBe('10:00')
   })
 })

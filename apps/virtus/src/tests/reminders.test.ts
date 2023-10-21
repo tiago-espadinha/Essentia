@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyDraft, createHabit, isReminderTime, type Habit, type HabitDraft } from '../domain/habits'
 import { EMPTY_FORM, formOf, readForm } from '../domain/habitForm'
-import { nextReminder, remindersDue } from '../domain/reminders'
+import { nextReminder, remindersDue, stepTime } from '../domain/reminders'
 import { loadHabits, saveHabits, STORAGE_KEY } from '../data/storage'
 import { merge, NO_STAMPS, readRemote, stampChanges, type HabitRow, type Remote } from '../data/sync'
 
@@ -137,5 +137,21 @@ describe('which reminders are owed', () => {
     expect(nextReminder([late, reading], at(7))).toEqual(at(21, 30))
     expect(nextReminder([late, reading], at(23, 59))).toEqual(at(7, 0, 23))
     expect(nextReminder([habit({ remindAt: '00:00' })], at(23, 59))).toEqual(at(0, 0, 23))
+  })
+})
+
+describe('stepping a time', () => {
+  it('moves the hour by one and wraps at midnight', () => {
+    expect(stepTime('07:33', 'hour', 1)).toBe('08:33')
+    expect(stepTime('23:10', 'hour', 1)).toBe('00:10')
+    expect(stepTime('00:10', 'hour', -1)).toBe('23:10')
+  })
+
+  it('moves minutes to the next multiple of five, leaving the hour', () => {
+    expect(stepTime('07:30', 'minute', 1)).toBe('07:35')
+    expect(stepTime('07:33', 'minute', 1)).toBe('07:35')
+    expect(stepTime('07:33', 'minute', -1)).toBe('07:30')
+    expect(stepTime('07:58', 'minute', 1)).toBe('07:00')
+    expect(stepTime('07:00', 'minute', -1)).toBe('07:55')
   })
 })

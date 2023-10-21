@@ -4,6 +4,8 @@ import { addDays, dayKey, isDone, isDue, type Habit } from './habits'
 /** The day each habit was last reminded on this device, by habit id. */
 export type Reminded = Record<string, string>
 
+export type TimePart = 'hour' | 'minute'
+
 /** A reminder's local instant on a day; a time a clock change skips moves forward with it. */
 export function reminderInstant(day: string, time: string): Date {
   const [year, month, date] = day.split('-').map(Number)
@@ -37,4 +39,22 @@ export function nextReminder(habits: Habit[], now: Date): Date | null {
     if (!next || at < next) next = at
   }
   return next
+}
+
+/**
+ * The time with its hour or minute moved one step, wrapping round without touching the other
+ * part. Minutes land on the next multiple of five, so 07:33 goes to 07:35 or 07:30.
+ */
+export function stepTime(time: string, part: TimePart, direction: 1 | -1): string {
+  const [hours, minutes] = time.split(':').map(Number)
+  if (part === 'hour') return withPart(time, part, (hours + direction + 24) % 24)
+  const fives = direction === 1 ? Math.floor(minutes / 5) + 1 : Math.ceil(minutes / 5) - 1
+  return withPart(time, part, (fives * 5 + 60) % 60)
+}
+
+/** The time with its hour or minute replaced. */
+export function withPart(time: string, part: TimePart, value: number): string {
+  const [hours, minutes] = time.split(':')
+  const digits = String(value).padStart(2, '0')
+  return part === 'hour' ? `${digits}:${minutes}` : `${hours}:${digits}`
 }

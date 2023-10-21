@@ -232,6 +232,12 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   - Timer: a dialog on desktop and a bottom sheet on phones, with what is already
     logged today and the goal; it keeps running if closed (a bar on Today shows it),
     and the session can be discarded.
+  - Reminder time on phones: a sketched field reading the time or No reminder, with
+    Clear time beside it while set. It opens a sketched panel under itself, inside the
+    form: hour and minute in the handwritten `--hand-figure` size in the accent, each
+    between two 72 × 44 px sketched chevron buttons. Hours step by one and minutes to
+    the next five; holding repeats, and a figure can be typed over for any minute. Wider
+    screens keep the browser's picker.
   - Reminders: a notification at the set time only while a Virtus tab is open. No
     push and no server work; the form says so next to the time.
   - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the

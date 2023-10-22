@@ -239,7 +239,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     the next five; holding repeats, and a figure can be typed over for any minute. Wider
     screens keep the browser's picker.
   - Reminders: a notification at the set time only while a Virtus tab is open. No
-    push and no server work; the form says so next to the time.
+    push and no server work; the form does not mention it.
   - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the
     last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
     "Streaks and totals") and the Find icon button; the week editor

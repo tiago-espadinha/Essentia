@@ -156,7 +156,11 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     do, the To do group gives way to the handwritten line "Everything due today is
     done." The pane's list is at most 780 px.
   - Week: title row with the week's dates, Earlier and Later arrows and This week
-    (kept on phone, as is Month's; the other views hide it), then a strip of the last ten weeks
+    (kept on phone, as is Month's; the other views hide it). On phones the row is two
+    fixed lines so it never changes height: the dates on the left with the week's
+    handwritten percentage on the right, then the arrows on the left and This week on
+    the right, which stays in place and is disabled on the current week (approved
+    2026-12-14). Then a strip of the last ten weeks
     (chips from 72 px that grow to fill the row, each with a 3 px completion meter;
     the shown one outlined in the accent and scrolled into view). The editor is a table: habit (dot, name, schedule), seven 64 px day
     columns (today's header in the accent), and a 96 px Week total ("3 of 3 this

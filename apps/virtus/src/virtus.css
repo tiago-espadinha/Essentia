@@ -349,7 +349,8 @@
 }
 /* The figure never shrinks; a unit too long for the room ends in an ellipsis. */
 .habit__figure { flex: none; }
-.habit__unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The hand font's last glyph overhangs its advance; padding keeps it inside the clip box, and the matching negative margin keeps the layout unchanged. */
+.habit__unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-inline-end: 0.2em; margin-inline-end: -0.2em; }
 /* A unit too long for its cell ends in an ellipsis; the figure before it never shrinks. */
 .unit-cut { display: inline-block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .unit-line { display: inline-flex; align-items: baseline; gap: 0.25em; min-width: 0; max-width: 100%; }

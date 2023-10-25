@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+// The preview is a lazy chunk (react-markdown, remark-gfm, highlight.js). Loading it here, while the
+// file is collected, keeps its cold first import out of the test's own wait.
+import '../components/editor/Preview'
 import { $, buttonNamed, click, press, renderApp, rowTitles, savedNotes, setupApp, type } from './testing'
 
 const source = '# Essay\n\nFirst *draft* with <b>tags</b> and `code`.\n'
@@ -58,8 +61,7 @@ describe('markdown notes in Folio', () => {
     type($<HTMLTextAreaElement>('#note-source'), '# Title\n\n<img src=x onerror="alert(1)"> [bad](javascript:alert(1)) [ok](https://example.com)\n\n- [x] done')
     click(buttonNamed('Preview'))
     expect($('.md-panes').dataset.mode).toBe('preview')
-    // The preview is its own chunk; under a full parallel run its first import can take a while.
-    const preview = await vi.waitFor(() => $('.md-preview .prose'), { timeout: 5_000 })
+    const preview = await vi.waitFor(() => $('.md-preview .prose'))
     expect(preview.querySelector('h1')?.textContent).toBe('Title')
     expect(preview.querySelector('img, [onerror]')).toBeNull()
     expect(preview.textContent).toContain('<img src=x onerror="alert(1)">')

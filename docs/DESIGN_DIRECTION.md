@@ -82,7 +82,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 | Text input, select, textarea | Data entry | 40 px (44 px in the account sheet and on phone), sketched `--color-line-strong` outline, the uneven radius, 16 px text, 13 px 500 label above, inline validation in danger colour. Numbers take a decimal comma or point (1.5 or 1,5) |
 | Metadata label | Short metadata | 12 px Plex Sans in `--color-mid`, joined with " · " (category · schedule · #tags); numbers tabular. No mono |
 | List row | Tasks, transactions, habits, notes | Hairline separators, no cards, at least 48 px; selected = sidebar-surface background with a 2 px inset accent bar; metadata on a 12 px muted second line led by the category dot |
-| Dialog / popover | Confirm, forms, timer | Centred, raised panel colour, the uneven radius, `--shadow-overlay`, over the scrim. Header row: 22 px serif title and a 36 px close button, hairline below; 24 px padding; footer on the right: Cancel, then the primary (or the danger fill). On phone a bottom sheet. Focus trapped, Esc closes, focus returns to the opener |
+| Dialog / popover | Confirm, forms, timer | Centred, raised panel colour, the uneven radius, `--shadow-overlay`, over the scrim. Header row: 22 px serif title and a 36 px close button, hairline below; 24 px padding; footer on the right: Cancel, then the primary (or the danger fill). On phone a bottom sheet. Focus trapped, Esc closes, focus returns to the opener. One exception: Virtus's amount dialog is a small one (360 px at most) in the middle of the page at every width, above the keyboard on phone, with no header close; its footer has two icon buttons, a cross (Cancel) and a filled tick (Save) |
 | Empty state | First use | Serif one-liner, one sentence in muted text, primary action (exceptions, user decisions 2026-10-16: the hub before any app exists has no action; when the view's own add field sits directly above the empty state, that field is the action and no button repeats it, as in Acta; that rule covers the list and its empty state only, so Acta's header "New task" still opens the full editor; in Folio the header "New note", or the pill on phone, is the action and the empty state does not repeat it) |
 | Toast / inline error | Feedback | Plain text, status colour, retry action where it applies. An alert inside a dialog or sheet sits on the danger tint with its edge colour, the uneven radius, 14 px text |
 | Account sheet | The account panel in every app | See [Account panel](#account-panel) |
@@ -91,7 +91,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 - 375px: full-width working views with 16 px gutters, no horizontal page overflow,
   and touch targets at least 44 px (Week's cells may be narrower on phone). Phone means below 768 px: 64 px header (the
   sidebar shell puts its view menu in it; Acta and Merces keep a 52 px tab row under
-  it), 44 px controls, bottom-sheet dialogs and the create pill. On
+  it), 44 px controls, bottom-sheet dialogs (except Virtus's amount dialog) and the create pill. On
   phones search, categories and tags sit behind one Find button that opens a sheet
   (Clear all, Done). Folio uses one pane at a time with a back control.
 - 768px: preserve clear task priority and readable text. Folio can show list/editor;
@@ -149,8 +149,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     and Not due today (muted), each with a count. A row is: the 24 px checkbox, the
     name over its metadata (the name, or any part of the row that is not a control,
     opens the habit), then for an amount "20 / 30 min" (handwritten; the box is
-    its input and opens a small field under it, on a raised sheet with the sketched
-    line and the overlay shadow), for a weekly or monthly goal "1 of 3 this
+    its input and opens the amount dialog: the habit's name, one field labelled
+    "min today", then the cross and the tick), for a weekly or monthly goal "1 of 3 this
     week" or "2 of 4 this month" (handwritten), a timer button for minute habits (from 768 px in a 40 px column of its own, empty on other rows), and the streak as a 28 px
     handwritten figure with "d", "wk" or "mo" (25 px on phone). When nothing is left to
     do, the To do group gives way to the handwritten line "Everything due today is
@@ -167,7 +167,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     columns (today's header in the accent), and a 96 px Week total ("3 of 3 this
     week", "142 min / goal 30 a day", "5/7 days done"). Every cell is 48 × 36 px and
     editable in any week, past ones too: yes/no cells toggle; amount cells take a
-    typed number in place (decimal comma or point; Tab moves along the week). Cell
+    typed number in place (decimal comma or point; Tab moves along the week), and
+    below 768 px open the amount dialog, its field labelled "min, Monday 15 August". Cell
     states: not done
     (sketched border with a drawn cross, or a muted 0 for an amount, on every due day
     up to today, including each day of a weekly or monthly goal; later days stay
@@ -177,7 +178,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     scheduled (dashed faint border, a dash). Typed amounts, totals, daily counts and
     the week's percentage are handwritten. A footer row counts daily habits done per day and for the week. A log on a day the habit is not scheduled keeps the dashed
     border and shows its value. An amount that cannot be read keeps the saved one: the
-    cell takes a danger border and the message sits between the strip and the table.
+    cell takes a danger border and the message sits between the strip and the table;
+    in the dialog the message sits under the field and the dialog stays open.
     Below 768 px the table always fits the width, with no sideways scroll: a 64 px
     column with the habit's name only (one line, ellipsis), then seven equal day columns
     headed by the weekday letter over the date. Cells are 44 px tall and as wide as their
@@ -185,7 +187,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     exception to the 44 px touch width. Once the cells reach 44 px, the name column takes
     the rest. An amount or daily count of four or more characters ("12.5k", "10/12") is set in 11 px Plex, since
     handwriting would be cut short, and ends in an ellipsis if it still does not fit;
-    while it is being typed it is handwritten as elsewhere. The Week total column is
+    the dialog shows it in full. The Week total column is
     dropped and the week's percentage (handwritten, 25 px, accent) sits in the title row
     before This week and the arrows.
   - Month: title row with the month, Earlier and Later arrows and This month (kept
@@ -193,7 +195,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     category dots per day; today's date on a paper chip; the picked day ringed
     outside its cell; later days drawn but not pickable). Picking a day opens its
     editor beside the calendar from 1024 px (calendar up to 36rem, editor up to
-    28rem), where Week's cells save to that day; below 1024 px the editor sits under
+    28rem), where Week's cells save to that day (on phones amounts open the dialog,
+    as in Week); below 1024 px the editor sits under
     the calendar and a pick scrolls to it. Below, a habit-by-day strip for the month.
     Below 768 px a Calendar / By habit switch (two text buttons, the chosen one over
     the accent underline) sits under the title row and shows the calendar with its
@@ -225,7 +228,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     weeks (a weekly average line with the goal dashed for amounts, the weekly share
     of due days done for yes or no), then a 26-week heatmap beside the history from
     1024 px. The history lists due or logged days by month, 60 at a time, as
-    editable rows with Week's cells, each with its note.
+    editable rows with Week's cells, each with its note; on phones amounts open the
+    dialog, as in Week.
   - Habit form (dialog, 720 px wide): Name; Kind as a two-part switch (Yes or no / An
     amount); for an amount, Goal a day and Unit; Category (select, with New
     category…) and Tags; Schedule as six options: Every day, On certain days
@@ -261,8 +265,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
       habit has no one less / one more steppers (all widths): its checkbox is the
       input. The row shows the box, the name over its metadata and the streak; the
       box shows a tick when the goal is met, rising hatching for part of it, and
-      tapping it opens a small number field (point or comma) pre-filled with
-      the current amount, Enter saves, Escape cancels; a yes/no habit still toggles.
+      tapping it opens the amount dialog (point or comma) pre-filled with the
+      current amount: the tick or Enter saves, the cross or Escape cancels; a yes/no habit still toggles.
       The amount and the timer button stay reachable from the row (details in the
       build task).
     - Find: Filter and Search become one "Find" sheet (search field, then the filters

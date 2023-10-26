@@ -2,10 +2,13 @@ import { formatNumber } from '@essentia/ui'
 import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { dailyTarget, formatAmountShort, MAX_AMOUNT, parseDayAmount, typedAmount, type Habit } from '../../domain/habits'
 import type { WeekCell } from '../../domain/week'
+import { useNarrow } from '../../hooks/useNarrow'
 import { t } from '../../locale'
-import { isLong, stateClass } from './cellText'
+import { AmountDialog } from './AmountDialog'
+import { isLong, longDay, stateClass } from './cellText'
+import { UnitText } from './UnitText'
 
-// One habit on one day, as Week edits it: a yes/no cell toggles, an amount cell is typed in place.
+// One habit on one day, as Week edits it: a yes/no cell toggles; an amount cell is typed in place, or on phones opens a dialog.
 
 /** The hand-drawn tick of a done yes/no day. */
 function Tick() {
@@ -28,27 +31,65 @@ function Cross() {
 /** A due day up to today with nothing logged: it reads as a cross or a 0, never as blank. */
 const isEmpty = (cell: WeekCell) => !cell.off && !cell.later && cell.progress === 'none'
 
-interface AmountCellProps {
+/** How far the day got to its goal, for the hatching of a partly done cell. */
+function shareStyle(habit: Habit, cell: WeekCell): CSSProperties | undefined {
+  if (cell.progress !== 'partial') return undefined
+  const target = dailyTarget(habit)
+  return { '--week-share': target === null ? 0 : Math.min((habit.log[cell.day] ?? 0) / target, 1) } as CSSProperties
+}
+
+/** An amount as its cell shows it: from 1,000 it is shortened. */
+const cellAmount = (value: number) => (value < 1000 ? typedAmount(value) : formatAmountShort(value))
+
+interface TapCellProps {
   habit: Habit
   cell: WeekCell
   label: string
+  onLog: (value: number) => void
+}
+
+interface AmountCellProps extends TapCellProps {
   invalid: boolean
   /** The message that names a bad entry. */
   errorId: string
-  onLog: (value: number) => void
   onInvalid: (invalid: boolean) => void
 }
 
+/** An amount day: typed in place from 768 px, set in a dialog on phones. */
+export function AmountCell(props: AmountCellProps) {
+  return useNarrow() ? <TapCell habit={props.habit} cell={props.cell} label={props.label} onLog={props.onLog} /> : <TypedCell {...props} />
+}
+
+/** The cell as a button that opens the amount's dialog; its name carries the amount, since it has no value to read. */
+function TapCell({ habit, cell, label, onLog }: TapCellProps) {
+  const saved = habit.log[cell.day] ?? 0
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const shown = saved > 0 ? cellAmount(saved) : null
+  return (
+    <>
+      <span className={stateClass(cell)} style={shareStyle(habit, cell)}>
+        <button id={id} type="button" className="week-cell__input" data-long={isLong(shown) || undefined} aria-haspopup="dialog"
+          aria-label={cell.off && !shown ? label : `${label}, ${typedAmount(saved)}`} onClick={() => setOpen(true)}>
+          {shown ?? <span className="week-cell__hint">{cell.off ? '–' : formatNumber(0)}</span>}
+        </button>
+      </span>
+      {open && (
+        <AmountDialog habit={habit} saved={saved} label={<><UnitText unit={habit.unit} />, {longDay(cell.day)}</>}
+          returnFocusId={id} onLog={onLog} onClose={() => setOpen(false)} />
+      )}
+    </>
+  )
+}
+
 /** Typed in place: Enter or leaving the cell saves, Escape puts the saved amount back, empty clears the day. */
-export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: AmountCellProps) {
+function TypedCell({ habit, cell, label, invalid, errorId, onLog, onInvalid }: AmountCellProps) {
   const saved = habit.log[cell.day] ?? 0
   const [draft, setDraft] = useState<string | null>(null)
   const [focused, setFocused] = useState(false)
   const emptyId = useId()
   const empty = isEmpty(cell)
-  const target = dailyTarget(habit)
-  const shown = saved <= 0 ? '' : focused || saved < 1000 ? typedAmount(saved) : formatAmountShort(saved)
-  const share = target === null ? 0 : Math.min(saved / target, 1)
+  const shown = saved <= 0 ? '' : focused ? typedAmount(saved) : cellAmount(saved)
 
   function save() {
     if (draft === null) return
@@ -68,7 +109,7 @@ export function AmountCell({ habit, cell, label, invalid, errorId, onLog, onInva
   }
 
   return (
-    <span className={stateClass(cell)} style={cell.progress === 'partial' ? { '--week-share': share } as CSSProperties : undefined}>
+    <span className={stateClass(cell)} style={shareStyle(habit, cell)}>
       <input
         className="week-cell__input"
         value={draft ?? shown}

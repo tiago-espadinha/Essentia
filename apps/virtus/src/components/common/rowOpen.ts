@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react'
 
-/** What a row click leaves alone: the controls in it, which do their own thing. */
-const CONTROLS = 'button, input, label, select, textarea, a'
+/** What a row click leaves alone: the controls in it, which do their own thing, and a dialog one of them opened. */
+const CONTROLS = 'button, input, label, select, textarea, a, dialog'
 
 /** True when a drag selected text, on the page or inside a field (which the page's selection leaves out). */
 function selecting() {

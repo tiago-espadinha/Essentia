@@ -17,6 +17,8 @@ interface DialogProps {
   footer?: ReactNode
   /** A full-height panel from the right (full screen on phones) instead of a centred dialog. */
   sheet?: boolean
+  /** A small dialog centred at every width, phones included: no close button or grip, so its footer needs a Cancel. */
+  centred?: boolean
   /** A sub-view's way back, drawn before the title. */
   back?: { label: string; onClick: () => void }
   /** Start on the [data-autofocus] control even when a text field comes first, so a phone keeps its keyboard down. */
@@ -27,7 +29,7 @@ interface DialogProps {
  * A modal on the native <dialog>: the browser traps focus, makes the page inert
  * and closes on Esc. Opened on mount; focus goes back on unmount.
  */
-export function Dialog({ title, titleId, returnFocusId, onClose, children, footer, sheet = false, back, focusMarked = false }: DialogProps) {
+export function Dialog({ title, titleId, returnFocusId, onClose, children, footer, sheet = false, centred = false, back, focusMarked = false }: DialogProps) {
   useLocale()
   const ref = useRef<HTMLDialogElement>(null)
 
@@ -41,11 +43,31 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
     return () => document.getElementById(returnFocusId)?.focus()
   }, [returnFocusId, focusMarked])
 
+  // A phone's keyboard covers the page without resizing it, so a centred dialog centres in what is left in view.
+  useEffect(() => {
+    const view = window.visualViewport
+    if (!centred || !view) return
+    const { style } = ref.current!
+    function fit() {
+      // Zoomed in, the visible part is only where the reader is looking.
+      const zoomed = view!.scale > 1
+      style.top = zoomed ? '' : `${view!.offsetTop}px`
+      style.bottom = zoomed ? '' : `${Math.max(0, document.documentElement.clientHeight - view!.offsetTop - view!.height)}px`
+    }
+    fit()
+    view.addEventListener('resize', fit)
+    view.addEventListener('scroll', fit)
+    return () => {
+      view.removeEventListener('resize', fit)
+      view.removeEventListener('scroll', fit)
+    }
+  }, [centred])
+
   return (
     <dialog
       ref={ref}
       // A question has no grip on phone: it cannot be dismissed.
-      className={['ui-dialog', !onClose && 'ui-dialog--question', sheet && 'ui-dialog--sheet'].filter(Boolean).join(' ')}
+      className={['ui-dialog', !onClose && 'ui-dialog--question', sheet && 'ui-dialog--sheet', centred && 'ui-dialog--centred'].filter(Boolean).join(' ')}
       aria-labelledby={titleId}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return
@@ -77,7 +99,7 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
           <h2 id={titleId} className="ui-dialog__title" tabIndex={-1}>
             {title}
           </h2>
-          {onClose && <IconButton label={t('Close')} icon={<CloseIcon />} className="ui-dialog__close" onClick={onClose} />}
+          {onClose && !centred && <IconButton label={t('Close')} icon={<CloseIcon />} className="ui-dialog__close" onClick={onClose} />}
         </div>
         {children}
         {footer && <div className="ui-dialog__footer">{footer}</div>}

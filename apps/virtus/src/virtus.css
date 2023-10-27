@@ -266,8 +266,6 @@
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease);
 }
-/* The amount's field does not open the habit's page, gaps included. */
-.amount-pop { cursor: default; }
 
 .habit:hover,
 .habit:focus-within { background: var(--color-side); }
@@ -501,7 +499,6 @@ select.input { cursor: pointer; }
   color: var(--color-ink);
 }
 
-/* Today's amount field: a small sheet under the box, over the rows below. */
 .amount-box { position: relative; display: inline-grid; }
 /* On phones the box shows what was logged instead of the tick; the label still names it in full. */
 .amount-box__figure { display: none; }
@@ -523,22 +520,9 @@ select.input { cursor: pointer; }
   .ui-checkbox--checked ~ .amount-box__figure { color: var(--color-accent); }
   .amount-box:has(.amount-box__figure) .ui-checkbox__tick { display: none; }
 }
-.amount-pop {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  inset-inline-start: calc(-1 * var(--space-2));
-  z-index: 10;
-  display: grid;
-  gap: var(--space-1);
-  width: max-content;
-  max-width: calc(100vw - 2 * var(--space-4));
-  padding: var(--space-2);
-  border: 9px solid transparent;
-  border-image: var(--sketch-line) 9 / 9px stretch;
-  background: var(--color-raised);
-  box-shadow: var(--shadow-overlay);
-}
-.amount-pop__input { width: 9rem; }
+/* The amount dialog's cross and tick: icons alone, so they are drawn larger. */
+.amount-dialog__button { min-width: 56px; padding: 0; }
+.amount-dialog__button svg { width: 18px; height: 18px; }
 
 /* Timer: the clock in its ring, what Stop logs, then the session's controls. */
 .timer { justify-items: center; text-align: center; }
@@ -742,7 +726,7 @@ select.input { cursor: pointer; }
   font: inherit;
   vertical-align: middle;
 }
-button.week-cell { cursor: pointer; }
+button:is(.week-cell, .week-cell__input) { cursor: pointer; }
 button.week-cell:hover { border-image-source: var(--sketch-ink); }
 .week-cell--partial,
 .week-cell--done { border-image-source: var(--sketch-accent); }
@@ -771,10 +755,12 @@ button.week-cell--done { background: transparent; }
 }
 .week-cell__cross { color: var(--color-mid); }
 .week-cell__input:focus { outline: none; }
-.week-cell__input::placeholder { color: var(--color-mid); }
+.week-cell__input::placeholder,
+.week-cell__hint { color: var(--color-mid); }
 /* A 0 or a dash is only a hint: once the cell is being edited it goes, so there is nothing to delete. */
 .week-cell__input:focus::placeholder { color: transparent; }
-.week-cell--off .week-cell__input::placeholder { font-family: var(--font-sans); font-size: var(--text-base); }
+.week-cell--off .week-cell__input::placeholder,
+.week-cell--off .week-cell__hint { font-family: var(--font-sans); font-size: var(--text-base); }
 .week-cell__input[aria-invalid='true'] { color: var(--color-danger); }
 .week-cell:has(.week-cell__input[aria-invalid='true']) { border: 2px solid var(--color-danger); border-image-source: none; }
 :root[data-theme='dark'] .week-cell--done .week-cell__input { color: var(--color-ink); }
@@ -825,6 +811,7 @@ button.week-cell--done { background: transparent; }
   .week .week__habit-inner, .week .week__who { display: block; }
   .week .week__name { width: 100%; min-height: 44px; }
   .week :is(.week-cell__input, .week__figure) { letter-spacing: -0.04em; text-overflow: ellipsis; }
+  .week button.week-cell__input { overflow: hidden; white-space: nowrap; }
   .week .week-cell__input[data-long] { padding-inline-end: 0; }
   .week .week-cell__input[data-long],
   .week tfoot .week__figure[data-long] { font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: 500; }
@@ -833,9 +820,9 @@ button.week-cell--done { background: transparent; }
 }
 
 @media (forced-colors: active) {
-  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .amount-pop, .days__day, .week-strip__chip, .toast, .timer-bar { border-image-source: none !important; }
+  .button-primary, .button-ghost, .input, .reminder-field__clear, .habit__step, .days__day, .week-strip__chip, .toast, .timer-bar { border-image-source: none !important; }
   .toast, .timer-bar { border-color: CanvasText; }
-  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit__step, .amount-pop,
+  .button-primary, .input:not(.history__note-input), .reminder-field__clear, .habit__step,
   .days__day, .week-strip__chip, .empty--filtered .button-ghost, .ui-dialog .button-ghost { border-color: CanvasText; }
   .history__note-input:is(:hover, :focus, [aria-invalid='true']) { border-color: CanvasText; }
   .input:focus { outline: 2px solid Highlight; outline-offset: 2px; }

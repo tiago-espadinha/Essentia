@@ -227,30 +227,28 @@ describe('Virtus', () => {
     })
 
     describe('amount habits', () => {
-      // The box is a button that opens the amount's field; its name states the habit and today's amount.
+      // The box is a button that opens the amount's dialog; its name states the habit and today's amount.
       const box = () => $<HTMLButtonElement>('#habit-h0-control')
       const drawn = () => box().closest('.ui-checkbox')!.classList
-      const field = () => document.querySelector<HTMLInputElement>('.amount-pop input')
-      const press = (key: string) => act(() => { field()!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })) })
+      const field = () => document.querySelector<HTMLInputElement>('dialog input')
       const setAmount = (amount: string) => {
         click(box())
         type(field()!, amount)
-        submit($<HTMLFormElement>('.amount-pop'))
+        submit($<HTMLFormElement>('dialog form'))
       }
 
-      it('has only the steppers and no log dialog: the box opens a labelled field pre-filled with today\'s amount', () => {
+      it('has only the steppers and no log dialog: the box opens a dialog pre-filled with today\'s amount', () => {
         store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 12 } }])
         renderApp()
         expect(document.querySelectorAll('.habit button:not(.habit__name, .ui-checkbox__input, .habit__step)')).toHaveLength(0)
         expect(document.querySelector('.habit input:not([type="checkbox"])')).toBeNull()
         expect(box().getAttribute('aria-haspopup')).toBe('dialog')
-        expect(box().getAttribute('aria-expanded')).toBe('false')
         expect(box().getAttribute('aria-label')).toBe('Log pages for “Read”, 12 / 20 pages today, below target')
         expect($('.habit__amount').textContent).toBe('12 / 20 pages')
 
         click(box())
-        expect(box().getAttribute('aria-expanded')).toBe('true')
-        expect($('.amount-pop').getAttribute('aria-label')).toBe('Read')
+        expect(document.getElementById($('dialog').getAttribute('aria-labelledby')!)!.textContent).toBe('Read')
+        expect([...document.querySelectorAll('dialog button')].map((button) => button.textContent)).toEqual(['Cancel', 'Save'])
         expect(field()!.labels![0]!.textContent).toBe('pages today')
         expect(field()!.value).toBe('12')
         expect(document.activeElement).toBe(field())
@@ -314,34 +312,34 @@ describe('Virtus', () => {
         expect(document.activeElement).toBe(more())
       })
 
-      it('keeps the saved amount on Escape, on leaving the field and on a second tap of the box', () => {
+      it('saves with the tick, and keeps the saved amount on the cross, Escape and the backdrop', () => {
         store([{ name: 'Read', unit: 'pages', target: 20, log: { [TODAY]: 5 } }])
         renderApp()
+        const cancels = [
+          () => click(buttonNamed('Cancel')),
+          // jsdom does not turn Escape into the dialog's close event.
+          () => act(() => { $('dialog').dispatchEvent(new Event('close')) }),
+          () => click($('dialog')),
+        ]
+        for (const cancel of cancels) {
+          click(box())
+          type(field()!, '9')
+          cancel()
+          expect(field()).toBeNull()
+          expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+          expect(document.activeElement).toBe(box())
+        }
+
         click(box())
+        expect(field()!.value).toBe('5')
         type(field()!, '9')
-        press('Escape')
+        click(buttonNamed('Save'))
         expect(field()).toBeNull()
-        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
+        expect(saved()[0].log).toEqual({ [TODAY]: 9 })
         expect(document.activeElement).toBe(box())
-
-        click(box())
-        type(field()!, '9')
-        act(() => $<HTMLButtonElement>('#habit-h0-stats').focus())
-        expect(field()).toBeNull()
-        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
-
-        click(box())
-        click(box())
-        expect(field()).toBeNull()
-        expect(saved()[0].log).toEqual({ [TODAY]: 5 })
-
-        // Focus moving within the field, onto the sheet itself, keeps it open.
-        click(box())
-        act(() => $<HTMLFormElement>('.amount-pop').focus())
-        expect(field()).not.toBeNull()
       })
 
-      it.each(['-3', '1.234', '1,234.5', '1e3', '0x10', '1000000', 'abc'])('refuses %j inline and keeps the field open', (amount) => {
+      it.each(['-3', '1.234', '1,234.5', '1e3', '0x10', '1000000', 'abc'])('refuses %j in the dialog, which stays open', (amount) => {
         store([{ name: 'Read', unit: 'pages', target: null, log: { [TODAY]: 2 } }])
         renderApp()
         setAmount(amount)
@@ -352,12 +350,12 @@ describe('Virtus', () => {
         expect(error.textContent).toBe('Use a number from 0.01 to 999,999.')
       })
 
-      it('does not open the habit page from a click inside the field', () => {
+      it('does not open the habit page from a click inside the dialog', () => {
         store([{ name: 'Read', unit: 'pages', target: 20 }])
         renderApp()
         click(box())
-        click($('.amount-pop'))
-        expect(document.querySelector('.amount-pop')).not.toBeNull()
+        click($('dialog form'))
+        expect(document.querySelector('dialog form')).not.toBeNull()
         expect(section('section-due')).toEqual(['Read'])
       })
     })
@@ -462,8 +460,8 @@ describe('Virtus', () => {
         renderApp()
         const setAmount = (amount: string) => {
           click($('#habit-h0-control'))
-          type($<HTMLInputElement>('.amount-pop input'), amount)
-          submit($<HTMLFormElement>('.amount-pop'))
+          type($<HTMLInputElement>('dialog input'), amount)
+          submit($<HTMLFormElement>('dialog form'))
         }
         setAmount('2')
         expect(document.getElementById(dialog()!.getAttribute('aria-labelledby')!)!.textContent).toBe('Note for “Run”')
@@ -1073,15 +1071,15 @@ describe('Today on Desk', () => {
       expect(habitRow('Steps').querySelector('.habit__figure')!.textContent).toBe('15k / 20k')
       expect($('#habit-h0-control').getAttribute('aria-label')).toBe('Log steps for “Steps”, 15,000 / 20,000 steps today, below target')
       click($('#habit-h0-control'))
-      expect($<HTMLInputElement>('.amount-pop input').value).toBe('15000')
+      expect($<HTMLInputElement>('dialog input').value).toBe('15000')
     })
 
     it('takes the largest amount, 999,999', () => {
       store([{ name: 'Steps', unit: 'steps', target: null }])
       renderApp()
       click($('#habit-h0-control'))
-      type($<HTMLInputElement>('.amount-pop input'), '999999')
-      submit($<HTMLFormElement>('.amount-pop'))
+      type($<HTMLInputElement>('dialog input'), '999999')
+      submit($<HTMLFormElement>('dialog form'))
       expect(saved()[0].log).toEqual({ [TODAY]: 999999 })
       expect(figure()).toBe('1/1 daily habits done')
     })

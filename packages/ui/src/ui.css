@@ -268,6 +268,20 @@
   .ui-dialog--question .ui-dialog__panel::before { content: none; }
 }
 
+/* A small dialog in the middle of the page at every width; it may sit inside the row or cell that opens it. */
+dialog.ui-dialog--centred:modal {
+  width: min(100% - 2 * var(--space-4), 360px);
+  max-height: calc(100% - 2 * var(--space-4));
+  margin: auto;
+  border-width: 1px;
+  border-radius: var(--radius);
+  text-align: start;
+  cursor: default;
+}
+.ui-dialog--centred .ui-dialog__panel { padding: var(--space-6); }
+.ui-dialog--centred .ui-dialog__panel::before { content: none; }
+.ui-dialog--centred .ui-dialog__header { margin-inline-end: 0; }
+
 /* The account sheet: full height from the right, full screen on phones; the header stays while the body scrolls. */
 dialog.ui-dialog--sheet:modal {
   width: min(100%, 440px);

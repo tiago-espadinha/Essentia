@@ -156,6 +156,40 @@ describe('Dialog', () => {
     expect(document.activeElement?.textContent).toBe('Close')
   })
 
+  it('centred, has no close button and still closes from the backdrop', () => {
+    const onClose = vi.fn()
+    render(<Dialog title="Read" titleId="read" returnFocusId="opener" onClose={onClose} centred footer={<button type="button">Cancel</button>}>
+      <input aria-label="Amount" />
+    </Dialog>)
+    const dialog = container.querySelector('dialog')!
+    expect(dialog.className).toBe('ui-dialog ui-dialog--centred')
+    expect([...dialog.querySelectorAll('button')].map(button => button.textContent)).toEqual(['Cancel'])
+    act(() => dialog.click())
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('centred, keeps to the part of the page a phone keyboard leaves in view', () => {
+    const view = Object.assign(new EventTarget(), { offsetTop: 0, height: 667, scale: 1 })
+    vi.stubGlobal('visualViewport', view)
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(667)
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+    })
+    render(<Dialog title="Read" titleId="read" returnFocusId="opener" onClose={vi.fn()} centred><input aria-label="Amount" /></Dialog>)
+    const { style } = container.querySelector('dialog')!
+    expect([style.top, style.bottom]).toEqual(['0px', '0px'])
+    Object.assign(view, { offsetTop: 20, height: 377 })
+    view.dispatchEvent(new Event('resize'))
+    expect([style.top, style.bottom]).toEqual(['20px', '270px'])
+    expect(style.maxHeight).toContain('377px')
+    // Pinch zoom also shrinks the visible part, but the dialog stays in the middle of the page.
+    Object.assign(view, { height: 200, scale: 2 })
+    view.dispatchEvent(new Event('resize'))
+    expect([style.top, style.bottom]).toEqual(['', ''])
+    expect(style.maxHeight).toBe('')
+  })
+
   it('has no footer box without a footer', () => {
     open()
     expect(container.querySelector('.ui-dialog__footer')).toBeNull()

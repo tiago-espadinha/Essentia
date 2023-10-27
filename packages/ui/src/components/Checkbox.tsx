@@ -38,19 +38,18 @@ type CheckButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & 
   checked: boolean
   /** As Checkbox's progress: hatching for part of an amount, when not checked. */
   progress?: number
-  ref?: Ref<HTMLButtonElement>
 }
 
 /**
  * The same 24 px drawn box as a button, for a box that opens something (an amount
- * field) instead of toggling. The caller names it and states the amount.
+ * dialog) instead of toggling. The caller names it and states the amount.
  */
-export function CheckButton({ checked, progress = 0, className, ref, ...props }: CheckButtonProps) {
+export function CheckButton({ checked, progress = 0, className, ...props }: CheckButtonProps) {
   const partial = !checked && progress > 0
   const classes = ['ui-checkbox', checked && 'ui-checkbox--checked', partial && 'ui-checkbox--partial', className]
   return (
     <span className={classes.filter(Boolean).join(' ')}>
-      <button ref={ref} {...props} type="button" className="ui-checkbox__input" />
+      <button {...props} type="button" className="ui-checkbox__input" />
       <Drawing partial={partial} progress={progress} />
     </span>
   )

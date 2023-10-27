@@ -52,7 +52,7 @@ interface HabitRowProps {
 
 /**
  * Today's row: the 24 px box (for an amount, hatched for part of it, and it opens the
- * amount's field), the name, the amount and its timer, and the streak. The name opens
+ * amount's dialog), the name, the amount and its timer, and the streak. The name opens
  * the habit's page, as does a click anywhere else on the row that is not a control.
  */
 export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, timing, onTimer }: HabitRowProps) {

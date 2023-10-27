@@ -811,6 +811,7 @@ button.week-cell--done { background: transparent; }
   .week .week__habit-inner, .week .week__who { display: block; }
   .week .week__name { width: 100%; min-height: 44px; }
   .week :is(.week-cell__input, .week__figure) { letter-spacing: -0.04em; text-overflow: ellipsis; }
+  .week button.week-cell__input { overflow: hidden; white-space: nowrap; }
   .week .week-cell__input[data-long] { padding-inline-end: 0; }
   .week .week-cell__input[data-long],
   .week tfoot .week__figure[data-long] { font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: 500; }

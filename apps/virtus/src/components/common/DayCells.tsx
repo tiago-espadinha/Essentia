@@ -46,9 +46,11 @@ interface TapCellProps {
   cell: WeekCell
   label: string
   onLog: (value: number) => void
+  open: boolean
+  onOpen: (open: boolean) => void
 }
 
-interface AmountCellProps extends TapCellProps {
+interface AmountCellProps extends Omit<TapCellProps, 'open' | 'onOpen'> {
   invalid: boolean
   /** The message that names a bad entry. */
   errorId: string
@@ -57,26 +59,37 @@ interface AmountCellProps extends TapCellProps {
 
 /** An amount day: typed in place from 768 px, set in a dialog on phones. */
 export function AmountCell(props: AmountCellProps) {
-  return useNarrow() ? <TapCell habit={props.habit} cell={props.cell} label={props.label} onLog={props.onLog} /> : <TypedCell {...props} />
+  const { habit, cell, label, onLog, onInvalid } = props
+  const narrow = useNarrow()
+  const [open, setOpen] = useState(false)
+  // Turning the phone past 768 px keeps an open dialog and what is typed in it.
+  if (!narrow && !open) return <TypedCell {...props} />
+  return (
+    <TapCell habit={habit} cell={cell} label={label} onLog={onLog} open={open}
+      onOpen={(next) => {
+        setOpen(next)
+        // An error left by typing in place, before the phone was turned, is over.
+        onInvalid(false)
+      }} />
+  )
 }
 
 /** The cell as a button that opens the amount's dialog; its name carries the amount, since it has no value to read. */
-function TapCell({ habit, cell, label, onLog }: TapCellProps) {
+function TapCell({ habit, cell, label, onLog, open, onOpen }: TapCellProps) {
   const saved = habit.log[cell.day] ?? 0
-  const [open, setOpen] = useState(false)
   const id = useId()
   const shown = saved > 0 ? cellAmount(saved) : null
   return (
     <>
       <span className={stateClass(cell)} style={shareStyle(habit, cell)}>
         <button id={id} type="button" className="week-cell__input" data-long={isLong(shown) || undefined} aria-haspopup="dialog"
-          aria-label={cell.off && !shown ? label : `${label}, ${typedAmount(saved)}`} onClick={() => setOpen(true)}>
+          aria-label={cell.off && !shown ? label : `${label}, ${typedAmount(saved)}`} onClick={() => onOpen(true)}>
           {shown ?? <span className="week-cell__hint">{cell.off ? '–' : formatNumber(0)}</span>}
         </button>
       </span>
       {open && (
         <AmountDialog habit={habit} saved={saved} label={<><UnitText unit={habit.unit} />, {longDay(cell.day)}</>}
-          returnFocusId={id} onLog={onLog} onClose={() => setOpen(false)} />
+          returnFocusId={id} onLog={onLog} onClose={() => onOpen(false)} />
       )}
     </>
   )

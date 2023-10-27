@@ -102,3 +102,46 @@ it('draws a dash on a day not scheduled, without naming it a 0', () => {
   click(buttonNamed('Week'))
   expect($('.week [aria-label="Read, Monday 15 August (pages) not scheduled"]').textContent).toBe('–')
 })
+
+describe('turning the phone', () => {
+  let narrow = true
+  const listeners = new Set<() => void>()
+  const turn = (phone: boolean) => act(() => {
+    narrow = phone
+    for (const listener of listeners) listener()
+  })
+  beforeEach(() => {
+    narrow = true
+    listeners.clear()
+    vi.stubGlobal('matchMedia', () => ({
+      get matches() { return narrow },
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }))
+  })
+
+  it('keeps an open dialog and its draft', () => {
+    renderApp()
+    click(buttonNamed('Week'))
+    click($('.week [aria-label="Read, Monday 15 August (pages), 12"]'))
+    type($<HTMLInputElement>('dialog input'), '15')
+    turn(false)
+    expect($<HTMLInputElement>('dialog input').value).toBe('15')
+    click(buttonNamed('Save'))
+    expect(stored().log).toEqual({ [TODAY]: 15 })
+    expect($<HTMLInputElement>('.week input[aria-label="Read, Monday 15 August (pages)"]').value).toBe('15')
+  })
+
+  it('drops an error left by typing in place once the dialog opens', () => {
+    narrow = false
+    renderApp()
+    click(buttonNamed('Week'))
+    const input = $<HTMLInputElement>('.week input[aria-label="Read, Monday 15 August (pages)"]')
+    type(input, 'lots')
+    act(() => { input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) })
+    expect(document.querySelector('#week-error')).not.toBeNull()
+    turn(true)
+    click($('.week [aria-label="Read, Monday 15 August (pages), 12"]'))
+    expect(document.querySelector('#week-error')).toBeNull()
+  })
+})

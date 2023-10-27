@@ -53,6 +53,8 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
       const zoomed = view!.scale > 1
       style.top = zoomed ? '' : `${view!.offsetTop}px`
       style.bottom = zoomed ? '' : `${Math.max(0, document.documentElement.clientHeight - view!.offsetTop - view!.height)}px`
+      // Taller than what is left, it scrolls instead of losing its title or footer.
+      style.maxHeight = zoomed ? '' : `calc(${view!.height}px - 2 * var(--space-4))`
     }
     fit()
     view.addEventListener('resize', fit)

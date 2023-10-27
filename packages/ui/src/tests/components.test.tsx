@@ -182,10 +182,12 @@ describe('Dialog', () => {
     Object.assign(view, { offsetTop: 20, height: 377 })
     view.dispatchEvent(new Event('resize'))
     expect([style.top, style.bottom]).toEqual(['20px', '270px'])
+    expect(style.maxHeight).toContain('377px')
     // Pinch zoom also shrinks the visible part, but the dialog stays in the middle of the page.
     Object.assign(view, { height: 200, scale: 2 })
     view.dispatchEvent(new Event('resize'))
     expect([style.top, style.bottom]).toEqual(['', ''])
+    expect(style.maxHeight).toBe('')
   })
 
   it('has no footer box without a footer', () => {

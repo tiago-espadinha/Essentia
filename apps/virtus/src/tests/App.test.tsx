@@ -1164,14 +1164,13 @@ describe('week and habit stats', () => {
     expect([...document.querySelectorAll('.week tfoot td')].map((td) => td.textContent)).toEqual(['0/2', '', '', '', '', '', '', '—'])
   })
 
-  it('shows the week’s percentage in the title row, or a dash with nothing due', () => {
-    const rate = () => $('.ui-title-row .week-rate').textContent
-    store([{ name: 'Steps', unit: 'steps', target: 10000, createdAt: '2022-08-08T09:00:00.000Z', log: { '2022-08-08': 12500, '2022-08-09': 10000 } }])
+  it('hides This week on the current week and brings it back on an earlier one', () => {
+    store([{ name: 'Steps' }])
     renderApp()
     click(buttonNamed('Week'))
-    expect(rate()).toBe('—')
+    expect(document.querySelector('.week-today')).toHaveProperty('hidden', true)
     click(buttonNamed('Earlier'))
-    expect(rate()).toBe('29% done')
+    expect(document.querySelector('.week-today')).toHaveProperty('hidden', false)
   })
 
   it('marks amounts and counts of four or more characters as long, except while typing', () => {

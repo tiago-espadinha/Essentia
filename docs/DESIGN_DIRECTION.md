@@ -157,7 +157,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     done." The pane's list is at most 780 px.
   - Week: title row with the week's dates, Earlier and Later arrows and This week
     (kept on phone, as is Month's; the other views hide it). On phones the row is one line and drops
-    the percentage: the dates on the left (26 px), then a 44 px drawn return-to-today
+    the percentage: the dates on the left (26 px, the year left to screen readers so the longest range fits), then a 44 px drawn return-to-today
     icon labelled This week, then the Earlier and Later arrows. The icon's slot is
     always reserved and the icon only shows away from the current week, so the arrows
     never move (approved 2026-12-14; it replaces an earlier two-row pick that did

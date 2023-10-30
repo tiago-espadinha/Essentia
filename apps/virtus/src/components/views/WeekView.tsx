@@ -1,4 +1,4 @@
-import { Button, ChevronLeftIcon, ChevronRightIcon, currentLocale, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { Button, ChevronLeftIcon, ChevronRightIcon, currentLocale, formatNumber, IconButton, ReturnIcon, TitleRow } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
@@ -16,10 +16,13 @@ interface WeekViewProps {
 
 const METER = 'M3 5.4C40 4.3 78 6.1 118 4.9C150 4.1 176 5.7 197 4.7'
 
-/** "30 Nov – 6 Dec 2026", or "10–16 Aug 2022" inside one month. */
+/** "30 Nov – 6 Dec 2026", or "10–16 Aug 2022" inside one month. Phones hide the year to keep one line. */
 function weekTitle(monday: string) {
   const date = (day: string) => new Date(`${day}T12:00:00`)
-  return new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).formatRange(date(monday), date(addDays(monday, 6)))
+  const parts = new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).formatRangeToParts(date(monday), date(addDays(monday, 6)))
+  // The separator before a year goes with it, so no "/" or "de" is left dangling.
+  const yearPart = (i: number) => parts[i].type === 'year' || (parts[i].type === 'literal' && parts[i + 1]?.type === 'year')
+  return parts.map((part, i) => yearPart(i) ? <span key={i} className="week-title__year">{part.value}</span> : part.value)
 }
 
 /** "78%", heard as "78% done"; a dash with nothing due. */
@@ -72,7 +75,6 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const first = firstWeek(habits, today)
-  const rate = weekPercent(habits, monday, today)
 
   // An arrow that reaches its end hands focus to the other, so the keyboard is not dropped.
   // The week is committed first, so the button taking focus is no longer disabled.
@@ -85,13 +87,10 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
   return (
     <>
       <TitleRow title={weekTitle(monday)}>
-        {/* Phone only: wider screens read it at the end of the table's footer. */}
-        <span className="week-rate">
-          <RateText rate={rate} />
-        </span>
-        {monday !== current && (
-          <Button onClick={() => show(current)}>{t('This week')}</Button>
-        )}
+        {/* Phone: a drawn icon in a slot kept while it is hidden, so the arrows never move. */}
+        <Button className="week-today" icon={<span className="week-today__icon"><ReturnIcon /></span>} hidden={monday === current} onClick={() => show(current)}>
+          <span className="week-today__label">{t('This week')}</span>
+        </Button>
         <IconButton ref={earlier} label={t('Earlier')} icon={<ChevronLeftIcon />} disabled={monday <= first} onClick={() => show(addDays(monday, -7))} />
         <IconButton ref={later} label={t('Later')} icon={<ChevronRightIcon />} disabled={monday >= current} onClick={() => show(addDays(monday, 7))} />
       </TitleRow>

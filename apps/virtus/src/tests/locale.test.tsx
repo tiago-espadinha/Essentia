@@ -28,6 +28,18 @@ describe('Portuguese habits', () => {
     expect(habitNames()).toEqual(['Ler mais'])
   })
 
+  it('leaves no dangling separator in Week’s title once the year is hidden on phones', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'a', name: 'Run', category: 'General', createdAt: '2022-08-01T08:00:00.000Z', days: [], unit: '', target: null, log: {} }]))
+    locale('pt-PT')
+    renderApp()
+    click(buttonNamed('Semana'))
+    const title = $('h1').cloneNode(true) as HTMLElement
+    title.querySelectorAll('.week-title__year').forEach((year) => year.remove())
+    expect(title.textContent!.trim()).toMatch(/[\p{L}.\d]$/u)
+    expect(title.textContent).not.toMatch(/\bde\s*$/)
+    expect($('h1').textContent).toMatch(/2022/)
+  })
+
   it('labels the habit strength and its waiting state', () => {
     const base = { category: 'General', days: [], unit: '', target: null }
     localStorage.setItem(STORAGE_KEY, JSON.stringify([

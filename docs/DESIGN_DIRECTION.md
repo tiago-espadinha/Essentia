@@ -116,8 +116,8 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   it), and the header is compact: the app name is hidden but stays as an accessible
   name. 768–1023 px (confirmed in the rendered review):
   the summary's blocks sit side by side in a band on the sidebar surface, and the
-  header keeps the tabs. On phones the band keeps only the figure (Virtus's Today
-  drops it for a one-line summary, below); after the app icon
+  header keeps the tabs. On phones the band keeps only the figure (Virtus: one
+  handwritten line on every view, below); after the app icon
   the header shows a view menu button (the current view's name with the accent
   underline and a chevron, named "Today, Views"). It opens a menu of the views, each
   a 44 px row with a short hint, the current one underlined, and may end with the
@@ -252,15 +252,21 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   - Phone: header with the view menu (hints: Today "Tick off today", Week "Edit the
     last 7 days", Month "The month as a calendar", Year "A year of squares", Stats
     "Streaks and totals") and the Find icon button; the week editor
-    fits all seven days (see Week). Today: a one-line handwritten summary in the
-    accent ("1/5 done today", or "Nothing due today") under the date in place of the
-    band; the Done group folded to one 44 px row ("Done · 1", chevron) that opens on
-    tap, folded again on each visit; the create pill for New habit on Today only, with
+    fits all seven days (see Week). The band is one line on the sidebar surface on
+    every view, Today included (picked 2026-12-14 from three mockups, owner's pick B;
+    it replaces Today's one-line summary under the date, about 44 px in place of
+    165 px): the handwritten summary in the accent at `--hand-lg` ("1/5 done today",
+    or "Nothing due today"), then the drawn 4 px meter filling the rest of the line,
+    10 px above and below, 16 px at the sides. The date label, the caption ("1 under
+    way"), Streaks and Last 15 weeks stay off phones, and the habit page drops the
+    band. Until the build lands, Today keeps its line under the date and the other
+    views the figure band. Today: the Done group folded to one 44 px row ("Done · 1",
+    chevron) that opens on tap, folded again on each visit; the create pill for New habit on Today only, with
     New habit also last in the view menu on every view.
   - Phone layout, picked 2026-12-13 from the proposal canvas (a pick is a decision;
     the descriptions above change in the build task that delivers it, not before):
     - Today: a one-line summary ("1/5 done today") in place of the band, on Today
-      only; the Done group folded to one row ("Done · 1") that opens on tap; the
+      only (since 2026-12-14 the one-line band on every view, above); the Done group folded to one row ("Done · 1") that opens on tap; the
       create pill on Today only, with New habit also in the view menu. An amount
       habit has no one less / one more steppers (all widths): its checkbox is the
       input. The row shows the box, the name over its metadata and the streak; the

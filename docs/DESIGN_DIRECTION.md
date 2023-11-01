@@ -259,8 +259,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     or "Nothing due today"), then the drawn 4 px meter filling the rest of the line,
     10 px above and below, 16 px at the sides. The date label, the caption ("1 under
     way"), Streaks and Last 15 weeks stay off phones, and the habit page drops the
-    band. Until the build lands, Today keeps its line under the date and the other
-    views the figure band. Today: the Done group folded to one 44 px row ("Done · 1",
+    band. Today: the Done group folded to one 44 px row ("Done · 1",
     chevron) that opens on tap, folded again on each visit; the create pill for New habit on Today only, with
     New habit also last in the view menu on every view.
   - Phone layout, picked 2026-12-13 from the proposal canvas (a pick is a decision;

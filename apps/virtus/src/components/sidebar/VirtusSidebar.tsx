@@ -15,6 +15,11 @@ interface VirtusSidebarProps {
   onQueryChange: (query: ListQuery) => void
 }
 
+/** The phone band's handwritten line: "1/5 done today", or "Nothing due today". */
+function overviewLine({ done, due }: { done: number; due: number }): string {
+  return due ? t('{done}/{due} done today', { done: formatNumber(done), due: formatNumber(due) }) : t('Nothing due today')
+}
+
 /**
  * Today's figure, the three longest streaks and the last 15 weeks, then the
  * filters: categories, tags, search and sort. It stays mounted across tabs.
@@ -37,6 +42,7 @@ export function VirtusSidebar({ habits, categories, today, query, onQueryChange 
             total={overview.due ? formatNumber(overview.due) : undefined}
             caption={overview.due ? caption : t('due today')}
             progress={overview.due ? overview.done / overview.due : undefined}
+            line={overviewLine(overview)}
           />
           {habits.length > 0 && (
             <DeskSection id="side-streaks" title={t('Streaks')}>

@@ -401,12 +401,9 @@
   .habit__step--adjust { display: none; }
 }
 
-/* Phone, Today: a one-line summary in place of the sidebar's figure band, and Done
-   folded to one "Done · N" row that opens on tap. From 768 px, as before. */
-.today-summary, .habit-group__fold { display: none; }
+/* Phone, Today: Done folded to one "Done · N" row that opens on tap. From 768 px, as before. */
+.habit-group__fold { display: none; }
 @media (max-width: 767px) {
-  .ui-desk:has(.virtus--today) .ui-desk__side { display: none; }
-  .today-summary { display: block; margin-top: var(--space-1); font-family: var(--font-hand); font-size: var(--hand-lg); line-height: var(--leading-hand); color: var(--color-accent); }
   /* Kept for heading navigation; the fold button below is what shows. */
   .habit-group--done .habit-group__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .habit-group__fold {

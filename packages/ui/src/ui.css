@@ -875,6 +875,16 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 /* Clear all sits left of Done, like a danger action. */
 .ui-dialog__footer > .ui-find-sheet__clear { margin-right: auto; margin-left: calc(-1 * var(--space-3)); }
 
+/* Phone: a figure with a line is one band, the handwritten line then the meter filling the rest, about 44 px. */
+.ui-overview__line { display: none; }
+@media (max-width: 767px) {
+  .ui-desk__side:has(.ui-overview--line) { padding: 10px var(--space-4); }
+  .ui-overview--line { display: flex; align-items: center; gap: var(--space-3); min-height: 24px; }
+  .ui-overview--line > :is(.ui-overview__label, .ui-overview__value, .ui-overview__caption) { display: none; }
+  .ui-overview--line > .ui-overview__line { display: block; flex: none; margin: 0; font-family: var(--font-hand); font-size: var(--hand-lg); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
+  .ui-overview--line > .ui-overview__meter { flex: 1; min-width: 24px; margin-top: 0; }
+}
+
 @media (min-width: 768px) {
   .ui-desk__side { padding: var(--space-6) var(--space-8); }
   /* 768–1023 px: the summary's blocks side by side above the pane. */

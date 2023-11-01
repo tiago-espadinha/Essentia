@@ -36,6 +36,15 @@ describe('OverviewFigure', () => {
     expect((meter.firstElementChild as HTMLElement).style.width).toMatch(/^66\.66/)
   })
 
+  it('adds a one-line phone variant only when given a line', () => {
+    render(<OverviewFigure label="Today" value="1" total="5" line="1/5 done today" progress={0.2} />)
+    expect(container.querySelector('.ui-overview')!.classList.contains('ui-overview--line')).toBe(true)
+    expect(container.querySelector('.ui-overview__line')!.textContent).toBe('1/5 done today')
+    act(() => root.render(<OverviewFigure label="Today" value="1" />))
+    expect(container.querySelector('.ui-overview__line')).toBeNull()
+    expect(container.querySelector('.ui-overview--line')).toBeNull()
+  })
+
   it('writes a total after the value as "/total" in its own muted span', () => {
     render(<OverviewFigure label="Today" value="3" total="6" />)
     expect(container.querySelector('.ui-overview__value')!.textContent).toBe('3/6')

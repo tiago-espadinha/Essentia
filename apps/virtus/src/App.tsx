@@ -20,7 +20,6 @@ import { activeFilters, addAmount, categoriesOf, controlId, isDone, MAX_AMOUNT, 
 import { Toast, Toasts } from './components/common/Toasts'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
-import { todayOverview } from './domain/stats'
 import { NewHabitDialog } from './components/habits/NewHabitDialog'
 import { rememberView, startView } from './data/startView'
 import { sectionsFor, VIEW_HINTS, VIEW_LABELS, type View } from './domain/views'
@@ -304,7 +303,6 @@ export default function App() {
           {detailFor ? null : view === 'today'
             ? <TitleRow title={formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}><p className="title-note">{filterNote ?? t('All habits')}</p></TitleRow>
             : (filteredOut || (periodView && habits.length === 0)) && <TitleRow title={t(VIEW_LABELS[view])} />}
-          {!detailFor && view === 'today' && <TodaySummary habits={habits} today={today} />}
           {saveFailed && (
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
           )}
@@ -402,16 +400,6 @@ export default function App() {
         />
       )}
     </CategoryToneContext>
-  )
-}
-
-/** Below 768 px, in place of the sidebar's figure band on Today: "1/5 done today". */
-function TodaySummary({ habits, today }: { habits: Habit[]; today: string }) {
-  const { done, due } = todayOverview(habits, today)
-  return (
-    <p className="today-summary">
-      {due ? t('{done}/{due} done today', { done: formatNumber(done), due: formatNumber(due) }) : t('Nothing due today')}
-    </p>
   )
 }
 

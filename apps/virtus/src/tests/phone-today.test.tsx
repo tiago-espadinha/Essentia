@@ -3,7 +3,7 @@ import { $, addHabit, buttonNamed, click, renderApp, setupApp, unmount } from '.
 
 setupApp()
 
-const summary = () => document.querySelector('.today-summary')?.textContent ?? null
+const summary = () => document.querySelector('.ui-overview__line')?.textContent ?? null
 const fold = () => $<HTMLButtonElement>('.habit-group__fold')
 const tab = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('.ui-view-tab')].find((item) => item.textContent === name)!
 const checkIn = (name: string) => {
@@ -12,7 +12,7 @@ const checkIn = (name: string) => {
 }
 
 describe('Today on phones', () => {
-  it('sums up today in one line, on Today only', () => {
+  it('sums up today in one line, the same band on every view', () => {
     renderApp()
     expect(summary()).toBe('Nothing due today')
     addHabit('Stretch')
@@ -21,7 +21,7 @@ describe('Today on phones', () => {
     expect(summary()).toBe('1/2 done today')
     for (const view of ['Week', 'Month', 'Year', 'Stats']) {
       click(tab(view))
-      expect(summary()).toBeNull()
+      expect(summary()).toBe('1/2 done today')
     }
   })
 

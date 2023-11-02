@@ -1027,7 +1027,7 @@ button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-
   .detail__heat .year-cell--today { outline: 2px solid Highlight; outline-offset: 1px; }
 }
 
-/* Habit page: back link, name and Edit, four figures, the trend, then the
+/* Habit page: name and Edit, four figures, the trend, then the
    26-week heatmap beside the history from 1024 px. */
 /* On a phone a habit's page has no summary band; Today keeps it. */
 @media (max-width: 767px) {

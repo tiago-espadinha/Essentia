@@ -102,6 +102,16 @@ describe('HubLink', () => {
     expect(link.getAttribute('href')).toBe('/')
     expect(link.textContent).toBe('Back to Essentia')
   })
+
+  it('steps back inside the app as a button when given a back action', () => {
+    const onClick = vi.fn()
+    render(<HubLink back={{ label: 'Back to Week', onClick }} />)
+    expect(container.querySelector('a')).toBeNull()
+    const button = container.querySelector('button')!
+    expect(button.textContent).toBe('Back to Week')
+    button.click()
+    expect(onClick).toHaveBeenCalledOnce()
+  })
 })
 
 describe('Dialog', () => {

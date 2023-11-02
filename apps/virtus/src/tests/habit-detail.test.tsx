@@ -27,11 +27,13 @@ describe('habit page', () => {
     expect($('h1').textContent).toBe('Stretch')
     expect(document.activeElement).toBe($('#habit-detail-title'))
     expect(currentTab()).toBe('Year')
-    expect($('.detail__back').textContent).toBe('Year')
-    expect($('.detail__back').getAttribute('aria-label')).toBe('Back to Year')
+    // The header's back arrow steps back to the tab; there is no second back button.
+    expect($('.ui-hub-link').tagName).toBe('BUTTON')
+    expect($('.ui-hub-link').textContent).toBe('Back to Year')
+    expect(document.querySelector('.detail__back')).toBeNull()
     expect(document.querySelector('.detail__crumbs, .detail nav')).toBeNull()
 
-    click($('.detail__back'))
+    click($('.ui-hub-link'))
     expect(document.querySelector('.detail')).toBeNull()
     expect($('h1').textContent).toBe('2022')
     expect(document.activeElement).toBe($('#habit-h0-stats'))
@@ -43,7 +45,7 @@ describe('habit page', () => {
     click(buttonNamed('Year'))
     click(buttonNamed('Earlier'))
     click($('#habit-h0-stats'))
-    click($('.detail__back'))
+    click($('.ui-hub-link'))
     expect($('h1').textContent).toBe('2021')
     expect(document.activeElement).toBe($('#habit-h0-stats'))
   })
@@ -164,23 +166,14 @@ describe('habit page', () => {
       expect($('.habit__name').textContent).toBe('Stretch')
     })
 
-    it('lists the last 7 days, with All history adding the heatmap and the whole list', () => {
+    it('has no All history button or heatmap, and lists the whole history in batches', () => {
       phone()
       store([{ name: 'Stretch' }])
       renderApp()
       openStats('Stretch')
-      expect(rows()).toBe(7)
       expect(document.querySelector('.detail__heat')).toBeNull()
-      expect(buttonNamed('All history').getAttribute('aria-expanded')).toBe('false')
-
-      click(buttonNamed('All history'))
+      expect(document.body.textContent).not.toMatch(/All history|Last 7 days/)
       expect(rows()).toBe(15)
-      expect($('.detail__heat')).not.toBeNull()
-      expect(buttonNamed('Last 7 days').getAttribute('aria-expanded')).toBe('true')
-
-      click(buttonNamed('Last 7 days'))
-      expect(rows()).toBe(7)
-      expect(document.querySelector('.detail__heat')).toBeNull()
     })
   })
 })

@@ -1029,25 +1029,10 @@ button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-
 
 /* Habit page: back link, name and Edit, four figures, the trend, then the
    26-week heatmap beside the history from 1024 px. */
-.detail__back {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  width: fit-content;
-  min-height: var(--control-height);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-mid);
-  font: inherit;
-  font-size: var(--text-sm);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+/* On a phone a habit's page has no summary band; Today keeps it. */
+@media (max-width: 767px) {
+  .ui-desk:has(.virtus--detail) .ui-desk__side { display: none; }
 }
-.detail__back svg { flex: none; }
-.detail__back:hover { color: var(--color-ink); }
-.detail__back:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .detail__top {
   display: flex;
   flex-wrap: wrap;
@@ -1093,8 +1078,6 @@ button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-
 .more-menu__item:hover { background: var(--color-bg); }
 .more-menu__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: calc(-1 * var(--space-0-5)); }
 .more-menu__item--danger { color: var(--color-danger); }
-.history__all { margin-bottom: var(--space-2); }
-.history__quiet { margin: var(--space-3) 0 0; }
 .detail__who h1:focus { outline: none; }
 .detail__who h1:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .detail__meta { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-mid); }
@@ -1118,9 +1101,6 @@ button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-
 .trend__ticks { grid-column: 2; position: relative; height: 1.5em; margin-top: var(--space-1); font-size: var(--text-2xs); color: var(--color-mid); }
 .trend__ticks span { position: absolute; top: 0; white-space: nowrap; }
 
-@media (min-width: 768px) {
-  .detail__back { min-height: 40px; }
-}
 @media (min-width: 1024px) {
   .detail__lower { grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); align-items: start; }
   /* The heatmap stays in view beside a long history. */

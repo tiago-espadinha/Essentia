@@ -1,8 +1,7 @@
-import { BackIcon, Button, formatNumber, StatStrip } from '@essentia/ui'
+import { Button, formatNumber, StatStrip } from '@essentia/ui'
 import { t } from '../../locale'
 import { addDays, dailyTarget, daysBetween, describeSchedule, describeTags, formatAverage, formatHabitAmount, isNumeric, periodOf, scheduleOf, streaks, streakUnit, weekOf, type Habit } from '../../domain/habits'
 import { habitHeat, strength, weeklyTrend } from '../../domain/stats'
-import { useState } from 'react'
 import { useNarrow } from '../../hooks/useNarrow'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { MoreMenu } from '../common/MoreMenu'
@@ -19,9 +18,6 @@ const HEAT_WEEKS = 26
 interface HabitDetailProps {
   habit: Habit
   today: string
-  /** The tab the page was opened from, which the back link returns to. */
-  from: string
-  onBack: () => void
   onEdit: () => void
   onDelete: () => void
   onToggle: (id: string, day: string) => void
@@ -80,14 +76,11 @@ function RecentHeat({ habit, today }: { habit: Habit; today: string }) {
 }
 
 /** One habit's page in place of its tab: figures, trend, recent heatmap and editable history. */
-export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onToggle, onLog, onNote }: HabitDetailProps) {
+export function HabitDetail({ habit, today, onEdit, onDelete, onToggle, onLog, onNote }: HabitDetailProps) {
   const trend = weeklyTrend(habit, today)
   const narrow = useNarrow()
-  // A phone opens on the last 7 days; All history adds the heatmap and the full list.
-  const [all, setAll] = useState(false)
   return (
     <article className="detail" aria-labelledby={DETAIL_TITLE_ID}>
-      <button type="button" className="detail__back" aria-label={t('Back to {view}', { view: from })} onClick={onBack}><BackIcon />{from}</button>
       <div className="detail__top">
         <div className="detail__who">
           <h1 id={DETAIL_TITLE_ID} className="ui-title-row__title" tabIndex={-1}>{habit.name}</h1>
@@ -108,8 +101,8 @@ export function HabitDetail({ habit, today, from, onBack, onEdit, onDelete, onTo
       <StatStrip label={t('Summary')} figures={figures(habit, today, trend.at(-1)?.value ?? null)} />
       <TrendChart habit={habit} weeks={trend} />
       <div className="detail__lower">
-        {(!narrow || all) && <RecentHeat habit={habit} today={today} />}
-        <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} onNote={onNote} narrow={narrow} all={all} onAll={setAll} />
+        {!narrow && <RecentHeat habit={habit} today={today} />}
+        <HabitHistory habit={habit} today={today} onToggle={onToggle} onLog={onLog} onNote={onNote} />
       </div>
     </article>
   )

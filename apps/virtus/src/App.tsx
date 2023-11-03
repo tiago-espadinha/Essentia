@@ -269,6 +269,7 @@ export default function App() {
         icon="virtus"
         tagline={t('Your habits')}
         viewMenu
+        back={detailFor ? { label: t('Back to {view}', { view: t(VIEW_LABELS[view]) }), onClick: () => closeDetail(detailFor) } : undefined}
         views={{
           label: t('Views'),
           items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]), hint: t(VIEW_HINTS[id]) })),
@@ -317,8 +318,6 @@ export default function App() {
               key={detailFor.id}
               habit={detailFor}
               today={today}
-              from={t(VIEW_LABELS[view])}
-              onBack={() => closeDetail(detailFor)}
               onEdit={() => setEditing(detailFor)}
               onDelete={() => deleteHabit(detailFor)}
               onToggle={toggle}

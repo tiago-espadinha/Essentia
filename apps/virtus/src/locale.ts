@@ -265,8 +265,6 @@ export const messages: Record<string, string> = {
   "target met": "objetivo atingido",
   "below target": "abaixo do objetivo",
   "Show older": "Mostrar anteriores",
-  "All history": "Todo o histórico",
-  "Nothing in the last 7 days.": "Nada nos últimos 7 dias.",
   "More actions": "Mais ações",
   "Habit actions": "Ações do hábito",
   "{count} more": "mais {count}",

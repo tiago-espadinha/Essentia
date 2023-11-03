@@ -51,8 +51,8 @@ describe('Portuguese habits', () => {
     const strengthFigure = () => document.querySelectorAll('.ui-stat-strip__figure')[2].textContent
     click($('#habit-a-stats'))
     expect(strengthFigure()).toMatch(/^Força\d+de 100$/)
-    expect($('.detail__back').getAttribute('aria-label')).toBe('Voltar a Hoje')
-    click($('.detail__back'))
+    expect($('.ui-hub-link').textContent).toBe('Voltar a Hoje')
+    click($('.ui-hub-link'))
     click($('#habit-b-stats'))
     expect(strengthFigure()).toBe('Força–Ainda poucos dias')
   })

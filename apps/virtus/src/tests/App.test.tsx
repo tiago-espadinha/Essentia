@@ -1286,10 +1286,10 @@ describe('week and habit stats', () => {
     openStats('Stretch')
 
     expect($('h1').textContent).toBe('Stretch')
-    expect($('.detail__back').textContent).toBe('Today')
+    expect($('.ui-hub-link').textContent).toBe('Back to Today')
     expect($('.habit').closest('[hidden]')).not.toBeNull()
 
-    click($('.detail__back'))
+    click($('.ui-hub-link'))
     expect(document.querySelector('.detail')).toBeNull()
     expect(document.activeElement).toBe($('#habit-h0-stats'))
   })

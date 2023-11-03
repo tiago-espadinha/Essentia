@@ -25,6 +25,8 @@ interface AppHeaderProps {
   tagline?: string
   /** The hub is home, so it has no back link. */
   backLink?: boolean
+  /** While the app shows a page opened from one of its views, the back arrow returns there instead of to the hub. */
+  back?: { label: string; onClick: () => void }
   /** Header tabs from 1024 px; a full-width tab row under the bar below that. */
   views?: HeaderViews
   /**
@@ -45,7 +47,7 @@ interface AppHeaderProps {
  * Desk header, the same in every app: back link, serif name, views, then on the
  * right the create button, other actions, theme and account, in that order.
  */
-export function AppHeader({ name, icon, tagline, backLink = true, views, viewMenu = false, create, actions, account }: AppHeaderProps) {
+export function AppHeader({ name, icon, tagline, backLink = true, back, views, viewMenu = false, create, actions, account }: AppHeaderProps) {
   return (
     <header
       className={[
@@ -57,7 +59,7 @@ export function AppHeader({ name, icon, tagline, backLink = true, views, viewMen
         .join(" ")}
     >
       <div className="ui-app-header__start">
-        {backLink && <HubLink />}
+        {backLink && <HubLink back={back} />}
         <span className="ui-app-header__name">
           {icon && <AppIcon name={icon} />}
           <span className="ui-app-header__title">{name}</span>

@@ -194,6 +194,12 @@
   font-weight: 500;
   color: var(--color-mid);
   text-decoration: none;
+  /* Also a button, when it steps back inside an app. */
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .ui-hub-link:hover { color: var(--color-ink); }

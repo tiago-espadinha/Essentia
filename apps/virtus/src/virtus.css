@@ -393,7 +393,9 @@
 
 /* Phone: the amount drops under the name, the timer grows to 44 px. */
 @media (max-width: 767px) {
-  .habit { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: var(--space-2); }
+  .habit { grid-template-columns: 48px minmax(0, 1fr) auto; row-gap: var(--space-2); }
+  /* The amount box is a 48 px Week cell; a plain box sits in the middle of the same column. */
+  .habit > .ui-checkbox { justify-self: center; }
   .habit__streak { grid-column: 3; grid-row: 1; font-size: var(--hand-lg); }
   .habit__progress { grid-column: 2 / -1; grid-row: 2; flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
   .habit__step { width: 44px; height: 44px; }
@@ -500,22 +502,39 @@ select.input { cursor: pointer; }
 /* On phones the box shows what was logged instead of the tick; the label still names it in full. */
 .amount-box__figure { display: none; }
 @media (max-width: 767px) {
+  /* A Week cell: sketched line, accent hatching for part of the goal, part fill at it. */
+  .habit .ui-checkbox { margin: 0; padding: 0; }
+  .habit .ui-checkbox__input {
+    width: 48px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-image: var(--sketch-line) 9 / 9px stretch;
+    border-radius: 0;
+  }
+  .amount-box--partial .ui-checkbox__input,
+  .amount-box--done .ui-checkbox__input { border-image-source: var(--sketch-accent); }
+  .amount-box--partial .ui-checkbox__input { background: repeating-linear-gradient(-45deg, var(--color-part) 0 1.5px, transparent 1.5px 5px) bottom / 100% calc(var(--week-share, 0.5) * 100%) no-repeat; }
+  .amount-box--done .ui-checkbox__input { background: var(--color-part); }
+  .habit .ui-checkbox:is(.ui-checkbox--checked, :has(:checked)) .ui-checkbox__input { border-image-source: var(--sketch-accent); }
+  /* The sketched line is the border now; only the yes/no tick is still drawn. */
+  .habit .ui-checkbox__fill, .habit .ui-checkbox__mark path:first-child { display: none; }
+  .amount-box .ui-checkbox__mark { display: none; }
   .amount-box__figure {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
     color: var(--color-ink);
-    font-size: var(--text-xs);
+    font-family: var(--font-hand);
+    font-size: var(--hand-sm);
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.04em;
+    line-height: 1;
+    padding-inline-end: 5px;
     white-space: nowrap;
     pointer-events: none;
   }
   .amount-box__figure[data-long] { font-size: var(--text-2xs); }
-  .ui-checkbox--checked ~ .amount-box__figure { color: var(--color-accent); }
-  .amount-box:has(.amount-box__figure) .ui-checkbox__tick { display: none; }
+  .amount-box--done .amount-box__figure { color: var(--color-accent); }
 }
 /* The amount dialog's cross and tick: icons alone, so they are drawn larger. */
 .amount-dialog__button { min-width: 56px; padding: 0; }

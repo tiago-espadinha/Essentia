@@ -377,10 +377,11 @@ dialog.ui-dialog--sheet:modal {
 .ui-accent-choice button[aria-pressed='true'] { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; font-weight: 600; }
 .ui-accent-choice button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (max-width: 767px) { .ui-accent-choice button { min-height: 44px; } }
-.ui-accent-choice__dot { flex: none; width: 14px; height: 14px; border-radius: 50%; forced-color-adjust: none; }
-.ui-accent-choice__dot[data-swatch='cobalt'] { background: var(--color-swatch-cobalt); }
-.ui-accent-choice__dot[data-swatch='terracotta'] { background: var(--color-swatch-terracotta); }
-.ui-accent-choice__dot[data-swatch='violet'] { background: var(--color-swatch-violet); }
+.ui-accent-choice__dot { flex: none; width: 16px; height: 16px; forced-color-adjust: none; }
+.ui-accent-choice__dot svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ui-accent-choice__dot[data-swatch='cobalt'] { color: var(--color-swatch-cobalt); }
+.ui-accent-choice__dot[data-swatch='terracotta'] { color: var(--color-swatch-terracotta); }
+.ui-accent-choice__dot[data-swatch='violet'] { color: var(--color-swatch-violet); }
 
 /* Opt-in overview/workspace layout; source order also serves the narrow view. */
 .ui-workspace-layout > :is(.hero, .workspace) { min-width: 0; }
@@ -927,18 +928,18 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 
 .category-marker {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   margin-right: var(--space-1);
   flex: none;
   /* Round, so a halo box-shadow around the dot stays round. */
   border-radius: var(--radius-full);
   color: var(--category-color);
 }
-.category-marker svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; stroke: none; }
+.category-marker svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 
-/* The default category gets a ring, so it never reads as a hue. */
-.category-marker[data-category-tone='0'] svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+/* The default category gets a thinner ring, so it never reads as a hue. */
+.category-marker[data-category-tone='0'] svg { stroke-width: 1.2; }
 
 /* Forced colours drop the fill; an outline keeps the dot in place. */
 @media (forced-colors: active) {

@@ -184,6 +184,8 @@ export interface HeatDay {
   tally: Tally
   /** 0 (none done) to 4 (all done); null with nothing due, or for a later day. */
   level: HeatLevel | null
+  /** A single habit's grid only: the day is before the habit existed. */
+  before?: boolean
 }
 
 /** One day across every habit, shaded: nothing due for a later day. */
@@ -233,7 +235,8 @@ export function amountLevel(value: number, target: number | null, largest: numbe
  * due with nothing logged are blank (null). A bonus log on a day off is shaded like any other.
  */
 export function habitHeat(habit: Habit, days: string[], today: string): HabitHeatDay[] {
-  const started = [{ habit, start: startOf(habit) }]
+  const start = startOf(habit)
+  const started = [{ habit, start }]
   const largest = Math.max(0, ...days.filter((day) => day <= today).map((day) => habit.log[day] ?? 0))
   return days.map((day) => {
     const value = day > today ? 0 : (habit.log[day] ?? 0)
@@ -241,7 +244,7 @@ export function habitHeat(habit: Habit, days: string[], today: string): HabitHea
     let level: HeatLevel | null = null
     if (value > 0) level = isNumeric(habit) ? amountLevel(value, dailyTarget(habit), largest) : 4
     else if (dayTotal.due > 0) level = 0
-    return { day, tally: dayTotal, level, value }
+    return { day, tally: dayTotal, level, value, before: day < start }
   })
 }
 

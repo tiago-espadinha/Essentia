@@ -19,8 +19,9 @@ export function HeatGrid({ weeks, days, today, small = false, markToday = false 
         const item = day && byDay.get(day)
         if (!item) return <span key={`pad-${index}`} className="year-grid__pad" />
         const later = item.day > today ? ' year-cell--later' : ''
+        const before = item.before ? ' year-cell--before' : ''
         const now = markToday && item.day === today ? ' year-cell--today' : ''
-        return <span key={item.day} className={`year-cell year-cell--${item.level ?? 'none'}${later}${now}`} title={small ? undefined : cellTitle(item)} />
+        return <span key={item.day} className={`year-cell year-cell--${item.level ?? 'none'}${later}${before}${now}`} title={small ? undefined : cellTitle(item)} />
       })}
     </div>
   )

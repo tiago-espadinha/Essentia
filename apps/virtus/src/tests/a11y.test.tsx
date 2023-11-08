@@ -1,4 +1,5 @@
 import axe from 'axe-core'
+import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
@@ -91,6 +92,13 @@ describe('accessibility', () => {
     seed()
     renderApp()
     openStats('Read')
+    expect(await seriousViolations()).toEqual([])
+  })
+
+  it('has no serious violations in the shortcuts dialog', async () => {
+    renderApp()
+    act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: '?' })) })
+    expect($('dialog [role="switch"]')).not.toBeNull()
     expect(await seriousViolations()).toEqual([])
   })
 

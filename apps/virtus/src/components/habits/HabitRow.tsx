@@ -3,6 +3,7 @@ import { t } from '../../locale'
 import { CategoryMarker } from '../common/CategoryMarker'
 import { AmountBox } from './AmountBox'
 import { openFromRow } from '../common/rowOpen'
+import { useKeyHint } from '../../hooks/useShortcuts'
 import {
   controlId,
   dailyTarget,
@@ -56,6 +57,7 @@ interface HabitRowProps {
  * the habit's page, as does a click anywhere else on the row that is not a control.
  */
 export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, timing, onTimer }: HabitRowProps) {
+  const hint = useKeyHint()
   const done = isDone(habit, today)
   const { current } = streaks(habit, today)
   const numeric = isNumeric(habit)
@@ -87,7 +89,7 @@ export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, t
           {numeric && (
             <div className="habit__tally">
               <div className="habit__stepper">
-                <button id={stepId(habit, -1)} type="button" className="habit__step habit__step--adjust" aria-describedby={`${stepId(habit, 1)}-amount`} disabled={logged === 0} onClick={() => onStep(habit, -1)}>
+                <button id={stepId(habit, -1)} type="button" className="habit__step habit__step--adjust" aria-describedby={`${stepId(habit, 1)}-amount`} disabled={logged === 0} {...hint('less', t('One less'))} onClick={() => onStep(habit, -1)}>
                   <MinusIcon />
                   <span className="visually-hidden">{t('One less for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
                 </button>
@@ -95,7 +97,7 @@ export function HabitRow({ habit, today, onToggle, onLog, onStep, onShowStats, t
                   <span className="habit__figure">{figureToday(habit, today)}</span>{' '}
                   <span className="habit__unit">{habit.unit}</span>
                 </p>
-                <button id={stepId(habit, 1)} type="button" className="habit__step habit__step--adjust" aria-describedby={`${stepId(habit, 1)}-amount`} disabled={logged >= MAX_AMOUNT} onClick={() => onStep(habit, 1)}>
+                <button id={stepId(habit, 1)} type="button" className="habit__step habit__step--adjust" aria-describedby={`${stepId(habit, 1)}-amount`} disabled={logged >= MAX_AMOUNT} {...hint('more', t('One more'))} onClick={() => onStep(habit, 1)}>
                   <PlusIcon />
                   <span className="visually-hidden">{t('One more for “{name}” ({unit})', { unit: habit.unit, name: habit.name })}</span>
                 </button>

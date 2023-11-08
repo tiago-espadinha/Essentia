@@ -2,6 +2,8 @@ import { Button, ChevronLeftIcon, ChevronRightIcon, formatDate, formatNumber, Ic
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
+import { useKeyHint } from '../../hooks/useShortcuts'
+import { EARLIER_ID, LATER_ID } from '../../domain/views'
 import { WEEK, WEEKDAY_NAMES, type Habit } from '../../domain/habits'
 import { addMonths, firstMonth, monthDays, monthHeat, monthOf, monthWeeks, type MonthDay } from '../../domain/month'
 import { CategoryMarker } from '../common/CategoryMarker'
@@ -113,6 +115,7 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
   const [month, setMonth] = useState(current)
   const [picked, setPicked] = useState(today)
   const [part, setPart] = useState<Part>('calendar')
+  const hint = useKeyHint()
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const editor = useRef<HTMLDivElement>(null)
@@ -141,8 +144,8 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
     <div className="month-view" data-part={part}>
       <TitleRow title={monthTitle(month)}>
         {month !== current && <Button onClick={() => show(current)}>{t('This month')}</Button>}
-        <IconButton ref={earlier} label={t('Earlier')} icon={<ChevronLeftIcon />} disabled={month <= first} onClick={() => show(addMonths(month, -1))} />
-        <IconButton ref={later} label={t('Later')} icon={<ChevronRightIcon />} disabled={month >= current} onClick={() => show(addMonths(month, 1))} />
+        <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={month <= first} onClick={() => show(addMonths(month, -1))} />
+        <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={month >= current} onClick={() => show(addMonths(month, 1))} />
       </TitleRow>
       <div className="month-switch" role="group" aria-label={t('Show')}>
         {PARTS.map(({ part: value, label }) => (

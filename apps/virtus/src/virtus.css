@@ -1479,3 +1479,21 @@ button.month-day:focus-visible { outline: 2px solid var(--color-focus); outline-
 }
 
 .history__more .label { margin-left: var(--space-2); }
+
+/* Keyboard shortcuts: the switch, then each group's keys on the right. */
+.ui-dialog__header + .field-check:has([role='switch']) { padding-top: 0; border-top: 0; }
+.shortcuts { margin-top: var(--space-4); }
+.shortcuts__title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
+.shortcuts__list { margin: var(--space-1) 0 0; }
+.shortcuts__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+  border-bottom: 1px solid var(--color-faint);
+  font-size: var(--text-sm);
+}
+.shortcuts__row dd { margin: 0; }
+.shortcuts__key { color: var(--color-mid); font-family: var(--font-sans); font-size: var(--text-md); font-weight: 500; }
+.shortcuts-open { justify-self: start; }

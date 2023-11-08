@@ -221,3 +221,13 @@ document contents. A native modal traps focus, Escape restores the opener, and
 other open modals retain shortcut ownership. Existing editor handlers take priority,
 including Dictum’s Ctrl+K/Cmd+K link shortcut in the markdown body. Opening
 search preserves unsubmitted metadata drafts instead of committing them on blur.
+
+### Virtus's single-key shortcuts
+
+Virtus also has shortcuts on plain keys (J, K, +, -, N, 1 to 5, the left and right
+arrows, and ? for the list). `domain/keys.ts` holds the one list that the key handler,
+tooltips, `aria-keyshortcuts` and the shortcuts dialog read. A key is ignored while
+typing or composing text, with a dialog or menu open, or with Ctrl, Alt or Cmd held;
+the arrows are also left to anything that scrolls sideways. The dialog's switch turns
+them all off for this browser (`essentia-virtus-shortcuts`), and the account panel
+opens the same dialog, so they can be turned back on without a key.

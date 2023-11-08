@@ -9,8 +9,8 @@ import '../ui.css'
 export interface HeaderViews {
   /** Names the navigation landmark, e.g. "Views". */
   label: string
-  /** hint: a short line beside the name in the phone view menu. */
-  items: { id: string; label: string; hint?: string }[]
+  /** hint: a short line beside the name in the phone view menu; title and aria-keyshortcuts: the tab's tooltip and key. */
+  items: { id: string; label: string; hint?: string; title?: string; 'aria-keyshortcuts'?: string }[]
   current: string
   onSelect: (id: string) => void
   /** The view menu's last item, after a rule (the app's New …); the tabs leave it out. */
@@ -82,6 +82,7 @@ function ViewTabs({ label, items, current, onSelect }: HeaderViews) {
     <nav className="ui-app-header__views" aria-label={label}>
       {items.map(item => (
         <button key={item.id} type="button" className="ui-view-tab" aria-current={item.id === current ? 'true' : undefined}
+          title={item.title} aria-keyshortcuts={item['aria-keyshortcuts']}
           onClick={() => onSelect(item.id)}>
           {item.label}
         </button>

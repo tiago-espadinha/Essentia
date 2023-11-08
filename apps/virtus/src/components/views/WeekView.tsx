@@ -2,6 +2,8 @@ import { Button, ChevronLeftIcon, ChevronRightIcon, currentLocale, formatNumber,
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
+import { useKeyHint } from '../../hooks/useShortcuts'
+import { EARLIER_ID, LATER_ID } from '../../domain/views'
 import { addDays, shortDate, weekOf, type Habit } from '../../domain/habits'
 import { firstWeek, stripWeeks, weekPercent } from '../../domain/week'
 import { WeekTable } from './WeekTable'
@@ -72,6 +74,7 @@ function WeekStrip({ habits, today, shown, onPick }: { habits: Habit[]; today: s
 export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekViewProps) {
   const current = weekOf(today)[0]
   const [monday, setMonday] = useState(current)
+  const hint = useKeyHint()
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const first = firstWeek(habits, today)
@@ -91,8 +94,8 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
         <Button className="week-today" icon={<span className="week-today__icon"><ReturnIcon /></span>} hidden={monday === current} onClick={() => show(current)}>
           <span className="week-today__label">{t('This week')}</span>
         </Button>
-        <IconButton ref={earlier} label={t('Earlier')} icon={<ChevronLeftIcon />} disabled={monday <= first} onClick={() => show(addDays(monday, -7))} />
-        <IconButton ref={later} label={t('Later')} icon={<ChevronRightIcon />} disabled={monday >= current} onClick={() => show(addDays(monday, 7))} />
+        <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={monday <= first} onClick={() => show(addDays(monday, -7))} />
+        <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={monday >= current} onClick={() => show(addDays(monday, 7))} />
       </TitleRow>
       <WeekStrip habits={habits} today={today} shown={monday} onPick={setMonday} />
       <WeekTable key={monday} habits={habits} days={weekOf(monday)} today={today} onToggle={onToggle} onLog={onLog} onShowStats={onShowStats} />

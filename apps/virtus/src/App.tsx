@@ -16,13 +16,17 @@ import { useTimer } from './hooks/useTimer'
 import { useReminders } from './hooks/useReminders'
 import { FIND_BUTTON_ID, HabitFindSheet } from './components/sidebar/HabitFindSheet'
 import { VirtusSidebar } from './components/sidebar/VirtusSidebar'
-import { activeFilters, addAmount, categoriesOf, controlId, isDone, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
+import { activeFilters, addAmount, categoriesOf, controlId, isDone, isNumeric, MAX_AMOUNT, queryHabits, statsId, stepId, tagsOf, timerId, todayKey, type Habit, type ListQuery } from './domain/habits'
 import { Toast, Toasts } from './components/common/Toasts'
 import { SYNC_FAILED, useHabits } from './hooks/useHabits'
 import { StatsView } from './components/views/StatsView'
 import { NewHabitDialog } from './components/habits/NewHabitDialog'
 import { rememberView, startView } from './data/startView'
-import { sectionsFor, VIEW_HINTS, VIEW_LABELS, type View } from './domain/views'
+import { readShortcutsOn } from './data/shortcuts'
+import type { ShortcutId } from './domain/keys'
+import { keyHint, ShortcutsOnContext, useShortcuts } from './hooks/useShortcuts'
+import { ShortcutsDialog } from './components/common/ShortcutsDialog'
+import { EARLIER_ID, LATER_ID, sectionsFor, VIEW_HINTS, VIEW_LABELS, type View } from './domain/views'
 import { WeekView } from './components/views/WeekView'
 import { MonthView } from './components/views/MonthView'
 import { YearView } from './components/views/YearView'
@@ -32,6 +36,8 @@ const NO_FILTER: ListQuery = { search: '', category: null, tag: null, sort: 'new
 // Null without a configured project: no sign-in, and habits stay on this device.
 const client = getSupabase()
 const NEW_HABIT_ID = 'new-habit'
+// No element has this id: focus falls back to the current view's tab, or the view menu on phone.
+const VIEW_TAB = 'view-tab'
 
 /** "Showing Mind and #morning and “run”", or null with no category, tag or search set. */
 function filterSummary(query: ListQuery): string | null {
@@ -64,6 +70,9 @@ export default function App() {
   const [query, setQuery] = useState(NO_FILTER)
   const [creating, setCreating] = useState(false)
   const [finding, setFinding] = useState(false)
+  const [shortcutsOn, setShortcutsOn] = useState(readShortcutsOn)
+  // The shortcuts dialog while open, with the element that gets focus back.
+  const [shortcutsFrom, setShortcutsFrom] = useState<{ opener: HTMLElement | null } | null>(null)
   const [deleted, setDeleted] = useState<{ habit: Habit; beforeId: string | null } | null>(null)
   // A failed sync toasts once each time it fails, then closes; the account panel keeps the state.
   const [syncToast, setSyncToast] = useState(false)
@@ -163,6 +172,77 @@ export default function App() {
     else setFocusId(focusId)
   }
 
+  /** Today's amount with one unit more or less, within 0 and the maximum. */
+  const stepped = (habit: Habit, step: 1 | -1) => Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
+
+  /** The habit whose row holds focus on Today. */
+  function focusedHabit(rows: Habit[]) {
+    const id = document.activeElement?.closest<HTMLElement>('.habit')?.dataset.motionItem
+    return rows.find((habit) => habit.id === id)
+  }
+
+  // Moves to the next check-in that can take focus: rows in the folded Done group on phone cannot.
+  function moveFocus(step: 1 | -1) {
+    const rows = sections.flatMap((section) => section.habits)
+    const from = focusedHabit(rows)
+    let at = from ? rows.indexOf(from) + step : step > 0 ? 0 : rows.length - 1
+    for (; at >= 0 && at < rows.length; at += step) {
+      const control = document.getElementById(controlId(rows[at]))
+      control?.focus()
+      if (control && document.activeElement === control) return
+    }
+  }
+
+  function stepFocused(step: 1 | -1) {
+    const habit = focusedHabit(filtered)
+    if (!habit || !isNumeric(habit)) return
+    const next = stepped(habit, step)
+    if (next === (habit.log[today] ?? 0)) return
+    log(habit.id, today, next)
+    afterCheckIn(habit, next, controlId(habit))
+  }
+
+  // Presses the view's own arrow, then keeps focus where it was, or on the arrow when that went with the old period.
+  function stepPeriod(id: string) {
+    const arrow = document.getElementById(id) as HTMLButtonElement | null
+    if (!arrow || arrow.disabled) return
+    const focused = document.activeElement as HTMLElement
+    arrow.click()
+    if (focused.isConnected) focused.focus()
+    else arrow.focus()
+  }
+
+  // The old view's controls go with it, so focus moves to the new view's tab.
+  function openView(next: View) {
+    if (next === view && !detailFor) return
+    setView(next)
+    setDetailHabitId(null)
+    setFocusId(VIEW_TAB)
+  }
+
+  useShortcuts(shortcutsOn, (id: ShortcutId) => {
+    const onToday = view === 'today' && !detailFor
+    const onPeriod = periodView && !detailFor
+    switch (id) {
+      case 'next':
+      case 'previous':
+        if (onToday) moveFocus(id === 'next' ? 1 : -1)
+        return onToday
+      case 'more':
+      case 'less':
+        if (onToday) stepFocused(id === 'more' ? 1 : -1)
+        return onToday
+      case 'earlier':
+      case 'later':
+        if (onPeriod) stepPeriod(id === 'earlier' ? EARLIER_ID : LATER_ID)
+        return onPeriod
+      case 'new': setCreating(true); break
+      case 'help': setShortcutsFrom({ opener: document.activeElement as HTMLElement | null }); break
+      default: openView(id)
+    }
+    return true
+  })
+
   function openTimer(habit: Habit) {
     if (!timer.session) timer.start(habit.id)
     setTimerReturnId(timerId(habit))
@@ -198,7 +278,7 @@ export default function App() {
         afterCheckIn(habit, value, controlId(habit))
       }}
       onStep={(habit, step) => {
-        const next = Math.min(MAX_AMOUNT, Math.max(0, addAmount(habit.log[today] ?? 0, step)))
+        const next = stepped(habit, step)
         log(habit.id, today, next)
         // Focus stays on the stepper that was pressed, or on the other one when this one is disabled by running out.
         const ranOut = step < 0 ? next === 0 : next >= MAX_AMOUNT
@@ -264,6 +344,7 @@ export default function App() {
 
   return (
     <CategoryToneContext value={tones}>
+    <ShortcutsOnContext value={shortcutsOn}>
       <AppHeader
         name="Virtus"
         icon="virtus"
@@ -272,7 +353,7 @@ export default function App() {
         back={detailFor ? { label: t('Back to {view}', { view: t(VIEW_LABELS[view]) }), onClick: () => closeDetail(detailFor) } : undefined}
         views={{
           label: t('Views'),
-          items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]), hint: t(VIEW_HINTS[id]) })),
+          items: (Object.keys(VIEW_LABELS) as View[]).map((id) => ({ id, label: t(VIEW_LABELS[id]), hint: t(VIEW_HINTS[id]), ...keyHint(shortcutsOn, id, t(VIEW_LABELS[id])) })),
           current: view,
           onSelect: (id) => {
             setView(id as View)
@@ -280,7 +361,7 @@ export default function App() {
           },
           action: { label: t('New habit'), onSelect: () => setCreating(true) },
         }}
-        create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
+        create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} {...keyHint(shortcutsOn, 'new', t('New habit'))} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
         actions={<>
           {habits.length > 0 && <FindButton count={activeFilters(query)} onClick={() => setFinding(true)} />}
           <Search key={searchSession} sessionKey={searchSession}
@@ -295,7 +376,7 @@ export default function App() {
             if (habit) setFocusId(controlId(habit))
           }} />
         </>}
-        account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
+        account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} onShortcuts={(opener) => setShortcutsFrom({ opener })} />}
       />
       <DeskLayout sidebar={<VirtusSidebar habits={habits} categories={categories} today={today} query={query} onQueryChange={setQuery} />}>
       <main className={`virtus virtus--${detailFor ? 'detail' : view}`} ref={mainRef}>
@@ -398,6 +479,11 @@ export default function App() {
           onClose={() => setEditing(null)}
         />
       )}
+
+      {shortcutsFrom && (
+        <ShortcutsDialog on={shortcutsOn} onChange={setShortcutsOn} opener={shortcutsFrom.opener} onClose={() => setShortcutsFrom(null)} />
+      )}
+    </ShortcutsOnContext>
     </CategoryToneContext>
   )
 }

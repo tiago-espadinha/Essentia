@@ -10,6 +10,10 @@ export const VIEW_LABELS: Record<View, string> = {
   stats: 'Stats',
 }
 
+/** The period views' arrows, which ← and → press. */
+export const EARLIER_ID = 'period-earlier'
+export const LATER_ID = 'period-later'
+
 /** One short line beside each view's name in the phone view menu. */
 export const VIEW_HINTS: Record<View, string> = {
   today: 'Tick off today',

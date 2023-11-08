@@ -350,6 +350,17 @@ export const messages: Record<string, string> = {
   "A timer is running for “{name}”": "Há um temporizador a decorrer para “{name}”",
   "Open the timer for “{name}”": "Abrir o temporizador de “{name}”",
   "Start a timer for “{name}”": "Iniciar um temporizador para “{name}”",
+  "Keyboard shortcuts": "Atalhos de teclado",
+  "Single-key shortcuts": "Atalhos de uma só tecla",
+  "On Today": "Em Hoje",
+  "In Week, Month and Year": "Em Semana, Mês e Ano",
+  "Anywhere": "Em qualquer vista",
+  "Next habit": "Hábito seguinte",
+  "Previous habit": "Hábito anterior",
+  "One more on the focused habit": "Mais um no hábito em foco",
+  "One less on the focused habit": "Menos um no hábito em foco",
+  "One more": "Mais um",
+  "One less": "Menos um",
 }
 
 export const t = createTranslator(messages)

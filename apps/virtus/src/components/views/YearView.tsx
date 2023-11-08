@@ -2,6 +2,8 @@ import { Button, ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, Ti
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
+import { useKeyHint } from '../../hooks/useShortcuts'
+import { EARLIER_ID, LATER_ID } from '../../domain/views'
 import { describeSchedule, formatHabitAmount, isNumeric, statsId, type Habit } from '../../domain/habits'
 import { firstYear, habitHeat, percent, tally as habitTally, yearDays, yearHeat, yearWeeks, type HabitHeatDay } from '../../domain/stats'
 import { CategoryMarker } from '../common/CategoryMarker'
@@ -68,6 +70,7 @@ export function YearView({ habits, today, onShowStats }: YearViewProps) {
   const current = Number(today.slice(0, 4))
   const first = firstYear(habits, today)
   const [year, setYear] = useState(current)
+  const hint = useKeyHint()
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const all = yearHeat(habits, year, today)
@@ -83,8 +86,8 @@ export function YearView({ habits, today, onShowStats }: YearViewProps) {
     <>
       <TitleRow title={String(year)}>
         {year !== current && <Button onClick={() => show(current)}>{t('This year')}</Button>}
-        <IconButton ref={earlier} label={t('Earlier')} icon={<ChevronLeftIcon />} disabled={year <= first} onClick={() => show(year - 1)} />
-        <IconButton ref={later} label={t('Later')} icon={<ChevronRightIcon />} disabled={year >= current} onClick={() => show(year + 1)} />
+        <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={year <= first} onClick={() => show(year - 1)} />
+        <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={year >= current} onClick={() => show(year + 1)} />
       </TitleRow>
       <section className="year" aria-labelledby="year-all-title">
         <div className="year__header">

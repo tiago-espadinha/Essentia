@@ -811,9 +811,10 @@ button.week-cell--done { background: transparent; }
 .week-strip__fill { stroke: var(--color-accent); }
 .week-strip__rate { display: block; margin-top: var(--space-0-5); font-size: var(--text-2xs); color: var(--color-mid); }
 
-/* The return-to-today icon is phone only; wider screens keep the labelled button. */
-.week-today__icon { display: none; }
-.week-today[hidden] { display: none; }
+/* Back to the current period. It keeps its place while hidden, so the row keeps its height. The icon is
+   for phones in Week and Month; elsewhere the button shows its label. */
+.period-now[hidden] { display: inline-flex; visibility: hidden; }
+.period-now__icon { display: none; }
 
 /* Phone: names and the seven days fit the width. The days share what a 64 px name leaves until
    their columns reach about 50 px; from there the name takes the rest. */
@@ -832,20 +833,19 @@ button.week-cell--done { background: transparent; }
   .week .week-cell__input[data-long] { padding-inline-end: 0; }
   .week .week-cell__input[data-long],
   .week tfoot .week__figure[data-long] { font-family: var(--font-sans); font-size: var(--text-2xs); font-weight: 500; }
-  /* One line: dates, the return icon, then the arrows. The icon's slot stays while it is hidden. */
-  .virtus--week .ui-title-row { flex-wrap: nowrap; }
-  .virtus--week .ui-title-row__title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .virtus--week .ui-title-row, .virtus--week .ui-title-row__controls { column-gap: var(--space-1); }
-  .week-today { width: 44px; padding: 0; justify-content: center; }
-  .week-today[hidden] { display: inline-flex; visibility: hidden; }
-  .week-today__icon { display: inline-flex; }
-  .week-title__year, .week-today__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .virtus--week .ui-title-row__controls { flex: 1; justify-content: flex-end; }
+  /* Week and Month, one line: the period, the return icon, then the arrows. */
+  :is(.virtus--week, .virtus--month) .ui-title-row { flex-wrap: nowrap; }
+  :is(.virtus--week, .virtus--month) .ui-title-row__title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(.virtus--week, .virtus--month) .ui-title-row, :is(.virtus--week, .virtus--month) .ui-title-row__controls { column-gap: var(--space-1); }
+  :is(.virtus--week, .virtus--month) .period-now { width: 44px; padding: 0; justify-content: center; }
+  :is(.virtus--week, .virtus--month) .period-now__icon { display: inline-flex; }
+  .week-title__year, :is(.virtus--week, .virtus--month) .period-now__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :is(.virtus--week, .virtus--month) .ui-title-row__controls { flex: 1; justify-content: flex-end; }
 }
 
 /* Below 360 px the 26 px dates no longer clear the icon slot and the arrows. */
 @media (max-width: 359px) {
-  .virtus--week .ui-title-row__title { font-size: var(--text-xl); }
+  :is(.virtus--week, .virtus--month) .ui-title-row__title { font-size: var(--text-xl); }
 }
 
 @media (forced-colors: active) {

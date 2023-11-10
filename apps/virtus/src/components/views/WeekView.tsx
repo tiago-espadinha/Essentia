@@ -1,4 +1,4 @@
-import { Button, ChevronLeftIcon, ChevronRightIcon, currentLocale, formatNumber, IconButton, ReturnIcon, TitleRow } from '@essentia/ui'
+import { ChevronLeftIcon, ChevronRightIcon, currentLocale, formatNumber, IconButton, TitleRow } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
@@ -6,6 +6,7 @@ import { useKeyHint } from '../../hooks/useShortcuts'
 import { EARLIER_ID, LATER_ID } from '../../domain/views'
 import { addDays, shortDate, weekOf, type Habit } from '../../domain/habits'
 import { firstWeek, stripWeeks, weekPercent } from '../../domain/week'
+import { PeriodNow } from './PeriodNow'
 import { WeekTable } from './WeekTable'
 
 interface WeekViewProps {
@@ -90,10 +91,7 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
   return (
     <>
       <TitleRow title={weekTitle(monday)}>
-        {/* Phone: a drawn icon in a slot kept while it is hidden, so the arrows never move. */}
-        <Button className="week-today" icon={<span className="week-today__icon"><ReturnIcon /></span>} hidden={monday === current} onClick={() => show(current)}>
-          <span className="week-today__label">{t('This week')}</span>
-        </Button>
+        <PeriodNow label={t('This week')} hidden={monday === current} onClick={() => show(current)} />
         <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={monday <= first} onClick={() => show(addDays(monday, -7))} />
         <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={monday >= current} onClick={() => show(addDays(monday, 7))} />
       </TitleRow>

@@ -1168,9 +1168,9 @@ describe('week and habit stats', () => {
     store([{ name: 'Steps' }])
     renderApp()
     click(buttonNamed('Week'))
-    expect(document.querySelector('.week-today')).toHaveProperty('hidden', true)
+    expect(document.querySelector('.period-now')).toHaveProperty('hidden', true)
     click(buttonNamed('Earlier'))
-    expect(document.querySelector('.week-today')).toHaveProperty('hidden', false)
+    expect(document.querySelector('.period-now')).toHaveProperty('hidden', false)
   })
 
   it('marks amounts and counts of four or more characters as long, except while typing', () => {

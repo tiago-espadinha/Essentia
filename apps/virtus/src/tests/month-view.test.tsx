@@ -1,5 +1,5 @@
 import { act } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Habit } from '../domain/habits'
 import { STORAGE_KEY } from '../data/storage'
 import { $, buttonNamed, click, renderApp, setupApp, TODAY, type } from './testing'
@@ -137,6 +137,18 @@ describe('month view', () => {
     click(buttonNamed('This month'))
     expect($('h1').textContent).toBe('August 2022')
     expect(document.activeElement).toBe(buttonNamed('Earlier'))
+  })
+
+  it('hides This month on the current month, keeping its place, and shortens the title on phones', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    store([{ name: 'Stretch', log: { '2022-06-20': 1 } }])
+    renderApp()
+    click(buttonNamed('Month'))
+    expect($('h1').textContent).toBe('Aug 2022')
+    expect($('.period-now')).toHaveProperty('hidden', true)
+    click(buttonNamed('Earlier'))
+    expect($('h1').textContent).toBe('Jul 2022')
+    expect($('.period-now')).toHaveProperty('hidden', false)
   })
 
   it('switches phones between the calendar and the habits, keeping the choice from month to month', () => {

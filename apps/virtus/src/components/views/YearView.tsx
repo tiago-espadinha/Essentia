@@ -1,4 +1,4 @@
-import { Button, ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, TitleRow } from '@essentia/ui'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
@@ -11,6 +11,7 @@ import { openFromRow } from '../common/rowOpen'
 import { UnitLine } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from './HeatGrid'
 import { amountExtra, monthName } from './heatText'
+import { PeriodNow } from './PeriodNow'
 
 interface YearViewProps {
   habits: Habit[]
@@ -85,7 +86,7 @@ export function YearView({ habits, today, onShowStats }: YearViewProps) {
   return (
     <>
       <TitleRow title={String(year)}>
-        {year !== current && <Button onClick={() => show(current)}>{t('This year')}</Button>}
+        <PeriodNow label={t('This year')} hidden={year === current} onClick={() => show(current)} />
         <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={year <= first} onClick={() => show(year - 1)} />
         <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={year >= current} onClick={() => show(year + 1)} />
       </TitleRow>

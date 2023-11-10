@@ -78,7 +78,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 | Checkbox | Done state, and progress for amounts | A 24 px hand-drawn box (four sketched strokes, 1.5 px, overshooting at the corners; the tick 2.4 px): `--color-line-strong` when open, accent when partly or fully done. Partial = fine diagonal hatching in the accent rising from the bottom by the share of the goal; done = a hand-drawn accent tick that overshoots the box, no fill. A 44 px hit area on phone |
 | Overview figure | The top of the 280 px sidebar | 13 px muted line ("Today, Sunday 6 December"), 56 px handwritten figure ("3/6"), 13 px muted caption, a drawn 4 px accent meter that repeats the text |
 | Stat strip | Stats views | Four figures, serif numbers, two by two on phone |
-| Title row | The pane heading | 26 px Plex Serif 500 naming the period or view ("Sunday, 6 December", "30 Nov – 6 Dec 2026"), then on the right a back-to-now button when away from the current period ("This week") and 36 px bordered Earlier / Later arrows; Later is disabled at the current period |
+| Title row | The pane heading | 26 px Plex Serif 500 naming the period or view ("Sunday, 6 December", "30 Nov – 6 Dec 2026"), then on the right a back-to-now button ("This week"; hidden on the current period but keeping its place, so the row's height never changes) and 36 px bordered Earlier / Later arrows; Later is disabled at the current period |
 | Text input, select, textarea | Data entry | 40 px (44 px in the account sheet and on phone), sketched `--color-line-strong` outline, the uneven radius, 16 px text, 13 px 500 label above, inline validation in danger colour. Numbers take a decimal comma or point (1.5 or 1,5) |
 | Metadata label | Short metadata | 12 px Plex Sans in `--color-mid`, joined with " · " (category · schedule · #tags); numbers tabular. No mono |
 | List row | Tasks, transactions, habits, notes | Hairline separators, no cards, at least 48 px; selected = sidebar-surface background with a 2 px inset accent bar; metadata on a 12 px muted second line led by the category dot |
@@ -190,8 +190,9 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     the dialog shows it in full. The Week total column is
     dropped and the week's percentage (handwritten, 25 px, accent) sits in the title row
     before This week and the arrows.
-  - Month: title row with the month, Earlier and Later arrows and This month (kept
-    on phone), then a calendar of daily completion in the heatmap steps (up to three
+  - Month: title row with the month, Earlier and Later arrows and This month (on
+    phones one line as in Week, with the same return icon labelled This month and the
+    month shortened, "Sept 2026"), then a calendar of daily completion in the heatmap steps (up to three
     category dots per day; today's date on a paper chip; the picked day ringed
     outside its cell; later days drawn but not pickable). Picking a day opens its
     editor beside the calendar from 1024 px (calendar up to 36rem, editor up to

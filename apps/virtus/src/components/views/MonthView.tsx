@@ -1,7 +1,8 @@
-import { Button, ChevronLeftIcon, ChevronRightIcon, formatDate, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { ChevronLeftIcon, ChevronRightIcon, formatDate, formatNumber, IconButton, TitleRow } from '@essentia/ui'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
+import { useNarrow } from '../../hooks/useNarrow'
 import { useKeyHint } from '../../hooks/useShortcuts'
 import { EARLIER_ID, LATER_ID } from '../../domain/views'
 import { WEEK, WEEKDAY_NAMES, type Habit } from '../../domain/habits'
@@ -9,6 +10,7 @@ import { addMonths, firstMonth, monthDays, monthHeat, monthOf, monthWeeks, type 
 import { CategoryMarker } from '../common/CategoryMarker'
 import { DayEditor } from './DayEditor'
 import { HabitDays } from './HabitDays'
+import { PeriodNow } from './PeriodNow'
 import { longDay } from '../common/cellText'
 
 type Part = 'calendar' | 'habits'
@@ -26,7 +28,7 @@ interface MonthViewProps {
   onShowStats: (habit: Habit) => void
 }
 
-const monthTitle = (month: string) => formatDate(new Date(`${month}-01T12:00:00`), { month: 'long', year: 'numeric' })
+const monthTitle = (month: string, style: 'long' | 'short' = 'long') => formatDate(new Date(`${month}-01T12:00:00`), { month: style, year: 'numeric' })
 
 function dayLabel(item: MonthDay) {
   const { done, due } = item.tally
@@ -116,6 +118,7 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
   const [picked, setPicked] = useState(today)
   const [part, setPart] = useState<Part>('calendar')
   const hint = useKeyHint()
+  const narrow = useNarrow()
   const earlier = useRef<HTMLButtonElement>(null)
   const later = useRef<HTMLButtonElement>(null)
   const editor = useRef<HTMLDivElement>(null)
@@ -142,8 +145,9 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
 
   return (
     <div className="month-view" data-part={part}>
-      <TitleRow title={monthTitle(month)}>
-        {month !== current && <Button onClick={() => show(current)}>{t('This month')}</Button>}
+      {/* Phones shorten the month, so every title fits beside the buttons. */}
+      <TitleRow title={monthTitle(month, narrow ? 'short' : 'long')}>
+        <PeriodNow label={t('This month')} hidden={month === current} onClick={() => show(current)} />
         <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={month <= first} onClick={() => show(addMonths(month, -1))} />
         <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={month >= current} onClick={() => show(addMonths(month, 1))} />
       </TitleRow>

@@ -1,6 +1,6 @@
 
 
-/* Acta on Desk: today's figure, lists and categories beside the list (from 1024 px). */
+/* Acta on the desk shell: the sidebar is shared; the header holds the four views, the pane the current one. */
 
 /* Buttons */
 .button-primary {
@@ -268,12 +268,10 @@
 
 .categories__list { list-style: none; }
 
-/* Name and count on the left, actions on the right, however long the name runs. */
+/* Actions sit under the name and count: the sidebar column is narrow. */
 .categories__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
   min-height: 44px;
   padding-block: var(--space-1);
   border-top: 1px solid var(--color-faint);
@@ -292,7 +290,7 @@
 
 .categories__actions {
   display: flex;
-  margin-right: calc(-1 * var(--space-2));
+  margin-left: calc(-1 * var(--space-2));
 }
 
 .dialog__body {
@@ -644,131 +642,28 @@
 .add__summary::before { content: '· '; color: var(--color-mid); }
 
 /* Empty status regions stay in the page, so what they say next is announced, but out of the flow. */
-.acta-main > :is(.undo, .acta-added):empty { position: absolute; }
+.acta > :is(.undo, .acta-added):empty { position: absolute; }
 .acta-added { color: var(--color-mid); font-size: var(--text-sm); }
 
-/* Sidebar rows: lists and categories, 40 px, the current one on paper. */
-.acta-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease);
-}
+.acta { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; max-width: 780px; padding-top: var(--space-6); }
 
-.acta-row:hover { background: var(--color-side); }
-.acta-row[aria-current='true'],
-.acta-row[aria-pressed='true'] { background: var(--color-side); font-weight: 500; }
-.acta-row__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.acta-row__count { color: var(--color-mid); font-weight: 400; font-variant-numeric: tabular-nums; }
-/* The marker sits in the row's own gap. */
-.acta-row .category-marker { flex: none; margin-right: 0; }
+/* The next seven days: weekday, date and a handwritten count in seven equal columns. */
+.next-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.next-days__day { display: flex; flex-direction: column; align-items: center; color: var(--color-mid); font-size: var(--text-xs); }
+.next-days__date { color: var(--color-ink); font-size: var(--text-sm); }
+.next-days__count { min-height: 24px; font-family: var(--font-hand); font-size: var(--hand-lg); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); }
 
-.acta-categories__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-2);
-  padding-left: var(--space-3);
-}
+.find-sheet__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2); }
 
-.acta-categories__title {
-  color: var(--color-mid);
-  font-size: var(--text-label);
-  font-weight: 500;
-}
-
-.acta-main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-
-/* Below 1024 px the sidebar's parts take their own places: the lists become a
-   full-width tab row under the header, categories wrap as a row of pills. */
-@media (max-width: 1023px) {
-  .acta {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    padding: 0 var(--space-6) var(--space-16);
-  }
-
-  .acta-side { display: contents; }
-
-  .acta-lists {
-    order: -1;
-    display: flex;
-    margin-inline: calc(-1 * var(--space-6));
-    padding: 0 var(--space-2);
-    overflow-x: auto;
-    border-bottom: 1px solid var(--color-faint);
-  }
-
-  .acta-lists__item {
-    flex: 1 0 auto;
-    justify-content: center;
-    width: auto;
-    gap: var(--space-1);
-    min-height: var(--control-height);
-    margin-bottom: -1px;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    color: var(--color-mid);
-  }
-
-  .acta-lists__item .acta-row__name { flex: none; }
-  .acta-lists__item:hover { background: transparent; color: var(--color-ink); }
-  .acta-lists__item[aria-current='true'] { border-bottom-color: var(--color-accent); background: transparent; color: var(--color-ink); }
-
-  /* After the list, so quick add stays near the top. */
-  .acta-categories { order: 1; }
-  .acta-categories__rows { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-  .acta-categories__item { width: auto; border: 1px solid var(--color-line-strong); border-radius: var(--radius-full); }
-}
-
-/* Phone: 44 px controls, the figure on one line, no visible title (the tab row names the view). */
+/* Phone: 44 px controls; the figure and view menu stand in for the title except on Today, and New task for the add field. */
 @media (max-width: 767px) {
-  .acta { padding-inline: var(--space-4); padding-bottom: var(--space-24); }
-  .acta-lists { margin-inline: calc(-1 * var(--space-4)); }
-  .acta-row, .categories__toggle, .add__options-toggle, .editor .due-field__clear { min-height: var(--control-height); }
+  .acta { padding-top: var(--space-4); }
+  .acta--today { padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
+  .acta:not(.acta--today) > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .acta > .add { display: none; }
+  .categories__toggle, .editor .due-field__clear { min-height: var(--control-height); }
   .input { min-height: 44px; }
-  .add__key { display: none; }
   .editor__row { grid-template-columns: 1fr; }
-
-  .acta-side__figure .ui-overview { grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--space-2); }
-  .acta-side__figure .ui-overview > :not(.ui-overview__value, .ui-overview__caption) { grid-column: 1 / -1; }
-
-  .acta-main .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-
-@media (min-width: 1024px) {
-  .acta {
-    display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
-    gap: var(--space-12);
-    align-items: start;
-    padding: var(--space-8);
-  }
-
-  .acta-side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    align-self: stretch;
-    margin-right: calc(-1 * var(--space-6));
-    padding-right: var(--space-6);
-    border-right: 1px solid var(--color-faint);
-  }
-
-  .acta-lists, .acta-categories__rows { display: flex; flex-direction: column; gap: var(--space-0-5); }
-  .acta-main { max-width: 720px; }
 }
 
 /* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */

@@ -82,19 +82,19 @@ export function addTask(text: string) {
   submit($<HTMLFormElement>('form.add'))
 }
 
-function rowNamed(selector: string, name: string): HTMLButtonElement {
+function rowNamed(selector: string, label: string, name: string): HTMLButtonElement {
   const match = [...container.querySelectorAll<HTMLButtonElement>(selector)].find(
-    (row) => row.querySelector('.acta-row__name')?.textContent === name,
+    (row) => (label ? row.querySelector(label) : row)?.textContent === name,
   )
   if (!match) throw new Error(`No row named ${name}`)
   return match
 }
 
-/** A sidebar list (Today, Upcoming, Someday, Done); its count is part of its text. */
-export const listNamed = (name: string) => rowNamed('.acta-lists__item', name)
+/** A header view tab (Today, Upcoming, Someday, Done). */
+export const listNamed = (name: string) => rowNamed('.ui-view-tab', '', name)
 
 /** A sidebar category row, which filters the list. */
-export const categoryNamed = (name: string) => rowNamed('.acta-categories__item', name)
+export const categoryNamed = (name: string) => rowNamed('.ui-desk__filters .category-list__row', '.category-list__name', name)
 
 /** The undo notice; other status regions (added to, category moves) sit beside it. */
 export const undoText = () => $('.undo').textContent

@@ -90,7 +90,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
 ## Responsive behavior
 - 375px: full-width working views with 16 px gutters, no horizontal page overflow,
   and touch targets at least 44 px (Week's cells may be narrower on phone). Phone means below 768 px: 64 px header (the
-  sidebar shell puts its view menu in it; Acta and Merces keep a 52 px tab row under
+  sidebar shell puts its view menu in it; Merces keeps a 52 px tab row under
   it), 44 px controls, bottom-sheet dialogs (except Virtus's amount dialog) and the create pill. On
   phones search, categories and tags sit behind one Find button that opens a sheet
   (Clear all, Done). Folio uses one pane at a time with a back control.
@@ -103,8 +103,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   (24 px padding, 32 px on the outer edge, hairline on its right) beside the pane
   (36 px side padding). The pane has no tab bar and opens with its content. The
   views are 15 px tabs in the header, between the app name and the actions, with a
-  sketched accent underline on the current one; from 1024 px the first tab lines up
-  with the pane's content. The "New …" button sits in the header before Search.
+  sketched accent underline on the current one. The "New …" button sits in the header before Search.
   Tabs swap only the pane; the sidebar, its scroll position and its filters stay.
   Filters apply in every tab and stay set when you switch. Below 1024 px the summary
   sits above the pane and search and filters share one Find icon button (the lens),
@@ -131,14 +130,25 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   returns focus. Other apps' selects stay native until they move to it.
   "New …" is the create pill. There is no
   active-filter chip: the sidebar shows the filters from 1024 px and the Find badge
-  counts them below that (owner decisions 2026-12-11). Acta and Merces move to this shell when
-  the shared sidebar reaches them; until then their 320 px layouts below still hold.
-- Acta (Desk): from 1024 px a 320 px sidebar (overview figure, the Today,
-  Upcoming, Someday and Done lists, then categories) beside a workspace of at most
-  720 px, with a 48 px gap, hairline divider and 32 px outer gutters. Below 1024 px
-  the lists become a full-width tab row under the header, the figure sits above the
-  quick add and categories wrap as pills after the list; below 768 px the title row
-  is hidden (the tab row names the view) and "New task" is the create pill.
+  counts them below that (owner decisions 2026-12-11). Merces moves to this shell when
+  the shared sidebar reaches it; until then its 320 px layout below still holds.
+- Acta (direction C, picked 2026-12-23: the sidebar shell, with the open task beside
+  the list; the panel is not built yet). Tabs: Today, Upcoming, Someday, Done, with
+  the tagline "Your tasks". View menu hints: "What is due today", "The week ahead",
+  "No day yet", "What you finished", then New task.
+  - Sidebar: today's figure, handwritten "1/3" (caption "done today", with the overdue
+    count when there is one; meter); Next seven days, seven columns of weekday letter,
+    date and a handwritten count of open tasks (blank when none; each day read in full
+    to screen readers); Categories with Manage in the head, All tasks first (rows from
+    two categories up; pressing the chosen one clears it). The view tabs carry no counts.
+  - Pane (at most 780 px): Today is titled with the date, with "All tasks" or
+    "Showing …" beside it; other views show their name. The quick add sits under the
+    title from 768 px, then the All, Open and High priority chips.
+  - Phone: the figure is one handwritten line ("1/3 done today" or "Nothing due
+    today") with its meter on every view; only Today shows a title and the New task
+    pill; there is no quick add, so New task is the pill or the menu item.
+  - Below 1024 px, Find opens a sheet with the categories and Manage; its badge counts
+    the chosen category.
 - Virtus (direction D, approved 2026-12-06). Tabs: Today, Week, Month, Year, Stats.
   - Sidebar: the overview figure (daily habits done today, how many under way),
     Streaks (top three daily streaks as hairline rows), Last 15 weeks (heatmap of

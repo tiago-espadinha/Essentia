@@ -41,12 +41,13 @@ export function DeskSidebar({ label, summary, filters }: DeskSidebarProps) {
  * A titled block of the sidebar under a hairline: a 17 px serif name, an optional
  * note on the right. A labelled group, not a region landmark, and not a heading, since the sidebar comes before the page's h1.
  */
-export function DeskSection({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
+export function DeskSection({ id, title, note, action, children }: { id: string; title: string; note?: string; /** A control beside the title, such as Manage. */ action?: ReactNode; children: ReactNode }) {
   return (
     <div className="ui-desk-section" role="group" aria-labelledby={id}>
       <div className="ui-desk-section__head">
         <p id={id} className="ui-desk-section__title">{title}</p>
         {note && <p className="ui-desk-section__note">{note}</p>}
+        {action}
       </div>
       {children}
     </div>

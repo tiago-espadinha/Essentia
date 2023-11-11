@@ -1,5 +1,5 @@
 import { t } from './locale'
-import { AppHeader, Button, CreatePill, DeskLayout, formatDate, formatNumber, PlusIcon, Search, SearchIcon, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
@@ -363,7 +363,7 @@ export default function App() {
         }}
         create={<Button id={NEW_HABIT_ID} variant="primary" icon={<PlusIcon />} {...keyHint(shortcutsOn, 'new', t('New habit'))} onClick={() => setCreating(true)}>{t('New habit')}</Button>}
         actions={<>
-          {habits.length > 0 && <FindButton count={activeFilters(query)} onClick={() => setFinding(true)} />}
+          {habits.length > 0 && <FindButton id={FIND_BUTTON_ID} count={activeFilters(query)} onClick={() => setFinding(true)} />}
           <Search key={searchSession} sessionKey={searchSession}
           sourceLabel={t('Your Habits')}
           sourceState={auth.status === 'loading' ? 'loading' : syncState === 'failed' && habits.length === 0 ? 'unavailable' : 'ready'}
@@ -485,22 +485,5 @@ export default function App() {
       )}
     </ShortcutsOnContext>
     </CategoryToneContext>
-  )
-}
-
-/** Below 1024 px, where the sidebar's filters and the header's Search are hidden: opens the Find sheet; the badge counts the active filters, search included. */
-function FindButton({ count, onClick }: { count: number; onClick: () => void }) {
-  return (
-    <button id={FIND_BUTTON_ID} type="button" className="ui-icon-button ui-header-find" title={t('Find')} aria-haspopup="dialog" onClick={onClick}>
-      <SearchIcon />
-      <span className="visually-hidden">{t('Find')}</span>
-      {count > 0 && (
-        <span className="ui-filter-count">
-          <span className="visually-hidden">, </span>
-          {formatNumber(count)}
-          <span className="visually-hidden"> {t('active')}</span>
-        </span>
-      )}
-    </button>
   )
 }

@@ -31,6 +31,7 @@ export const messages = {
   "Back to ": "Voltar a ",
   "Close": "Fechar",
   "Find": "Encontrar",
+  "active": "em uso",
   "Clear all": "Limpar tudo",
   "Done": "Concluir",
   "Categories": "Categorias",

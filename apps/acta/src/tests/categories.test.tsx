@@ -52,7 +52,7 @@ describe('filtering by category', () => {
       { text: 'Two', category: 'WORK' },
       { text: 'Three', category: 'Home' },
     ])
-    expect([...document.querySelectorAll('.acta-categories__item .acta-row__name')].map((row) => row.textContent)).toEqual(['Home', 'work'])
+    expect([...document.querySelectorAll('.ui-desk__filters .category-list__name')].map((row) => row.textContent)).toEqual(['All tasks', 'Home', 'work'])
     click(categoryNamed('work'))
     expect(taskTexts()).toEqual(['One', 'Two'])
   })
@@ -113,7 +113,7 @@ describe('managing categories', () => {
 
     expect(document.querySelector('dialog')).toBeNull()
     expect(categoryOf('Write')).toBe('Office hours')
-    expect($('#list-title').textContent).toBe('Someday · Office hours')
+    expect($('.title-note').textContent).toBe('Showing Office hours')
     expect(taskTexts()).toEqual(['Write'])
     expect(document.activeElement).toBe(buttonNamed('Rename “Office hours”'))
     expect($('.categories__status').textContent).toBe('Tasks filed under “Work” are now under “Office hours”.')
@@ -210,7 +210,7 @@ describe('category colours', () => {
       expect(marker.getAttribute('aria-hidden')).toBe('true')
       expect(marker.nextElementSibling?.textContent).toBe(name)
       // The name stays the button's accessible text; the dot adds nothing to it.
-      expect(row.textContent).toMatch(new RegExp(`^${name}\\d+$`))
+      expect(row.textContent).toMatch(new RegExp(`^${name}, \\d+$`))
     }
     expect(markerTone(categoryNamed('General'))).toBe('0')
     expect(markerTone(rowOf('Misc')?.querySelector('.task__tag'))).toBe('0')

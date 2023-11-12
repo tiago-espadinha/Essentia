@@ -28,30 +28,6 @@
 .side-streaks__name { min-width: 0; overflow-wrap: anywhere; }
 .side-streaks__days { font-family: var(--font-hand); font-size: var(--hand-xs); font-weight: 600; line-height: var(--leading-hand); color: var(--color-accent); white-space: nowrap; }
 
-.category-list { display: grid; margin: 0; padding: 0; list-style: none; }
-.category-list__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: calc(100% + 2 * var(--space-2));
-  min-height: 32px;
-  margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--color-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.category-list__row:hover { background: var(--color-faint); }
-.category-list__row[aria-pressed='true'] { font-weight: 600; background: var(--color-faint); border-image: var(--sketch-accent) 9 / 9px stretch; }
-.category-list__row .category-marker { margin-right: 0; }
-.category-list__spacer { width: 8px; flex: none; }
-.category-list__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.category-list__count { color: var(--color-mid); font-variant-numeric: tabular-nums; }
-
 /* Tag chips wrap; rows 16 px apart keep the 44 px phone hit areas (30 px chip + 7 px each side) from overlapping. */
 .tag-list { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-2); margin: 0; padding: 0; list-style: none; }
 /* A 30-character tag is wider than the sidebar: its chip wraps instead of overflowing. */
@@ -60,11 +36,6 @@
 .tag-list__count { opacity: 0.7; font-variant-numeric: tabular-nums; }
 
 .find { display: grid; gap: var(--space-2); }
-
-/* The find sheet below 1024 px: the sidebar's groups, rows tall enough to tap. */
-.find-sheet__group { display: grid; gap: var(--space-2); }
-.find-sheet__title { margin: 0; color: var(--color-mid); font-size: var(--text-sm); font-weight: 500; }
-.find-sheet__group .category-list__row { min-height: var(--control-height); }
 
 /* Phone: room for the create pill on Today; the header's view menu names the view, so the title row is
    hidden, except on Today, Week, Month and Year (Today shows its date, the others the period and arrows). */
@@ -379,8 +350,6 @@
   font-weight: 600;
   line-height: var(--leading-hand);
 }
-
-.title-note { color: var(--color-mid); font-size: var(--text-label); }
 
 /* From tablet up the timer has a 40 px column of its own before the streak; rows
    without one keep it empty, so amounts line up down the list. */

@@ -85,7 +85,12 @@ export function Dialog({ title, titleId, returnFocusId, onClose, children, foote
         }
       }}
       // Chrome lets a repeated Esc through even when cancel is refused; a question then reopens.
-      onClose={onClose ?? (() => ref.current?.showModal())}
+      // React bubbles close from a dialog nested inside this one; only its own counts.
+      onClose={(event) => {
+        if (event.target !== event.currentTarget) return
+        if (onClose) onClose()
+        else ref.current?.showModal()
+      }}
       onCancel={(event) => {
         if (!onClose) event.preventDefault()
       }}

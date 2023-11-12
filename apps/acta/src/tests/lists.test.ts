@@ -4,7 +4,6 @@ import {
   DEFAULT_CATEGORY,
   groupUpcoming,
   inList,
-  listCounts,
   listOf,
   tasksInView,
   todayFigure,
@@ -53,11 +52,9 @@ describe('lists', () => {
     }
   })
 
-  it('agrees between the counts, the figure and the lists', () => {
-    const counts = listCounts(tasks, today)
-    expect(counts).toEqual({ today: 3, upcoming: 2, someday: 1, done: 4 })
-    for (const list of ['today', 'upcoming', 'someday', 'done'] as const) expect(view(list)).toHaveLength(counts[list])
-    expect(todayFigure(tasks, today)).toEqual({ done: 1, total: counts.today })
+  it('agrees between the figure and the lists', () => {
+    for (const [list, count] of [['today', 3], ['upcoming', 2], ['someday', 1], ['done', 4]] as const) expect(view(list)).toHaveLength(count)
+    expect(todayFigure(tasks, today)).toEqual({ done: 1, total: 3 })
   })
 
   it('has an empty figure with no tasks', () => {
@@ -123,19 +120,15 @@ describe('ordering by time', () => {
     order('today', timed)
     expect(ids(timed)).toEqual(['b', 'a'])
   })
-
-  it('counts the same with times as without', () => {
-    expect(listCounts(tasks.map((each) => (each.due ? { ...each, time: '09:00' } : each)), today)).toEqual(listCounts(tasks, today))
-  })
 })
 
 describe('groupUpcoming', () => {
-  it('groups the next six days by day, then the rest as later', () => {
+  it('groups the next seven days by day, then the rest as later', () => {
     const upcoming = [
       task({ id: 'a', due: '2026-11-30' }),
       task({ id: 'b', due: '2026-11-30' }),
       task({ id: 'c', due: '2026-12-05' }),
-      task({ id: 'd', due: '2026-12-06' }),
+      task({ id: 'd', due: '2026-12-07' }),
       task({ id: 'e', due: '2027-01-02' }),
     ]
     expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([

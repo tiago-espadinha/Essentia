@@ -282,8 +282,6 @@ export const messages: Record<string, string> = {
   "“{search}”": "«{search}»",
   "Showing {filters}": "A mostrar {filters}",
   "and": "e",
-  "Find": "Encontrar",
-  "active": "em uso",
   "{name}, {day}": "{name}, {day}",
   "not scheduled": "não previsto",
   "not done": "por fazer",

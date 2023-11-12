@@ -1,12 +1,13 @@
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
-import { AppHeader, Button, CreatePill, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
 import { t } from './locale'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
 import { AddTask } from './components/tasks/AddTask'
 import { CategoryManager } from './components/sidebar/CategoryManager'
 import { Filters } from './components/tasks/Filters'
-import { Sidebar } from './components/sidebar/Sidebar'
+import { ActaSidebar } from './components/sidebar/ActaSidebar'
+import { FIND_BUTTON_ID, TaskFindSheet } from './components/sidebar/TaskFindSheet'
 import { TaskDialog } from './components/tasks/TaskDialog'
 import { editButtonId } from './components/tasks/ids'
 import { TaskItem, type FocusRequest } from './components/tasks/TaskItem'
@@ -20,10 +21,13 @@ import {
   chosenTone,
   createTask,
   DEFAULT_CATEGORY,
+  isOverdue,
+  LIST_HINTS,
   LIST_LABELS,
-  listCounts,
   listOf,
+  nextSevenDays,
   sameCategory,
+  TASK_LISTS,
   tasksInView,
   todayFigure,
   todayIso,
@@ -39,11 +43,13 @@ import { SYNC_FAILED, useTasks } from './hooks/useTasks'
 const client = getSupabase()
 const NEW_TASK_ID = 'new-task'
 
-/** The visible create action: the header button from 768 px, the pill below. */
+/** The visible create action: the header button from 768 px; below that the pill on Today, else the view menu that holds New task. */
 function focusCreate() {
-  const header = document.getElementById(NEW_TASK_ID)
-  header?.focus()
-  if (document.activeElement !== header) document.querySelector<HTMLElement>('.ui-create-pill')?.focus()
+  for (const selector of [`#${NEW_TASK_ID}`, '.ui-create-pill', '.ui-view-menu__button']) {
+    const target = document.querySelector<HTMLElement>(selector)
+    target?.focus()
+    if (target && document.activeElement === target) return
+  }
 }
 
 export default function App() {
@@ -59,6 +65,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
+  const [finding, setFinding] = useState(false)
   // Where a task went when it left the open list: added elsewhere, or ticked into Done and back.
   const [moved, setMoved] = useState<{ kind: 'added' | 'moved'; list: List } | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusRequest>()
@@ -72,7 +79,12 @@ export default function App() {
   const [pendingFocus, setPendingFocus] = useState<{ run: () => void }>()
   const focusLater = (run: () => void) => setPendingFocus({ run })
   const focusIdLater = (id: string) => focusLater(() => document.getElementById(id)?.focus())
-  const focusAddLater = () => focusLater(() => addInput.current?.focus())
+  // The add field is hidden on phones, where the create action stands in for it.
+  const focusAdd = () => {
+    addInput.current?.focus()
+    if (!addInput.current || document.activeElement !== addInput.current) focusCreate()
+  }
+  const focusAddLater = () => focusLater(focusAdd)
   useEffect(() => { pendingFocus?.run() }, [pendingFocus])
   // Another account's list (or the signed-out one) starts clean: Today, no open editor, undo or filter.
   const [shownOwner, setShownOwner] = useState(owner)
@@ -81,6 +93,7 @@ export default function App() {
     setList('today')
     setEditingId(null)
     setCreating(false)
+    setFinding(false)
     setDeleted(null)
     setMoved(null)
     setFocusRequest(undefined)
@@ -165,7 +178,7 @@ export default function App() {
     motion(() => restore(deleted.task, deleted.beforeId))
     setDeleted(null)
     if (shown(deleted.task)) setFocusRequest({ id: deleted.task.id })
-    else addInput.current?.focus()
+    else focusAdd()
   }
 
   // A filter on the moved category follows it to its new name; one on a removed category lapses.
@@ -184,13 +197,41 @@ export default function App() {
     setMoved(null)
   }
 
+  const figure = { ...todayFigure(tasks, today), overdue: tasks.filter((task) => isOverdue(task, today)).length }
+  const filterNote = category === null ? null : t('Showing {filters}', { filters: category })
+  const onToday = list === 'today'
+  const title = onToday ? formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' }) : t(LIST_LABELS[list])
+  const note = filterNote ?? (onToday ? t('All tasks') : null)
+  const categoryProps = { categories: uses, total: tasks.length, category, toneOf, onCategory: setSelectedCategory }
+  const manager = (idPrefix?: string) => (
+    <CategoryManager
+      idPrefix={idPrefix}
+      uses={uses}
+      toneOf={toneOf}
+      chosenOf={(name) => chosenTone(tasks, name)}
+      onMove={moveTasks}
+      onRecolor={recolorCategory}
+    />
+  )
+
   return (
     <>
       <AppHeader
         name="Acta"
         icon="acta"
+        tagline={t('Your tasks')}
+        viewMenu
+        views={{
+          label: t('Views'),
+          items: TASK_LISTS.map((id) => ({ id, label: t(LIST_LABELS[id]), hint: t(LIST_HINTS[id]) })),
+          current: list,
+          onSelect: (id) => chooseList(id as List),
+          action: { label: t('New task'), onSelect: () => setCreating(true) },
+        }}
         create={<Button id={NEW_TASK_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New task')}</Button>}
-        actions={<Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
+        actions={<>
+          {tasks.length > 0 && <FindButton id={FIND_BUTTON_ID} count={category === null ? 0 : 1} onClick={() => setFinding(true)} />}
+          <Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
           records={tasks.map((task) => ({ id: task.id, title: task.text, text: task.category }))}
           onSelect={(id) => {
             showAll()
@@ -198,31 +239,13 @@ export default function App() {
             setEditingId(id)
             // The dialog takes focus as it opens; one already open for this task gets it back.
             focusIdLater(`edit-${id}-text`)
-          }} />}
+          }} />
+        </>}
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
-      <main className="acta" ref={mainRef}>
-        <Sidebar
-          figure={todayFigure(tasks, today)}
-          counts={listCounts(tasks, today)}
-          list={list}
-          onList={chooseList}
-          categories={uses}
-          category={category}
-          toneOf={toneOf}
-          onCategory={setSelectedCategory}
-          manager={
-            <CategoryManager
-              uses={uses}
-              toneOf={toneOf}
-              chosenOf={(name) => chosenTone(tasks, name)}
-              onMove={moveTasks}
-              onRecolor={recolorCategory}
-            />
-          }
-        />
-        <div className="acta-main">
-          <TitleRow title={<span id="list-title">{t(LIST_LABELS[list])}{category && ` · ${category}`}</span>} />
+      <DeskLayout sidebar={<ActaSidebar {...categoryProps} today={today} figure={figure} days={nextSevenDays(tasks, today)} manager={manager()} />}>
+        <main className={`acta acta--${list}`} ref={mainRef}>
+          <TitleRow title={<span id="list-title">{title}</span>}>{note && <p className="title-note">{note}</p>}</TitleRow>
           <AddTask
             inputRef={addInput}
             categories={categories}
@@ -252,7 +275,7 @@ export default function App() {
               <h2 id="empty-title" className="empty__title">
                 {t("Nothing on the list.")}
               </h2>
-              <p className="empty__text">{t("Write the first thing you want to get done in the field above.")}</p>
+              <p className="empty__text">{t('Add the first thing you want to get done.')}</p>
             </section>
           ) : (
             <>
@@ -282,9 +305,12 @@ export default function App() {
               />
             </>
           )}
-        </div>
-      </main>
-      <CreatePill label={t('New task')} onClick={() => setCreating(true)} />
+        </main>
+      </DeskLayout>
+      {list === 'today' && <CreatePill label={t('New task')} onClick={() => setCreating(true)} />}
+      {finding && (
+        <TaskFindSheet {...categoryProps} manager={manager('sheet-')} onClear={() => setSelectedCategory(null)} onClose={() => setFinding(false)} />
+      )}
       {creating && (
         <TaskDialog
           initialDue={list === 'today' ? today : ''}

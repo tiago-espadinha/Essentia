@@ -22,7 +22,7 @@ describe('Acta', () => {
     expect(taskTexts()).toEqual(['Second', 'First'])
     expect($<HTMLInputElement>('#add-task').value).toBe('')
     expect(document.activeElement).toBe($('#add-task'))
-    expect($('.ui-overview__value').textContent).toBe('0 of 2')
+    expect($('.ui-overview__value').textContent).toBe('0/2')
   })
 
   it('refuses an empty task with an inline error', () => {
@@ -53,7 +53,7 @@ describe('Acta', () => {
 
     click(check)
     expect(check.checked).toBe(true)
-    expect($('.ui-overview__value').textContent).toBe('1 of 1')
+    expect($('.ui-overview__value').textContent).toBe('1/1')
     expect($('.ui-overview__caption').textContent).toBe('done today')
 
     click(check)
@@ -335,7 +335,7 @@ describe('lists and filters', () => {
     renderApp()
   }
 
-  it('opens on Today and shows each list from the sidebar', () => {
+  it('opens on Today and shows each list from the header tabs', () => {
     seed()
     expect(listNamed('Today').getAttribute('aria-current')).toBe('true')
     expect(taskTexts()).toEqual([])
@@ -344,7 +344,6 @@ describe('lists and filters', () => {
     click(listNamed('Someday'))
     expect(taskTexts()).toEqual(['Sketch', 'Review'])
     expect($('#list-title').textContent).toBe('Someday')
-    expect(listNamed('Someday').querySelector('.acta-row__count')?.textContent).toBe('2')
 
     click(listNamed('Done'))
     expect(taskTexts()).toEqual(['Ship'])
@@ -356,7 +355,8 @@ describe('lists and filters', () => {
     click(categoryNamed('Work'))
     expect(taskTexts()).toEqual(['Review'])
     expect(categoryNamed('Work').getAttribute('aria-pressed')).toBe('true')
-    expect($('#list-title').textContent).toBe('Someday · Work')
+    expect($('#list-title').textContent).toBe('Someday')
+    expect($('.title-note').textContent).toBe('Showing Work')
 
     click(listNamed('Done'))
     expect(taskTexts()).toEqual(['Ship'])
@@ -414,7 +414,7 @@ describe('lists and filters', () => {
     const category = document.querySelector<HTMLInputElement>('.editor input[list]')!
     type(category, 'Work')
     submit($<HTMLFormElement>('form.editor'))
-    expect(document.querySelector('.acta-categories__item')).toBeNull()
+    expect(document.querySelector('.category-list__row')).toBeNull()
 
     addTask('New')
     expect($('#list-title').textContent).toBe('Someday')

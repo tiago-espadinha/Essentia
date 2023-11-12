@@ -207,6 +207,11 @@ export const LIST_LABELS: Record<TaskList, string> = {
   today: 'Today', upcoming: 'Upcoming', someday: 'Someday', done: 'Done',
 }
 
+/** A short line beside each list in the phone view menu. */
+export const LIST_HINTS: Record<TaskList, string> = {
+  today: 'What is due today', upcoming: 'The week ahead', someday: 'No day yet', done: 'What you finished',
+}
+
 /**
  * Today holds every task due today, done or not, and open overdue ones; Upcoming
  * open tasks due later; Someday open undated ones; Done every completed task. A task
@@ -264,16 +269,18 @@ export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[
   }
 }
 
-/** How many tasks each list holds, before chips or a category narrow it. */
-export function listCounts(tasks: Task[], today: string): Record<TaskList, number> {
-  const count = (list: TaskList) => tasks.filter((task) => inList(task, list, today)).length
-  return { today: count('today'), upcoming: count('upcoming'), someday: count('someday'), done: count('done') }
-}
-
 /** Today's figure: how many of the Today list are done. */
 export function todayFigure(tasks: Task[], today: string): { done: number; total: number } {
   const list = tasks.filter((task) => inList(task, 'today', today))
   return { done: list.filter((task) => task.completed).length, total: list.length }
+}
+
+/** How many open tasks are due on each of the seven days after `today`. */
+export function nextSevenDays(tasks: Task[], today: string): { due: string; count: number }[] {
+  return Array.from({ length: 7 }, (_, index) => {
+    const due = addDays(today, index + 1)
+    return { due, count: tasks.filter((task) => !task.completed && task.due === due).length }
+  })
 }
 
 /** An ISO day `days` after `day`, counted on the calendar. */
@@ -284,11 +291,11 @@ export function addDays(day: string, days: number): string {
 }
 
 /**
- * Upcoming tasks under day headings: one group per due day in the next six days,
+ * Upcoming tasks under day headings: one group per due day in the next seven days,
  * then one 'later' group. Expects tasks already ordered by due day.
  */
 export function groupUpcoming(tasks: Task[], today: string): { due: string | 'later'; tasks: Task[] }[] {
-  const lastDay = addDays(today, 6)
+  const lastDay = addDays(today, 7)
   const groups: { due: string | 'later'; tasks: Task[] }[] = []
   for (const task of tasks) {
     const due = task.due <= lastDay ? task.due : 'later'

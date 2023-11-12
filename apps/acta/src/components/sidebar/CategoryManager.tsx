@@ -9,6 +9,8 @@ interface CategoryUse {
 }
 
 interface CategoryManagerProps {
+  /** The sidebar and the Find sheet each hold a copy; the prefix keeps their ids apart. */
+  idPrefix?: string
   uses: CategoryUse[]
   /** The hue each category shows, chosen or automatic. */
   toneOf: (category: string) => number
@@ -24,9 +26,9 @@ const TONE_NAMES = ['Ochre', 'Teal', 'Rose', 'Olive', 'Slate', 'Umber'] as const
 type Mode = 'rename' | 'remove'
 
 /** A row's button by category name; ids may hold any character but a space. */
-const buttonId = (mode: Mode, name: string) => `category-${mode}-${encodeURIComponent(name)}`
+const buttonId = (prefix: string, mode: Mode, name: string) => `${prefix}category-${mode}-${encodeURIComponent(name)}`
 
-const selectId = (name: string) => `category-colour-${encodeURIComponent(name)}`
+const selectId = (prefix: string, name: string) => `${prefix}category-colour-${encodeURIComponent(name)}`
 
 const tasksText = (count: number) => t(count === 1 ? '{count} task' : '{count} tasks', { count })
 
@@ -34,7 +36,7 @@ const tasksText = (count: number) => t(count === 1 ? '{count} task' : '{count} t
  * Every category in use, each given a colour, renamed (or merged into another) or
  * removed by moving its tasks to General.
  */
-export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: CategoryManagerProps) {
+export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor, idPrefix = '' }: CategoryManagerProps) {
   const [open, setOpen] = useState(false)
   const [changing, setChanging] = useState<{ mode: Mode; use: CategoryUse } | null>(null)
   const [announcement, setAnnouncement] = useState('')
@@ -43,7 +45,7 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
 
   useEffect(() => {
     if (focusAfter.current === null) return
-    const target = isDefaultCategory(focusAfter.current) ? 'categories-toggle' : buttonId('rename', focusAfter.current)
+    const target = isDefaultCategory(focusAfter.current) ? `${idPrefix}categories-toggle` : buttonId(idPrefix, 'rename', focusAfter.current)
     document.getElementById(target)?.focus()
     focusAfter.current = null
   })
@@ -58,11 +60,11 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
   return (
     <div className="categories">
       <button
-        id="categories-toggle"
+        id={`${idPrefix}categories-toggle`}
         type="button"
         className="categories__toggle"
         aria-expanded={open}
-        aria-controls={open ? 'categories-panel' : undefined}
+        aria-controls={open ? `${idPrefix}categories-panel` : undefined}
         onClick={() => setOpen(!open)}
       >
         {t('Manage')}
@@ -70,7 +72,7 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
       </button>
       <p className="visually-hidden categories__status" role="status">{announcement}</p>
       {open && (
-        <section id="categories-panel" className="categories__panel" aria-labelledby="categories-toggle">
+        <section id={`${idPrefix}categories-panel`} className="categories__panel" aria-labelledby={`${idPrefix}categories-toggle`}>
           <p className="categories__intro">
             {t('A colour or a new name applies to every task in the category; removing it moves its tasks to General.')}
           </p>
@@ -85,12 +87,12 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
                   <span className="label categories__count">{tasksText(use.count)}</span>
                   {!isDefaultCategory(use.name) && (
                     <span className="categories__colour">
-                      <label className="visually-hidden" htmlFor={selectId(use.name)}>
+                      <label className="visually-hidden" htmlFor={selectId(idPrefix, use.name)}>
                         {t('Colour of “{name}”', { name: use.name })}
                       </label>
                       <SelectBox>
                         <select
-                          id={selectId(use.name)}
+                          id={selectId(idPrefix, use.name)}
                           className="input categories__select"
                           value={chosenOf(use.name) ?? 'auto'}
                           onChange={(event) => {
@@ -112,7 +114,7 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
                     {(['rename', 'remove'] as const).map((mode) => (
                       <button
                         key={mode}
-                        id={buttonId(mode, use.name)}
+                        id={buttonId(idPrefix, mode, use.name)}
                         type="button"
                         className="task__action"
                         onClick={() => setChanging({ mode, use })}
@@ -132,6 +134,7 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
         <CategoryDialog
           key={changing.mode + changing.use.name}
           {...changing}
+          idPrefix={idPrefix}
           names={uses.map((use) => use.name)}
           onMove={move}
           onClose={() => setChanging(null)}
@@ -142,6 +145,7 @@ export function CategoryManager({ uses, toneOf, chosenOf, onMove, onRecolor }: C
 }
 
 interface CategoryDialogProps {
+  idPrefix: string
   mode: Mode
   use: CategoryUse
   names: string[]
@@ -149,7 +153,7 @@ interface CategoryDialogProps {
   onClose: () => void
 }
 
-function CategoryDialog({ mode, use, names, onMove, onClose }: CategoryDialogProps) {
+function CategoryDialog({ idPrefix, mode, use, names, onMove, onClose }: CategoryDialogProps) {
   const [value, setValue] = useState(use.name)
   const [error, setError] = useState<string>()
   const check = mode === 'rename' ? checkRename(use.name, value, names) : { name: DEFAULT_CATEGORY, merge: null }
@@ -177,7 +181,7 @@ function CategoryDialog({ mode, use, names, onMove, onClose }: CategoryDialogPro
           : t(one ? '1 task moves to “{to}”.' : '{count} tasks move to “{to}”.', { to: check.name, count })
 
   return (
-    <Dialog title={title} titleId="category-title" returnFocusId={buttonId(mode, use.name)} onClose={onClose}>
+    <Dialog title={title} titleId="category-title" returnFocusId={buttonId(idPrefix, mode, use.name)} onClose={onClose}>
       <form className="dialog__body" onSubmit={submit} noValidate>
         {mode === 'rename' && (
           <div className="field">

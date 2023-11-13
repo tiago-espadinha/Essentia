@@ -86,6 +86,11 @@ describe('Desk shell', () => {
     expect(document.activeElement).toBe(container.querySelector('button[data-autofocus]'))
   })
 
+  it('starts on Done when asked to, instead of the text field', () => {
+    render(<FindSheet returnFocusId="find" focusDone onClear={vi.fn()} onClose={vi.fn()}><input aria-label="Search" /></FindSheet>)
+    expect(document.activeElement?.textContent).toBe('Done')
+  })
+
   it('frames the app\'s search and filters in a titled sheet with Clear all and Done', () => {
     const onClear = vi.fn()
     const onClose = vi.fn()

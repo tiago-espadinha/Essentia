@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
 import { AddTask } from './components/tasks/AddTask'
 import { CategoryManager } from './components/sidebar/CategoryManager'
-import { Filters } from './components/tasks/Filters'
 import { ActaSidebar } from './components/sidebar/ActaSidebar'
 import { FIND_BUTTON_ID, TaskFindSheet } from './components/sidebar/TaskFindSheet'
 import { TaskDialog } from './components/tasks/TaskDialog'
@@ -26,6 +25,8 @@ import {
   LIST_LABELS,
   listOf,
   nextSevenDays,
+  PRIORITY_NAMES,
+  priorityCounts,
   sameCategory,
   TASK_LISTS,
   tasksInView,
@@ -35,7 +36,6 @@ import {
   type Step,
   type Task,
   type TaskDraft,
-  type TaskFilter,
   type TaskList as List,
 } from './domain/tasks'
 import { SYNC_FAILED, useTasks } from './hooks/useTasks'
@@ -61,8 +61,9 @@ export default function App() {
     add, toggle, remove, restore, update, moveCategory, recolorCategory,
   } = useTasks(client)
   const [list, setList] = useState<List>('today')
-  const [filter, setFilter] = useState<TaskFilter>('all')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+  const [selectedPriority, setSelectedPriority] = useState<Priority | null>(null)
+  const [search, setSearch] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [finding, setFinding] = useState(false)
@@ -97,8 +98,7 @@ export default function App() {
     setDeleted(null)
     setMoved(null)
     setFocusRequest(undefined)
-    setFilter('all')
-    setSelectedCategory(null)
+    clearFilters()
   }
 
   const today = todayIso()
@@ -113,7 +113,13 @@ export default function App() {
       ? (categories.find((candidate) => sameCategory(candidate, selectedCategory)) ?? null)
       : null
   if (category === null && selectedCategory !== null) setSelectedCategory(null)
-  const view = { list, filter, category }
+  // A priority filter lapses the same way, once no task has that level.
+  const priorities = priorityCounts(tasks)
+  const priority = priorities.some((use) => use.priority === selectedPriority) ? selectedPriority : null
+  if (priority === null && selectedPriority !== null) setSelectedPriority(null)
+  // With no tasks left there is no search field to clear, so the search lapses too.
+  if (tasks.length === 0 && search !== '') setSearch('')
+  const view = { list, category, priority, search }
   const visible = tasksInView(tasks, view, today)
   const shown = (task: Task) => tasksInView([task], view, today).length > 0
   const editing = tasks.find((task) => task.id === editingId)
@@ -131,23 +137,21 @@ export default function App() {
     closeEditor(applyDraft(task, draft) ?? task)
   }
 
-  // A task that lands outside the view (another list, or hidden by a chip or category) says where it went.
+  // A task that lands outside the view (another list, or hidden by a filter) says where it went.
   function addTask(text: string, due: string, priority: Priority, category: string, steps?: Step[], time = '') {
     motion(() => add(text, due, priority, category, steps, time))
     const added = createTask(text, 'new', due, priority, category)
     setMoved(shown(added) ? null : { kind: 'added', list: listOf(added, today) })
   }
 
-  // Ticking a task in Upcoming or Someday sends it to Done (and back), and the Open chip
-  // hides a ticked row: its row goes, so focus moves on as it does after a delete. Only a
-  // move to another list is announced.
+  // Ticking a task in Upcoming or Someday sends it to Done (and back): its row goes, so the
+  // move is announced and focus moves on as it does after a delete.
   function toggleTask(id: string) {
     const task = visible.find((candidate) => candidate.id === id)!
     const toggled = { ...task, completed: !task.completed }
     toggle(id)
     if (shown(toggled)) return
-    const landed = listOf(toggled, today)
-    setMoved(landed === list ? null : { kind: 'moved', list: landed })
+    setMoved({ kind: 'moved', list: listOf(toggled, today) })
     focusAfterLeaving(id)
   }
 
@@ -187,9 +191,10 @@ export default function App() {
     if (category !== null && sameCategory(category, from)) setSelectedCategory(to === DEFAULT_CATEGORY ? null : to)
   }
 
-  function showAll() {
-    setFilter('all')
+  function clearFilters() {
     setSelectedCategory(null)
+    setSelectedPriority(null)
+    setSearch('')
   }
 
   function chooseList(next: List) {
@@ -198,11 +203,20 @@ export default function App() {
   }
 
   const figure = { ...todayFigure(tasks, today), overdue: tasks.filter((task) => isOverdue(task, today)).length }
-  const filterNote = category === null ? null : t('Showing {filters}', { filters: category })
+  const term = search.trim()
+  const activeFilters = [
+    category,
+    priority && priority !== 'none' && t(PRIORITY_NAMES[priority]),
+    term && t('“{search}”', { search: term }),
+  ].filter(Boolean)
+  const filterNote = activeFilters.length ? t('Showing {filters}', { filters: activeFilters.join(` ${t('and')} `) }) : null
   const onToday = list === 'today'
   const title = onToday ? formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' }) : t(LIST_LABELS[list])
   const note = filterNote ?? (onToday ? t('All tasks') : null)
-  const categoryProps = { categories: uses, total: tasks.length, category, toneOf, onCategory: setSelectedCategory }
+  const filterProps = {
+    categories: uses, total: tasks.length, category, toneOf, onCategory: setSelectedCategory,
+    priorities, priority, onPriority: setSelectedPriority, search, onSearch: setSearch,
+  }
   const manager = (idPrefix?: string) => (
     <CategoryManager
       idPrefix={idPrefix}
@@ -230,11 +244,11 @@ export default function App() {
         }}
         create={<Button id={NEW_TASK_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New task')}</Button>}
         actions={<>
-          {tasks.length > 0 && <FindButton id={FIND_BUTTON_ID} count={category === null ? 0 : 1} onClick={() => setFinding(true)} />}
+          {tasks.length > 0 && <FindButton id={FIND_BUTTON_ID} count={activeFilters.length} onClick={() => setFinding(true)} />}
           <Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
           records={tasks.map((task) => ({ id: task.id, title: task.text, text: task.category }))}
           onSelect={(id) => {
-            showAll()
+            clearFilters()
             chooseList(listOf(tasks.find((task) => task.id === id)!, today))
             setEditingId(id)
             // The dialog takes focus as it opens; one already open for this task gets it back.
@@ -243,7 +257,7 @@ export default function App() {
         </>}
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
-      <DeskLayout sidebar={<ActaSidebar {...categoryProps} today={today} figure={figure} days={nextSevenDays(tasks, today)} manager={manager()} />}>
+      <DeskLayout sidebar={<ActaSidebar {...filterProps} today={today} figure={figure} days={nextSevenDays(tasks, today)} manager={manager()} />}>
         <main className={`acta acta--${list}`} ref={mainRef}>
           <TitleRow title={<span id="list-title">{title}</span>}>{note && <p className="title-note">{note}</p>}</TitleRow>
           <AddTask
@@ -278,38 +292,39 @@ export default function App() {
               <p className="empty__text">{t('Add the first thing you want to get done.')}</p>
             </section>
           ) : (
-            <>
-              <Filters filter={filter} onChange={setFilter} />
-              <TaskList
-                list={list}
-                tasks={visible}
-                today={today}
-                narrowed={filter !== 'all' || category !== null}
-                onShowAll={showAll}
-                renderTask={(task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    today={today}
-                    tone={toneOf(task.category)}
-                    showDay={!(list === 'today' && task.due === today)}
-                    focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
-                    conflict={conflictOf(task.id)}
-                    onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
-                    onToggle={toggleTask}
-                    onDelete={deleteTask}
-                    onFocused={clearFocusRequest}
-                    onEdit={setEditingId}
-                  />
-                )}
-              />
-            </>
+            <TaskList
+              list={list}
+              tasks={visible}
+              today={today}
+              narrowed={activeFilters.length > 0}
+              // The button goes with the empty state, so focus moves to the add field.
+              onClearFilters={() => {
+                clearFilters()
+                focusAddLater()
+              }}
+              renderTask={(task) => (
+                <TaskItem
+                  key={task.id}
+                  task={task}
+                  today={today}
+                  tone={toneOf(task.category)}
+                  showDay={!(list === 'today' && task.due === today)}
+                  focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
+                  conflict={conflictOf(task.id)}
+                  onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
+                  onToggle={toggleTask}
+                  onDelete={deleteTask}
+                  onFocused={clearFocusRequest}
+                  onEdit={setEditingId}
+                />
+              )}
+            />
           )}
         </main>
       </DeskLayout>
       {list === 'today' && <CreatePill label={t('New task')} onClick={() => setCreating(true)} />}
       {finding && (
-        <TaskFindSheet {...categoryProps} manager={manager('sheet-')} onClear={() => setSelectedCategory(null)} onClose={() => setFinding(false)} />
+        <TaskFindSheet {...filterProps} manager={manager('sheet-')} onClear={clearFilters} onClose={() => setFinding(false)} />
       )}
       {creating && (
         <TaskDialog

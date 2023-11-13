@@ -96,5 +96,16 @@ export const listNamed = (name: string) => rowNamed('.ui-view-tab', '', name)
 /** A sidebar category row, which filters the list. */
 export const categoryNamed = (name: string) => rowNamed('.ui-desk__filters .category-list__row', '.category-list__name', name)
 
+/** A sidebar priority chip, read as "High, 3". */
+export const priorityNamed = (name: string) => {
+  const chip = [...container.querySelectorAll<HTMLButtonElement>('.ui-desk__filters .priority-list button')]
+    .find((button) => button.textContent?.startsWith(`${name}, `))
+  if (!chip) throw new Error(`No priority chip named ${name}`)
+  return chip
+}
+
+/** The sidebar's search field. */
+export const searchField = () => $<HTMLInputElement>('#task-search')
+
 /** The undo notice; other status regions (added to, category moves) sit beside it. */
 export const undoText = () => $('.undo').textContent

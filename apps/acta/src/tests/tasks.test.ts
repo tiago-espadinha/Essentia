@@ -224,7 +224,7 @@ describe('category names', () => {
 
   it('filters on a category ignoring case', () => {
     const tasks = [task({ id: '1', category: 'Work' }), task({ id: '2', category: 'WORK' }), task({ id: '3', category: 'Home' })]
-    expect(tasksInView(tasks, { list: 'someday', filter: 'all', category: 'work' }, '2026-11-29').map((t) => t.id)).toEqual(['1', '2'])
+    expect(tasksInView(tasks, { list: 'someday', category: 'work', priority: null, search: '' }, '2026-11-29').map((t) => t.id)).toEqual(['1', '2'])
   })
 })
 

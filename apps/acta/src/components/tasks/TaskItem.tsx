@@ -1,7 +1,7 @@
 import { t } from '../../locale'
 import { CategoryMarker, Checkbox } from '@essentia/ui'
 import { useEffect, useRef } from 'react'
-import { formatDue, isOverdue, stepProgress, type Priority, type Task } from '../../domain/tasks'
+import { formatDue, isOverdue, PRIORITY_NAMES, stepProgress, type Task } from '../../domain/tasks'
 import type { ConflictKind } from '../../data/sync'
 import { editButtonId } from './ids'
 
@@ -9,12 +9,6 @@ const CONFLICT_TEXT: Record<ConflictKind, string> = {
   changed: 'Changed on another device.',
   'deleted-there': 'Deleted on another device.',
   'deleted-here': 'You deleted this, but it changed on another device.',
-}
-
-const PRIORITY_TEXT: Record<Exclude<Priority, 'none'>, string> = {
-  low: 'Low priority',
-  medium: 'Medium priority',
-  high: 'High priority',
 }
 
 /** Asks a row to focus its checkbox; a new object asks again. */
@@ -81,7 +75,7 @@ export function TaskItem({
         <p className="task__meta">
           {task.priority !== 'none' && (
             <span className={`task__priority task__priority--${task.priority}`}>
-              {t(PRIORITY_TEXT[task.priority])}
+              {t(PRIORITY_NAMES[task.priority])}
             </span>
           )}
           <span className="task__tag">

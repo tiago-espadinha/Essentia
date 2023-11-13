@@ -5,6 +5,7 @@ import {
   groupUpcoming,
   inList,
   listOf,
+  priorityCounts,
   tasksInView,
   todayFigure,
   type Task,
@@ -29,8 +30,9 @@ const tasks = [
   task({ id: 'done-undated', completed: true, priority: 'high' }),
 ]
 const ids = (list: Task[]) => list.map((t) => t.id)
-const view = (list: Parameters<typeof tasksInView>[1]['list'], filter: 'all' | 'open' | 'high' = 'all', category: string | null = null) =>
-  ids(tasksInView(tasks, { list, filter, category }, today))
+const unfiltered = { category: null, priority: null, search: '' }
+const view = (list: Parameters<typeof tasksInView>[1]['list'], filters: Partial<Parameters<typeof tasksInView>[1]> = {}) =>
+  ids(tasksInView(tasks, { ...unfiltered, ...filters, list }, today))
 
 describe('lists', () => {
   it('puts due today (done or not) and open overdue tasks in Today, overdue first', () => {
@@ -62,24 +64,46 @@ describe('lists', () => {
   })
 })
 
-describe('chips and categories', () => {
-  it('narrows a list to open or high-priority tasks', () => {
-    expect(view('today', 'open')).toEqual(['overdue', 'due-today'])
-    expect(view('today', 'high')).toEqual(['due-today'])
-    expect(view('done', 'open')).toEqual([])
-    expect(view('done', 'high')).toEqual(['done-undated'])
+describe('filters', () => {
+  it('narrows a list to one priority, done tasks included', () => {
+    expect(view('today', { priority: 'high' })).toEqual(['due-today'])
+    expect(view('done', { priority: 'high' })).toEqual(['done-undated'])
+    expect(view('someday', { priority: 'low' })).toEqual([])
   })
 
   it('narrows to a category ignoring case', () => {
-    expect(view('today', 'all', 'work')).toEqual(['overdue', 'done-today'])
-    expect(view('upcoming', 'all', 'Home')).toEqual(['tomorrow'])
+    expect(view('today', { category: 'work' })).toEqual(['overdue', 'done-today'])
+    expect(view('upcoming', { category: 'Home' })).toEqual(['tomorrow'])
+  })
+
+  it('searches the task text alone, trimmed and ignoring case', () => {
+    const named = [
+      task({ id: 'call', due: today, category: 'Home', priority: 'high' }),
+      task({ id: 'letter', due: today, category: 'Calls', priority: 'high' }),
+    ].map((each) => ({ ...each, text: each.id === 'call' ? 'Call the bank' : 'Post the letter' }))
+    const found = (search: string) => ids(tasksInView(named, { ...unfiltered, list: 'today', search }, today))
+    expect(found('  cALL ')).toEqual(['call'])
+    expect(found('   ')).toEqual(['call', 'letter'])
+    expect(found('home')).toEqual([])
+  })
+
+  it('combines category, priority and search', () => {
+    expect(view('today', { category: 'home', priority: 'high', search: 'task' })).toEqual(['due-today'])
+    expect(view('today', { category: 'work', priority: 'high', search: 'task' })).toEqual([])
+  })
+
+  it('counts the priorities in use, highest first, done tasks included', () => {
+    expect(priorityCounts(tasks)).toEqual([{ priority: 'high', count: 3 }])
+    expect(priorityCounts([task({ id: 'a', priority: 'low' }), task({ id: 'b', priority: 'medium' }), task({ id: 'c' })]))
+      .toEqual([{ priority: 'medium', count: 1 }, { priority: 'low', count: 1 }])
+    expect(priorityCounts([])).toEqual([])
   })
 })
 
 describe('ordering by time', () => {
   // Its own fixture, so the counts above keep their meaning.
   const order = (list: 'today' | 'upcoming' | 'someday' | 'done', timed: Task[]) =>
-    ids(tasksInView(timed, { list, filter: 'all', category: null }, today))
+    ids(tasksInView(timed, { list, ...unfiltered }, today))
 
   it('lists Today as overdue in list order, then timed by time, then untimed in list order', () => {
     const timed = [
@@ -103,7 +127,7 @@ describe('ordering by time', () => {
       task({ id: 'tomorrow-ten', due: '2026-11-30', time: '10:00' }),
       task({ id: 'tomorrow-plain-2', due: '2026-11-30' }),
     ]
-    const upcoming = tasksInView(timed, { list: 'upcoming', filter: 'all', category: null }, today)
+    const upcoming = tasksInView(timed, { list: 'upcoming', ...unfiltered }, today)
     expect(ids(upcoming)).toEqual(['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2', 'later-early'])
     expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([
       ['2026-11-30', ['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2']],

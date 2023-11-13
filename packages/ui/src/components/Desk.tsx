@@ -59,13 +59,20 @@ export function DeskSection({ id, title, note, action, children }: { id: string;
  * button (returnFocusId). The app's controls apply as they change; Clear all keeps the
  * sheet open, Done, Esc or the backdrop close it.
  */
-export function FindSheet({ returnFocusId, onClear, onClose, children }: { returnFocusId: string; onClear: () => void; onClose: () => void; children: ReactNode }) {
+export function FindSheet({ returnFocusId, focusDone = false, onClear, onClose, children }: {
+  returnFocusId: string
+  /** Start on Done: for a sheet with nothing to mark, so a phone does not raise its keyboard for a search field. */
+  focusDone?: boolean
+  onClear: () => void
+  onClose: () => void
+  children: ReactNode
+}) {
   return (
     <Dialog title={t('Find')} titleId="find-sheet-title" returnFocusId={returnFocusId} onClose={onClose} focusMarked
       footer={
         <>
           <Button variant="text" className="ui-find-sheet__clear" onClick={onClear}>{t('Clear all')}</Button>
-          <Button variant="primary" onClick={onClose}>{t('Done')}</Button>
+          <Button variant="primary" data-autofocus={focusDone ? '' : undefined} onClick={onClose}>{t('Done')}</Button>
         </>
       }
     >

@@ -7,9 +7,9 @@ interface TaskListProps {
   list: List
   tasks: Task[]
   today: string
-  /** A chip or a category narrows the list, so its empty state offers to show all. */
+  /** A filter narrows the list, so its empty state offers to clear them. */
   narrowed: boolean
-  onShowAll: () => void
+  onClearFilters: () => void
   renderTask: (task: Task) => ReactNode
 }
 
@@ -27,13 +27,12 @@ function dayName(due: string, today: string): string {
 }
 
 /** The view's rows; Upcoming sits under a heading per day of the coming week, then Later. */
-export function TaskList({ list, tasks, today, narrowed, onShowAll, renderTask }: TaskListProps) {
+export function TaskList({ list, tasks, today, narrowed, onClearFilters, renderTask }: TaskListProps) {
   if (tasks.length === 0 && narrowed) {
     return (
       <div className="empty empty--filtered">
-        <h2 className="empty__title">{t('Nothing matches.')}</h2>
-        <p className="empty__text">{t('No tasks fit this filter.')}</p>
-        <Button onClick={onShowAll}>{t('Show all tasks')}</Button>
+        <h2 className="empty__title">{t('No tasks match.')}</h2>
+        <Button onClick={onClearFilters}>{t('Clear filters')}</Button>
       </div>
     )
   }

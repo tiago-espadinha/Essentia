@@ -36,6 +36,11 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   none: 'None', low: 'Low', medium: 'Medium', high: 'High',
 }
 
+/** A level named in full, on a row and in the title note. */
+export const PRIORITY_NAMES: Record<Exclude<Priority, 'none'>, string> = {
+  low: 'Low priority', medium: 'Medium priority', high: 'High priority',
+}
+
 export const isPriority = (value: unknown): value is Priority => PRIORITIES.includes(value as Priority)
 
 export interface TaskDraft {
@@ -230,16 +235,13 @@ export function inList(task: Task, list: TaskList, today: string): boolean {
   }
 }
 
-/** Chips over the list: every task, open ones, or open and done high-priority ones. */
-export const TASK_FILTERS = ['all', 'open', 'high'] as const
-export type TaskFilter = (typeof TASK_FILTERS)[number]
-
-export const FILTER_LABELS: Record<TaskFilter, string> = { all: 'All', open: 'Open', high: 'High priority' }
-
+/** A list, narrowed by any of a category, a priority and words from the task text. */
 export interface TaskView {
   list: TaskList
-  filter: TaskFilter
   category: string | null
+  priority: Priority | null
+  /** Matched against the task text alone, trimmed and ignoring case; blank matches everything. */
+  search: string
 }
 
 /** Timed tasks before untimed ones, the timed by time; equal ones keep their order. */
@@ -252,11 +254,13 @@ const byTime = (a: Task, b: Task): number =>
  * day, the same way. Ties keep list order.
  */
 export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[] {
+  const term = view.search.trim().toLowerCase()
   const shown = tasks.filter(
     (task) =>
       inList(task, view.list, today) &&
-      (view.filter === 'all' || (view.filter === 'open' ? !task.completed : task.priority === 'high')) &&
-      (view.category === null || sameCategory(task.category, view.category)),
+      (view.category === null || sameCategory(task.category, view.category)) &&
+      (view.priority === null || task.priority === view.priority) &&
+      task.text.toLowerCase().includes(term),
   )
   switch (view.list) {
     case 'today':
@@ -324,6 +328,13 @@ export function categoriesOf(tasks: Task[]): string[] {
 /** How many tasks each category holds, by the spelling `categoriesOf` gives. */
 export function categoryCounts(tasks: Task[]): { name: string; count: number }[] {
   return categoriesOf(tasks).map((name) => ({ name, count: tasks.filter((task) => sameCategory(task.category, name)).length }))
+}
+
+/** The priorities in use with how many tasks hold each, highest first; 'none' is not one to filter by. */
+export function priorityCounts(tasks: Task[]): { priority: Priority; count: number }[] {
+  return PRIORITIES.filter((priority) => priority !== 'none').reverse()
+    .map((priority) => ({ priority, count: tasks.filter((task) => task.priority === priority).length }))
+    .filter((use) => use.count > 0)
 }
 
 /** The task with this colour, or without the key for Auto, an unknown tone or a General task. */

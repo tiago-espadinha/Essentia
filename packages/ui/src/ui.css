@@ -947,7 +947,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
 .find-sheet__group .category-list__row { min-height: var(--control-height); }
 
 /* Beside a desk title: what the view holds. */
-.title-note { color: var(--color-mid); font-size: var(--text-label); }
+.title-note { min-width: 0; color: var(--color-mid); font-size: var(--text-label); overflow-wrap: anywhere; }
 
 /* A category's colour, chosen or from its name; the text beside it carries the meaning. */
 [data-category-tone='0'] { --category-color: var(--color-category-neutral); }

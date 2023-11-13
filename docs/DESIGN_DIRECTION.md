@@ -140,15 +140,17 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     count when there is one; meter); Next seven days, seven columns of weekday letter,
     date and a handwritten count of open tasks (blank when none; each day read in full
     to screen readers); Categories with Manage in the head, All tasks first (rows from
-    two categories up; pressing the chosen one clears it). The view tabs carry no counts.
+    two categories up; pressing the chosen one clears it); Priority, a chip with its count
+    for each level in use, highest first; Search. The view tabs carry no counts.
   - Pane (at most 780 px): Today is titled with the date, with "All tasks" or
-    "Showing …" beside it; other views show their name. The quick add sits under the
-    title from 768 px, then the All, Open and High priority chips.
+    "Showing …" (every active filter) beside it; other views show their name. The quick
+    add sits under the title from 768 px; a filtered list with no match says "No tasks
+    match." with Clear filters.
   - Phone: the figure is one handwritten line ("1/3 done today" or "Nothing due
     today") with its meter on every view; only Today shows a title and the New task
     pill; there is no quick add, so New task is the pill or the menu item.
-  - Below 1024 px, Find opens a sheet with the categories and Manage; its badge counts
-    the chosen category.
+  - Below 1024 px, Find opens a sheet with search, the categories and Manage, and the
+    priority chips; its badge counts the active filters.
 - Virtus (direction D, approved 2026-12-06). Tabs: Today, Week, Month, Year, Stats.
   - Sidebar: the overview figure (daily habits done today, how many under way),
     Streaks (top three daily streaks as hairline rows), Last 15 weeks (heatmap of

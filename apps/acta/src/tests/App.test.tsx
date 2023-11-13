@@ -2,7 +2,9 @@ import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
 import { todayIso } from '../domain/tasks'
-import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, undoText, unmount } from './testing'
+import {
+  $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type, undoText, unmount,
+} from './testing'
 
 setupApp()
 
@@ -251,11 +253,11 @@ describe('editing a task', () => {
     addTask('Open')
     click(buttonNamed('Edit “Open”'))
     click(buttonNamed('Cancel'))
-    click(buttonNamed('High priority'))
-    act(() => buttonNamed('All').focus())
-    click(buttonNamed('All'))
+    type(searchField(), 'nothing')
+    act(() => searchField().focus())
+    type(searchField(), '')
 
-    expect(document.activeElement).toBe(buttonNamed('All'))
+    expect(document.activeElement).toBe(searchField())
   })
 
   it('moves focus to the add field when the saved task leaves the filter', () => {
@@ -366,18 +368,60 @@ describe('lists and filters', () => {
     expect($('#list-title').textContent).toBe('Done')
   })
 
-  it('narrows with the Open and High priority chips', () => {
+  it('narrows by priority in every view, and pressing it again clears it', () => {
     seed()
     click(listNamed('Someday'))
-    click(buttonNamed('High priority'))
+    click(priorityNamed('High'))
     expect(taskTexts()).toEqual(['Review'])
-    expect(buttonNamed('High priority').getAttribute('aria-pressed')).toBe('true')
+    expect(priorityNamed('High').getAttribute('aria-pressed')).toBe('true')
+    expect($('.title-note').textContent).toBe('Showing High priority')
 
     click(listNamed('Done'))
-    click(buttonNamed('Open'))
     expect(taskTexts()).toEqual([])
-    click(buttonNamed('All'))
+    click(priorityNamed('High'))
+    expect(priorityNamed('High').getAttribute('aria-pressed')).toBe('false')
     expect(taskTexts()).toEqual(['Ship'])
+  })
+
+  it('combines category, priority and search, and counts and names them', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(categoryNamed('Work'))
+    click(priorityNamed('High'))
+    type(searchField(), '  REV ')
+    expect(taskTexts()).toEqual(['Review'])
+    expect($('.title-note').textContent).toBe('Showing Work and High priority and “REV”')
+    expect($('.ui-filter-count').textContent).toBe(', 3 active')
+
+    click(listNamed('Done'))
+    expect(searchField().value).toBe('  REV ')
+    expect($('.empty--filtered .empty__title').textContent).toBe('No tasks match.')
+  })
+
+  it('drops the search once no task is left', () => {
+    renderApp()
+    addTask('Buy milk')
+    type(searchField(), 'milk')
+    click(buttonNamed('Delete “Buy milk”'))
+    expect($('.title-note').textContent).toBe('All tasks')
+
+    addTask('Bread')
+    expect(taskTexts()).toEqual(['Bread'])
+  })
+
+  it('drops a priority filter once no task has that level', () => {
+    seed()
+    click(listNamed('Someday'))
+    click(priorityNamed('High'))
+    click(buttonNamed('Delete “Review”'))
+
+    expect(taskTexts()).toEqual(['Sketch'])
+    expect(document.querySelector('.title-note')).toBeNull()
+    expect(document.querySelector('.priority-list')).toBeNull()
+
+    click(buttonNamed(/^Undo/))
+    expect(priorityNamed('High').getAttribute('aria-pressed')).toBe('false')
+    expect(taskTexts()).toEqual(['Sketch', 'Review'])
   })
 
   it('moves focus on, and says where, when ticking a task out of the list', () => {
@@ -399,10 +443,13 @@ describe('lists and filters', () => {
     click(listNamed('Done'))
     click(categoryNamed('Design'))
     expect(taskTexts()).toEqual([])
-    expect($('.empty--filtered .empty__title').textContent).toBe('Nothing matches.')
+    expect($('.empty--filtered .empty__title').textContent).toBe('No tasks match.')
 
-    click(buttonNamed('Show all tasks'))
+    type(searchField(), 'ship')
+    click(buttonNamed('Clear filters'))
     expect(taskTexts()).toEqual(['Ship'])
+    expect(document.activeElement).toBe($('#add-task'))
+    expect(searchField().value).toBe('')
     expect(categoryNamed('Design').getAttribute('aria-pressed')).toBe('false')
   })
 
@@ -430,27 +477,10 @@ describe('lists and filters', () => {
     expect(taskTexts()).toEqual(['Review'])
   })
 
-  it('says nothing about moving when the Open chip hides a task ticked in Today', () => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify([
-        { id: '1', text: 'Post the letter', completed: false, category: 'Home', due: todayIso() },
-        { id: '2', text: 'Call home', completed: false, category: 'Home', due: todayIso() },
-      ]),
-    )
-    renderApp()
-    click(buttonNamed('Open'))
-    click(checkboxOf('Post the letter'))
-
-    expect(taskTexts()).toEqual(['Call home'])
-    expect($('.acta-added').textContent).toBe('')
-    expect(document.activeElement).toBe(checkboxOf('Call home'))
-  })
-
-  it('says where a quick-added task went when a chip hides it', () => {
+  it('says where a quick-added task went when a filter hides it', () => {
     seed()
     click(listNamed('Someday'))
-    click(buttonNamed('High priority'))
+    click(priorityNamed('High'))
     addTask('Plain')
 
     expect(taskTexts()).toEqual(['Review'])
@@ -461,12 +491,12 @@ describe('lists and filters', () => {
     seed()
     click(listNamed('Someday'))
     click(buttonNamed('Edit “Sketch”'))
-    click(buttonNamed('High priority'))
+    type(searchField(), 'review')
     click(buttonNamed('Delete'))
 
     expect(undoText()).toContain('Deleted “Sketch”.')
     click(buttonNamed(/^Undo/))
-    click(buttonNamed('All'))
+    type(searchField(), '')
     expect(taskTexts()).toEqual(['Sketch', 'Review'])
   })
 })

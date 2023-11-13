@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
 import { todayIso } from '../domain/tasks'
 import { FakeAccount, fakeClient } from './fakeAccount'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, taskTexts } from './testing'
+import { $, addTask, buttonNamed, click, priorityNamed, renderApp, searchField, setupApp, taskTexts, type } from './testing'
 
 const account = vi.hoisted(() => ({ client: null as unknown as SupabaseClient }))
 vi.mock('@essentia/supabase', async (original) => ({
@@ -73,6 +73,27 @@ describe('Acta signed in', () => {
     expect(taskTexts()).toEqual([])
     expect(server.read(ANA)).toEqual([])
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toHaveLength(1)
+  })
+
+  it('clears the filters when the account changes', async () => {
+    // High priority tasks on both lists, so the filters would not lapse by themselves.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: '1', text: 'Only here', completed: false, category: 'Work', due: todayIso(), priority: 'high' }]))
+    renderApp()
+    await settle()
+    await settle(() => device.signIn(ANA))
+    click(buttonNamed('Keep on this device'))
+    await settle()
+    await settle(() => device.signIn(null))
+    click(priorityNamed('High'))
+    type(searchField(), 'only')
+    expect($('.title-note').textContent).toBe('Showing High priority and “only”')
+
+    await settle(() => device.signIn(ANA))
+    await settle(() => device.signIn(null))
+    expect(taskTexts()).toEqual(['Only here'])
+    expect(searchField().value).toBe('')
+    expect(priorityNamed('High').getAttribute('aria-pressed')).toBe('false')
+    expect($('.title-note').textContent).toBe('All tasks')
   })
 
   it('shows a change from another device on its row until the person chooses', async () => {

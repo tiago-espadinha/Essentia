@@ -1,7 +1,7 @@
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit } from './testing'
+import { $, addTask, buttonNamed, click, renderApp, searchField, setupApp, submit, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true }
@@ -34,8 +34,8 @@ describe('accessibility', () => {
   it('has no serious violations in the filtered empty state', async () => {
     const container = renderApp()
     addTask('Open')
-    click(buttonNamed('High priority'))
-    expect($('.empty__title').textContent).toBe('Nothing matches.')
+    type(searchField(), 'nothing')
+    expect($('.empty__title').textContent).toBe('No tasks match.')
     expect(await seriousViolations(container)).toEqual([])
   })
 

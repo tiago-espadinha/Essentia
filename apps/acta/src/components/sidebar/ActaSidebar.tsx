@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import { t } from '../../locale'
 import { ActaCategories, type CategoriesProps } from './ActaCategories'
 import { NextDays } from './NextDays'
+import { PriorityList, type PriorityListProps } from './PriorityList'
+import { SearchField, type SearchProps } from './SearchField'
 
-interface ActaSidebarProps extends CategoriesProps {
+interface ActaSidebarProps extends CategoriesProps, PriorityListProps, SearchProps {
   today: string
   figure: { done: number; total: number; overdue: number }
   days: { due: string; count: number }[]
@@ -12,8 +14,10 @@ interface ActaSidebarProps extends CategoriesProps {
   manager: ReactNode
 }
 
-/** Today's figure and the next seven days, then the categories. It stays mounted across views. */
-export function ActaSidebar({ today, figure, days, manager, ...categories }: ActaSidebarProps) {
+/** Today's figure and the next seven days, then the filters. It stays mounted across views. */
+export function ActaSidebar({
+  today, figure, days, manager, priorities, priority, onPriority, search, onSearch, ...categories
+}: ActaSidebarProps) {
   const day = formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })
   const numbers = { done: formatNumber(figure.done), total: formatNumber(figure.total) }
   const caption = figure.overdue ? t('done today, {count} overdue', { count: formatNumber(figure.overdue) }) : t('done today')
@@ -39,10 +43,22 @@ export function ActaSidebar({ today, figure, days, manager, ...categories }: Act
         </>
       }
       filters={
-        categories.categories.length > 0 && (
-          <DeskSection id="side-categories" title={t('Categories')} action={manager}>
-            <ActaCategories {...categories} />
-          </DeskSection>
+        categories.total > 0 && (
+          <>
+            <DeskSection id="side-categories" title={t('Categories')} action={manager}>
+              <ActaCategories {...categories} />
+            </DeskSection>
+            {priorities.length > 0 && (
+              <DeskSection id="side-priority" title={t('Priority')}>
+                <PriorityList priorities={priorities} priority={priority} onPriority={onPriority} />
+              </DeskSection>
+            )}
+            <DeskSection id="side-search" title={t('Search')}>
+              <div role="search" aria-label={t('Find tasks')} className="task-search">
+                <SearchField search={search} onSearch={onSearch} />
+              </div>
+            </DeskSection>
+          </>
         )
       }
     />

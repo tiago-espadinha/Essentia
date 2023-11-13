@@ -1,7 +1,8 @@
 import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { STORAGE_KEY } from '../data/storage'
 import { addDays, nextSevenDays, todayIso, createTask } from '../domain/tasks'
-import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, type } from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type } from './testing'
 
 setupApp()
 
@@ -109,5 +110,39 @@ describe('without the add field, as on phones', () => {
     vi.spyOn($('#new-task'), 'focus').mockImplementation(() => {})
     click(buttonNamed(/^Delete/))
     expect(document.activeElement).toBe($(landing))
+  })
+
+  it('searches and picks a priority in the sheet, and Clear all resets both', () => {
+    renderApp()
+    addIn('One', 'Home')
+    addIn('Two', 'Home')
+    click($('#find-button'))
+    // One category and no priority in use: nothing to start on but Done, never the search field.
+    expect(document.activeElement).toBe($('.ui-dialog__footer .ui-button--primary'))
+    type($<HTMLInputElement>('#sheet-task-search'), 'two')
+    expect(searchField().value).toBe('two')
+    expect(taskTexts()).toEqual(['Two'])
+    expect($('.ui-filter-count').textContent).toBe(', 1 active')
+
+    click($('.ui-find-sheet__clear'))
+    expect(taskTexts()).toEqual(['Two', 'One'])
+    expect($<HTMLInputElement>('#sheet-task-search').value).toBe('')
+  })
+
+  it('starts the sheet on a priority chip and closes it on Escape, keeping the search', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: '1', text: 'Review', completed: false, category: 'Work', due: todayIso(), priority: 'high' }]))
+    renderApp()
+    click($('#find-button'))
+    const chip = $('dialog .priority-list button')
+    expect(document.activeElement).toBe(chip)
+    click(chip)
+    expect(priorityNamed('High').getAttribute('aria-pressed')).toBe('true')
+
+    const field = $<HTMLInputElement>('#sheet-task-search')
+    type(field, 'rev')
+    act(() => { field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
+    expect(document.querySelector('dialog')).toBeNull()
+    expect(searchField().value).toBe('rev')
+    expect($('.title-note').textContent).toBe('Showing High priority and “rev”')
   })
 })

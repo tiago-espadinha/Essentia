@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, taskTexts, type } from './testing'
+import { $, buttonNamed, categoryNamed, click, listNamed, renderApp, searchField, setupApp, taskTexts, type } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -13,7 +13,7 @@ function openSearch(query: string) {
 }
 
 describe('task search', () => {
-  it.each(['hidden task', 'ARCHIVE'])('finds %s outside status/category filters and opens its editor', (query) => {
+  it.each(['hidden task', 'ARCHIVE'])('finds %s outside every filter and opens its editor', (query) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([
       { id: 'hidden', text: 'Hidden task', category: 'Archive', completed: true, due: '' },
       { id: 'shown', text: 'Visible task', category: 'Work', completed: false, due: '' },
@@ -21,11 +21,12 @@ describe('task search', () => {
     renderApp()
     click(listNamed('Someday'))
     click(categoryNamed('Work'))
+    type(searchField(), 'visible')
     expect(taskTexts()).toEqual(['Visible task'])
     openSearch(query)
     click($('dialog button[role="option"]'))
     expect(document.querySelector('dialog [role="option"]')).toBeNull()
-    expect(buttonNamed('All').getAttribute('aria-pressed')).toBe('true')
+    expect(searchField().value).toBe('')
     expect(listNamed('Done').getAttribute('aria-current')).toBe('true')
     expect(categoryNamed('Work').getAttribute('aria-pressed')).toBe('false')
     expect($<HTMLInputElement>('#edit-hidden-text').value).toBe('Hidden task')

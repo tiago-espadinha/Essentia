@@ -227,12 +227,10 @@
 
 .sync-notice__text { min-width: 0; overflow-wrap: anywhere; }
 
-/* Filters */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
+/* Filters: priority chips with their counts, and the search field. */
+.priority-list { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-1); margin: 0; padding: 0; list-style: none; }
+.priority-list__count { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.task-search { display: grid; }
 
 /* Category manager: Manage beside the Categories label; its panel opens below the head. */
 .categories { display: contents; }

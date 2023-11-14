@@ -231,14 +231,16 @@ export const LIST_HINTS: Record<TaskList, string> = {
 }
 
 /**
- * Today holds every task due today, done or not, and open overdue ones; Upcoming
- * open tasks due later; Someday open undated ones; Done every completed task. A task
- * done today is in both Today and Done, so Today's figure can count it.
+ * Today holds every task due today, done or not, open overdue ones and whatever was
+ * completed today, whenever it was due; Upcoming open tasks due later; Someday open
+ * undated ones; Done every completed task. A task done today is in both Today and
+ * Done, so Today's figure can count it.
  */
 export function inList(task: Task, list: TaskList, today: string): boolean {
   switch (list) {
     case 'today':
-      return task.due !== '' && (task.due === today || (!task.completed && task.due < today))
+      return (task.completed && task.completedOn === today) ||
+        (task.due !== '' && (task.due === today || (!task.completed && task.due < today)))
     case 'upcoming':
       return !task.completed && task.due > today
     case 'someday':

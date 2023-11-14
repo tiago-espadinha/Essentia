@@ -37,6 +37,7 @@ import {
   type Task,
   type TaskDraft,
   type TaskList as List,
+  toggleDone,
 } from './domain/tasks'
 import { SYNC_FAILED, useTasks } from './hooks/useTasks'
 
@@ -148,10 +149,11 @@ export default function App() {
   // move is announced and focus moves on as it does after a delete.
   function toggleTask(id: string) {
     const task = visible.find((candidate) => candidate.id === id)!
-    const toggled = { ...task, completed: !task.completed }
+    const toggled = toggleDone(task, today)
     toggle(id)
     if (shown(toggled)) return
-    setMoved({ kind: 'moved', list: listOf(toggled, today) })
+    // A task ticked today is in Today too, but Done is where one that left the view is found.
+    setMoved({ kind: 'moved', list: toggled.completed ? 'done' : listOf(toggled, today) })
     focusAfterLeaving(id)
   }
 

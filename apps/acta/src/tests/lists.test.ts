@@ -175,3 +175,35 @@ describe('addDays and listOf', () => {
     expect(listOf(task({}), today)).toBe('someday')
   })
 })
+
+describe('tasks completed today', () => {
+  const done = (id: string, due: string, completedOn: string) => task({ id, due, completed: true, completedOn })
+  const ticked = [
+    done('overdue', '2026-11-20', today),
+    done('later', '2026-12-01', today),
+    done('undated', '', today),
+    done('yesterday', '2026-11-20', '2026-11-28'),
+    // Due today keeps it in Today whenever it was ticked.
+    done('early', today, '2026-11-28'),
+    task({ id: 'open', completedOn: today }),
+  ]
+
+  it('are in Today whatever their due day, and in Done', () => {
+    expect(ids(ticked.filter((t) => inList(t, 'today', today)))).toEqual(['overdue', 'later', 'undated', 'early'])
+    expect(ids(ticked.filter((t) => inList(t, 'done', today)))).toEqual(['overdue', 'later', 'undated', 'yesterday', 'early'])
+    expect(todayFigure(ticked, today)).toEqual({ done: 4, total: 4 })
+  })
+
+  it('are in Done only from the next day', () => {
+    expect(ids(ticked.filter((t) => inList(t, 'today', addDays(today, 1))))).toEqual([])
+  })
+
+  it('take their place by time among the rest, no longer first as overdue ones are', () => {
+    const list = [
+      { ...done('was-overdue', '2026-11-20', today), time: '15:00' },
+      task({ id: 'nine', due: today, time: '09:00' }),
+      task({ id: 'still-overdue', due: '2026-11-21' }),
+    ]
+    expect(ids(tasksInView(list, { ...unfiltered, list: 'today' }, today))).toEqual(['still-overdue', 'nine', 'was-overdue'])
+  })
+})

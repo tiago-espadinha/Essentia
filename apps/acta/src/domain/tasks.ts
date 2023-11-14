@@ -19,6 +19,8 @@ export interface Task {
    * token); every task in the category carries it, never under General, the key absent for Auto.
    */
   tone?: number
+  /** The ISO day it was ticked; only on a completed task, the key absent when open or ticked before days were kept. */
+  completedOn?: string
 }
 
 /** One part of a task, ticked off on its own. */
@@ -129,6 +131,17 @@ export function withTime(task: Task, time: unknown): Task {
   if (!next.time) delete next.time
   return next
 }
+
+/** The task with this completion day, or without the key when it is open or the day isn't one. */
+export function withCompletedOn(task: Task, day: unknown): Task {
+  const next: Task = { ...task, completedOn: task.completed && typeof day === 'string' && isIsoDay(day) ? day : undefined }
+  if (!next.completedOn) delete next.completedOn
+  return next
+}
+
+/** Ticks an open task as completed on `today`; unticks a completed one and forgets its day. */
+export const toggleDone = (task: Task, today: string): Task =>
+  withCompletedOn({ ...task, completed: !task.completed }, today)
 
 /** A category name as stored: trimmed, inner runs of spaces as one, any spelling of General as General. */
 export function normalizeCategory(name: string): string {

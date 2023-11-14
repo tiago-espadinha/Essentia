@@ -23,13 +23,22 @@ export function supabasePort(client: SupabaseClient): SyncPort {
       }
     },
     async write(owner, { operationId, taskId, expectedVersion, content }) {
-      const { data, error } = await client.rpc('acta_write_task', {
+      const send = (sent: typeof content) => client.rpc('acta_write_task', {
         p_owner: owner,
         p_operation_id: operationId,
         p_task_id: taskId,
         p_expected_version: expectedVersion,
-        p_content: content,
+        p_content: sent,
       })
+      let { data, error } = await send(content)
+      // A database without completed.sql refuses the completion day, which would hold back every
+      // later write: it goes up without it. The same answers a retry, after the file is run, of a
+      // write that went up that way: its ID is bound to the content without the day.
+      if (error?.code === '22023' && content?.completedOn) {
+        const undated = { ...content }
+        delete undated.completedOn
+        ;({ data, error } = await send(undated))
+      }
       if (error) throw error
       return data
     },

@@ -25,11 +25,13 @@ export class FakeAccount {
   /** Milliseconds; tests move it on to expire receipts. */
   now = Date.parse('2023-04-01T10:00:00Z')
   writes = 0
+  /** True while completed.sql has not been run: a completion day is refused. */
+  oldSql = false
 
   write(caller: string | null, owner: string, { operationId, taskId, expectedVersion, content }: Operation): object {
     if (caller === null) throw new ServerError('42501', 'Not signed in')
     if (owner !== caller) throw new ServerError('42501', 'Wrong account')
-    if (!isContent(content)) throw new ServerError('22023', 'Invalid task')
+    if (!isContent(content) || (this.oldSql && content && 'completedOn' in content)) throw new ServerError('22023', 'Invalid task')
     const receipts = this.receipts.get(caller) ?? new Map<string, Receipt>()
     this.receipts.set(caller, receipts)
     for (const [id, receipt] of receipts) if (receipt.at < this.now - RECEIPT_DAYS * DAY) receipts.delete(id)

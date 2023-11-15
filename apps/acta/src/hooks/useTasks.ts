@@ -9,6 +9,7 @@ import {
 import { ACCOUNT_PREFIX, emptyAccount, readAccountState, writeAccountState, type AccountState } from '../data/syncStorage'
 import {
   applyDraft, categoriesOf, createTask, fileTone, moveCategory, newId, recolorCategory, resolveCategory, sameCategory,
+  todayIso, toggleDone,
   type Step, type Task, type TaskDraft,
 } from '../domain/tasks'
 
@@ -259,7 +260,7 @@ export function useTasks(client: SupabaseClient | null = null) {
       const task = fileTone(createTask(text, undefined, due, priority, resolveCategory(category, categoriesOf(tasks)), steps, time), tasks)
       commit((state) => change(state, task.id, task, newId()), (list) => [task, ...list])
     },
-    toggle: (id: string) => edit(id, (task) => ({ ...task, completed: !task.completed })),
+    toggle: (id: string) => edit(id, (task) => toggleDone(task, todayIso())),
     remove: (id: string) => edit(id, () => null),
     /**
      * Puts a deleted task back before the task that followed it, or at the end. It takes its

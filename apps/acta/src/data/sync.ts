@@ -22,15 +22,16 @@ const sameSteps = (a: Step[] = [], b: Step[] = []) =>
 
 const sameContent = (a: Content | null | undefined, b: Content | null | undefined) =>
   a === b || (!!a && !!b && a.text === b.text && a.completed === b.completed && a.category === b.category &&
-    a.due === b.due && a.time === b.time && a.tone === b.tone && a.priority === b.priority && sameSteps(a.steps, b.steps))
+    a.due === b.due && a.time === b.time && a.tone === b.tone && a.completedOn === b.completedOn && a.priority === b.priority && sameSteps(a.steps, b.steps))
 
-/** Priority is left out at none, and steps, time and colour when there are none, as the server stores them. */
-const contentOf = ({ text, completed, category, due, priority, steps, time, tone }: Task): Content => ({
+/** Priority is left out at none, and steps, time, colour and completion day when there are none, as the server stores them. */
+const contentOf = ({ text, completed, category, due, priority, steps, time, tone, completedOn }: Task): Content => ({
   text, completed, category, due,
   ...(priority === 'none' ? {} : { priority }),
   ...(steps?.length ? { steps } : {}),
   ...(time ? { time } : {}),
   ...(tone ? { tone } : {}),
+  ...(completedOn ? { completedOn } : {}),
 })
 
 /** Whether the account can hold a task made while signed out; one it can't stays on the device. */

@@ -116,3 +116,16 @@ describe('task storage', () => {
     expect(loadTasks()).toEqual([])
   })
 })
+
+describe('the completion day in device storage', () => {
+  it('survives a reload, and drops alone when malformed or on an open task', () => {
+    const done = { ...valid, completed: true, completedOn: '2022-05-29' }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([
+      done, { ...done, id: 'b', completedOn: 'yesterday' }, { ...done, id: 'c', completed: false }, { ...done, id: 'd', completedOn: undefined },
+    ]))
+    const [kept, ...dropped] = loadTasks()
+    expect(kept).toEqual(done)
+    expect(dropped).toHaveLength(3)
+    for (const task of dropped) expect(task).not.toHaveProperty('completedOn')
+  })
+})

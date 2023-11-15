@@ -355,6 +355,7 @@ describe('categories', () => {
   })
 
   it('sends a rename as one ordinary edit per moved task, and another device converges', async () => {
+    vi.setSystemTime(new Date(2023, 3, 10, 12))
     const server = new FakeAccount()
     const network: { down?: boolean } = {}
     const laptop = fakeClient(server, network)
@@ -371,7 +372,7 @@ describe('categories', () => {
     const stored = readAccountState(ANA)
     if (stored.status !== 'ok') throw new Error('unreadable')
     expect(stored.state.operations.map((operation) => operation.content)).toEqual([
-      { text: 'Ship', completed: true, category: 'Office', due: '', priority: 'high' },
+      { text: 'Ship', completed: true, category: 'Office', due: '', priority: 'high', completedOn: '2023-04-10' },
       { text: 'Write', completed: false, category: 'Office', due: '' },
     ])
     expect(stored.state.operations.map((operation) => operation.expectedVersion)).toEqual([2, 1])
@@ -462,5 +463,40 @@ describe('signed-out tasks the account can’t hold', () => {
     expect(hook().unclaimed).toBe(0)
     expect(server.read(ANA)).toHaveLength(1)
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toMatchObject([{ id: 'long' }])
+  })
+})
+
+describe('the completion day', () => {
+  beforeEach(() => vi.setSystemTime(new Date(2023, 3, 10, 12)))
+
+  it('is today’s from a tick, signed out or in, and goes when unticked', async () => {
+    const account = fakeClient(new FakeAccount())
+    await open(account.client)
+    for (const user of [null, ANA]) {
+      if (user) await signInAs(account, user)
+      await settle(() => hook().add(user ?? 'Local'))
+      const { id } = hook().tasks[0]
+      await settle(() => hook().toggle(id))
+      expect(hook().tasks[0].completedOn).toBe('2023-04-10')
+      await settle(() => hook().toggle(id))
+      expect(hook().tasks[0]).toMatchObject({ completed: false })
+      expect(hook().tasks[0]).not.toHaveProperty('completedOn')
+    }
+    expect(hook().syncState).toBe('synced')
+  })
+
+  it('does not hold back writes on a database without it, which keeps the tick alone', async () => {
+    const server = new FakeAccount()
+    server.oldSql = true
+    const account = fakeClient(server)
+    await open(account.client)
+    await signInAs(account, ANA)
+    await settle(() => hook().add('Ship'))
+    await settle(() => hook().toggle(hook().tasks[0].id))
+    await settle(() => hook().add('After'))
+    expect(hook().syncState).toBe('synced')
+    expect(texts()).toEqual(['After', 'Ship'])
+    expect(hook().tasks[1].completed).toBe(true)
+    expect(hook().tasks[1]).not.toHaveProperty('completedOn')
   })
 })

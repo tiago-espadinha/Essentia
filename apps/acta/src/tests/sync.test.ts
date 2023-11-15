@@ -586,3 +586,53 @@ describe('the fake follows the write function', () => {
     for (const steps of refused) expect(() => write(steps)).toThrow('Invalid task')
   })
 })
+
+describe('completion days across devices', () => {
+  async function pair() {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    const phone = new Device(server)
+    laptop.add('Report')
+    await laptop.sync()
+    await phone.sync()
+    return { server, laptop, phone }
+  }
+  const tick = (device: Device, completedOn: string) => device.edit('Report', { completed: true, completedOn })
+
+  it('carries the day to the other device, and unticking clears it', async () => {
+    const { laptop, phone } = await pair()
+    tick(laptop, '2023-04-01')
+    await laptop.sync()
+    await phone.sync()
+    expect(phone.find('Report').completedOn).toBe('2023-04-01')
+    phone.edit('Report', { completed: false, completedOn: undefined })
+    await phone.sync()
+    await laptop.sync()
+    expect(laptop.find('Report')).not.toHaveProperty('completedOn')
+  })
+
+  it('treats ticks on different days as a conflict, each side keeping its own day', async () => {
+    for (const [resolve, day] of [['mine', '2023-04-02'], ['theirs', '2023-04-01']] as const) {
+      const { laptop, phone } = await pair()
+      tick(laptop, '2023-04-01')
+      tick(phone, '2023-04-02')
+      await laptop.sync()
+      await phone.sync()
+      const { id } = phone.find('Report')
+      expect(conflictOf(phone.state, id)).toBe('changed')
+      phone.state = resolve === 'mine' ? keepMine(phone.state, id, newId()) : takeTheirs(phone.state, id)
+      await phone.sync()
+      await laptop.sync()
+      expect(phone.find('Report').completedOn).toBe(day)
+      expect(laptop.find('Report').completedOn).toBe(day)
+    }
+  })
+
+  it('adds a task completed while signed out with its day', async () => {
+    const server = new FakeAccount()
+    const laptop = new Device(server)
+    laptop.state = claim(laptop.state, [task('old', 'Filed', { completed: true, completedOn: '2023-03-31' })], newId).state
+    await laptop.sync()
+    expect(laptop.find('Filed').completedOn).toBe('2023-03-31')
+  })
+})

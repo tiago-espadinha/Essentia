@@ -102,6 +102,7 @@ Account unavailable, and Merces says it is not set up.
    - `apps/acta/supabase/steps.sql`: tasks can carry ordered steps; run after `priority.sql`, before deploying a version of Acta that saves steps
    - `apps/acta/supabase/time.sql`: a dated task can carry a time of day; run after `steps.sql`, before deploying a version of Acta that saves times
    - `apps/acta/supabase/tone.sql`: a category can carry a chosen colour; run after `time.sql`, before deploying a version of Acta that saves colours
+   - `apps/acta/supabase/completed.sql`: a completed task carries the day it was ticked; run after `tone.sql`, before deploying this version of Acta (until it runs, ticks still sync, but the day is lost and an overdue task ticked today leaves Today)
    - `apps/virtus/supabase/migration.sql`: habits and check-ins
    - `apps/dictum/supabase/migration.sql`: documents and share links
    - `apps/folio/supabase/migration.sql`: note format, pinning and kept folders, added to Dictum's documents

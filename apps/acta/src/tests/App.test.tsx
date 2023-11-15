@@ -1,5 +1,5 @@
 import { act } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
 import { todayIso } from '../domain/tasks'
 import {
@@ -7,6 +7,7 @@ import {
 } from './testing'
 
 setupApp()
+afterEach(() => vi.useRealTimers())
 
 describe('Acta', () => {
   it('starts with the empty state and no demo tasks', () => {
@@ -436,6 +437,33 @@ describe('lists and filters', () => {
     expect(document.activeElement).toBe($('#add-task'))
     click(listNamed('Done'))
     expect(taskTexts()).toEqual(['Sketch', 'Ship', 'Review'])
+  })
+
+  it('keeps a task ticked in Today there for that day, and lets it go when unticked', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2023, 3, 10, 23, 59))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([
+      { id: '1', text: 'Late', completed: false, category: 'Work', due: '2023-04-08' },
+      { id: '2', text: 'Sketch', completed: true, category: 'Work', due: '', completedOn: '2023-04-10' },
+    ]))
+    renderApp()
+    click(checkboxOf('Late'))
+    expect(taskTexts()).toEqual(['Late', 'Sketch'])
+    expect($('.ui-overview__value').textContent).toBe('2/2')
+    expect(document.querySelector('.acta-added')?.textContent ?? '').toBe('')
+
+    // Undated and unticked, it has nothing left to hold it in Today.
+    click(checkboxOf('Sketch'))
+    expect(taskTexts()).toEqual(['Late'])
+    expect($('.acta-added').textContent).toBe('Moved to Someday.')
+    expect(document.activeElement).toBe(checkboxOf('Late'))
+
+    unmount()
+    vi.setSystemTime(new Date(2023, 3, 11, 0, 1))
+    renderApp()
+    expect(taskTexts()).toEqual([])
+    click(listNamed('Done'))
+    expect(taskTexts()).toEqual(['Late'])
   })
 
   it('shows a filtered empty state that resets the filters', () => {

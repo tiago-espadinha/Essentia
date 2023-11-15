@@ -38,4 +38,30 @@ describe('the Supabase port', () => {
     await expect(supabasePort(client).write('owner', { operationId: 'op', taskId: 't', expectedVersion: 0, content: null }))
       .rejects.toThrow('Wrong account')
   })
+
+  const content = { text: 'Ship', completed: true, category: 'General', due: '', completedOn: '2023-04-01' }
+  const dated = { operationId: 'op', taskId: 't', expectedVersion: 1, content }
+  const refusal = (code: string) => ({ data: null, error: Object.assign(new Error('Refused'), { code }) })
+
+  it('sends a refused completion day again without it, under the same ID', async () => {
+    const rpc = vi.fn().mockResolvedValueOnce(refusal('22023')).mockResolvedValueOnce({ data: { status: 'applied' }, error: null })
+    const { client } = clientWith([], rpc)
+    expect(await supabasePort(client).write('owner', dated)).toEqual({ status: 'applied' })
+    expect(rpc.mock.calls.map(([, args]) => [args.p_operation_id, args.p_expected_version, args.p_content])).toEqual([
+      ['op', 1, content],
+      ['op', 1, { text: 'Ship', completed: true, category: 'General', due: '' }],
+    ])
+    expect(dated.content.completedOn).toBe('2023-04-01')
+  })
+
+  it('sends nothing again for another error, or a write without a day, and throws a second refusal', async () => {
+    for (const [operation, code, calls] of [
+      [dated, '42501', 1], [{ ...dated, content: null }, '22023', 1], [dated, '22023', 2],
+    ] as const) {
+      const rpc = vi.fn(async () => refusal(code))
+      const { client } = clientWith([], rpc)
+      await expect(supabasePort(client).write('owner', operation)).rejects.toThrow('Refused')
+      expect(rpc).toHaveBeenCalledTimes(calls)
+    }
+  })
 })

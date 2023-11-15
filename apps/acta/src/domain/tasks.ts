@@ -19,6 +19,8 @@ export interface Task {
    * token); every task in the category carries it, never under General, the key absent for Auto.
    */
   tone?: number
+  /** The ISO day it was ticked; only on a completed task, the key absent when open or ticked before days were kept. */
+  completedOn?: string
 }
 
 /** One part of a task, ticked off on its own. */
@@ -130,6 +132,17 @@ export function withTime(task: Task, time: unknown): Task {
   return next
 }
 
+/** The task with this completion day, or without the key when it is open or the day isn't one. */
+export function withCompletedOn(task: Task, day: unknown): Task {
+  const next: Task = { ...task, completedOn: task.completed && typeof day === 'string' && isIsoDay(day) ? day : undefined }
+  if (!next.completedOn) delete next.completedOn
+  return next
+}
+
+/** Ticks an open task as completed on `today`; unticks a completed one and forgets its day. */
+export const toggleDone = (task: Task, today: string): Task =>
+  withCompletedOn({ ...task, completed: !task.completed }, today)
+
 /** A category name as stored: trimmed, inner runs of spaces as one, any spelling of General as General. */
 export function normalizeCategory(name: string): string {
   const clean = name.trim().replace(/\s+/g, ' ')
@@ -218,14 +231,16 @@ export const LIST_HINTS: Record<TaskList, string> = {
 }
 
 /**
- * Today holds every task due today, done or not, and open overdue ones; Upcoming
- * open tasks due later; Someday open undated ones; Done every completed task. A task
- * done today is in both Today and Done, so Today's figure can count it.
+ * Today holds every task due today, done or not, open overdue ones and whatever was
+ * completed today, whenever it was due; Upcoming open tasks due later; Someday open
+ * undated ones; Done every completed task. A task done today is in both Today and
+ * Done, so Today's figure can count it.
  */
 export function inList(task: Task, list: TaskList, today: string): boolean {
   switch (list) {
     case 'today':
-      return task.due !== '' && (task.due === today || (!task.completed && task.due < today))
+      return (task.completed && task.completedOn === today) ||
+        (task.due !== '' && (task.due === today || (!task.completed && task.due < today)))
     case 'upcoming':
       return !task.completed && task.due > today
     case 'someday':

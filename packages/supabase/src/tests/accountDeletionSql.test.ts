@@ -25,6 +25,7 @@ const APP_SQL_ORDER = [
   'acta/supabase/steps.sql',
   'acta/supabase/time.sql',
   'acta/supabase/tone.sql',
+  'acta/supabase/completed.sql',
   'virtus/supabase/migration.sql',
   'virtus/supabase/schedules.sql',
   'virtus/supabase/tags.sql',

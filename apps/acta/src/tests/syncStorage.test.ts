@@ -108,3 +108,21 @@ describe('account sync storage', () => {
     expect(readAccountState('account-a')).toEqual({ status: 'error' })
   })
 })
+
+describe('the completion day in the account copy', () => {
+  const content = { text: 'Write', completed: true, category: 'Work', due: '2023-04-01', completedOn: '2023-04-02' }
+  const queued = (changed: object) => ({ ...state, operations: [{ ...state.operations[0], content: changed }] }) as never
+
+  it('is kept on a completed task, alone or with every other optional key', () => {
+    const full = { ...content, priority: 'high', time: '09:30', tone: 2, steps: [{ id: 's1', text: 'Outline', done: true }] }
+    expect(writeAccountState(queued(content))).toBe(true)
+    expect(writeAccountState(queued(full))).toBe(true)
+  })
+
+  it('is refused on an open task, and when it is not a day', () => {
+    expect(writeAccountState(queued({ ...content, completed: false }))).toBe(false)
+    for (const completedOn of ['', null, undefined, 20230402, '2023-02-30', '2023-04-02T10:00:00Z']) {
+      expect(writeAccountState(queued({ ...content, completedOn })), String(completedOn)).toBe(false)
+    }
+  })
+})

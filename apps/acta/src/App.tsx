@@ -125,7 +125,7 @@ export default function App() {
   const shown = (task: Task) => tasksInView([task], view, today).length > 0
   const editing = tasks.find((task) => task.id === editingId)
 
-  // The dialog hands focus back to the row's Edit button, or, when the saved task
+  // The dialog hands focus back to the row's name button, or, when the saved task
   // no longer fits the view, focus goes to the add field.
   function closeEditor(edited?: Task) {
     if (edited && !shown(edited)) focusAddLater()
@@ -170,7 +170,7 @@ export default function App() {
     else focusAddLater()
   }
 
-  // From a row or from its dialog, where the task may have left the view meanwhile
+  // From the task's dialog, where it may have left the view meanwhile
   // (midnight, or a sync from another device).
   function deleteTask(id: string) {
     const task = tasks.find((candidate) => candidate.id === id)!
@@ -315,7 +315,6 @@ export default function App() {
                   conflict={conflictOf(task.id)}
                   onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
                   onToggle={toggleTask}
-                  onDelete={deleteTask}
                   onFocused={clearFocusRequest}
                   onEdit={setEditingId}
                 />

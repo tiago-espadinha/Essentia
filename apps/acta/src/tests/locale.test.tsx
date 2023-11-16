@@ -3,7 +3,7 @@ import { afterEach, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
 import { formatDue, isIsoDay } from '../domain/tasks'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type, undoText } from './testing'
+import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, taskTexts, type, undoText, openTask } from './testing'
 
 setupApp()
 afterEach(() => { document.documentElement.lang = 'en-GB' })
@@ -15,7 +15,7 @@ it('switches open validation and edits without changing data or losing focus', (
   expect($('#add-task-error').textContent).toBe('Escreva algo primeiro.')
   addTask('General — keep my words')
   const stored = localStorage.getItem(STORAGE_KEY)
-  click(buttonNamed('Editar “General — keep my words”'))
+  openTask('General — keep my words')
   const field = $<HTMLInputElement>('form.editor input')
   type(field, 'Unsaved words')
   field.focus()
@@ -27,7 +27,8 @@ it('switches open validation and edits without changing data or losing focus', (
   click(buttonNamed('Guardar'))
   expect(taskTexts()).toEqual(['Unsaved words'])
   expect($('.task__tag').textContent).toBe('General')
-  click(buttonNamed('Eliminar “Unsaved words”'))
+  openTask('Unsaved words')
+  click(buttonNamed('Eliminar'))
   expect(undoText()).toBe('Eliminou “Unsaved words”.Anular')
   act(() => setLocale('en-GB'))
   expect(undoText()).toBe('Deleted “Unsaved words”.Undo')

@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask } from './testing'
 
 setupApp()
 
@@ -141,19 +141,19 @@ describe('a time in the task dialog', () => {
   it('sets, changes and clears a time, and the change survives reload', () => {
     renderApp()
     addTask('Call')
-    click(buttonNamed('Edit “Call”'))
+    openTask('Call')
     type(editorTime(), '10:00')
     submit($<HTMLFormElement>('form.editor'))
     reload()
     expect(stored()).toMatchObject([{ due: '2023-07-08', time: '10:00' }])
 
-    click(buttonNamed('Edit “Call”'))
+    openTask('Call')
     expect(editorTime().value).toBe('10:00')
     type(editorTime(), '16:45')
     submit($<HTMLFormElement>('form.editor'))
     expect(rowTimes()).toEqual(['16:45'])
 
-    click(buttonNamed('Edit “Call”'))
+    openTask('Call')
     click(buttonNamed('Clear time'))
     submit($<HTMLFormElement>('form.editor'))
     reload()
@@ -164,16 +164,16 @@ describe('a time in the task dialog', () => {
   it('keeps the time when only the text changes, and drops it with the day', () => {
     renderApp()
     addTask('Meet')
-    click(buttonNamed('Edit “Meet”'))
+    openTask('Meet')
     type(editorTime(), '12:00')
     submit($<HTMLFormElement>('form.editor'))
 
-    click(buttonNamed('Edit “Meet”'))
+    openTask('Meet')
     type($<HTMLInputElement>('form.editor input'), 'Meet Ana')
     submit($<HTMLFormElement>('form.editor'))
     expect(stored()).toMatchObject([{ text: 'Meet Ana', time: '12:00' }])
 
-    click(buttonNamed('Edit “Meet Ana”'))
+    openTask('Meet Ana')
     click(buttonNamed('Clear date'))
     expect(document.querySelector('form.editor input[type="time"]')).toBeNull()
     submit($<HTMLFormElement>('form.editor'))
@@ -185,7 +185,7 @@ describe('a time in the task dialog', () => {
     renderApp()
     click(listNamed('Someday'))
     addTask('Someday')
-    click(buttonNamed('Edit “Someday”'))
+    openTask('Someday')
     expect(document.querySelector('form.editor input[type="time"]')).toBeNull()
     type(editorDue(), '2023-07-09')
     expect(editorTime()).toBeTruthy()
@@ -194,7 +194,7 @@ describe('a time in the task dialog', () => {
   it('refuses a partly typed time and keeps the editor open', () => {
     renderApp()
     addTask('Keep my time')
-    click(buttonNamed('Edit “Keep my time”'))
+    openTask('Keep my time')
     makePartial(editorTime())
     submit($<HTMLFormElement>('form.editor'))
     expect(document.querySelector('form.editor')).not.toBeNull()

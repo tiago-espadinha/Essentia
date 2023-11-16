@@ -73,6 +73,20 @@ export function click(element: HTMLElement) {
   act(() => element.click())
 }
 
+/** Opens a task's dialog from its row, by its name. */
+export function openTask(name: string) {
+  const match = [...container.querySelectorAll<HTMLButtonElement>('.task__name')].find((button) => button.textContent === name)
+  if (!match) throw new Error(`No task named ${name}`)
+  click(match)
+}
+
+/** Deletes a task from its dialog, as a row offers no Delete of its own. */
+export function deleteTask(name: string) {
+  openTask(name)
+  const remove = [...container.querySelectorAll<HTMLButtonElement>('dialog button')].find((button) => button.textContent === 'Delete')!
+  click(remove)
+}
+
 export function taskTexts(): string[] {
   return [...container.querySelectorAll('.task__text')].map((element) => element.textContent ?? '')
 }

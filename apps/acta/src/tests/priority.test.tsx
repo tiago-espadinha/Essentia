@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, unmount } from './testing'
+import { $, addTask, click, listNamed, renderApp, setupApp, submit, unmount, openTask } from './testing'
 
 setupApp()
 afterEach(() => act(() => setLocale('en-GB')))
@@ -55,7 +55,7 @@ describe('task priority', () => {
     addTask('Book dentist')
     expect(rowPriority()).toBeNull()
 
-    click(buttonNamed('Edit “Book dentist”'))
+    openTask('Book dentist')
     expect(labelOf(editorPriority())).toBe('Priority')
     expect(editorPriority().value).toBe('none')
     choose(editorPriority(), 'medium')
@@ -64,7 +64,7 @@ describe('task priority', () => {
     reload()
     expect(rowPriority()).toBe('Medium priority')
 
-    click(buttonNamed('Edit “Book dentist”'))
+    openTask('Book dentist')
     expect(editorPriority().value).toBe('medium')
     choose(editorPriority(), 'none')
     submit($<HTMLFormElement>('form.editor'))
@@ -79,7 +79,7 @@ describe('task priority', () => {
     renderApp()
     click(listNamed('Someday'))
     expect(rowPriority()).toBeNull()
-    click(buttonNamed('Edit “Old task”'))
+    openTask('Old task')
     expect(editorPriority().value).toBe('none')
   })
 

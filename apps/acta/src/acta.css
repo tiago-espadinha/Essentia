@@ -544,6 +544,15 @@
 /* After .task__due, so an overdue day keeps its danger colour. */
 .task__due--over { color: var(--color-danger); }
 
+/* Phone: the steps count drops under the name, as on the board; box and time stay beside the name. */
+@media (max-width: 767px) {
+  .task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; }
+  .task__check { grid-area: 1 / 1; }
+  .task__body { grid-area: 1 / 2; }
+  .task__steps { grid-area: 2 / 2; margin-top: var(--space-1); }
+  .task__due { grid-area: 1 / 3; }
+}
+
 /* Today: Overdue, To do and Done, each under a ruled heading with its count. */
 .task-group__head {
   display: flex;

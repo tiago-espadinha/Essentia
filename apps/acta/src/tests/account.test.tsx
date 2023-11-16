@@ -112,7 +112,13 @@ describe('Acta signed in', () => {
 
     expect($('.task__conflict-text').textContent).toBe('Changed on another device.')
     expect($<HTMLInputElement>('.task__check input').checked).toBe(true)
+    // It moved to Done, which phones fold: the choice opens it, and it stays open.
+    expect($('.task-group__fold').getAttribute('aria-expanded')).toBe('true')
+    click($('.task-group__fold'))
+    expect($('.task-group__fold').getAttribute('aria-expanded')).toBe('true')
+    // Pressing a choice is not a press on the row.
     click(buttonNamed('Use theirs “Plan”'))
+    expect(document.querySelector('dialog')).toBeNull()
     await settle()
     expect(taskTexts()).toEqual(['Plan the trip'])
     expect(document.querySelector('.task__conflict')).toBeNull()

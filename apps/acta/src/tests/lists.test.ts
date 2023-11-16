@@ -105,7 +105,7 @@ describe('ordering by time', () => {
   const order = (list: 'today' | 'upcoming' | 'someday' | 'done', timed: Task[]) =>
     ids(tasksInView(timed, { list, ...unfiltered }, today))
 
-  it('lists Today as overdue in list order, then timed by time, then untimed in list order', () => {
+  it('lists Today as overdue in list order, then timed by time, then untimed in list order, then done in list order', () => {
     const timed = [
       task({ id: 'plain', due: today }),
       task({ id: 'evening', due: today, time: '23:59' }),
@@ -116,7 +116,7 @@ describe('ordering by time', () => {
       task({ id: 'nine', due: today, time: '09:00' }),
       task({ id: 'plain-2', due: today }),
     ]
-    expect(order('today', timed)).toEqual(['overdue-timed', 'overdue', 'midnight', 'done-nine', 'nine', 'evening', 'plain', 'plain-2'])
+    expect(order('today', timed)).toEqual(['overdue-timed', 'overdue', 'midnight', 'nine', 'evening', 'plain', 'plain-2', 'done-nine'])
   })
 
   it('orders Upcoming by day, then each day timed by time before untimed', () => {

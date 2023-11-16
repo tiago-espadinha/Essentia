@@ -263,10 +263,17 @@ export interface TaskView {
 const byTime = (a: Task, b: Task): number =>
   a.time && b.time ? a.time.localeCompare(b.time) : Number(!a.time) - Number(!b.time)
 
+/** Today's groups, in the order the list shows them. */
+export const TODAY_GROUPS = ['overdue', 'todo', 'done'] as const
+export type TodayGroup = (typeof TODAY_GROUPS)[number]
+
+export const todayGroup = (task: Task, today: string): TodayGroup =>
+  task.completed ? 'done' : isOverdue(task, today) ? 'overdue' : 'todo'
+
 /**
- * The tasks a view shows. Today puts overdue tasks first, then today's timed
- * ones by time, then the rest; Upcoming is ordered by due day and, within a
- * day, the same way. Ties keep list order.
+ * The tasks a view shows. Today goes group by group, To do with its timed tasks
+ * first, by time; Upcoming is ordered by due day and, within a day, the same
+ * way. Ties keep list order.
  */
 export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[] {
   const term = view.search.trim().toLowerCase()
@@ -278,9 +285,10 @@ export function tasksInView(tasks: Task[], view: TaskView, today: string): Task[
       task.text.toLowerCase().includes(term),
   )
   switch (view.list) {
-    case 'today':
-      return shown.sort((a, b) => Number(isOverdue(b, today)) - Number(isOverdue(a, today)) ||
-        (isOverdue(a, today) ? 0 : byTime(a, b)))
+    case 'today': {
+      const rank = (task: Task) => TODAY_GROUPS.indexOf(todayGroup(task, today))
+      return shown.sort((a, b) => rank(a) - rank(b) || (todayGroup(a, today) === 'todo' ? byTime(a, b) : 0))
+    }
     case 'upcoming':
       return shown.sort((a, b) => a.due.localeCompare(b.due) || byTime(a, b))
     default:

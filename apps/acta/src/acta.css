@@ -544,6 +544,46 @@
 /* After .task__due, so an overdue day keeps its danger colour. */
 .task__due--over { color: var(--color-danger); }
 
+/* Today: Overdue, To do and Done, each under a ruled heading with its count. */
+.task-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-2); /* with the column's gap, 24 px above each group */
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-faint);
+}
+.task-group__title { font-family: var(--font-serif); font-size: var(--text-lg); font-weight: 500; }
+.task-group__count { color: var(--color-mid); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
+.tasks-clear { color: var(--color-accent); font-family: var(--font-hand); font-size: var(--hand-lg); font-weight: 600; line-height: var(--leading-hand); }
+
+/* Phone: Done folded to one "Done · N" row that opens on tap. */
+.task-group__fold { display: none; }
+@media (max-width: 767px) {
+  /* Kept for heading navigation; the fold button is what shows. */
+  .task-group--foldable .task-group__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .task-group__fold {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--space-2);
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-faint);
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .task-group__fold[aria-expanded='true'] svg { rotate: 180deg; }
+  .tasks--folded { display: none; }
+}
+
 /* Upcoming: one heading per day. */
 .day + .day { margin-top: var(--space-6); }
 .day__title { padding-bottom: var(--space-1); border-bottom: 1px solid var(--color-faint); font-size: var(--text-sm); font-weight: 600; }

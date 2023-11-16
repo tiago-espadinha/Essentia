@@ -55,7 +55,10 @@ export function TaskItem({
   // does not take focus again.
   useEffect(() => {
     if (!focusRequest) return
-    checkRef.current?.focus()
+    const check = checkRef.current
+    check?.focus()
+    // A row in the folded Done group on phones cannot take focus: its fold button does.
+    if (document.activeElement !== check) check?.closest('.task-group')?.querySelector<HTMLElement>('.task-group__fold')?.focus()
     onFocused()
   }, [focusRequest, onFocused])
 

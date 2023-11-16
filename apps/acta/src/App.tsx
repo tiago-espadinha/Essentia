@@ -146,12 +146,16 @@ export default function App() {
   }
 
   // Ticking a task in Upcoming or Someday sends it to Done (and back): its row goes, so the
-  // move is announced and focus moves on as it does after a delete.
+  // move is announced and focus moves on as it does after a delete. In Today the row only
+  // changes group, and focus goes with it.
   function toggleTask(id: string) {
     const task = visible.find((candidate) => candidate.id === id)!
     const toggled = toggleDone(task, today)
-    toggle(id)
-    if (shown(toggled)) return
+    motion(() => toggle(id))
+    if (shown(toggled)) {
+      if (list === 'today') setFocusRequest({ id })
+      return
+    }
     // A task ticked today is in Today too, but Done is where one that left the view is found.
     setMoved({ kind: 'moved', list: toggled.completed ? 'done' : listOf(toggled, today) })
     focusAfterLeaving(id)
@@ -299,6 +303,7 @@ export default function App() {
               tasks={visible}
               today={today}
               narrowed={activeFilters.length > 0}
+              holdsOpen={(id) => id === editingId || conflictOf(id) !== null}
               // The button goes with the empty state, so focus moves to the add field.
               onClearFilters={() => {
                 clearFilters()

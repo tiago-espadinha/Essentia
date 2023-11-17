@@ -19,7 +19,7 @@ interface TaskDialogProps {
   onClose: () => void
 }
 
-/** The full task editor, for both "New task" and a row's Edit. */
+/** The full task editor, for both "New task" and opening a row. */
 export function TaskDialog({ task, initialDue = '', categories, returnFocusId, onSave, onDelete, onClose }: TaskDialogProps) {
   const [draft, setDraft] = useState<TaskDraft>(
     task

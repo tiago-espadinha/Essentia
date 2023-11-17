@@ -8,7 +8,7 @@ import { CategoryManager } from './components/sidebar/CategoryManager'
 import { ActaSidebar } from './components/sidebar/ActaSidebar'
 import { FIND_BUTTON_ID, TaskFindSheet } from './components/sidebar/TaskFindSheet'
 import { TaskDialog } from './components/tasks/TaskDialog'
-import { editButtonId } from './components/tasks/ids'
+import { nameButtonId } from './components/tasks/ids'
 import { TaskItem, type FocusRequest } from './components/tasks/TaskItem'
 import { TaskList } from './components/tasks/TaskList'
 import { UndoNotice } from './components/common/UndoNotice'
@@ -349,7 +349,7 @@ export default function App() {
           key={editing.id}
           task={editing}
           categories={categories}
-          returnFocusId={editButtonId(editing.id)}
+          returnFocusId={nameButtonId(editing.id)}
           onSave={(draft) => save(editing.id, draft)}
           onDelete={() => {
             setEditingId(null)

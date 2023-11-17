@@ -30,7 +30,7 @@ function addStep(text: string) {
 
 function editWithSteps(task: string, ...steps: string[]) {
   addTask(task)
-  openTask(`${task}`)
+  openTask(task)
   for (const step of steps) addStep(step)
 }
 

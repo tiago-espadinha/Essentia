@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { formatDue, isOverdue, PRIORITY_NAMES, stepProgress, type Task } from '../../domain/tasks'
 import type { ConflictKind } from '../../data/sync'
 import { openFromRow } from '../common/rowOpen'
-import { editButtonId } from './ids'
+import { nameButtonId } from './ids'
 
 const CONFLICT_TEXT: Record<ConflictKind, string> = {
   changed: 'Changed on another device.',
@@ -79,7 +79,7 @@ export function TaskItem({
       />
       <div className="task__body">
         <button
-          id={editButtonId(task.id)}
+          id={nameButtonId(task.id)}
           type="button"
           className="task__name"
           aria-haspopup="dialog"

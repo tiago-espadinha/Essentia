@@ -325,6 +325,9 @@
   transition: background var(--duration-fast) var(--ease);
 }
 
+/* A conflict makes the row tall: the box and time stay by the name. */
+.task:has(.task__conflict) { align-items: flex-start; }
+
 .task:hover,
 .task:focus-within { background: var(--color-side); }
 
@@ -380,7 +383,6 @@
 /* A change from another device waits on the row it belongs to, always shown. */
 .task__conflict {
   display: flex;
-  flex-basis: 100%;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;

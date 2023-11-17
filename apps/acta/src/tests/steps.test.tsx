@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, type, unmount } from './testing'
+import { $, addTask, buttonNamed, click, renderApp, setupApp, submit, type, unmount, openTask, deleteTask } from './testing'
 
 setupApp()
 afterEach(() => act(() => setLocale('en-GB')))
@@ -30,7 +30,7 @@ function addStep(text: string) {
 
 function editWithSteps(task: string, ...steps: string[]) {
   addTask(task)
-  click(buttonNamed(`Edit “${task}”`))
+  openTask(task)
   for (const step of steps) addStep(step)
 }
 
@@ -54,8 +54,8 @@ describe('steps in the task dialog', () => {
 
     submit($<HTMLFormElement>('form.editor'))
     expect(stored()[0]).toMatchObject({ text: 'File taxes', steps: [{ text: 'Gather receipts', done: false }, { text: 'Fill the form', done: false }] })
-    expect(rowSteps()?.textContent).toBe('0/20 of 2 steps done')
-    expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('0/2')
+    expect(rowSteps()?.textContent).toBe('0 of 2 steps0 of 2 steps done')
+    expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('0 of 2 steps')
   })
 
   it('ticks and renames steps, shows done out of all on the row, and keeps them after reload', () => {
@@ -64,7 +64,7 @@ describe('steps in the task dialog', () => {
     click($<HTMLInputElement>('form.editor .steps__item input[type="checkbox"]'))
     type(stepNamed('Step 2'), 'Book a van')
     save()
-    expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('1/3')
+    expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('1 of 3 steps')
     expect(rowSteps()?.querySelector('.visually-hidden')?.textContent).toBe('1 of 3 steps done')
 
     unmount()
@@ -72,7 +72,7 @@ describe('steps in the task dialog', () => {
     expect(stored()[0].steps?.map(({ text, done }) => ({ text, done }))).toEqual([
       { text: 'Pack', done: true }, { text: 'Book a van', done: false }, { text: 'Clean', done: false },
     ])
-    click(buttonNamed('Edit “Move house”'))
+    openTask('Move house')
     expect(stepTexts()).toEqual(['Pack', 'Book a van', 'Clean'])
     expect(document.querySelector<HTMLInputElement>('form.editor .steps__item input[type="checkbox"]')?.checked).toBe(true)
   })
@@ -139,7 +139,7 @@ describe('steps in the task dialog', () => {
     type(stepNamed('Step 1'), '   ')
     save()
     expect(stored()[0].steps?.map((step) => step.text)).toEqual(['Draft'])
-    expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('0/1')
+    expect(rowSteps()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('0 of 1 step')
   })
 
   it('keeps a step typed but not yet added when the dialog is saved', () => {
@@ -154,7 +154,7 @@ describe('steps in the task dialog', () => {
     renderApp()
     editWithSteps('Garden', 'Mow')
     save()
-    click(buttonNamed('Edit “Garden”'))
+    openTask('Garden')
     addStep('Weed')
     click(buttonNamed('Delete step 1'))
     click(buttonNamed('Cancel'))
@@ -166,7 +166,7 @@ describe('steps in the task dialog', () => {
     editWithSteps('Taxes', 'Gather', 'File')
     save()
     const steps = [{ text: 'Gather', done: false }, { text: 'File', done: false }]
-    click(buttonNamed('Delete “Taxes”'))
+    deleteTask('Taxes')
     expect(stored()).toEqual([])
     click(buttonNamed('Undo'))
     expect(stored()[0]).toMatchObject({ text: 'Taxes', steps })
@@ -192,7 +192,7 @@ describe('steps in the task dialog', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ ...task, steps }]))
     unmount()
     renderApp()
-    click(buttonNamed('Edit “Big job”'))
+    openTask('Big job')
     addStep('One more')
     expect(stepFields()).toHaveLength(50)
     expect($('form.editor .steps .field-error').textContent).toBe('A task holds up to 50 steps.')
@@ -205,7 +205,7 @@ describe('steps in the task dialog', () => {
     renderApp()
     act(() => setLocale('pt-PT'))
     addTask('Mudar de casa')
-    click(buttonNamed('Editar “Mudar de casa”'))
+    openTask('Mudar de casa')
     addStep('Empacotar')
     expect($('form.editor .steps legend').textContent).toBe('Passos')
     expect(addField().getAttribute('aria-label')).toBe('Adicionar um passo')

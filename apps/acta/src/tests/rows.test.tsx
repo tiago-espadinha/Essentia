@@ -57,17 +57,40 @@ describe('the due day on rows', () => {
   })
 })
 
-describe('row actions', () => {
-  it('names Edit and Delete after the task, and the dialog Edit opens offers Delete', () => {
+describe('opening a task from its row', () => {
+  const dialog = () => document.querySelector('dialog')
+  const closeDialog = () => click(buttonNamed('Cancel'))
+
+  it('opens from the name and from a free part of the row, and offers Delete there', () => {
     seed([{ text: 'Call', due: '2023-07-11' }])
     renderApp()
-    const edit = buttonNamed('Edit “Call”')
-    // Below 768 px Edit covers the row and Delete leaves it; both stay real buttons.
-    expect(edit.classList.contains('task__action--edit')).toBe(true)
-    expect(buttonNamed('Delete “Call”').classList.contains('task__action--delete')).toBe(true)
+    expect(document.querySelectorAll('.task button')).toHaveLength(1)
 
-    click(edit)
-    const dialog = $('dialog')
-    expect([...dialog.querySelectorAll('button')].map((button) => button.textContent)).toContain('Delete')
+    click($('.task__name'))
+    expect([...dialog()!.querySelectorAll('button')].map((button) => button.textContent)).toContain('Delete')
+    closeDialog()
+    expect(document.activeElement).toBe($('.task__name'))
+
+    click($('.task__meta'))
+    expect(dialog()).not.toBeNull()
+  })
+
+  it('does not open from the checkbox', () => {
+    seed([{ text: 'Call', due: '2023-07-11' }])
+    renderApp()
+    click($('.task__check input'))
+    expect(dialog()).toBeNull()
+  })
+
+  it('describes the checkbox by the steps done, and hatches it by their share', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{
+      id: 's', text: 'Draft', category: 'Work', priority: 'high', completed: false, due: '2023-07-11',
+      steps: [{ id: 'a', text: 'One', done: true }, { id: 'b', text: 'Two', done: false }],
+    }]))
+    renderApp()
+    const check = $('.task__check input')
+    expect(document.getElementById(check.getAttribute('aria-describedby')!)?.textContent).toContain('1 of 2 steps done')
+    expect($('.task__check .ui-checkbox__fill').style.getPropertyValue('--checkbox-progress')).toBe('0.5')
+    expect($('.task__meta').textContent).toBe('Work·High priority')
   })
 })

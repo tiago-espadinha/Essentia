@@ -8,7 +8,7 @@ import { CategoryManager } from './components/sidebar/CategoryManager'
 import { ActaSidebar } from './components/sidebar/ActaSidebar'
 import { FIND_BUTTON_ID, TaskFindSheet } from './components/sidebar/TaskFindSheet'
 import { TaskDialog } from './components/tasks/TaskDialog'
-import { editButtonId } from './components/tasks/ids'
+import { nameButtonId } from './components/tasks/ids'
 import { TaskItem, type FocusRequest } from './components/tasks/TaskItem'
 import { TaskList } from './components/tasks/TaskList'
 import { UndoNotice } from './components/common/UndoNotice'
@@ -125,7 +125,7 @@ export default function App() {
   const shown = (task: Task) => tasksInView([task], view, today).length > 0
   const editing = tasks.find((task) => task.id === editingId)
 
-  // The dialog hands focus back to the row's Edit button, or, when the saved task
+  // The dialog hands focus back to the row's name button, or, when the saved task
   // no longer fits the view, focus goes to the add field.
   function closeEditor(edited?: Task) {
     if (edited && !shown(edited)) focusAddLater()
@@ -146,12 +146,16 @@ export default function App() {
   }
 
   // Ticking a task in Upcoming or Someday sends it to Done (and back): its row goes, so the
-  // move is announced and focus moves on as it does after a delete.
+  // move is announced and focus moves on as it does after a delete. In Today the row only
+  // changes group, and focus goes with it.
   function toggleTask(id: string) {
     const task = visible.find((candidate) => candidate.id === id)!
     const toggled = toggleDone(task, today)
-    toggle(id)
-    if (shown(toggled)) return
+    motion(() => toggle(id))
+    if (shown(toggled)) {
+      if (list === 'today') setFocusRequest({ id })
+      return
+    }
     // A task ticked today is in Today too, but Done is where one that left the view is found.
     setMoved({ kind: 'moved', list: toggled.completed ? 'done' : listOf(toggled, today) })
     focusAfterLeaving(id)
@@ -170,7 +174,7 @@ export default function App() {
     else focusAddLater()
   }
 
-  // From a row or from its dialog, where the task may have left the view meanwhile
+  // From the task's dialog, where it may have left the view meanwhile
   // (midnight, or a sync from another device).
   function deleteTask(id: string) {
     const task = tasks.find((candidate) => candidate.id === id)!
@@ -299,6 +303,7 @@ export default function App() {
               tasks={visible}
               today={today}
               narrowed={activeFilters.length > 0}
+              holdsOpen={(id) => id === editingId || conflictOf(id) !== null}
               // The button goes with the empty state, so focus moves to the add field.
               onClearFilters={() => {
                 clearFilters()
@@ -315,7 +320,6 @@ export default function App() {
                   conflict={conflictOf(task.id)}
                   onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
                   onToggle={toggleTask}
-                  onDelete={deleteTask}
                   onFocused={clearFocusRequest}
                   onEdit={setEditingId}
                 />
@@ -345,7 +349,7 @@ export default function App() {
           key={editing.id}
           task={editing}
           categories={categories}
-          returnFocusId={editButtonId(editing.id)}
+          returnFocusId={nameButtonId(editing.id)}
           onSave={(draft) => save(editing.id, draft)}
           onDelete={() => {
             setEditingId(null)

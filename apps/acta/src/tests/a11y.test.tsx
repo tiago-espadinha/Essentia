@@ -1,7 +1,7 @@
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, renderApp, searchField, setupApp, submit, type } from './testing'
+import { $, addTask, buttonNamed, click, renderApp, searchField, setupApp, submit, type, openTask, deleteTask } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true }
@@ -42,7 +42,7 @@ describe('accessibility', () => {
   it('has no serious violations while editing', async () => {
     const container = renderApp()
     addTask('Draft')
-    click(buttonNamed('Edit “Draft”'))
+    openTask('Draft')
     expect(await seriousViolations(container)).toEqual([])
   })
 
@@ -58,7 +58,7 @@ describe('accessibility', () => {
     click(buttonNamed(/^Someday/))
     expect($('.task__steps').textContent).toContain('1 of 2 steps done')
     expect(await seriousViolations(container)).toEqual([])
-    click(buttonNamed('Edit “Move house”'))
+    openTask('Move house')
     expect(container.querySelectorAll('form.editor .steps__item')).toHaveLength(2)
     expect(await seriousViolations(container)).toEqual([])
   })
@@ -71,7 +71,7 @@ describe('accessibility', () => {
     const container = renderApp()
     expect($('.task__due').textContent).toContain('09:30')
     expect(await seriousViolations(container)).toEqual([])
-    click(buttonNamed('Edit “Dentist”'))
+    openTask('Dentist')
     const time = $<HTMLInputElement>('form.editor input[type="time"]')
     expect($(`label[for="${time.id}"]`).textContent).toBe('Time')
     Object.defineProperty(time, 'validity', { configurable: true, value: { badInput: true } })
@@ -83,7 +83,7 @@ describe('accessibility', () => {
   it('has no serious violations with the undo notice shown', async () => {
     const container = renderApp()
     addTask('Gone')
-    click(buttonNamed('Delete “Gone”'))
+    deleteTask('Gone')
     expect(await seriousViolations(container)).toEqual([])
   })
 

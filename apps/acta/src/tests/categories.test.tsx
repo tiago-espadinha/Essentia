@@ -2,7 +2,7 @@ import { categoryTone } from '@essentia/ui'
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.open = true }
@@ -64,7 +64,7 @@ describe('filtering by category', () => {
       { text: 'Three', category: 'Home' },
     ])
     click(categoryNamed('Work'))
-    click(buttonNamed('Edit “One”'))
+    openTask('One')
     type(document.querySelector<HTMLInputElement>('.editor input[list]')!, 'WORK')
     submit($<HTMLFormElement>('form.editor'))
     expect(taskTexts()).toEqual(['One', 'Two'])

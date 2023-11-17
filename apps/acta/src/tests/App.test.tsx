@@ -2,9 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
 import { todayIso } from '../domain/tasks'
-import {
-  $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type, undoText, unmount,
-} from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type, undoText, unmount, openTask, deleteTask } from './testing'
 
 setupApp()
 afterEach(() => vi.useRealTimers())
@@ -67,7 +65,7 @@ describe('Acta', () => {
     renderApp()
     addTask('Keep')
     addTask('Drop')
-    click(buttonNamed('Delete “Drop”'))
+    deleteTask('Drop')
 
     expect(taskTexts()).toEqual(['Keep'])
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toHaveLength(1)
@@ -108,7 +106,7 @@ describe('undoing a delete', () => {
     addTask('Third')
     addTask('Second')
     addTask('First')
-    click(buttonNamed('Delete “Second”'))
+    deleteTask('Second')
     expect(undoText()).toBe('Deleted “Second”.Undo')
 
     click(buttonNamed('Undo'))
@@ -123,7 +121,7 @@ describe('undoing a delete', () => {
     addTask('Third')
     addTask('Second')
     addTask('First')
-    click(buttonNamed('Delete “Second”'))
+    deleteTask('Second')
     addTask('New')
 
     click(buttonNamed('Undo'))
@@ -134,8 +132,8 @@ describe('undoing a delete', () => {
     renderApp()
     addTask('One')
     addTask('Two')
-    click(buttonNamed('Delete “Two”'))
-    click(buttonNamed('Delete “One”'))
+    deleteTask('Two')
+    deleteTask('One')
     expect(undoText()).toBe('Deleted “One”.Undo')
 
     click(buttonNamed('Undo'))
@@ -145,7 +143,7 @@ describe('undoing a delete', () => {
   it('does not keep the undo after a reload', () => {
     renderApp()
     addTask('Gone')
-    click(buttonNamed('Delete “Gone”'))
+    deleteTask('Gone')
     unmount()
 
     renderApp()
@@ -157,13 +155,13 @@ describe('undoing a delete', () => {
     addTask('C')
     addTask('B')
     addTask('A')
-    click(buttonNamed('Delete “A”'))
+    deleteTask('A')
     expect(document.activeElement).toBe(checkOf('B'))
 
-    click(buttonNamed('Delete “C”'))
+    deleteTask('C')
     expect(document.activeElement).toBe(checkOf('B'))
 
-    click(buttonNamed('Delete “B”'))
+    deleteTask('B')
     expect(document.activeElement).toBe($('#add-task'))
   })
 })
@@ -177,7 +175,7 @@ describe('editing a task', () => {
   it('saves text, category and due date', () => {
     renderApp()
     addTask('Draft')
-    click(buttonNamed('Edit “Draft”'))
+    openTask('Draft')
     expect(document.activeElement).toBe(field('Task'))
 
     type(field('Task'), 'Final')
@@ -198,7 +196,7 @@ describe('editing a task', () => {
   it('marks an open task with a past due date as overdue', () => {
     renderApp()
     addTask('Late')
-    click(buttonNamed('Edit “Late”'))
+    openTask('Late')
     type(field('Due date'), '2000-01-01')
     submit($<HTMLFormElement>('form.editor'))
 
@@ -208,7 +206,7 @@ describe('editing a task', () => {
   it('refuses empty text and keeps the editor open', () => {
     renderApp()
     addTask('Keep me')
-    click(buttonNamed('Edit “Keep me”'))
+    openTask('Keep me')
     type(field('Task'), '  ')
     submit($<HTMLFormElement>('form.editor'))
 
@@ -219,27 +217,27 @@ describe('editing a task', () => {
   it('cancels with the button or Escape without saving', () => {
     renderApp()
     addTask('Original')
-    click(buttonNamed('Edit “Original”'))
+    openTask('Original')
     type(field('Task'), 'Changed')
     click(buttonNamed('Cancel'))
     expect(taskTexts()).toEqual(['Original'])
-    expect(document.activeElement).toBe(buttonNamed('Edit “Original”'))
+    expect(document.activeElement).toBe(buttonNamed('Original'))
 
-    click(buttonNamed('Edit “Original”'))
+    openTask('Original')
     type(field('Task'), 'Changed')
     act(() => {
       field('Task').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     })
     expect(document.querySelector('form.editor')).toBeNull()
     expect(taskTexts()).toEqual(['Original'])
-    expect(document.activeElement).toBe(buttonNamed('Edit “Original”'))
+    expect(document.activeElement).toBe(buttonNamed('Original'))
   })
 
   it('edits in a dialog whose Delete removes the task with Undo', () => {
     renderApp()
     addTask('First')
     addTask('Second')
-    click(buttonNamed('Edit “First”'))
+    openTask('First')
     expect($('dialog .ui-dialog__title').textContent).toBe('Edit task')
 
     click(buttonNamed('Delete'))
@@ -252,7 +250,7 @@ describe('editing a task', () => {
   it('does not pull focus back to the row when a filter shows it again', () => {
     renderApp()
     addTask('Open')
-    click(buttonNamed('Edit “Open”'))
+    openTask('Open')
     click(buttonNamed('Cancel'))
     type(searchField(), 'nothing')
     act(() => searchField().focus())
@@ -273,7 +271,7 @@ describe('editing a task', () => {
     renderApp()
     click(listNamed('Someday'))
     click(categoryNamed('Work'))
-    click(buttonNamed('Edit “Move me”'))
+    openTask('Move me')
     type(field('Category'), 'Design')
     submit($<HTMLFormElement>('form.editor'))
 
@@ -281,15 +279,15 @@ describe('editing a task', () => {
     expect(document.activeElement).toBe($('#add-task'))
   })
 
-  it('returns focus to Edit after saving a task that stays in view', () => {
+  it('returns focus to the name after saving a task that stays in view', () => {
     renderApp()
     addTask('Keep')
-    click(buttonNamed('Edit “Keep”'))
+    openTask('Keep')
     type(field('Task'), 'Kept')
     submit($<HTMLFormElement>('form.editor'))
 
     expect(taskTexts()).toEqual(['Kept'])
-    expect(document.activeElement).toBe(buttonNamed('Edit “Kept”'))
+    expect(document.activeElement).toBe(buttonNamed('Kept'))
   })
 
   it('creates a task from the header New task, due today in Today, and returns focus', () => {
@@ -403,7 +401,7 @@ describe('lists and filters', () => {
     renderApp()
     addTask('Buy milk')
     type(searchField(), 'milk')
-    click(buttonNamed('Delete “Buy milk”'))
+    deleteTask('Buy milk')
     expect($('.title-note').textContent).toBe('All tasks')
 
     addTask('Bread')
@@ -414,7 +412,7 @@ describe('lists and filters', () => {
     seed()
     click(listNamed('Someday'))
     click(priorityNamed('High'))
-    click(buttonNamed('Delete “Review”'))
+    deleteTask('Review')
 
     expect(taskTexts()).toEqual(['Sketch'])
     expect(document.querySelector('.title-note')).toBeNull()
@@ -485,7 +483,7 @@ describe('lists and filters', () => {
     seed()
     click(listNamed('Someday'))
     click(categoryNamed('Design'))
-    click(buttonNamed('Edit “Sketch”'))
+    openTask('Sketch')
     const category = document.querySelector<HTMLInputElement>('.editor input[list]')!
     type(category, 'Work')
     submit($<HTMLFormElement>('form.editor'))
@@ -500,7 +498,7 @@ describe('lists and filters', () => {
     seed()
     click(listNamed('Someday'))
     click(categoryNamed('Design'))
-    click(buttonNamed('Delete “Sketch”'))
+    deleteTask('Sketch')
     expect($('#list-title').textContent).toBe('Someday')
     expect(taskTexts()).toEqual(['Review'])
   })
@@ -518,7 +516,7 @@ describe('lists and filters', () => {
   it('deletes from the dialog with Undo after the task has left the view', () => {
     seed()
     click(listNamed('Someday'))
-    click(buttonNamed('Edit “Sketch”'))
+    openTask('Sketch')
     type(searchField(), 'review')
     click(buttonNamed('Delete'))
 

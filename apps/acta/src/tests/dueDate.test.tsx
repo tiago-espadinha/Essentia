@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask } from './testing'
 
 setupApp()
 
@@ -162,14 +162,14 @@ describe('changing a due date later', () => {
     type(addDue(), '2023-06-01')
     addTask('Pay rent')
 
-    click(buttonNamed('Edit “Pay rent”'))
+    openTask('Pay rent')
     type(editorDue(), '2023-06-05')
     submit($<HTMLFormElement>('form.editor'))
     reload()
     click(listNamed('Upcoming'))
     expect($('.task time').getAttribute('datetime')).toBe('2023-06-05')
 
-    click(buttonNamed('Edit “Pay rent”'))
+    openTask('Pay rent')
     click(buttonNamed('Clear date'))
     expect(editorDue().value).toBe('')
     submit($<HTMLFormElement>('form.editor'))
@@ -184,7 +184,7 @@ describe('changing a due date later', () => {
     renderApp()
     click(listNamed('Someday'))
     addTask('Undated')
-    click(buttonNamed('Edit “Undated”'))
+    openTask('Undated')
     expect(() => buttonNamed('Clear date')).toThrow()
     type(editorDue(), '2023-06-01')
     expect(buttonNamed('Clear date')).toBeTruthy()
@@ -193,7 +193,7 @@ describe('changing a due date later', () => {
   it('refuses a partly typed date and keeps the editor open', () => {
     renderApp()
     addTask('Keep my date')
-    click(buttonNamed('Edit “Keep my date”'))
+    openTask('Keep my date')
     makePartial(editorDue())
     submit($<HTMLFormElement>('form.editor'))
 

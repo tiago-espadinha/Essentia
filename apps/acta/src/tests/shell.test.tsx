@@ -2,7 +2,7 @@ import { act } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
 import { addDays, nextSevenDays, todayIso, createTask } from '../domain/tasks'
-import { $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type } from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type, deleteTask } from './testing'
 
 setupApp()
 
@@ -108,7 +108,7 @@ describe('without the add field, as on phones', () => {
     vi.spyOn($<HTMLInputElement>('#add-task'), 'focus').mockImplementation(() => {})
     act(() => $<HTMLInputElement>('#add-task').blur())
     vi.spyOn($('#new-task'), 'focus').mockImplementation(() => {})
-    click(buttonNamed(/^Delete/))
+    deleteTask('Only')
     expect(document.activeElement).toBe($(landing))
   })
 

@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, buttonNamed, categoryNamed, click, listNamed, renderApp, searchField, setupApp, taskTexts, type } from './testing'
+import { $, categoryNamed, click, listNamed, renderApp, searchField, setupApp, taskTexts, type, openTask } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -37,7 +37,7 @@ describe('task search', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: 'one', text: 'Saved text', category: 'Work', completed: false, due: '' }]))
     renderApp()
     click(listNamed('Someday'))
-    click(buttonNamed('Edit “Saved text”'))
+    openTask('Saved text')
     const draft = $<HTMLInputElement>('#edit-one-text')
     type(draft, 'Unsaved draft')
     draft.focus()

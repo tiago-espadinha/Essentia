@@ -41,6 +41,18 @@ function initial(client: SupabaseClient | null): Source {
 const waiting = (state: AccountState) =>
   state.declined ? [] : loadTasks().filter((task) => !state.legacyIds[task.id] && claimable(task))
 
+/** The task with these fields over it; blank text keeps it as it was. */
+function patched(list: Task[], task: Task, fields: Partial<TaskDraft>): Task {
+  // Matched against the other tasks only, so the one task in a category can change its case;
+  // a task filed into another category takes that category's colour.
+  const others = list.filter((candidate) => candidate.id !== task.id)
+  const category = fields.category === undefined ? task.category : resolveCategory(fields.category, categoriesOf(others))
+  const { text, due, priority } = task
+  const edited = applyDraft(task, { text, due, priority, ...fields, category })
+  if (!edited) return task
+  return sameCategory(edited.category, task.category) ? edited : fileTone(edited, others)
+}
+
 /**
  * The task list. Signed out it lives on this device only, as before. Signed in
  * it is the account's copy: kept on this device under the account, and synced
@@ -277,14 +289,16 @@ export function useTasks(client: SupabaseClient | null = null) {
         },
       )
     },
-    // Matched against the other tasks only, so the one task in a category can change its case;
-    // a task filed into another category takes that category's colour.
-    update: (id: string, draft: TaskDraft) => edit(id, (task) => {
-      const others = tasks.filter((candidate) => candidate.id !== id)
-      const edited = applyDraft(task, { ...draft, category: resolveCategory(draft.category, categoriesOf(others)) })
-      if (!edited) return task
-      return sameCategory(edited.category, task.category) ? edited : fileTone(edited, others)
-    }),
+    update: (id: string, draft: TaskDraft) => edit(id, (task) => patched(tasks, task, draft)),
+    /**
+     * Saves only the fields `fields` returns. Unlike `update`, it works on the copy being
+     * changed, so what another tab or device wrote to the other fields stays.
+     */
+    patch: (id: string, fields: (task: Task) => Partial<TaskDraft>) => {
+      const apply = (list: Task[]) =>
+        list.map((task) => (task.id === id ? patched(list, task, fields(task)) : task))
+      editMany((list) => apply(list).filter((task) => task.id === id))
+    },
     /** Files every task under `from` under `to` in one change: one ordinary edit per task for the account. */
     moveCategory: (from: string, to: string) => editMany((list) => moveCategory(list, from, to)),
     /** Gives every task in a category this colour, or Auto for null, the same way. */

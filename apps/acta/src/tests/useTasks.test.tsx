@@ -500,3 +500,69 @@ describe('the completion day', () => {
     expect(hook().tasks[1]).not.toHaveProperty('completedOn')
   })
 })
+
+describe('saving one field', () => {
+  const rename = (id: string, content: object) => ({
+    p_owner: ANA, p_operation_id: 'cccccccc-0000-4000-8000-000000000003', p_task_id: id, p_expected_version: 1,
+    p_content: content,
+  })
+
+  async function signedIn() {
+    const server = new FakeAccount()
+    const account = fakeClient(server)
+    await open(account.client)
+    await signInAs(account, ANA)
+    await settle(() => hook().add('Plan'))
+    return { server, account, id: hook().tasks[0].id }
+  }
+
+  it('keeps both changes when two are saved before a render', async () => {
+    const { id } = await signedIn()
+    await settle(() => {
+      hook().patch(id, () => ({ priority: 'high' }))
+      hook().patch(id, () => ({ due: '2023-06-01' }))
+    })
+    expect(hook().tasks[0]).toMatchObject({ text: 'Plan', priority: 'high', due: '2023-06-01' })
+    expect(hook().syncState).toBe('synced')
+  })
+
+  it('keeps a field another tab wrote and this page has not shown', async () => {
+    const { id } = await signedIn()
+    const stored = readAccountState(ANA)
+    if (stored.status !== 'ok') throw new Error('unreadable')
+    const content = { text: 'Renamed in a tab', completed: false, category: 'General', due: '' }
+    const operations = [{ operationId: 'dddddddd-0000-4000-8000-000000000003', taskId: id, expectedVersion: 1, content }]
+    localStorage.setItem(ACCOUNT_PREFIX + ANA, JSON.stringify({ ...stored.state, operations }))
+    await settle(() => hook().patch(id, () => ({ priority: 'low' })))
+    expect(hook().tasks[0]).toMatchObject({ text: 'Renamed in a tab', priority: 'low' })
+    expect(hook().conflictOf(id)).toBeNull()
+  })
+
+  it('writes nothing for a blank name or an unchanged value', async () => {
+    const { server, id } = await signedIn()
+    const writes = server.writes
+    await settle(() => hook().patch(id, () => ({ text: '   ' })))
+    await settle(() => hook().patch(id, () => ({ text: 'Plan' })))
+    expect(texts()).toEqual(['Plan'])
+    expect(server.writes).toBe(writes)
+  })
+
+  it('leaves a task deleted here, but changed elsewhere, deleted', async () => {
+    const { server, id } = await signedIn()
+    const other = fakeClient(server)
+    other.restore(ANA)
+    await other.client.rpc('acta_write_task', rename(id, { text: 'Theirs', completed: false, category: 'General', due: '' }))
+    await settle(() => hook().remove(id))
+    expect(hook().conflictOf(id)).toBe('deleted-here')
+    await settle(() => hook().patch(id, () => ({ text: 'Typed' })))
+    expect(hook().conflictOf(id)).toBe('deleted-here')
+    expect(texts()).toEqual(['Theirs'])
+  })
+
+  it('saves on this device while signed out', async () => {
+    await open(fakeClient(new FakeAccount()).client)
+    await settle(() => hook().add('Offline'))
+    await settle(() => hook().patch(hook().tasks[0].id, () => ({ text: 'Renamed', category: 'Home' })))
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toMatchObject([{ text: 'Renamed', category: 'Home' }])
+  })
+})

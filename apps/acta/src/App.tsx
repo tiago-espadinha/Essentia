@@ -11,8 +11,10 @@ import { TaskDialog } from './components/tasks/TaskDialog'
 import { nameButtonId } from './components/tasks/ids'
 import { TaskItem, type FocusRequest } from './components/tasks/TaskItem'
 import { TaskList } from './components/tasks/TaskList'
+import { TaskPanel } from './components/tasks/TaskPanel'
 import { UndoNotice } from './components/common/UndoNotice'
 import {
+  addDays,
   applyDraft,
   categoriesOf,
   categoryCounts,
@@ -40,6 +42,7 @@ import {
   toggleDone,
 } from './domain/tasks'
 import { SYNC_FAILED, useTasks } from './hooks/useTasks'
+import { useWide } from './hooks/useWide'
 
 const client = getSupabase()
 const NEW_TASK_ID = 'new-task'
@@ -59,17 +62,22 @@ export default function App() {
   const auth = useAuth(client)
   const {
     tasks, owner, saveFailed, syncState, sync, unclaimed, answer, conflictOf, keepMine, takeTheirs,
-    add, toggle, remove, restore, update, moveCategory, recolorCategory,
+    add, toggle, remove, restore, update, patch, moveCategory, recolorCategory,
   } = useTasks(client)
   const [list, setList] = useState<List>('today')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [selectedPriority, setSelectedPriority] = useState<Priority | null>(null)
   const [search, setSearch] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
+  // Where the open task shows: beside the list when there was room as it opened.
+  const wide = useWide()
+  const [inPanel, setInPanel] = useState(false)
+  // The rows as they stood when the panel went away holding focus, to move on from.
+  const panelLeft = useRef<{ id: string; order: string[] } | null>(null)
   const [creating, setCreating] = useState(false)
   const [finding, setFinding] = useState(false)
   // Where a task went when it left the open list: added elsewhere, or ticked into Done and back.
-  const [moved, setMoved] = useState<{ kind: 'added' | 'moved'; list: List } | null>(null)
+  const [moved, setMoved] = useState<{ kind: 'added' | 'moved'; list: List } | { kind: 'tomorrow' } | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusRequest>()
   const [deleted, setDeleted] = useState<{ task: Task; beforeId: string | null } | null>(null)
   const addInput = useRef<HTMLInputElement>(null)
@@ -124,6 +132,40 @@ export default function App() {
   const visible = tasksInView(tasks, view, today)
   const shown = (task: Task) => tasksInView([task], view, today).length > 0
   const editing = tasks.find((task) => task.id === editingId)
+  // The panel gives way to the dialog on a narrow window, and closes once its task leaves the view.
+  if (inPanel && !wide) setInPanel(false)
+  if (inPanel && editingId !== null && !visible.some((task) => task.id === editingId)) setEditingId(null)
+  const panelTask = wide && inPanel ? editing : undefined
+
+  useEffect(() => {
+    const left = panelLeft.current
+    panelLeft.current = null
+    // Closed with its task still listed, focus goes back to the row instead. With
+    // another task's panel in its place (Search), focus is that panel's.
+    if (!left || panelTask || visible.some((task) => task.id === left.id)) return
+    const at = left.order.indexOf(left.id)
+    const rows = [...left.order.slice(at + 1), ...left.order.slice(0, at).reverse()]
+    const next = rows.find((id) => visible.some((task) => task.id === id))
+    if (next) setFocusRequest({ id: next })
+    else focusAdd()
+  }, [visible, panelTask])
+
+  function openTask(id: string) {
+    setEditingId(id)
+    setInPanel(wide)
+    // A press beside the name focuses nothing, and Escape would have nowhere to start from.
+    if (wide) focusIdLater(nameButtonId(id))
+  }
+
+  function closePanel(id: string) {
+    setEditingId(null)
+    focusIdLater(nameButtonId(id))
+  }
+
+  function moveToTomorrow(id: string) {
+    motion(() => patch(id, () => ({ due: addDays(today, 1) })))
+    setMoved({ kind: 'tomorrow' })
+  }
 
   // The dialog hands focus back to the row's name button, or, when the saved task
   // no longer fits the view, focus goes to the add field.
@@ -148,12 +190,12 @@ export default function App() {
   // Ticking a task in Upcoming or Someday sends it to Done (and back): its row goes, so the
   // move is announced and focus moves on as it does after a delete. In Today the row only
   // changes group, and focus goes with it.
-  function toggleTask(id: string) {
+  function toggleTask(id: string, fromPanel = false) {
     const task = visible.find((candidate) => candidate.id === id)!
     const toggled = toggleDone(task, today)
     motion(() => toggle(id))
     if (shown(toggled)) {
-      if (list === 'today') setFocusRequest({ id })
+      if (list === 'today' && !fromPanel) setFocusRequest({ id })
       return
     }
     // A task ticked today is in Today too, but Done is where one that left the view is found.
@@ -256,7 +298,7 @@ export default function App() {
           onSelect={(id) => {
             clearFilters()
             chooseList(listOf(tasks.find((task) => task.id === id)!, today))
-            setEditingId(id)
+            openTask(id)
             // The dialog takes focus as it opens; one already open for this task gets it back.
             focusIdLater(`edit-${id}-text`)
           }} />
@@ -264,66 +306,101 @@ export default function App() {
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <DeskLayout sidebar={<ActaSidebar {...filterProps} today={today} figure={figure} days={nextSevenDays(tasks, today)} manager={manager()} />}>
-        <main className={`acta acta--${list}`} ref={mainRef}>
+        <main
+          className={`acta acta--${list}${panelTask ? ' acta--split' : ''}`}
+          ref={mainRef}
+          onKeyDown={(event) => {
+            // Fields take Escape first, to restore what was typed; the add field is its own.
+            if (event.key !== 'Escape' || event.defaultPrevented || !panelTask) return
+            if (!(event.target as Element).closest('.add')) closePanel(panelTask.id)
+          }}
+        >
           <TitleRow title={<span id="list-title">{title}</span>}>{note && <p className="title-note">{note}</p>}</TitleRow>
-          <AddTask
-            inputRef={addInput}
-            categories={categories}
-            defaultDue={list === 'today' ? today : ''}
-            placeholder={list === 'today' ? t('Add a task for today') : t('Add a task')}
-            onAdd={(text, due, priority, category, time) => addTask(text, due, priority, category, undefined, time)}
-          />
-          <p className="acta-added" role="status">
-            {moved && t(moved.kind === 'added' ? 'Added to {list}.' : 'Moved to {list}.', { list: t(LIST_LABELS[moved.list]) })}
-          </p>
-          <UndoNotice deleted={deleted?.task ?? null} onUndo={undoDelete} />
-          {syncState === 'failed' && (
-            <div className="sync-notice" role="status">
-              <span className="sync-notice__text">{t(SYNC_FAILED)}</span>
-              <button type="button" className="undo__button" onClick={() => void sync()}>{t("Try again")}</button>
-            </div>
-          )}
-
-          {saveFailed && (
-            <p className="notice" role="alert">
-              {t("Couldn’t save on this device. Your changes last until you close the page.")}
+          <div className="acta__list">
+            <AddTask
+              inputRef={addInput}
+              categories={categories}
+              defaultDue={list === 'today' ? today : ''}
+              placeholder={list === 'today' ? t('Add a task for today') : t('Add a task')}
+              onAdd={(text, due, priority, category, time) => addTask(text, due, priority, category, undefined, time)}
+            />
+            <p className="acta-added" role="status">
+              {moved && (moved.kind === 'tomorrow'
+                ? t('Moved to tomorrow.')
+                : t(moved.kind === 'added' ? 'Added to {list}.' : 'Moved to {list}.', { list: t(LIST_LABELS[moved.list]) }))}
             </p>
-          )}
+            <UndoNotice deleted={deleted?.task ?? null} onUndo={undoDelete} />
+            {syncState === 'failed' && (
+              <div className="sync-notice" role="status">
+                <span className="sync-notice__text">{t(SYNC_FAILED)}</span>
+                <button type="button" className="undo__button" onClick={() => void sync()}>{t("Try again")}</button>
+              </div>
+            )}
 
-          {tasks.length === 0 ? (
-            <section className="empty" aria-labelledby="empty-title">
-              <h2 id="empty-title" className="empty__title">
-                {t("Nothing on the list.")}
-              </h2>
-              <p className="empty__text">{t('Add the first thing you want to get done.')}</p>
-            </section>
-          ) : (
-            <TaskList
-              list={list}
-              tasks={visible}
+            {saveFailed && (
+              <p className="notice" role="alert">
+                {t("Couldn’t save on this device. Your changes last until you close the page.")}
+              </p>
+            )}
+
+            {tasks.length === 0 ? (
+              <section className="empty" aria-labelledby="empty-title">
+                <h2 id="empty-title" className="empty__title">
+                  {t("Nothing on the list.")}
+                </h2>
+                <p className="empty__text">{t('Add the first thing you want to get done.')}</p>
+              </section>
+            ) : (
+              <TaskList
+                list={list}
+                tasks={visible}
+                today={today}
+                narrowed={activeFilters.length > 0}
+                holdsOpen={(id) => id === editingId || conflictOf(id) !== null}
+                // The button goes with the empty state, so focus moves to the add field.
+                onClearFilters={() => {
+                  clearFilters()
+                  focusAddLater()
+                }}
+                renderTask={(task) => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    today={today}
+                    tone={toneOf(task.category)}
+                    showDay={!(list === 'today' && task.due === today)}
+                    focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
+                    conflict={conflictOf(task.id)}
+                    open={panelTask?.id === task.id}
+                    popup={!wide}
+                    onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
+                    onToggle={toggleTask}
+                    onFocused={clearFocusRequest}
+                    onEdit={openTask}
+                  />
+                )}
+              />
+            )}
+          </div>
+          {panelTask && (
+            <TaskPanel
+              key={panelTask.id}
+              task={panelTask}
               today={today}
-              narrowed={activeFilters.length > 0}
-              holdsOpen={(id) => id === editingId || conflictOf(id) !== null}
-              // The button goes with the empty state, so focus moves to the add field.
-              onClearFilters={() => {
-                clearFilters()
-                focusAddLater()
+              categories={categories}
+              conflict={conflictOf(panelTask.id)}
+              onResolve={(mine) => (mine ? keepMine(panelTask.id) : takeTheirs(panelTask.id))}
+              onPatch={(fields) => patch(panelTask.id, fields)}
+              onToggle={() => toggleTask(panelTask.id, true)}
+              onTomorrow={() => moveToTomorrow(panelTask.id)}
+              onDelete={() => {
+                setEditingId(null)
+                deleteTask(panelTask.id)
               }}
-              renderTask={(task) => (
-                <TaskItem
-                  key={task.id}
-                  task={task}
-                  today={today}
-                  tone={toneOf(task.category)}
-                  showDay={!(list === 'today' && task.due === today)}
-                  focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
-                  conflict={conflictOf(task.id)}
-                  onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
-                  onToggle={toggleTask}
-                  onFocused={clearFocusRequest}
-                  onEdit={setEditingId}
-                />
-              )}
+              onClose={() => closePanel(panelTask.id)}
+              onLostFocus={() => {
+                panelLeft.current = { id: panelTask.id, order: visible.map((task) => task.id) }
+              }}
             />
           )}
         </main>
@@ -344,7 +421,7 @@ export default function App() {
           onClose={closeNew}
         />
       )}
-      {editing && (
+      {editing && !panelTask && (
         <TaskDialog
           key={editing.id}
           task={editing}

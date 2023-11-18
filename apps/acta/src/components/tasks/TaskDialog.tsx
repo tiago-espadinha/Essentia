@@ -159,7 +159,7 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
         <StepsEditor
           idPrefix={prefix}
           steps={draft.steps ?? []}
-          onChange={(steps) => setDraft({ ...draft, steps })}
+          onChange={(edit) => setDraft((current) => ({ ...current, steps: edit(current.steps ?? []) }))}
           newText={newStep}
           onNewTextChange={setNewStep}
         />

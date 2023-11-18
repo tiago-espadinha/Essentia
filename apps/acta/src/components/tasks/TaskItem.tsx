@@ -4,13 +4,8 @@ import { useEffect, useRef } from 'react'
 import { formatDue, isOverdue, PRIORITY_NAMES, stepProgress, type Task } from '../../domain/tasks'
 import type { ConflictKind } from '../../data/sync'
 import { openFromRow } from '../common/rowOpen'
+import { ConflictNotice } from './ConflictNotice'
 import { nameButtonId } from './ids'
-
-const CONFLICT_TEXT: Record<ConflictKind, string> = {
-  changed: 'Changed on another device.',
-  'deleted-there': 'Deleted on another device.',
-  'deleted-here': 'You deleted this, but it changed on another device.',
-}
 
 /** Asks a row to focus its checkbox; a new object asks again. */
 export interface FocusRequest {
@@ -25,6 +20,10 @@ interface TaskItemProps {
   /** False hides the due day, as in Today for tasks due today; a time still shows. */
   showDay?: boolean
   focusRequest?: FocusRequest
+  /** Set while the task is open in the panel beside the list. */
+  open?: boolean
+  /** True when opening the row raises the dialog rather than the panel. */
+  popup?: boolean
   /** Set while this task waits for Keep mine or Use theirs. */
   conflict?: ConflictKind | null
   onResolve?: (id: string, keepMine: boolean) => void
@@ -39,6 +38,8 @@ export function TaskItem({
   tone,
   showDay = true,
   focusRequest,
+  open = false,
+  popup = true,
   conflict = null,
   onResolve = () => {},
   onFocused,
@@ -64,7 +65,7 @@ export function TaskItem({
 
   return (
     <li
-      className={task.completed ? 'task task--done' : 'task'}
+      className={['task', task.completed && 'task--done', open && 'task--open'].filter(Boolean).join(' ')}
       data-motion-item={task.id}
       onClick={(event) => openFromRow(event, () => onEdit(task.id), '.task__conflict')}
     >
@@ -82,7 +83,8 @@ export function TaskItem({
           id={nameButtonId(task.id)}
           type="button"
           className="task__name"
-          aria-haspopup="dialog"
+          aria-haspopup={popup ? 'dialog' : undefined}
+          aria-current={open ? 'true' : undefined}
           onClick={() => onEdit(task.id)}
         >
           <span id={textId} className="task__text">
@@ -103,19 +105,7 @@ export function TaskItem({
             </>
           )}
         </p>
-        {conflict && (
-          <div className="task__conflict" role="group" aria-label={t('Sync conflict')}>
-            <p className="task__conflict-text">{t(CONFLICT_TEXT[conflict])}</p>
-            <div className="task__conflict-actions">
-              <button type="button" className="task__resolve" onClick={() => onResolve(task.id, true)}>
-                {t('Keep mine')}<span className="visually-hidden"> “{task.text}”</span>
-              </button>
-              <button type="button" className="task__resolve" onClick={() => onResolve(task.id, false)}>
-                {t('Use theirs')}<span className="visually-hidden"> “{task.text}”</span>
-              </button>
-            </div>
-          </div>
-        )}
+        {conflict && <ConflictNotice kind={conflict} name={task.text} onResolve={(mine) => onResolve(task.id, mine)} />}
       </div>
       {progress && (
         <p id={stepsId} className="task__steps">

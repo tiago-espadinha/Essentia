@@ -185,4 +185,107 @@ describe('the task panel', () => {
     expect($<HTMLInputElement>('dialog form.editor input').value).toBe('Kept')
     expect(stored('Kept')).toBeDefined()
   })
+
+  const dateField = () => $<HTMLInputElement>('.panel input[type="date"]')
+  const timeField = () => $<HTMLInputElement>('.panel input[type="time"]')
+  const incomplete = (input: HTMLInputElement) => Object.defineProperty(input, 'validity', { configurable: true, get: () => ({ badInput: true }) })
+
+  it('saves a picked day at once, and a typed one on Enter or on leaving the field', () => {
+    open('First')
+    const [picked, typed, left] = [addDays(todayIso(), -2), addDays(todayIso(), -3), addDays(todayIso(), -4)]
+    act(() => { dateField().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+    type(dateField(), picked)
+    expect(stored('First').due).toBe(picked)
+    openTask('Second')
+    focus(dateField())
+    key(dateField(), '1')
+    type(dateField(), typed)
+    expect(stored('Second').due).toBe(todayIso())
+    key(dateField(), 'Enter')
+    expect(stored('Second').due).toBe(typed)
+    key(dateField(), '2')
+    type(dateField(), left)
+    expect(stored('Second').due).toBe(typed)
+    blur(dateField())
+    expect(stored('Second').due).toBe(left)
+  })
+
+  it('restores a typed day on Escape without closing', () => {
+    open('First')
+    focus(dateField())
+    key(dateField(), '1')
+    type(dateField(), addDays(todayIso(), 3))
+    key(dateField(), 'Escape')
+    expect(dateField().value).toBe(todayIso())
+    blur(dateField())
+    expect(panel()).not.toBeNull()
+    expect(stored('First').due).toBe(todayIso())
+  })
+
+  it('keeps the saved day and time through a partial entry', () => {
+    open('First')
+    type(timeField(), '09:30')
+    focus(dateField())
+    key(dateField(), '1')
+    incomplete(dateField())
+    // A half-typed day reads as empty, which also clears the time in the field.
+    type(dateField(), '')
+    blur(dateField())
+    expect(stored('First')).toMatchObject({ due: todayIso(), time: '09:30' })
+    expect(dateField().value).toBe(todayIso())
+    expect($('.panel .field-error').textContent).toBe('Enter a full date, or clear it.')
+  })
+
+  it('refuses a partial time and keeps the saved one', () => {
+    open('First')
+    type(timeField(), '09:30')
+    focus(timeField())
+    key(timeField(), '1')
+    incomplete(timeField())
+    type(timeField(), '')
+    blur(timeField())
+    expect(stored('First')).toMatchObject({ time: '09:30' })
+    expect($('.panel .field-error').textContent).toBe('Enter a full time, or clear it.')
+  })
+
+  it('saves a picked category at once and a typed one on leaving', () => {
+    open('First')
+    const category = () => $<HTMLInputElement>('.panel input[list]')
+    focus(category())
+    type(category(), 'Work')
+    expect(stored('First')).toMatchObject({ category: 'General' })
+    blur(category())
+    expect(stored('First')).toMatchObject({ category: 'Work' })
+    openTask('Second')
+    // A suggestion arrives without an input type of its own.
+    type(category(), 'Work')
+    expect(stored('Second')).toMatchObject({ category: 'Work' })
+  })
+
+  it('adds the text left in Add a step when the panel closes', () => {
+    open('First')
+    const add = $<HTMLInputElement>('.panel .steps__add input')
+    focus(add)
+    type(add, 'Pack')
+    openTask('Second')
+    expect(stored('First').steps).toMatchObject([{ text: 'Pack' }])
+    expect(stored('Second').steps).toBeUndefined()
+  })
+
+  it('moves to the next row when tabbing on is what takes the task out of the view', () => {
+    open('First')
+    focus(dateField())
+    key(dateField(), '1')
+    type(dateField(), addDays(todayIso(), 3))
+    focus($<HTMLSelectElement>('.panel select'))
+    expect(panel()).toBeNull()
+    expect(document.activeElement?.closest('.task')?.textContent).toContain('Second')
+  })
+
+  it('focuses the row when a press on its empty part opens it, so Escape closes', () => {
+    renderApp()
+    addTask('Plan')
+    click($('.task'))
+    expect(document.activeElement).toBe(row('Plan'))
+  })
 })

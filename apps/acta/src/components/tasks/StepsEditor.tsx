@@ -1,31 +1,75 @@
 import { t } from '../../locale'
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { Checkbox, ChevronDownIcon, ChevronUpIcon, CloseIcon, IconButton, PlusIcon } from '@essentia/ui'
-import { appendStep, LIMITS, type Step } from '../../domain/tasks'
+import { appendStep, LIMITS, newId, type Step } from '../../domain/tasks'
+import { useDraft } from '../../hooks/useDraft'
 
 type Control = 'text' | 'up' | 'down' | 'delete'
 /** Where focus goes once a change has rendered: a step's control, or the Add a step field. */
 type FocusTarget = { stepId: string; control: Control } | 'add'
 
 interface StepsEditorProps {
-  /** Prefix for the field ids, unique per dialog. */
+  /** Prefix for the field ids, unique per editor. */
   idPrefix: string
   steps: Step[]
-  onChange: (steps: Step[]) => void
+  /** A change as an edit of the steps it is applied to, which may be newer than the ones shown. */
+  onChange: (edit: (steps: Step[]) => Step[]) => void
+  /** Saves as it goes, as the panel does: names on leaving the field, and so does Add a step. */
+  saveOnLeave?: boolean
   /** What is typed in Add a step; the dialog adds it as a step when saved. */
   newText: string
   onNewTextChange: (text: string) => void
 }
 
+interface StepTextProps {
+  inputRef: Ref<HTMLInputElement>
+  saved: string
+  live: boolean
+  onSave: (text: string) => void
+  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void
+  label: string
+  describedBy?: string
+}
+
+/** One step's name: saved per keystroke in the dialog's draft, else on leaving the field. */
+function StepText({ inputRef, saved, live, onSave, onKeyDown, label, describedBy }: StepTextProps) {
+  // A cleared name is not saved, so the old one comes back.
+  const draft = useDraft(saved, (text) => { if (text.trim()) onSave(text) })
+  return (
+    <input
+      ref={inputRef}
+      className="input steps__text"
+      value={draft.value}
+      maxLength={LIMITS.step}
+      onChange={(event) => (live ? onSave : draft.change)(event.target.value)}
+      onBlur={draft.commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && draft.dirty) {
+          event.preventDefault()
+          draft.restore()
+          return
+        }
+        if (event.key === 'Enter') draft.commit()
+        onKeyDown(event)
+      }}
+      aria-label={label}
+      aria-describedby={describedBy}
+      autoComplete="off"
+    />
+  )
+}
+
 /**
- * The task dialog's steps: tick, rename, move and delete each one, and add more.
+ * A task's steps: tick, rename, move and delete each one, and add more.
  * Alt+ArrowUp/Down in a step's field moves it, and focus follows the step; after
  * a delete it goes to the next step, else the previous, else the Add a step field.
  */
-export function StepsEditor({ idPrefix, steps, onChange, newText, onNewTextChange: setNewText }: StepsEditorProps) {
+export function StepsEditor({ idPrefix, steps, onChange, saveOnLeave = false, newText, onNewTextChange: setNewText }: StepsEditorProps) {
   const [full, setFull] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const addRef = useRef<HTMLInputElement>(null)
+  // Add a step's text not yet added: what goes in if the panel goes.
+  const unsent = useRef(newText)
   const controls = useRef(new Map<string, HTMLElement>())
   const pendingFocus = useRef<FocusTarget | null>(null)
   const hintId = `${idPrefix}-steps-hint`
@@ -47,38 +91,56 @@ export function StepsEditor({ idPrefix, steps, onChange, newText, onNewTextChang
     else controls.current.delete(`${stepId}:${control}`)
   }
 
-  function change(next: Step[], focus: FocusTarget, message: string) {
+  function change(edit: (steps: Step[]) => Step[], focus: FocusTarget | null, message: string) {
     pendingFocus.current = focus
     setAnnouncement(message)
-    onChange(next)
+    onChange(edit)
   }
 
-  function add() {
+  /** `focus` is false when leaving the field adds the step: focus is already on its way. */
+  function add(focus = true) {
     const text = newText.trim()
     if (!text) return
     if (steps.length >= LIMITS.steps) return setFull(true)
     setNewText('')
-    change(appendStep(steps, text), 'add', t('Added step {number}.', { number: steps.length + 1 }))
+    unsent.current = ''
+    const id = newId()
+    change((current) => appendStep(current, text, id), focus ? 'add' : null, t('Added step {number}.', { number: steps.length + 1 }))
   }
 
-  function update(index: number, patch: Partial<Step>) {
-    onChange(steps.map((step, at) => (at === index ? { ...step, ...patch } : step)))
+  // Add a step's text, still unadded when the panel goes, is added then.
+  const flush = useRef(() => {})
+  useLayoutEffect(() => {
+    unsent.current = newText
+    flush.current = () => {
+      const text = unsent.current
+      if (saveOnLeave && text.trim()) onChange((current) => appendStep(current, text))
+    }
+  })
+  useEffect(() => () => flush.current(), [])
+
+  function update(id: string, patch: Partial<Step>) {
+    onChange((current) => current.map((step) => (step.id === id ? { ...step, ...patch } : step)))
   }
 
   function move(index: number, by: -1 | 1, control: Control) {
     const to = index + by
     if (to < 0 || to >= steps.length) return
-    const next = steps.toSpliced(index, 1).toSpliced(to, 0, steps[index])
-    change(next, { stepId: steps[index].id, control },
-      t('Moved to step {position} of {total}.', { position: to + 1, total: steps.length }))
+    const { id } = steps[index]
+    change((current) => {
+      const from = current.findIndex((step) => step.id === id)
+      if (from === -1 || from + by < 0 || from + by >= current.length) return current
+      return current.toSpliced(from, 1).toSpliced(from + by, 0, current[from])
+    }, { stepId: id, control }, t('Moved to step {position} of {total}.', { position: to + 1, total: steps.length }))
   }
 
   function remove(index: number) {
-    const next = steps.toSpliced(index, 1)
+    const { id } = steps[index]
     setFull(false)
-    const neighbour = next[index] ?? next[index - 1]
-    change(next, neighbour ? { stepId: neighbour.id, control: 'text' } : 'add',
-      t('Step deleted. {total} left.', { total: next.length }))
+    const neighbour = steps[index + 1] ?? steps[index - 1]
+    change((current) => current.filter((step) => step.id !== id),
+      neighbour ? { stepId: neighbour.id, control: 'text' } : 'add',
+      t('Step deleted. {total} left.', { total: steps.length - 1 }))
   }
 
   function onStepKey(event: KeyboardEvent<HTMLInputElement>, index: number) {
@@ -93,6 +155,11 @@ export function StepsEditor({ idPrefix, steps, onChange, newText, onNewTextChang
   }
 
   function onAddKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape' && saveOnLeave && newText) {
+      event.preventDefault()
+      unsent.current = ''
+      return setNewText('')
+    }
     if (event.key !== 'Enter') return
     event.preventDefault()
     add()
@@ -110,19 +177,17 @@ export function StepsEditor({ idPrefix, steps, onChange, newText, onNewTextChang
                 <Checkbox
                   className="steps__check"
                   checked={step.done}
-                  onChange={() => update(index, { done: !step.done })}
+                  onChange={() => update(step.id, { done: !step.done })}
                   aria-label={t('Step {number} done', { number })}
                 />
-                <input
-                  ref={register(step.id, 'text')}
-                  className="input steps__text"
-                  value={step.text}
-                  maxLength={LIMITS.step}
-                  onChange={(event) => update(index, { text: event.target.value })}
+                <StepText
+                  inputRef={register(step.id, 'text')}
+                  saved={step.text}
+                  live={!saveOnLeave}
+                  onSave={(text) => update(step.id, { text })}
                   onKeyDown={(event) => onStepKey(event, index)}
-                  aria-label={t('Step {number}', { number })}
-                  aria-describedby={steps.length > 1 ? hintId : undefined}
-                  autoComplete="off"
+                  label={t('Step {number}', { number })}
+                  describedBy={steps.length > 1 ? hintId : undefined}
                 />
                 <IconButton
                   ref={register(step.id, 'up')}
@@ -165,9 +230,17 @@ export function StepsEditor({ idPrefix, steps, onChange, newText, onNewTextChang
           aria-describedby={full ? `${idPrefix}-steps-full` : undefined}
           onChange={(event) => setNewText(event.target.value)}
           onKeyDown={onAddKey}
+          onBlur={saveOnLeave ? () => add(false) : undefined}
           autoComplete="off"
         />
-        <IconButton className="steps__button" label={t('Add step')} icon={<PlusIcon />} onClick={add} />
+        {/* Pressing it keeps focus in the field, ready for the next step. */}
+        <IconButton
+          className="steps__button"
+          label={t('Add step')}
+          icon={<PlusIcon />}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => add()}
+        />
       </div>
       {full && (
         <p id={`${idPrefix}-steps-full`} className="field-error">

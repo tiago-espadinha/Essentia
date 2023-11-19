@@ -627,10 +627,38 @@
 .add__summary::before { content: '· '; color: var(--color-mid); }
 
 /* Empty status regions stay in the page, so what they say next is announced, but out of the flow. */
-.acta > :is(.undo, .acta-added):empty { position: absolute; }
+.acta__list > :is(.undo, .acta-added):empty { position: absolute; }
 .acta-added { color: var(--color-mid); font-size: var(--text-sm); }
 
 .acta { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; max-width: 780px; padding-top: var(--space-6); }
+.acta__list { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* The open task beside a narrowed list; only rendered from 1280 px. */
+.acta--split { display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: var(--desk-pane-gutter); align-content: start; max-width: 1040px; }
+.acta--split > .ui-title-row { grid-column: 1 / -1; }
+.task--open { background: var(--color-side); box-shadow: inset 2px 0 0 var(--color-accent); }
+@media (forced-colors: active) { .task--open { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+/* Stays in view beside a long list, with its own scroll, as the sidebar does. */
+.panel { position: sticky; top: 0; align-self: start; display: grid; align-content: start; gap: var(--space-4); box-sizing: border-box; min-width: 0; max-height: 100dvh; overflow-y: auto; padding: var(--space-2) var(--space-1) var(--space-4) var(--desk-pane-gutter); border-left: 1px solid var(--color-faint); }
+.panel__head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.panel__check { flex: none; margin-top: var(--space-2); }
+.panel__name { flex: 1; min-width: 0; }
+.panel__close { flex: none; min-width: 40px; min-height: 40px; }
+/* The name reads as the panel's heading until it is pointed at or typed in. */
+.panel__text { display: block; field-sizing: content; resize: none; border-image-source: none; background: transparent; font-family: var(--font-serif); font-size: var(--text-xl); font-weight: 500; }
+.panel__text:hover:not(:disabled), .panel__text:focus { border-image: var(--sketch-line) 9 / 9px stretch; }
+.panel__text:focus { border-image-source: var(--sketch-accent); }
+.panel__text[aria-invalid='true'][aria-invalid] { border-image: var(--sketch-danger) 9 / 9px stretch; }
+.panel__name .field-error { padding-inline: var(--space-3); }
+.panel__body { display: grid; gap: var(--space-4); min-width: 0; margin: 0; padding: 0; border: 0; }
+.panel__fields, .panel__fields .due-field { display: grid; gap: var(--space-2); }
+/* One ruled row per field: its name, then its control. */
+.panel .field { grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-faint); }
+.panel .field > .label { color: var(--color-mid); font-family: var(--font-sans); font-size: var(--text-sm); letter-spacing: normal; text-transform: none; }
+.panel .field > .field-error { grid-column: 2; }
+.panel .due-field__row { display: flex; gap: var(--space-2); min-width: 0; }
+.panel__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* The next seven days: weekday, date and a handwritten count in seven equal columns. */
 .next-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
@@ -645,7 +673,7 @@
   .acta { padding-top: var(--space-4); }
   .acta--today { padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
   .acta:not(.acta--today) > .ui-title-row { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .acta > .add { display: none; }
+  .acta__list > .add { display: none; }
   .categories__toggle, .editor .due-field__clear { min-height: var(--control-height); }
   .input { min-height: 44px; }
   .editor__row { grid-template-columns: 1fr; }

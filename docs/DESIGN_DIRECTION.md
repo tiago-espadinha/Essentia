@@ -133,7 +133,7 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   counts them below that (owner decisions 2026-12-11). Merces moves to this shell when
   the shared sidebar reaches it; until then its 320 px layout below still holds.
 - Acta (direction C, picked 2026-12-23: the sidebar shell, with the open task beside
-  the list; the panel is not built yet). Tabs: Today, Upcoming, Someday, Done, with
+  the list). Tabs: Today, Upcoming, Someday, Done, with
   the tagline "Your tasks". View menu hints: "What is due today", "The week ahead",
   "No day yet", "What you finished", then New task.
   - Sidebar: today's figure, handwritten "1/3" (caption "done today", with the overdue
@@ -146,6 +146,13 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     "Showing …" (every active filter) beside it; other views show their name. The quick
     add sits under the title from 768 px; a filtered list with no match says "No tasks
     match." with Clear filters.
+  - Task panel (from 1280 px; board C): opening a row narrows the list to 440 px and
+    shows the task beside it, behind a hairline; with nothing open the list keeps its
+    780 px. The open row takes the selected style (sidebar surface, 2 px accent bar).
+    Head: the checkbox, the name as a serif heading that gets the sketched outline on
+    hover and focus, and Close. Then Due date, Time, Priority and Category as hairline
+    rows with a 96 px label column, Steps, and Move to tomorrow beside Delete. There is
+    no Save button. Below 1280 px a row opens the edit dialog.
   - Phone: the figure is one handwritten line ("1/3 done today" or "Nothing due
     today") with its meter on every view; only Today shows a title and the New task
     pill; there is no quick add, so New task is the pill or the menu item.

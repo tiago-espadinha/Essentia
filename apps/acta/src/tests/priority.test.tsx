@@ -2,14 +2,13 @@ import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, click, listNamed, renderApp, setupApp, submit, unmount, openTask } from './testing'
+import { $, addTask, click, listNamed, renderApp, setupApp, submit, unmount, openTask, chooseDialogPriority, dialogPriority } from './testing'
 
 setupApp()
 afterEach(() => act(() => setLocale('en-GB')))
 
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { text: string; priority: string }[]
 const addPriority = () => $<HTMLSelectElement>('#add-priority')
-const editorPriority = () => $<HTMLSelectElement>('form.editor select')
 const rowPriority = () => document.querySelector('.task__priority')?.textContent ?? null
 
 function choose(select: HTMLSelectElement, value: string) {
@@ -56,17 +55,19 @@ describe('task priority', () => {
     expect(rowPriority()).toBeNull()
 
     openTask('Book dentist')
-    expect(labelOf(editorPriority())).toBe('Priority')
-    expect(editorPriority().value).toBe('none')
-    choose(editorPriority(), 'medium')
+    const levels = $('form.editor .ui-segmented')
+    expect(levels.closest('fieldset')!.querySelector('legend')!.textContent).toBe('Priority')
+    expect([...levels.querySelectorAll('label')].map((label) => label.textContent)).toEqual(['None', 'Low', 'Medium', 'High'])
+    expect(dialogPriority()).toBe('none')
+    chooseDialogPriority('medium')
     submit($<HTMLFormElement>('form.editor'))
     expect(rowPriority()).toBe('Medium priority')
     reload()
     expect(rowPriority()).toBe('Medium priority')
 
     openTask('Book dentist')
-    expect(editorPriority().value).toBe('medium')
-    choose(editorPriority(), 'none')
+    expect(dialogPriority()).toBe('medium')
+    chooseDialogPriority('none')
     submit($<HTMLFormElement>('form.editor'))
     expect(rowPriority()).toBeNull()
     reload()
@@ -80,7 +81,7 @@ describe('task priority', () => {
     click(listNamed('Someday'))
     expect(rowPriority()).toBeNull()
     openTask('Old task')
-    expect(editorPriority().value).toBe('none')
+    expect(dialogPriority()).toBe('none')
   })
 
   it('reads in Portuguese', () => {

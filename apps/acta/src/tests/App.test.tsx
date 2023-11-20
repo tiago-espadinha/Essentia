@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
 import { todayIso } from '../domain/tasks'
-import { $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type, undoText, unmount, openTask, deleteTask } from './testing'
+import { $, addTask, buttonNamed, categoryNamed, click, listNamed, priorityNamed, renderApp, searchField, setupApp, submit, taskTexts, type, undoText, unmount, openTask, deleteTask, dialogDate, pressedDue } from './testing'
 
 setupApp()
 afterEach(() => vi.useRealTimers())
@@ -180,7 +180,7 @@ describe('editing a task', () => {
 
     type(field('Task'), 'Final')
     type(field('Category'), 'Design')
-    type(field('Due date'), '2999-05-28')
+    type(dialogDate(), '2999-05-28')
     submit($<HTMLFormElement>('form.editor'))
 
     // Due in the future, it leaves Today for Upcoming, so focus goes to the add field.
@@ -197,7 +197,7 @@ describe('editing a task', () => {
     renderApp()
     addTask('Late')
     openTask('Late')
-    type(field('Due date'), '2000-01-01')
+    type(dialogDate(), '2000-01-01')
     submit($<HTMLFormElement>('form.editor'))
 
     expect($('.task__due--over').textContent).toBe('Overdue · 1 Jan')
@@ -296,7 +296,7 @@ describe('editing a task', () => {
     click($('#new-task'))
     expect($('dialog .ui-dialog__title').textContent).toBe('New task')
     expect(() => buttonNamed('Delete')).toThrow()
-    expect(field('Due date').value).toBe(todayIso())
+    expect(pressedDue()).toEqual(['Today'])
 
     type(field('Task'), 'From the dialog')
     submit($<HTMLFormElement>('form.editor'))
@@ -310,7 +310,7 @@ describe('editing a task', () => {
     renderApp()
     click(listNamed('Someday'))
     click($('#new-task'))
-    expect(field('Due date').value).toBe('')
+    expect(pressedDue()).toEqual(['No date'])
 
     click(buttonNamed('Cancel'))
     expect(document.querySelector('form.editor')).toBeNull()

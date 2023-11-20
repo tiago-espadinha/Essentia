@@ -411,6 +411,7 @@ export default function App() {
       )}
       {creating && (
         <TaskDialog
+          today={today}
           initialDue={list === 'today' ? today : ''}
           categories={categories}
           returnFocusId={NEW_TASK_ID}
@@ -425,6 +426,7 @@ export default function App() {
         <TaskDialog
           key={editing.id}
           task={editing}
+          today={today}
           categories={categories}
           returnFocusId={nameButtonId(editing.id)}
           onSave={(draft) => save(editing.id, draft)}

@@ -1,5 +1,6 @@
 import { t } from '../../locale'
 import type { RefObject } from 'react'
+import { TimeField } from './TimeField'
 
 interface DueDateFieldProps {
   id: string
@@ -30,8 +31,6 @@ export function DueDateField({
   id, inputRef, value, invalid, onChange, time, timeRef, timeInvalid, onTimeChange, hasDay,
 }: DueDateFieldProps) {
   const errorId = `${id}-error`
-  const timeId = `${id}-time`
-  const timeErrorId = `${timeId}-error`
 
   // Clearing the day clears its time too.
   function clear() {
@@ -40,12 +39,6 @@ export function DueDateField({
     onChange('')
     onTimeChange('')
     inputRef.current?.focus()
-  }
-
-  function clearTime() {
-    reset(timeRef.current)
-    onTimeChange('')
-    timeRef.current?.focus()
   }
 
   return (
@@ -82,33 +75,14 @@ export function DueDateField({
         )}
       </div>
       {hasDay && (
-        <div className="field">
-          <label className="label" htmlFor={timeId}>
-            {t('Time')}
-          </label>
-          <div className="due-field__row">
-            <input
-              ref={timeRef}
-              id={timeId}
-              className="input due-field__input"
-              type="time"
-              value={time}
-              onChange={(event) => onTimeChange(event.target.value)}
-              aria-invalid={timeInvalid}
-              aria-describedby={timeInvalid ? timeErrorId : undefined}
-            />
-            {(time || timeInvalid) && (
-              <button type="button" className="button-ghost due-field__clear" onClick={clearTime}>
-                {t('Clear time')}
-              </button>
-            )}
-          </div>
-          {timeInvalid && (
-            <p id={timeErrorId} className="field-error" role="alert">
-              {t('Enter a full time, or clear it.')}
-            </p>
-          )}
-        </div>
+        <TimeField
+          id={`${id}-time`}
+          label={t('Time')}
+          inputRef={timeRef}
+          value={time}
+          invalid={timeInvalid}
+          onChange={onTimeChange}
+        />
       )}
     </div>
   )

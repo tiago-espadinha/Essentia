@@ -73,7 +73,7 @@ describe('accessibility', () => {
     expect(await seriousViolations(container)).toEqual([])
     openTask('Dentist')
     const time = $<HTMLInputElement>('form.editor input[type="time"]')
-    expect($(`label[for="${time.id}"]`).textContent).toBe('Time')
+    expect($(`label[for="${time.id}"]`).textContent).toBe('Time, if it has one')
     Object.defineProperty(time, 'validity', { configurable: true, value: { badInput: true } })
     submit($<HTMLFormElement>('form.editor'))
     expect(time.getAttribute('aria-invalid')).toBe('true')

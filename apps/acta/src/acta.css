@@ -453,12 +453,21 @@
   min-width: 0;
 }
 
+/* Time beside Category; alone, Category takes the row. */
 .editor__row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-3);
 }
+
+/* Due and Priority: a named group of choices with one taken. */
+.choices { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.choices > legend { padding: 0; margin-bottom: var(--space-1); }
+.choices__due { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-1); }
+/* Tight enough for all five on one line in the desktop dialog. */
+.choices__due .ui-chip { padding-inline: var(--space-2); }
 
 /* Steps in the dialog: a tick, the step's own field, then move and delete. */
 .steps {
@@ -676,7 +685,9 @@
   .acta__list > .add { display: none; }
   .categories__toggle, .editor .due-field__clear { min-height: var(--control-height); }
   .input { min-height: 44px; }
-  .editor__row { grid-template-columns: 1fr; }
+  .editor__row { grid-auto-flow: row; }
+  /* Leaves a chip's 44 px hit area clear of the next row's. */
+  .choices__due { row-gap: var(--space-4); }
 }
 
 /* High contrast: the drawn outlines carry fixed colours, so fall back to system borders. */

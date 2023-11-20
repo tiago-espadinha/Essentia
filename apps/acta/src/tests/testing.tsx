@@ -123,3 +123,26 @@ export const searchField = () => $<HTMLInputElement>('#task-search')
 
 /** The undo notice; other status regions (added to, category moves) sit beside it. */
 export const undoText = () => $('.undo').textContent
+
+/** One of the task dialog's Due buttons. */
+export function dueChoice(name: string): HTMLButtonElement {
+  const match = [...container.querySelectorAll<HTMLButtonElement>('form.editor .choices__due button')]
+    .find((button) => button.textContent === name)
+  if (!match) throw new Error(`No due choice named ${name}`)
+  return match
+}
+
+/** The names of the pressed Due buttons; the form keeps it at one. */
+export const pressedDue = () =>
+  [...container.querySelectorAll('form.editor .choices__due [aria-pressed="true"]')].map((button) => button.textContent)
+
+/** The task dialog's date field, opening it with Pick a day when it is closed. */
+export function dialogDate(): HTMLInputElement {
+  if (!container.querySelector('form.editor input[type="date"]')) click(container.querySelector<HTMLElement>('form.editor .choices__due button:last-child')!)
+  return $<HTMLInputElement>('form.editor input[type="date"]')
+}
+
+/** The level chosen in the task dialog's priority switch. */
+export const dialogPriority = () => $<HTMLInputElement>('form.editor input[type="radio"]:checked').value
+
+export const chooseDialogPriority = (level: string) => click($(`form.editor input[type="radio"][value="${level}"]`))

@@ -2,13 +2,15 @@ import { t } from '../../locale'
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Button, Dialog } from '@essentia/ui'
 import { appendStep, LIMITS, type Task, type TaskDraft } from '../../domain/tasks'
-import { DueDateField } from './DueDateField'
-import { PrioritySelect } from './PrioritySelect'
+import { DuePicker } from './DuePicker'
+import { PrioritySwitch } from './PrioritySwitch'
 import { StepsEditor } from './StepsEditor'
+import { TimeField } from './TimeField'
 
 interface TaskDialogProps {
   /** The task to edit; without one the dialog writes a new task. */
   task?: Task
+  today: string
   /** A new task's starting due day: today when opened from the Today list. */
   initialDue?: string
   categories: string[]
@@ -20,7 +22,7 @@ interface TaskDialogProps {
 }
 
 /** The full task editor, for both "New task" and opening a row. */
-export function TaskDialog({ task, initialDue = '', categories, returnFocusId, onSave, onDelete, onClose }: TaskDialogProps) {
+export function TaskDialog({ task, today, initialDue = '', categories, returnFocusId, onSave, onDelete, onClose }: TaskDialogProps) {
   const [draft, setDraft] = useState<TaskDraft>(
     task
       ? { text: task.text, category: task.category, due: task.due, priority: task.priority, steps: task.steps ?? [], time: task.time ?? '' }
@@ -77,7 +79,7 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
             {t('Cancel')}
           </Button>
           <Button variant="primary" type="submit" form={id('form')}>
-            {t('Save')}
+            {task ? t('Save') : t('Create task')}
           </Button>
         </>
       }
@@ -106,36 +108,33 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
             </p>
           )}
         </div>
+        <DuePicker
+          id={id('due')}
+          today={today}
+          value={draft.due}
+          inputRef={dueRef}
+          invalid={dueInvalid}
+          onChange={(due, partial) => {
+            // A time goes with its day, but waits while a date is half typed.
+            setDraft((current) => ({ ...current, due, time: due || partial ? current.time : '' }))
+            setDueInvalid(false)
+            if (!due) setTimeInvalid(false)
+          }}
+        />
         <div className="editor__row">
-          <DueDateField
-            id={id('due')}
-            inputRef={dueRef}
-            value={draft.due}
-            invalid={dueInvalid}
-            onChange={(due) => {
-              setDraft((current) => ({ ...current, due }))
-              setDueInvalid(false)
-            }}
-            time={draft.time ?? ''}
-            timeRef={timeRef}
-            timeInvalid={timeInvalid}
-            onTimeChange={(time) => {
-              setDraft((current) => ({ ...current, time }))
-              setTimeInvalid(false)
-            }}
-            hasDay={draft.due !== ''}
-          />
-          <div className="field">
-            <label className="label" htmlFor={id('priority')}>
-              {t('Priority')}
-            </label>
-            <PrioritySelect
-              id={id('priority')}
-              className="input"
-              value={draft.priority}
-              onChange={(priority) => setDraft({ ...draft, priority })}
+          {draft.due !== '' && (
+            <TimeField
+              id={id('due-time')}
+              label={t('Time, if it has one')}
+              inputRef={timeRef}
+              value={draft.time ?? ''}
+              invalid={timeInvalid}
+              onChange={(time) => {
+                setDraft((current) => ({ ...current, time }))
+                setTimeInvalid(false)
+              }}
             />
-          </div>
+          )}
           <div className="field">
             <label className="label" htmlFor={id('category')}>
               {t('Category')}
@@ -156,6 +155,11 @@ export function TaskDialog({ task, initialDue = '', categories, returnFocusId, o
             </datalist>
           </div>
         </div>
+        <PrioritySwitch
+          name={id('priority')}
+          value={draft.priority}
+          onChange={(priority) => setDraft((current) => ({ ...current, priority }))}
+        />
         <StepsEditor
           idPrefix={prefix}
           steps={draft.steps ?? []}

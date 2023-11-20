@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask, dialogDate, dueChoice } from './testing'
 
 setupApp()
 
@@ -153,7 +153,7 @@ describe('a due date while adding a task', () => {
 })
 
 describe('changing a due date later', () => {
-  const editorDue = () => $<HTMLInputElement>('form.editor input[type="date"]')
+  const editorDue = dialogDate
 
   it('changes and clears the date in the editor, and the change survives reload', () => {
     renderApp()
@@ -170,24 +170,14 @@ describe('changing a due date later', () => {
     expect($('.task time').getAttribute('datetime')).toBe('2023-06-05')
 
     openTask('Pay rent')
-    click(buttonNamed('Clear date'))
-    expect(editorDue().value).toBe('')
+    click(dueChoice('No date'))
+    expect(document.querySelector('form.editor input[type="date"]')).toBeNull()
     submit($<HTMLFormElement>('form.editor'))
     reload()
     click(listNamed('Someday'))
     expect(taskTexts()).toEqual(['Pay rent'])
     expect(document.querySelector('.task time')).toBeNull()
     expect(stored()).toMatchObject([{ text: 'Pay rent', due: '' }])
-  })
-
-  it('offers Clear date only once there is a date to clear', () => {
-    renderApp()
-    click(listNamed('Someday'))
-    addTask('Undated')
-    openTask('Undated')
-    expect(() => buttonNamed('Clear date')).toThrow()
-    type(editorDue(), '2023-06-01')
-    expect(buttonNamed('Clear date')).toBeTruthy()
   })
 
   it('refuses a partly typed date and keeps the editor open', () => {

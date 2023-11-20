@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { $, click, listNamed, priorityNamed, renderApp, setupApp, submit, type } from './testing'
+import { $, click, listNamed, priorityNamed, renderApp, setupApp, submit, type, dialogDate } from './testing'
 
 setupApp()
 
@@ -136,7 +136,7 @@ describe('editing in Today', () => {
     renderApp()
     act(() => $('.task__name').focus())
     click($('.task__name'))
-    type($<HTMLInputElement>('dialog input[type="date"]'), '2023-07-09')
+    type(dialogDate(), '2023-07-09')
     submit($<HTMLFormElement>('dialog form'))
     expect(groups()).toEqual([['Overdue', ['Call']]])
     expect(document.activeElement).toBe($('.task__name'))

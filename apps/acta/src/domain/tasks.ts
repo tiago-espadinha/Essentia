@@ -318,6 +318,15 @@ export function addDays(day: string, days: number): string {
 }
 
 /**
+ * The third day the task form offers after today and tomorrow: the coming Friday
+ * from Sunday to Wednesday, else the coming Monday, so it is never either of them.
+ */
+export function comingWeekday(today: string): string {
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay()
+  return addDays(today, (weekday <= 3 ? 5 : 8) - weekday)
+}
+
+/**
  * Upcoming tasks under day headings: one group per due day in the next seven days,
  * then one 'later' group. Expects tasks already ordered by due day.
  */

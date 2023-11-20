@@ -2,7 +2,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLocale } from '@essentia/ui'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, renderApp, setupApp, submit, taskTexts, type, unmount, openTask, dialogDate, dueChoice } from './testing'
 
 setupApp()
 
@@ -20,7 +20,7 @@ const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { text: s
 const addDue = () => $<HTMLInputElement>('#add-due-date')
 const addTime = () => $<HTMLInputElement>('#add-due-date-time')
 const toggle = () => $<HTMLButtonElement>('.add__due-toggle')
-const editorDue = () => $<HTMLInputElement>('form.editor input[type="date"]')
+const editorDue = dialogDate
 const editorTime = () => $<HTMLInputElement>('form.editor input[type="time"]')
 /** Each row's time, or null; the day may be hidden (Today), so the time is found by its datetime. */
 const rowTimes = () =>
@@ -174,7 +174,7 @@ describe('a time in the task dialog', () => {
     expect(stored()).toMatchObject([{ text: 'Meet Ana', time: '12:00' }])
 
     openTask('Meet Ana')
-    click(buttonNamed('Clear date'))
+    click(dueChoice('No date'))
     expect(document.querySelector('form.editor input[type="time"]')).toBeNull()
     submit($<HTMLFormElement>('form.editor'))
     expect(stored()[0]).toMatchObject({ due: '' })

@@ -8,7 +8,7 @@ import { CategoryManager } from './components/sidebar/CategoryManager'
 import { ActaSidebar } from './components/sidebar/ActaSidebar'
 import { FIND_BUTTON_ID, TaskFindSheet } from './components/sidebar/TaskFindSheet'
 import { TaskDialog } from './components/tasks/TaskDialog'
-import { nameButtonId } from './components/tasks/ids'
+import { nameButtonId, PANEL_ID } from './components/tasks/ids'
 import { TaskItem, type FocusRequest } from './components/tasks/TaskItem'
 import { TaskList } from './components/tasks/TaskList'
 import { TaskPanel } from './components/tasks/TaskPanel'
@@ -150,11 +150,12 @@ export default function App() {
     else focusAdd()
   }, [visible, panelTask])
 
-  function openTask(id: string) {
+  function openTask(id: string, byKeyboard = false) {
     setEditingId(id)
     setInPanel(wide)
-    // A press beside the name focuses nothing, and Escape would have nowhere to start from.
-    if (wide) focusIdLater(nameButtonId(id))
+    // By keyboard, focus goes to the panel, past the rows in between. A press beside the
+    // name focuses nothing, and Escape would have nowhere to start from.
+    if (wide) focusIdLater(byKeyboard ? PANEL_ID : nameButtonId(id))
   }
 
   function closePanel(id: string) {

@@ -29,7 +29,8 @@ interface TaskItemProps {
   onResolve?: (id: string, keepMine: boolean) => void
   onFocused: () => void
   onToggle: (id: string) => void
-  onEdit: (id: string) => void
+  /** `byKeyboard` is set for Enter or Space on the name. */
+  onEdit: (id: string, byKeyboard?: boolean) => void
 }
 
 export function TaskItem({
@@ -85,7 +86,8 @@ export function TaskItem({
           className="task__name"
           aria-haspopup={popup ? 'dialog' : undefined}
           aria-current={open ? 'true' : undefined}
-          onClick={() => onEdit(task.id)}
+          // A key press on a button arrives as a click that counts no presses.
+          onClick={(event) => onEdit(task.id, event.detail === 0)}
         >
           <span id={textId} className="task__text">
             {task.text}

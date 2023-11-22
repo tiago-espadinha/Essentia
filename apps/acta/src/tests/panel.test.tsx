@@ -289,3 +289,50 @@ describe('the task panel', () => {
     expect(document.activeElement).toBe(row('Plan'))
   })
 })
+
+describe('opening by keyboard', () => {
+  // Enter and Space on a button arrive as a click that counts no presses.
+  const byKeyboard = (name: string) => { focus(row(name)); click(row(name)) }
+  const byMouse = (element: HTMLElement) => act(() => { element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })) })
+
+  function listed() {
+    renderApp()
+    addTask('Second')
+    addTask('First')
+  }
+
+  it('moves focus into the panel, for the first open and for a swap', () => {
+    listed()
+    byKeyboard('First')
+    expect(document.activeElement).toBe(panel())
+    byKeyboard('Second')
+    expect(document.activeElement).toBe(panel())
+    expect(panel()?.getAttribute('aria-label')).toBe('Second')
+  })
+
+  it('moves focus back into the panel of a row that is already open', () => {
+    listed()
+    byKeyboard('First')
+    byKeyboard('First')
+    expect(document.activeElement).toBe(panel())
+  })
+
+  it('leaves focus on the row after a mouse press, on the name or beside it', () => {
+    listed()
+    byMouse(row('First'))
+    expect(document.activeElement).toBe(row('First'))
+    byMouse(row('Second').closest('li')!)
+    expect(document.activeElement).toBe(row('Second'))
+  })
+
+  it('returns focus to the row on Escape and on Close', () => {
+    listed()
+    byKeyboard('First')
+    key(panel()!, 'Escape')
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(row('First'))
+    byKeyboard('First')
+    click($('.panel__close'))
+    expect(document.activeElement).toBe(row('First'))
+  })
+})

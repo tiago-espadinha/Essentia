@@ -5,6 +5,7 @@ import { addDays, LIMITS, stepProgress, type Task, type TaskDraft } from '../../
 import { useDraft } from '../../hooks/useDraft'
 import { t } from '../../locale'
 import { ConflictNotice } from './ConflictNotice'
+import { PANEL_ID } from './ids'
 import { DueDateField } from './DueDateField'
 import { PrioritySelect } from './PrioritySelect'
 import { StepsEditor } from './StepsEditor'
@@ -144,6 +145,7 @@ export function TaskPanel({
   return (
     <section
       ref={panelRef}
+      id={PANEL_ID}
       className="panel"
       aria-label={task.text}
       tabIndex={-1}

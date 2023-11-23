@@ -625,6 +625,15 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   overflow-wrap: anywhere;
 }
 
+/* Back to the current period. It keeps its place while hidden, so the row keeps its height. */
+.period-now[hidden] { display: inline-flex; visibility: hidden; }
+.period-now__icon { display: none; }
+@media (max-width: 767px) {
+  .ui-title-row__controls .period-now--compact { width: 44px; padding: 0; justify-content: center; }
+  .period-now--compact .period-now__icon { display: inline-flex; }
+  .week-title__year, .period-now--compact .period-now__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
 /* Page title row: 36 px serif view name, period control on the right. */
 .ui-title-row {
   display: flex;

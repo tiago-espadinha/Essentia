@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon, formatDate, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { ChevronLeftIcon, ChevronRightIcon, formatDate, formatNumber, IconButton, TitleRow, PeriodNow } from '@essentia/ui'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
@@ -10,7 +10,6 @@ import { addMonths, firstMonth, monthDays, monthHeat, monthOf, monthWeeks, type 
 import { CategoryMarker } from '../common/CategoryMarker'
 import { DayEditor } from './DayEditor'
 import { HabitDays } from './HabitDays'
-import { PeriodNow } from './PeriodNow'
 import { longDay } from '../common/cellText'
 
 type Part = 'calendar' | 'habits'
@@ -147,7 +146,7 @@ export function MonthView({ habits, today, onToggle, onLog, onShowStats }: Month
     <div className="month-view" data-part={part}>
       {/* Phones shorten the month, so every title fits beside the buttons. */}
       <TitleRow title={monthTitle(month, narrow ? 'short' : 'long')}>
-        <PeriodNow label={t('This month')} hidden={month === current} onClick={() => show(current)} />
+        <PeriodNow compact label={t('This month')} hidden={month === current} onClick={() => show(current)} />
         <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={month <= first} onClick={() => show(addMonths(month, -1))} />
         <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={month >= current} onClick={() => show(addMonths(month, 1))} />
       </TitleRow>

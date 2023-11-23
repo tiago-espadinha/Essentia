@@ -780,11 +780,6 @@ button.week-cell--done { background: transparent; }
 .week-strip__fill { stroke: var(--color-accent); }
 .week-strip__rate { display: block; margin-top: var(--space-0-5); font-size: var(--text-2xs); color: var(--color-mid); }
 
-/* Back to the current period. It keeps its place while hidden, so the row keeps its height. The icon is
-   for phones in Week and Month; elsewhere the button shows its label. */
-.period-now[hidden] { display: inline-flex; visibility: hidden; }
-.period-now__icon { display: none; }
-
 /* Phone: names and the seven days fit the width. The days share what a 64 px name leaves until
    their columns reach about 50 px; from there the name takes the rest. */
 @media (max-width: 767px) {
@@ -806,9 +801,6 @@ button.week-cell--done { background: transparent; }
   :is(.virtus--week, .virtus--month) .ui-title-row { flex-wrap: nowrap; }
   :is(.virtus--week, .virtus--month) .ui-title-row__title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :is(.virtus--week, .virtus--month) .ui-title-row, :is(.virtus--week, .virtus--month) .ui-title-row__controls { column-gap: var(--space-1); }
-  :is(.virtus--week, .virtus--month) .period-now { width: 44px; padding: 0; justify-content: center; }
-  :is(.virtus--week, .virtus--month) .period-now__icon { display: inline-flex; }
-  .week-title__year, :is(.virtus--week, .virtus--month) .period-now__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :is(.virtus--week, .virtus--month) .ui-title-row__controls { flex: 1; justify-content: flex-end; }
 }
 

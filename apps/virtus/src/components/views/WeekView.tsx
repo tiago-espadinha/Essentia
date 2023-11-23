@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon, currentLocale, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, PeriodNow, TitleRow, weekTitle } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
@@ -6,7 +6,6 @@ import { useKeyHint } from '../../hooks/useShortcuts'
 import { EARLIER_ID, LATER_ID } from '../../domain/views'
 import { addDays, shortDate, weekOf, type Habit } from '../../domain/habits'
 import { firstWeek, stripWeeks, weekPercent } from '../../domain/week'
-import { PeriodNow } from './PeriodNow'
 import { WeekTable } from './WeekTable'
 
 interface WeekViewProps {
@@ -18,15 +17,6 @@ interface WeekViewProps {
 }
 
 const METER = 'M3 5.4C40 4.3 78 6.1 118 4.9C150 4.1 176 5.7 197 4.7'
-
-/** "30 Nov – 6 Dec 2026", or "10–16 Aug 2022" inside one month. Phones hide the year to keep one line. */
-function weekTitle(monday: string) {
-  const date = (day: string) => new Date(`${day}T12:00:00`)
-  const parts = new Intl.DateTimeFormat(currentLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).formatRangeToParts(date(monday), date(addDays(monday, 6)))
-  // The separator before a year goes with it, so no "/" or "de" is left dangling.
-  const yearPart = (i: number) => parts[i].type === 'year' || (parts[i].type === 'literal' && parts[i + 1]?.type === 'year')
-  return parts.map((part, i) => yearPart(i) ? <span key={i} className="week-title__year">{part.value}</span> : part.value)
-}
 
 /** "78%", heard as "78% done"; a dash with nothing due. */
 function RateText({ rate }: { rate: number | null }) {
@@ -91,7 +81,7 @@ export function WeekView({ habits, today, onToggle, onLog, onShowStats }: WeekVi
   return (
     <>
       <TitleRow title={weekTitle(monday)}>
-        <PeriodNow label={t('This week')} hidden={monday === current} onClick={() => show(current)} />
+        <PeriodNow compact label={t('This week')} hidden={monday === current} onClick={() => show(current)} />
         <IconButton ref={earlier} id={EARLIER_ID} label={t('Earlier')} {...hint('earlier', t('Earlier'))} icon={<ChevronLeftIcon />} disabled={monday <= first} onClick={() => show(addDays(monday, -7))} />
         <IconButton ref={later} id={LATER_ID} label={t('Later')} {...hint('later', t('Later'))} icon={<ChevronRightIcon />} disabled={monday >= current} onClick={() => show(addDays(monday, 7))} />
       </TitleRow>

@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, TitleRow } from '@essentia/ui'
+import { ChevronLeftIcon, ChevronRightIcon, formatNumber, IconButton, TitleRow, PeriodNow } from '@essentia/ui'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { t } from '../../locale'
@@ -11,7 +11,6 @@ import { openFromRow } from '../common/rowOpen'
 import { UnitLine } from '../common/UnitText'
 import { HeatGrid, Legend, MonthTable } from './HeatGrid'
 import { amountExtra, monthName } from './heatText'
-import { PeriodNow } from './PeriodNow'
 
 interface YearViewProps {
   habits: Habit[]

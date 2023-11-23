@@ -13,7 +13,7 @@ interface TaskSectionProps {
   children: ReactNode
 }
 
-/** A titled group of Today's rows; renders nothing when the group is empty. */
+/** A titled group of rows; renders nothing when the group is empty. */
 export function TaskSection({ id, title, count, foldable = false, heldOpen = false, children }: TaskSectionProps) {
   const [open, setOpen] = useState(false)
   // Kept open afterwards, so the row does not fold away from under the focus.

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   DEFAULT_CATEGORY,
-  groupUpcoming,
   inList,
   listOf,
   openingMonday,
@@ -131,10 +130,6 @@ describe('ordering by time', () => {
     ]
     const upcoming = tasksInView(timed, { list: 'upcoming', ...unfiltered }, today)
     expect(ids(upcoming)).toEqual(['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2', 'later-early'])
-    expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([
-      ['2026-11-30', ['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2']],
-      ['2026-12-01', ['later-early']],
-    ])
   })
 
   it('leaves Someday and Done in list order and the input untouched', () => {
@@ -145,23 +140,6 @@ describe('ordering by time', () => {
     expect(order('done', timed)).toEqual(['b', 'a'])
     order('today', timed)
     expect(ids(timed)).toEqual(['b', 'a'])
-  })
-})
-
-describe('groupUpcoming', () => {
-  it('groups the next seven days by day, then the rest as later', () => {
-    const upcoming = [
-      task({ id: 'a', due: '2026-11-30' }),
-      task({ id: 'b', due: '2026-11-30' }),
-      task({ id: 'c', due: '2026-12-05' }),
-      task({ id: 'd', due: '2026-12-07' }),
-      task({ id: 'e', due: '2027-01-02' }),
-    ]
-    expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([
-      ['2026-11-30', ['a', 'b']],
-      ['2026-12-05', ['c']],
-      ['later', ['d', 'e']],
-    ])
   })
 })
 

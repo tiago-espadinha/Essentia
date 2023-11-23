@@ -22,7 +22,7 @@ describe('views', () => {
     renderApp()
     const sidebar = $('.ui-desk__side')
     click(listNamed('Upcoming'))
-    expect($('#list-title').textContent).toBe('Upcoming')
+    expect($('.acta--upcoming #list-title').textContent).toMatch(/\d{4}$/)
     expect($('.ui-desk__side')).toBe(sidebar)
 
     click($('.ui-view-menu__button'))

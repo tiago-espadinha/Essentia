@@ -94,6 +94,18 @@ describe('the task panel with an account', () => {
     expect(onServer()[0].content).toMatchObject({ text: 'Plan', priority: 'high' })
   })
 
+  it('keeps one set of choices: the panel’s while open, the row’s once closed', async () => {
+    await openThenChangeElsewhere({ text: 'Plan the trip' })
+    await settle(() => pickPriority('high'))
+    expect(document.querySelectorAll('.task__conflict')).toHaveLength(1)
+    expect(panel()?.querySelector('.task__conflict')).not.toBeNull()
+    click($('.panel__close'))
+    expect(panel()).toBeNull()
+    expect(document.querySelectorAll('.task__conflict')).toHaveLength(1)
+    expect($('.task .task__conflict').textContent).toContain('Keep mine')
+    expect($('.task .task__conflict').textContent).toContain('Use theirs')
+  })
+
   it('shows theirs in the fields after Use theirs', async () => {
     await openThenChangeElsewhere({ text: 'Plan the trip' })
     await settle(() => pickPriority('high'))

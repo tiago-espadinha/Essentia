@@ -329,7 +329,8 @@ export default function App() {
       tone={toneOf(task.category)}
       showDay={showDay}
       focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
-      conflict={conflictOf(task.id)}
+      // Open in the panel, the task offers its choice there alone.
+      conflict={panelTask?.id === task.id ? null : conflictOf(task.id)}
       open={panelTask?.id === task.id}
       popup={!wide}
       onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}

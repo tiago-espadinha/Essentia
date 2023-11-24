@@ -324,6 +324,20 @@ describe('the task panel', () => {
     expect(stored('Second')).toMatchObject({ category: 'Work' })
   })
 
+  it('restores an edited Category on Escape, then closes the panel on the next Escape', () => {
+    open('First')
+    const category = () => $<HTMLInputElement>('.panel input[list]')
+    focus(category())
+    type(category(), 'Work')
+    key(category(), 'Escape')
+    expect(category().value).toBe('General')
+    expect(panel()).not.toBeNull()
+    expect(stored('First')).toMatchObject({ category: 'General' })
+    key(category(), 'Escape')
+    expect(panel()).toBeNull()
+    expect(document.activeElement).toBe(row('First'))
+  })
+
   it('adds the text left in Add a step when the panel closes', () => {
     open('First')
     const add = $<HTMLInputElement>('.panel .steps__add input')

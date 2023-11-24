@@ -47,11 +47,13 @@ describe('the due day on rows', () => {
   it('keeps it in Upcoming and Done', () => {
     seed([
       { text: 'Next', due: '2023-07-12' },
+      { text: 'After the week', due: '2023-07-20' },
       { text: 'Finished', due: '2023-07-11', completed: true },
     ])
     renderApp()
     click(listNamed('Upcoming'))
-    expect(rowDues()).toEqual(['Due 12 Jul'])
+    // A day of the week is the heading's to say; Later rows carry their own.
+    expect(rowDues()).toEqual([null, 'Due 20 Jul'])
     click(listNamed('Done'))
     expect(rowDues()).toEqual(['Due 11 Jul'])
   })

@@ -327,19 +327,24 @@ export function comingWeekday(today: string): string {
 }
 
 /**
- * Upcoming tasks under day headings: one group per due day in the next seven days,
- * then one 'later' group. Expects tasks already ordered by due day.
+ * The Monday of the week Upcoming opens on, the one holding tomorrow: this week's,
+ * or on a Sunday the next.
  */
-export function groupUpcoming(tasks: Task[], today: string): { due: string | 'later'; tasks: Task[] }[] {
-  const lastDay = addDays(today, 7)
-  const groups: { due: string | 'later'; tasks: Task[] }[] = []
-  for (const task of tasks) {
-    const due = task.due <= lastDay ? task.due : 'later'
-    const group = groups.at(-1)
-    if (group?.due === due) group.tasks.push(task)
-    else groups.push({ due, tasks: [task] })
-  }
-  return groups
+export function openingMonday(today: string): string {
+  const tomorrow = addDays(today, 1)
+  return addDays(tomorrow, -((new Date(`${tomorrow}T00:00:00Z`).getUTCDay() + 6) % 7))
+}
+
+/**
+ * Upcoming as the week from `monday`: each of its days after `today` with the tasks
+ * due on it, then the tasks due after its Sunday. Keeps the tasks' order.
+ */
+export function weekSheet(tasks: Task[], today: string, monday: string) {
+  const sunday = addDays(monday, 6)
+  const days = Array.from({ length: 7 }, (_, index) => addDays(monday, index))
+    .filter((due) => due > today)
+    .map((due) => ({ due, tasks: tasks.filter((task) => task.due === due) }))
+  return { days, later: tasks.filter((task) => task.due > sunday) }
 }
 
 /** The list a task lands in, for telling the user where a new task went. */

@@ -1,10 +1,7 @@
-import { Button, currentLocale } from '@essentia/ui'
+import { Button } from '@essentia/ui'
 import { Fragment, type ReactNode } from 'react'
 import { t } from '../../locale'
 import {
-  addDays,
-  formatDue,
-  groupUpcoming,
   TODAY_GROUPS,
   todayGroup,
   type Task,
@@ -14,7 +11,8 @@ import {
 import { TaskSection } from './TaskSection'
 
 interface TaskListProps {
-  list: List
+  /** Upcoming has its own sheet, in WeekSheet. */
+  list: Exclude<List, 'upcoming'>
   tasks: Task[]
   today: string
   /** A filter narrows the list, so its empty state offers to clear them. */
@@ -25,34 +23,27 @@ interface TaskListProps {
   renderTask: (task: Task) => ReactNode
 }
 
-const EMPTY_TITLES: Record<List, string> = {
+const EMPTY_TITLES: Record<TaskListProps['list'], string> = {
   today: 'Nothing due today.',
-  upcoming: 'Nothing coming up.',
   someday: 'Nothing for someday.',
   done: 'Nothing done yet.',
 }
 
 const GROUP_TITLES: Record<TodayGroup, string> = { overdue: 'Overdue', todo: 'To do', done: 'Done' }
 
-/** "Tomorrow", or the weekday, for a day in the coming week. */
-function dayName(due: string, today: string): string {
-  if (due === addDays(today, 1)) return t('Tomorrow')
-  return new Date(`${due}T00:00:00Z`).toLocaleDateString(currentLocale(), { weekday: 'long', timeZone: 'UTC' })
+/** A filtered view with nothing to show. */
+export function NoMatch({ onClearFilters }: { onClearFilters: () => void }) {
+  return (
+    <div className="empty empty--filtered">
+      <h2 className="empty__title">{t('No tasks match.')}</h2>
+      <Button onClick={onClearFilters}>{t('Clear filters')}</Button>
+    </div>
+  )
 }
 
-/**
- * The view's rows. Today sits in its Overdue, To do and Done groups; Upcoming
- * under a heading per day of the coming week, then Later.
- */
+/** The rows of Today, in its Overdue, To do and Done groups, and the plain list of Someday and Done. */
 export function TaskList({ list, tasks, today, narrowed, onClearFilters, holdsOpen, renderTask }: TaskListProps) {
-  if (tasks.length === 0 && narrowed) {
-    return (
-      <div className="empty empty--filtered">
-        <h2 className="empty__title">{t('No tasks match.')}</h2>
-        <Button onClick={onClearFilters}>{t('Clear filters')}</Button>
-      </div>
-    )
-  }
+  if (tasks.length === 0 && narrowed) return <NoMatch onClearFilters={onClearFilters} />
   if (tasks.length === 0) {
     return (
       <div className="empty empty--filtered">
@@ -82,24 +73,5 @@ export function TaskList({ list, tasks, today, narrowed, onClearFilters, holdsOp
       )
     })
   }
-  if (list !== 'upcoming') return <ul className="tasks" aria-labelledby="list-title">{tasks.map(renderTask)}</ul>
-
-  return groupUpcoming(tasks, today).map((group) => {
-    const headingId = `day-${group.due}`
-    return (
-      <section key={group.due} className="day" aria-labelledby={headingId}>
-        <h2 id={headingId} className="day__title">
-          {group.due === 'later' ? (
-            t('Later')
-          ) : (
-            <>
-              {dayName(group.due, today)}{' '}
-              <span className="day__date">· {formatDue(group.due)}</span>
-            </>
-          )}
-        </h2>
-        <ul className="tasks">{group.tasks.map(renderTask)}</ul>
-      </section>
-    )
-  })
+  return <ul className="tasks" aria-labelledby="list-title">{tasks.map(renderTask)}</ul>
 }

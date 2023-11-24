@@ -146,6 +146,16 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     "Showing …" (every active filter) beside it; other views show their name. The quick
     add sits under the title from 768 px; a filtered list with no match says "No tasks
     match." with Clear filters.
+  - Upcoming: one Monday to Sunday week at a time, its dates as the title. It opens on
+    the week holding tomorrow (on a Sunday, the next) and shows only the days after
+    today. Earlier week (off on the opening week) and Later week arrows; away from the
+    opening week a return button (This week, or Next week on a Sunday) takes a slot that
+    is always reserved, so the arrows never move. Under a mid-ink rule, each day is a
+    hairline-ruled line: the name in serif over its date in a 124 px column, the rows
+    beside it. An empty day has a muted name and "Nothing planned", which opens New task
+    on that day; one the filters emptied says "Nothing matches". Tasks after the shown
+    week follow under Later, with their dates. "No tasks match." shows only when no
+    upcoming task in any week matches.
   - Task panel (from 1280 px; board C): opening a row narrows the list to 440 px and
     shows the task beside it, behind a hairline; with nothing open the list keeps its
     780 px. The open row takes the selected style (sidebar surface, 2 px accent bar).
@@ -154,8 +164,12 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
     rows with a 96 px label column, Steps, and Move to tomorrow beside Delete. There is
     no Save button. Below 1280 px a row opens the edit dialog.
   - Phone: the figure is one handwritten line ("1/3 done today" or "Nothing due
-    today") with its meter on every view; only Today shows a title and the New task
-    pill; there is no quick add, so New task is the pill or the menu item.
+    today") with its meter on every view; only Today and Upcoming show a title, and only
+    Today the New task pill; there is no quick add, so New task is the pill or the menu
+    item. In Upcoming the dates and arrows share one line (the year and the filter note
+    left out, the return button an icon); each day's heading sits above its rows, name
+    left and date right, and an empty day is that line alone ("17 Dec, nothing
+    planned").
   - Below 1024 px, Find opens a sheet with search, the categories and Manage, and the
     priority chips; its badge counts the active filters.
 - Virtus (direction D, approved 2026-12-06). Tabs: Today, Week, Month, Year, Stats.

@@ -1,17 +1,19 @@
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
-import { AppHeader, Button, CreatePill, DeskLayout, FindButton, formatDate, PlusIcon, Search, TitleRow, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, DeskLayout, ChevronLeftIcon, ChevronRightIcon, FindButton, formatDate, IconButton, PeriodNow, PlusIcon, Search, TitleRow, useLocale, useRecordMotion, weekTitle } from '@essentia/ui'
 import { t } from './locale'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Account } from './components/common/Account'
 import { AddTask } from './components/tasks/AddTask'
 import { CategoryManager } from './components/sidebar/CategoryManager'
 import { ActaSidebar } from './components/sidebar/ActaSidebar'
 import { FIND_BUTTON_ID, TaskFindSheet } from './components/sidebar/TaskFindSheet'
 import { TaskDialog } from './components/tasks/TaskDialog'
-import { nameButtonId, PANEL_ID } from './components/tasks/ids'
+import { nameButtonId, PANEL_ID, planButtonId } from './components/tasks/ids'
 import { TaskItem, type FocusRequest } from './components/tasks/TaskItem'
-import { TaskList } from './components/tasks/TaskList'
+import { NoMatch, TaskList } from './components/tasks/TaskList'
 import { TaskPanel } from './components/tasks/TaskPanel'
+import { WeekSheet } from './components/tasks/WeekSheet'
 import { UndoNotice } from './components/common/UndoNotice'
 import {
   addDays,
@@ -22,11 +24,13 @@ import {
   chosenTone,
   createTask,
   DEFAULT_CATEGORY,
+  inList,
   isOverdue,
   LIST_HINTS,
   LIST_LABELS,
   listOf,
   nextSevenDays,
+  openingMonday,
   PRIORITY_NAMES,
   priorityCounts,
   sameCategory,
@@ -46,6 +50,7 @@ import { useWide } from './hooks/useWide'
 
 const client = getSupabase()
 const NEW_TASK_ID = 'new-task'
+const LATER_WEEK_ID = 'later-week'
 
 /** The visible create action: the header button from 768 px; below that the pill on Today, else the view menu that holds New task. */
 function focusCreate() {
@@ -74,7 +79,10 @@ export default function App() {
   const [inPanel, setInPanel] = useState(false)
   // The rows as they stood when the panel went away holding focus, to move on from.
   const panelLeft = useRef<{ id: string; order: string[] } | null>(null)
-  const [creating, setCreating] = useState(false)
+  // The new-task dialog: the day it starts on and the button that opened it.
+  const [creating, setCreating] = useState<{ due: string; opener: string } | null>(null)
+  // The week Upcoming shows, counted from the one it opens on.
+  const [weekOffset, setWeekOffset] = useState(0)
   const [finding, setFinding] = useState(false)
   // Where a task went when it left the open list: added elsewhere, or ticked into Done and back.
   const [moved, setMoved] = useState<{ kind: 'added' | 'moved'; list: List } | { kind: 'tomorrow' } | null>(null)
@@ -102,7 +110,8 @@ export default function App() {
     setShownOwner(owner)
     setList('today')
     setEditingId(null)
-    setCreating(false)
+    setCreating(null)
+    setWeekOffset(0)
     setFinding(false)
     setDeleted(null)
     setMoved(null)
@@ -129,8 +138,12 @@ export default function App() {
   // With no tasks left there is no search field to clear, so the search lapses too.
   if (tasks.length === 0 && search !== '') setSearch('')
   const view = { list, category, priority, search }
-  const visible = tasksInView(tasks, view, today)
-  const shown = (task: Task) => tasksInView([task], view, today).length > 0
+  const monday = addDays(openingMonday(today), 7 * weekOffset)
+  // Upcoming leaves out the days before the week it shows.
+  const inWeeks = (task: Task) => list !== 'upcoming' || task.due >= monday
+  const matching = tasksInView(tasks, view, today)
+  const visible = matching.filter(inWeeks)
+  const shown = (task: Task) => inWeeks(task) && tasksInView([task], view, today).length > 0
   const editing = tasks.find((task) => task.id === editingId)
   // The panel gives way to the dialog on a narrow window, and closes once its task leaves the view.
   if (inPanel && !wide) setInPanel(false)
@@ -204,9 +217,15 @@ export default function App() {
     focusAfterLeaving(id)
   }
 
-  function closeNew() {
-    setCreating(false)
-    focusLater(focusCreate)
+  const newTask = () => setCreating({ due: list === 'today' ? today : '', opener: NEW_TASK_ID })
+
+  // Back to the button that opened it. A day's button goes once a task is saved on it.
+  function closeNew(saved = false) {
+    const opener = creating!.opener
+    setCreating(null)
+    if (opener === NEW_TASK_ID) focusLater(focusCreate)
+    else if (saved) focusAddLater()
+    else focusIdLater(opener)
   }
 
   // Focus moves to the next row (or the previous one at the end), else to the add field.
@@ -248,7 +267,16 @@ export default function App() {
 
   function chooseList(next: List) {
     setList(next)
+    setWeekOffset(0)
     setMoved(null)
+  }
+
+  // Back on the opening week, Earlier and the return button can no longer hold focus.
+  function showWeek(offset: number) {
+    setMoved(null)
+    // Committed first, so Later is in place to take focus.
+    flushSync(() => setWeekOffset(offset))
+    if (offset === 0) document.getElementById(LATER_WEEK_ID)?.focus()
   }
 
   const figure = { ...todayFigure(tasks, today), overdue: tasks.filter((task) => isOverdue(task, today)).length }
@@ -260,12 +288,36 @@ export default function App() {
   ].filter(Boolean)
   const filterNote = activeFilters.length ? t('Showing {filters}', { filters: activeFilters.join(` ${t('and')} `) }) : null
   const onToday = list === 'today'
-  const title = onToday ? formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' }) : t(LIST_LABELS[list])
+  const title = onToday
+    ? formatDate(new Date(`${today}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })
+    : list === 'upcoming' ? weekTitle(monday) : t(LIST_LABELS[list])
   const note = filterNote ?? (onToday ? t('All tasks') : null)
   const filterProps = {
     categories: uses, total: tasks.length, category, toneOf, onCategory: setSelectedCategory,
     priorities, priority, onPriority: setSelectedPriority, search, onSearch: setSearch,
   }
+  // The button goes with the empty state, so focus moves to the add field.
+  const clearFromEmpty = () => {
+    clearFilters()
+    focusAddLater()
+  }
+  const renderTask = (task: Task, showDay: boolean) => (
+    <TaskItem
+      key={task.id}
+      task={task}
+      today={today}
+      tone={toneOf(task.category)}
+      showDay={showDay}
+      focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
+      conflict={conflictOf(task.id)}
+      open={panelTask?.id === task.id}
+      popup={!wide}
+      onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
+      onToggle={toggleTask}
+      onFocused={clearFocusRequest}
+      onEdit={openTask}
+    />
+  )
   const manager = (idPrefix?: string) => (
     <CategoryManager
       idPrefix={idPrefix}
@@ -289,9 +341,9 @@ export default function App() {
           items: TASK_LISTS.map((id) => ({ id, label: t(LIST_LABELS[id]), hint: t(LIST_HINTS[id]) })),
           current: list,
           onSelect: (id) => chooseList(id as List),
-          action: { label: t('New task'), onSelect: () => setCreating(true) },
+          action: { label: t('New task'), onSelect: newTask },
         }}
-        create={<Button id={NEW_TASK_ID} variant="primary" icon={<PlusIcon />} onClick={() => setCreating(true)}>{t('New task')}</Button>}
+        create={<Button id={NEW_TASK_ID} variant="primary" icon={<PlusIcon />} onClick={newTask}>{t('New task')}</Button>}
         actions={<>
           {tasks.length > 0 && <FindButton id={FIND_BUTTON_ID} count={activeFilters.length} onClick={() => setFinding(true)} />}
           <Search key={owner ?? 'device'} sourceLabel={t('Your Tasks')}
@@ -316,7 +368,15 @@ export default function App() {
             if (!(event.target as Element).closest('.add')) closePanel(panelTask.id)
           }}
         >
-          <TitleRow title={<span id="list-title">{title}</span>}>{note && <p className="title-note">{note}</p>}</TitleRow>
+          <TitleRow title={<span id="list-title">{title}</span>}>
+            {note && <p className="title-note">{note}</p>}
+            {list === 'upcoming' && <>
+              {/* On a Sunday the opening week is the next one. */}
+              <PeriodNow compact label={openingMonday(today) > today ? t('Next week') : t('This week')} hidden={weekOffset === 0} onClick={() => showWeek(0)} />
+              <IconButton label={t('Earlier week')} icon={<ChevronLeftIcon />} disabled={weekOffset === 0} onClick={() => showWeek(weekOffset - 1)} />
+              <IconButton id={LATER_WEEK_ID} label={t('Later week')} icon={<ChevronRightIcon />} onClick={() => showWeek(weekOffset + 1)} />
+            </>}
+          </TitleRow>
           <div className="acta__list">
             <AddTask
               inputRef={addInput}
@@ -344,7 +404,21 @@ export default function App() {
               </p>
             )}
 
-            {tasks.length === 0 ? (
+            {list === 'upcoming' ? (
+              // Filtered out of every week, not only the shown one.
+              matching.length === 0 && activeFilters.length > 0 ? (
+                <NoMatch onClearFilters={clearFromEmpty} />
+              ) : (
+                <WeekSheet
+                  tasks={visible}
+                  planned={new Set(tasks.filter((task) => inList(task, 'upcoming', today)).map((task) => task.due))}
+                  today={today}
+                  monday={monday}
+                  onPlan={(due) => setCreating({ due, opener: planButtonId(due) })}
+                  renderTask={renderTask}
+                />
+              )
+            ) : tasks.length === 0 ? (
               <section className="empty" aria-labelledby="empty-title">
                 <h2 id="empty-title" className="empty__title">
                   {t("Nothing on the list.")}
@@ -358,28 +432,8 @@ export default function App() {
                 today={today}
                 narrowed={activeFilters.length > 0}
                 holdsOpen={(id) => id === editingId || conflictOf(id) !== null}
-                // The button goes with the empty state, so focus moves to the add field.
-                onClearFilters={() => {
-                  clearFilters()
-                  focusAddLater()
-                }}
-                renderTask={(task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    today={today}
-                    tone={toneOf(task.category)}
-                    showDay={!(list === 'today' && task.due === today)}
-                    focusRequest={focusRequest?.id === task.id ? focusRequest : undefined}
-                    conflict={conflictOf(task.id)}
-                    open={panelTask?.id === task.id}
-                    popup={!wide}
-                    onResolve={(id, mine) => (mine ? keepMine(id) : takeTheirs(id))}
-                    onToggle={toggleTask}
-                    onFocused={clearFocusRequest}
-                    onEdit={openTask}
-                  />
-                )}
+                onClearFilters={clearFromEmpty}
+                renderTask={(task) => renderTask(task, !(list === 'today' && task.due === today))}
               />
             )}
           </div>
@@ -406,21 +460,21 @@ export default function App() {
           )}
         </main>
       </DeskLayout>
-      {list === 'today' && <CreatePill label={t('New task')} onClick={() => setCreating(true)} />}
+      {list === 'today' && <CreatePill label={t('New task')} onClick={newTask} />}
       {finding && (
         <TaskFindSheet {...filterProps} manager={manager('sheet-')} onClear={clearFilters} onClose={() => setFinding(false)} />
       )}
       {creating && (
         <TaskDialog
           today={today}
-          initialDue={list === 'today' ? today : ''}
+          initialDue={creating.due}
           categories={categories}
-          returnFocusId={NEW_TASK_ID}
+          returnFocusId={creating.opener}
           onSave={(draft) => {
             addTask(draft.text, draft.due, draft.priority, draft.category, draft.steps, draft.time)
-            closeNew()
+            closeNew(true)
           }}
-          onClose={closeNew}
+          onClose={() => closeNew()}
         />
       )}
       {editing && !panelTask && (

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   DEFAULT_CATEGORY,
-  groupUpcoming,
   inList,
   listOf,
+  openingMonday,
   priorityCounts,
   tasksInView,
   todayFigure,
+  weekSheet,
   type Task,
 } from '../domain/tasks'
 
@@ -129,10 +130,6 @@ describe('ordering by time', () => {
     ]
     const upcoming = tasksInView(timed, { list: 'upcoming', ...unfiltered }, today)
     expect(ids(upcoming)).toEqual(['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2', 'later-early'])
-    expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([
-      ['2026-11-30', ['tomorrow-ten', 'tomorrow-noon', 'tomorrow-plain', 'tomorrow-plain-2']],
-      ['2026-12-01', ['later-early']],
-    ])
   })
 
   it('leaves Someday and Done in list order and the input untouched', () => {
@@ -146,20 +143,48 @@ describe('ordering by time', () => {
   })
 })
 
-describe('groupUpcoming', () => {
-  it('groups the next seven days by day, then the rest as later', () => {
-    const upcoming = [
-      task({ id: 'a', due: '2026-11-30' }),
-      task({ id: 'b', due: '2026-11-30' }),
-      task({ id: 'c', due: '2026-12-05' }),
-      task({ id: 'd', due: '2026-12-07' }),
-      task({ id: 'e', due: '2027-01-02' }),
+describe('the week sheet', () => {
+  const sheet = (tasks: Task[], day: string, monday = openingMonday(day)) => {
+    const { days, later } = weekSheet(tasks, day, monday)
+    return { days: days.map((each) => [each.due, ids(each.tasks)]), later: ids(later) }
+  }
+
+  it('opens on the week holding tomorrow', () => {
+    expect(openingMonday('2026-12-14')).toBe('2026-12-14') // Monday
+    expect(openingMonday('2026-12-19')).toBe('2026-12-14') // Saturday
+    expect(openingMonday('2026-12-20')).toBe('2026-12-21') // Sunday
+  })
+
+  it('lists the days after today up to Sunday, then everything later', () => {
+    const tasks = [
+      task({ id: 'fri', due: '2026-12-18' }),
+      task({ id: 'sun', due: '2026-12-20' }),
+      task({ id: 'next-mon', due: '2026-12-21' }),
+      task({ id: 'far', due: '2027-03-01' }),
     ]
-    expect(groupUpcoming(upcoming, today).map((group) => [group.due, ids(group.tasks)])).toEqual([
-      ['2026-11-30', ['a', 'b']],
-      ['2026-12-05', ['c']],
-      ['later', ['d', 'e']],
-    ])
+    expect(sheet(tasks, '2026-12-17')).toEqual({
+      days: [['2026-12-18', ['fri']], ['2026-12-19', []], ['2026-12-20', ['sun']]],
+      later: ['next-mon', 'far'],
+    })
+  })
+
+  it('shows the whole next week on a Sunday', () => {
+    const { days } = sheet([], '2026-12-20')
+    expect(days).toHaveLength(7)
+    expect(days[0][0]).toBe('2026-12-21')
+    expect(days[6][0]).toBe('2026-12-27')
+  })
+
+  it('runs a week across the new year, and shows any later week whole', () => {
+    const tasks = [task({ id: 'eve', due: '2026-12-31' }), task({ id: 'new', due: '2027-01-02' }), task({ id: 'after', due: '2027-01-04' })]
+    expect(sheet(tasks, '2026-12-30')).toEqual({
+      days: [['2026-12-31', ['eve']], ['2027-01-01', []], ['2027-01-02', ['new']], ['2027-01-03', []]],
+      later: ['after'],
+    })
+    const next = sheet(tasks, '2026-12-30', '2027-01-04')
+    expect(next.days).toHaveLength(7)
+    expect(next.days[0]).toEqual(['2027-01-04', ['after']])
+    expect(next.later).toEqual([])
   })
 })
 

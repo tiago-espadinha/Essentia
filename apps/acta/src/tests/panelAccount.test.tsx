@@ -2,9 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { STORAGE_KEY } from '../data/storage'
-import { todayIso } from '../domain/tasks'
+import { addDays, todayIso } from '../domain/tasks'
 import { FakeAccount, fakeClient } from './fakeAccount'
-import { $, addTask, buttonNamed, click, openTask, renderApp, setupApp, taskTexts } from './testing'
+import { $, addTask, buttonNamed, click, openTask, renderApp, setupApp, taskTexts, type } from './testing'
 
 const account = vi.hoisted(() => ({ client: null as unknown as SupabaseClient }))
 vi.mock('@essentia/supabase', async (original) => ({
@@ -139,5 +139,19 @@ describe('the task panel with an account', () => {
     await settle(() => device.signIn(ANA))
     expect(taskTexts()).toEqual(['Plan'])
     expect(onServer()[0].content).toMatchObject({ text: 'Plan' })
+  })
+
+  it('says nothing about a typed day dropped with the account', async () => {
+    device.restore(ANA)
+    renderApp()
+    await settle()
+    addTask('Plan')
+    await settle()
+    openTask('Plan')
+    const day = $<HTMLInputElement>('.panel input[type="date"]')
+    act(() => { day.dispatchEvent(new KeyboardEvent('keydown', { key: '2', bubbles: true })) })
+    type(day, addDays(todayIso(), 30))
+    await settle(() => device.signIn(null))
+    expect($('.acta-added').textContent).toBe('')
   })
 })

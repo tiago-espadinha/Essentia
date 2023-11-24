@@ -51,6 +51,13 @@ import { useWide } from './hooks/useWide'
 const client = getSupabase()
 const NEW_TASK_ID = 'new-task'
 const LATER_WEEK_ID = 'later-week'
+const MOVE_NOTES = {
+  tomorrow: 'Moved to tomorrow.',
+  hidden: 'Saved, but the filter hides it.',
+  earlier: 'Moved to an earlier week.',
+}
+/** Where a task went when it left the view. The id has the same words about another task read out again. */
+type MoveNote = { id?: string } & ({ kind: 'added' | 'moved'; list: List } | { kind: keyof typeof MOVE_NOTES })
 
 /** The visible create action: the header button from 768 px; below that the pill on Today, else the view menu that holds New task. */
 function focusCreate() {
@@ -84,8 +91,7 @@ export default function App() {
   // The week Upcoming shows, counted from the one it opens on.
   const [weekOffset, setWeekOffset] = useState(0)
   const [finding, setFinding] = useState(false)
-  // Where a task went when it left the open list: added elsewhere, or ticked into Done and back.
-  const [moved, setMoved] = useState<{ kind: 'added' | 'moved'; list: List } | { kind: 'tomorrow' } | null>(null)
+  const [moved, setMoved] = useState<MoveNote | null>(null)
   const [focusRequest, setFocusRequest] = useState<FocusRequest>()
   const [deleted, setDeleted] = useState<{ task: Task; beforeId: string | null } | null>(null)
   const addInput = useRef<HTMLInputElement>(null)
@@ -144,6 +150,10 @@ export default function App() {
   const matching = tasksInView(tasks, view, today)
   const visible = matching.filter(inWeeks)
   const shown = (task: Task) => inWeeks(task) && tasksInView([task], view, today).length > 0
+  // No longer true once the task is gone (an edit dropped with its account or a delete),
+  // or the filter lets it through again.
+  if (moved?.id && (!tasks.some((task) => task.id === moved.id) ||
+    (moved.kind === 'hidden' && visible.some((task) => task.id === moved.id)))) setMoved(null)
   const editing = tasks.find((task) => task.id === editingId)
   // The panel gives way to the dialog on a narrow window, and closes once its task leaves the view.
   if (inPanel && !wide) setInPanel(false)
@@ -178,7 +188,17 @@ export default function App() {
 
   function moveToTomorrow(id: string) {
     motion(() => patch(id, () => ({ due: addDays(today, 1) })))
-    setMoved({ kind: 'tomorrow' })
+    setMoved({ kind: 'tomorrow', id })
+  }
+
+  // A panel edit that takes its task out of the view closes the panel, so it says what happened.
+  function patchInPanel(task: Task, fields: (task: Task) => Partial<TaskDraft>) {
+    patch(task.id, fields)
+    const edited = applyDraft(task, { ...task, ...fields(task) })
+    if (!edited || !shown(task) || shown(edited)) return
+    const { id } = task
+    if (!inList(edited, list, today)) setMoved({ kind: 'moved', list: listOf(edited, today), id })
+    else setMoved({ kind: inWeeks(edited) ? 'hidden' : 'earlier', id })
   }
 
   // The dialog hands focus back to the row's name button, or, when the saved task
@@ -213,7 +233,7 @@ export default function App() {
       return
     }
     // A task ticked today is in Today too, but Done is where one that left the view is found.
-    setMoved({ kind: 'moved', list: toggled.completed ? 'done' : listOf(toggled, today) })
+    setMoved({ kind: 'moved', list: toggled.completed ? 'done' : listOf(toggled, today), id })
     focusAfterLeaving(id)
   }
 
@@ -386,9 +406,13 @@ export default function App() {
               onAdd={(text, due, priority, category, time) => addTask(text, due, priority, category, undefined, time)}
             />
             <p className="acta-added" role="status">
-              {moved && (moved.kind === 'tomorrow'
-                ? t('Moved to tomorrow.')
-                : t(moved.kind === 'added' ? 'Added to {list}.' : 'Moved to {list}.', { list: t(LIST_LABELS[moved.list]) }))}
+              {moved && (
+                <span key={moved.id}>
+                  {'list' in moved
+                    ? t(moved.kind === 'added' ? 'Added to {list}.' : 'Moved to {list}.', { list: t(LIST_LABELS[moved.list]) })
+                    : t(MOVE_NOTES[moved.kind])}
+                </span>
+              )}
             </p>
             <UndoNotice deleted={deleted?.task ?? null} onUndo={undoDelete} />
             {syncState === 'failed' && (
@@ -445,7 +469,7 @@ export default function App() {
               categories={categories}
               conflict={conflictOf(panelTask.id)}
               onResolve={(mine) => (mine ? keepMine(panelTask.id) : takeTheirs(panelTask.id))}
-              onPatch={(fields) => patch(panelTask.id, fields)}
+              onPatch={(fields) => patchInPanel(panelTask, fields)}
               onToggle={() => toggleTask(panelTask.id, true)}
               onTomorrow={() => moveToTomorrow(panelTask.id)}
               onDelete={() => {

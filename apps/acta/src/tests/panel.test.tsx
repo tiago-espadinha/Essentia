@@ -1,10 +1,12 @@
 import { act } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { setLocale } from '@essentia/ui'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays, todayIso } from '../domain/tasks'
 import { STORAGE_KEY } from '../data/storage'
-import { $, addTask, buttonNamed, click, openTask, renderApp, searchField, setupApp, taskTexts, type } from './testing'
+import { $, addTask, buttonNamed, click, listNamed, openTask, renderApp, searchField, setupApp, taskTexts, type } from './testing'
 
 setupApp()
+afterEach(() => act(() => setLocale('en-GB')))
 
 let wide = true
 const listeners = new Set<() => void>()
@@ -162,6 +164,66 @@ describe('the task panel', () => {
     type(searchField(), 'Sec')
     expect(panel()).toBeNull()
     expect(document.activeElement).toBe(searchField())
+  })
+
+  const note = () => $('.acta-added').textContent
+  const pickDay = (due: string) => {
+    act(() => { dateField().dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+    type(dateField(), due)
+  }
+
+  it('says which list a new date sent the task to, and reads the same words again for the next one', () => {
+    open('First')
+    pickDay(addDays(todayIso(), 30))
+    expect(panel()).toBeNull()
+    expect(note()).toBe('Moved to Upcoming.')
+    const first = $('.acta-added span')
+    openTask('Second')
+    pickDay(addDays(todayIso(), 30))
+    expect(note()).toBe('Moved to Upcoming.')
+    expect($('.acta-added span')).not.toBe(first)
+  })
+
+  it('says a filter hides the renamed task, until the filter is cleared', () => {
+    open('First')
+    type(searchField(), 'Fir')
+    typeName('Renamed')
+    key(nameField(), 'Enter')
+    expect(panel()).toBeNull()
+    expect(note()).toBe('Saved, but the filter hides it.')
+    type(searchField(), '')
+    expect(note()).toBe('')
+  })
+
+  it('says a task in Upcoming went before the week on show', () => {
+    open('First')
+    pickDay(addDays(todayIso(), 30))
+    click(listNamed('Upcoming'))
+    click($('button[title="Later week"]'))
+    openTask('First')
+    pickDay(addDays(todayIso(), 1))
+    expect(panel()).toBeNull()
+    expect(note()).toBe('Moved to an earlier week.')
+  })
+
+  it('says nothing when the task stays in the view', () => {
+    open('First')
+    pickDay(addDays(todayIso(), -2))
+    type($<HTMLInputElement>('.panel input[list]'), 'Work')
+    blur($('.panel input[list]'))
+    expect(panel()).not.toBeNull()
+    expect(note()).toBe('')
+  })
+
+  it('says where a typed date still pending went when another row opens, in Portuguese', () => {
+    act(() => setLocale('pt-PT'))
+    open('First')
+    focus(dateField())
+    key(dateField(), '2')
+    type(dateField(), addDays(todayIso(), 30))
+    openTask('Second')
+    expect(panel()?.getAttribute('aria-label')).toBe('Second')
+    expect(note()).toBe('Passou para Próximas.')
   })
 
   it('shows a change from elsewhere without overwriting the text being typed', () => {

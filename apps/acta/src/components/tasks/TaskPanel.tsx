@@ -257,8 +257,8 @@ export function TaskPanel({
               onBlur={category.commit}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') category.commit()
-                // Escape may be closing the suggestions, so it never closes the panel from here.
-                else if (event.key === 'Escape') {
+                // Escape restores a typed Category; on an unchanged one it falls through and closes the panel.
+                else if (event.key === 'Escape' && category.dirty) {
                   event.preventDefault()
                   category.restore()
                 }

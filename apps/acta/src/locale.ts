@@ -112,6 +112,8 @@ export const messages = {
   "Due {date}": "Até {date}",
   "Added to {list}.": "Adicionada a {list}.",
   "Moved to {list}.": "Passou para {list}.",
+  "Saved, but the filter hides it.": "Guardada, mas o filtro oculta-a.",
+  "Moved to an earlier week.": "Passou para uma semana anterior.",
   "Nothing due today.": "Nada para hoje.",
   "Tasks without a date wait in Someday.": "As tarefas sem data ficam em Algum dia.",
   "Nothing for someday.": "Nada para algum dia.",

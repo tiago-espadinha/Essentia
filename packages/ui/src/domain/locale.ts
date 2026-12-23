@@ -39,10 +39,21 @@ export function createTranslator(messages: Record<string, string>) {
   }
 }
 
+// Building an Intl formatter costs far more than using one, and a heatmap formats hundreds of
+// cells per render, so formatters are kept by locale and options.
+const formatters = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>()
+
+function cached<F extends Intl.NumberFormat | Intl.DateTimeFormat>(kind: string, make: () => F, options: object | undefined): F {
+  const key = `${kind}|${currentLocale()}|${JSON.stringify(options ?? {})}`
+  let formatter = formatters.get(key)
+  if (!formatter) formatters.set(key, (formatter = make()))
+  return formatter as F
+}
+
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(currentLocale(), options).format(value)
+  return cached('number', () => new Intl.NumberFormat(currentLocale(), options), options).format(value)
 }
 
 export function formatDate(value: Date, options?: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(currentLocale(), options).format(value)
+  return cached('date', () => new Intl.DateTimeFormat(currentLocale(), options), options).format(value)
 }

@@ -3,7 +3,7 @@ import { createTranslator } from '@essentia/ui'
 export const messages: Record<string, string> = {
   "Virtus keeps your habits on this device only. Sign in to sync them and use them on your other devices.": "O Virtus guarda os seus hábitos apenas neste dispositivo. Inicie sessão para os sincronizar e usar nos seus outros dispositivos.",
   "Your Habits": "Os seus hábitos",
-  "Your habits": "Seus hábitos",
+  "Your habits": "Os seus hábitos",
   "Open Virtus on": "Abrir o Virtus em",
   "Last view used": "Última vista usada",
   "Your browser could not save this choice.": "O navegador não conseguiu guardar esta escolha.",

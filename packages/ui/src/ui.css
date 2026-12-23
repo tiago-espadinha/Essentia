@@ -673,6 +673,7 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   grid-template-rows: minmax(var(--header-height), auto);
   align-items: center;
   column-gap: var(--space-2);
+  --header-sidebar: 280px; /* the sidebar width the name column lines up against; an app with a wider sidebar sets its own */
   padding: 0 var(--space-4);
   /* The wavy hairline is drawn in the background, so the rows keep their 64/68 px. */
   background: var(--rule-image) bottom / 100% 4px no-repeat, var(--color-bg);
@@ -835,8 +836,10 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   .ui-app-header--menu .ui-view-tab[aria-current='true'] { background-size: calc(100% - 2 * var(--space-1)) 6px; }
 }
 @media (min-width: 1024px) {
-  /* The name column ends where the pane's content starts: the 280 px sidebar plus the pane gutter, less the header's padding, the back link (44 px less its pull) and two gaps. */
-  .ui-app-header--menu { grid-template-columns: auto calc(280px + var(--desk-pane-gutter) - var(--space-8) - (44px - var(--space-2)) - 2 * var(--space-4)) minmax(0, 1fr) auto; }
+  /* The name column ends where the pane's content starts: the sidebar plus the pane gutter, less the header's padding, the back link (44 px less its pull) and two gaps. The wrapper steps aside so the back link and name are grid items of their own. */
+  .ui-app-header--menu > .ui-app-header__start { display: contents; }
+  .ui-app-header--menu > .ui-app-header__start > .ui-hub-link { grid-area: back; margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
+  .ui-app-header--menu { grid-template-columns: auto calc(var(--header-sidebar) + var(--desk-pane-gutter) - var(--space-8) - (44px - var(--space-2)) - 2 * var(--space-4)) minmax(0, 1fr) auto; }
   .ui-app-header--menu .ui-app-header__views { gap: var(--space-6); }
 }
 

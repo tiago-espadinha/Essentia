@@ -842,7 +842,8 @@ span.ui-select > select { appearance: none; padding-inline-end: var(--space-8); 
   /* The name column ends where the pane's content starts: the sidebar plus the pane gutter, less the header's padding, the back link (44 px less its pull) and two gaps. The wrapper steps aside so the back link and name are grid items of their own. */
   .ui-app-header--menu > .ui-app-header__start { display: contents; }
   .ui-app-header--menu > .ui-app-header__start > .ui-hub-link { grid-area: back; margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); }
-  /* The name column grows with a long name or tagline rather than clipping it; the tabs then move right with it. */
+  /* The name column grows with a long name rather than clipping it; the tabs then move right with it. The tagline takes no width of its own, so a longer pt-PT line overhangs the gap instead of moving the tabs off the pane edge. */
+  .ui-app-header--menu .ui-app-header__tagline { width: 0; }
   .ui-app-header--menu { grid-template-columns: auto minmax(calc(var(--header-sidebar) + var(--desk-pane-gutter) - var(--space-8) - (44px - var(--space-2)) - 2 * var(--space-4)), max-content) minmax(0, 1fr) auto; }
   /* The tab's side padding is one space unit; pull the row back so the word, not the tab box, starts at the pane edge. */
   .ui-app-header--menu .ui-app-header__views { gap: var(--space-6); margin-left: calc(-1 * var(--space-1)); }

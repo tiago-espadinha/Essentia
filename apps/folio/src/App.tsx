@@ -15,6 +15,7 @@ import { ShareDialog } from './components/sharing/ShareDialog'
 import { DeleteSharedDialog } from './components/sharing/DeleteSharedDialog'
 import { LinkBackNotice } from './components/sharing/LinkBackNotice'
 import { unshareNote } from './data/remote'
+import { folderTones } from './domain/recency'
 import { versionsOf } from './domain/versions'
 import { useAutoVersion } from './hooks/useAutoVersion'
 import { exportAll } from './data/export'
@@ -259,6 +260,7 @@ export default function App() {
         <NoteList
           notes={visible}
           total={notes.length}
+          toneOf={folderTones(notes)}
           canFilter={notes.length > 0 || folders.length > 0}
           emptyFolder={activeFolder !== null && query === '' && activeTag === null}
           selectedId={selected?.id ?? null}

@@ -93,6 +93,14 @@ describe('the grouped list', () => {
     expect(groups().map(([label]) => label)).toEqual(['Pinned', 'Before that'])
   })
 
+  it('opens on the note edited last, not on an older pinned one', () => {
+    fill()
+    renderApp()
+    expect(rowTitles()[0]).toBe('Books')
+    expect(rowNamed('Lisbon').getAttribute('aria-current')).toBe('true')
+    expect($<HTMLTextAreaElement>('#note-title').value).toBe('Lisbon')
+  })
+
   it('opens the next note in the order shown after a delete, with focus on its row', () => {
     fill()
     renderApp()

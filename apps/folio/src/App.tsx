@@ -15,7 +15,7 @@ import { ShareDialog } from './components/sharing/ShareDialog'
 import { DeleteSharedDialog } from './components/sharing/DeleteSharedDialog'
 import { LinkBackNotice } from './components/sharing/LinkBackNotice'
 import { unshareNote } from './data/remote'
-import { folderTones } from './domain/recency'
+import { folderTones, lastEdited } from './domain/recency'
 import { versionsOf } from './domain/versions'
 import { useAutoVersion } from './hooks/useAutoVersion'
 import { exportAll } from './data/export'
@@ -99,8 +99,8 @@ export default function App() {
   const activeFolder = selectedFolder === '' || (selectedFolder !== null && folders.includes(selectedFolder)) ? selectedFolder : null
   if (activeFolder === null && selectedFolder !== null) setSelectedFolder(null)
   const visible = filterNotes(notes, query, activeTag, activeFolder)
-  // With nothing chosen yet, or the chosen note gone, the first note in the list is open.
-  const selected = notes.find((note) => note.id === selectedId) ?? visible[0] ?? null
+  // With nothing chosen yet, or the chosen note gone, the note edited last is open, pinned or not.
+  const selected = notes.find((note) => note.id === selectedId) ?? lastEdited(visible) ?? null
   const dialogNote = dialog && notes.find((note) => note.id === dialog.noteId)
   if (dialog && !dialogNote) setDialog(null)
   // The link notice is for the note put back; it goes once another note is open.

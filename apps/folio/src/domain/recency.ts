@@ -54,17 +54,12 @@ export function lastEdited(notes: Note[]): Note | undefined {
   return notes.reduce<Note | undefined>((latest, note) => (latest && latest.updatedAt >= note.updatedAt ? latest : note), undefined)
 }
 
-/** A folder's marker tone. Hues are claimed by the oldest notes first, so editing a note moves no colour. */
+/** A folder's marker tone. Hues are claimed by the oldest notes first, so editing a note's text moves no colour. */
 export function folderTones(notes: Note[]): (folder: string) => number {
   const oldestFirst = notes.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt))
-  return claimTones(oldestFirst.map((note) => note.folder).filter(Boolean))
+  return claimTones(oldestFirst.map((note) => note.folder))
 }
 
-// A change makes a new note object, so an unchanged note is counted once.
-const wordCounts = new WeakMap<Note, number>()
-
 export function wordCount(note: Note): number {
-  let count = wordCounts.get(note)
-  if (count === undefined) wordCounts.set(note, (count = countWords(noteText(note))))
-  return count
+  return countWords(noteText(note))
 }

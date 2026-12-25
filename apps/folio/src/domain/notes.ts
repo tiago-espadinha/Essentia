@@ -56,9 +56,17 @@ export function plainText(html: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
+// A change makes a new note object, so an unchanged note's text is read once.
+const texts = new WeakMap<Pick<Note, 'format' | 'body'>, string>()
+
 /** The words of a note as one line: rich text without its markup, markdown as written. */
 export function noteText(note: Pick<Note, 'format' | 'body'>): string {
-  return note.format === 'rich' ? plainText(note.body) : note.body.replace(/\s+/g, ' ').trim()
+  let text = texts.get(note)
+  if (text === undefined) {
+    text = note.format === 'rich' ? plainText(note.body) : note.body.replace(/\s+/g, ' ').trim()
+    texts.set(note, text)
+  }
+  return text
 }
 
 /**

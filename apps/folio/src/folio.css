@@ -200,12 +200,15 @@
 .notes { list-style: none; }
 
 .note-row {
+  position: relative; /* holds the hidden word count inside the list's scroller */
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  align-content: center;
+  align-items: center;
+  column-gap: var(--space-2);
   width: 100%;
-  padding: var(--space-3) var(--space-4);
+  min-height: 57px;
+  padding: var(--space-2) var(--space-4);
   border: none;
   border-bottom: 1px solid var(--color-faint);
   background: transparent;
@@ -216,33 +219,52 @@
 
 .note-row:hover { background: var(--color-side); }
 
+/* The list scrolls, so an outline outside the row would be cut off at its sides. */
+.note-row:focus-visible { outline-offset: -2px; }
+
 .note-row[aria-current='true'] {
   background: var(--color-side);
-  box-shadow: inset 3px 0 0 var(--color-accent);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
 .note-row__title {
-  font-weight: 500;
   overflow: hidden;
+  font-size: var(--text-base);
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.note-row__date {
+.note-row[aria-current='true'] .note-row__title { font-weight: 600; }
+
+.note-row__meta {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   color: var(--color-mid);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.note-row__preview {
-  grid-column: 1 / -1;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+.note-row__meta .category-marker { margin-right: 0; }
+
+/* A long folder name gives way; the time or date always shows. */
+.note-row__folder {
   overflow: hidden;
-  color: var(--color-mid);
+  text-overflow: ellipsis;
+}
+
+.note-row__words {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--color-accent);
+  font-family: var(--font-hand);
+  font-size: var(--hand-sm);
+  font-weight: 600;
+  line-height: var(--leading-hand);
 }
 
 /* Empty states */
@@ -580,9 +602,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-.group-label {
-  padding: var(--space-4) var(--space-4) var(--space-2);
+/* A list group: its name in serif, its count, and a hairline. */
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: 0 var(--space-4);
   border-bottom: 1px solid var(--color-faint);
+}
+
+.group-head__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.group-head__count {
+  color: var(--color-mid);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The Filter toggle exists for the folded Library, 768 to 1023 px. */
@@ -1184,4 +1224,6 @@
 @media (forced-colors: active) {
   .button-primary, .button-ghost, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .toolbar__button, .mode-switch { border-image-source: none !important; }
   .button-primary, .field-input, .folder-form__input, .tags-field__input, .folder-field__select, .mode-switch, .button-ghost--outlined { border-color: CanvasText; }
+  /* The selected row's bar is a shadow, which forced colours drop. */
+  .note-row[aria-current='true'] { border-left: 2px solid Highlight; padding-left: calc(var(--space-4) - 2px); }
 }

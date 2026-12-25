@@ -63,7 +63,7 @@ describe('editing notes', () => {
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('Roadmap')
     expect($('.editor__body').innerHTML).toBe('<h2>Phase one</h2><p>Keep it calm.</p>')
     expect($<HTMLInputElement>('.tags-field__input').value).toBe('work, planning')
-    expect($('.note-row__preview').textContent).toBe('Phase one Keep it calm.')
+    expect($('.note-row__words').textContent).toBe('5')
   })
 
   it('moves from the title to the body on Enter, and saves tags on Enter', () => {
@@ -378,7 +378,7 @@ describe('pinning notes', () => {
     click(buttonNamed('Pin'))
     expect(buttonNamed('Pin').getAttribute('aria-pressed')).toBe('true')
     expect(rowTitles()).toEqual(['Old', 'New'])
-    expect([...document.querySelectorAll('.group-label')].map((label) => label.textContent)).toEqual(['Pinned', 'Notes'])
+    expect([...document.querySelectorAll('.group-head__title')].map((label) => label.textContent)).toEqual(['Pinned', 'Today'])
 
     unmount()
     renderApp()
@@ -386,7 +386,7 @@ describe('pinning notes', () => {
     // Unpinning is an edit, so the note now leads as the latest edited.
     click(buttonNamed('Pin'))
     expect(rowTitles()).toEqual(['Old', 'New'])
-    expect(document.querySelector('.group-label')).toBeNull()
+    expect([...document.querySelectorAll('.group-head__title')].map((label) => label.textContent)).toEqual(['Today'])
   })
 })
 

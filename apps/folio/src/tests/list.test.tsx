@@ -101,6 +101,19 @@ describe('the grouped list', () => {
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('Lisbon')
   })
 
+  it('keeps the note being read when a newer one arrives from another tab', () => {
+    fill()
+    renderApp()
+    act(() => $<HTMLTextAreaElement>('#note-title').focus())
+    const stored = JSON.parse(localStorage.getItem('essentia-notes')!)
+    seed(note('Arrived', at(12, 10, 14)), ...stored)
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'essentia-notes' }))
+    })
+    expect(rowTitles()).toContain('Arrived')
+    expect($<HTMLTextAreaElement>('#note-title').value).toBe('Lisbon')
+  })
+
   it('opens the next note in the order shown after a delete, with focus on its row', () => {
     fill()
     renderApp()

@@ -275,7 +275,13 @@ export default function App() {
           onClearFilters={clearFilters}
           onUndo={undoDelete}
         />
-        <section data-motion-detail className="pane editor-pane" aria-label={t("Editor")}>
+        {/* Entering the editor holds its note, so a newer one arriving from another tab or device does not replace it. */}
+        <section
+          data-motion-detail
+          className="pane editor-pane"
+          aria-label={t("Editor")}
+          onFocus={() => selected && setSelectedId(selected.id)}
+        >
           {syncState === 'failed' && (
             <p className="notice" role="status">
               {t(SYNC_FAILED)}{' '}

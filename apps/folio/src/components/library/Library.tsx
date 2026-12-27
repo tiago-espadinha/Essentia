@@ -5,15 +5,16 @@ import { FolderNav, type FolderNavProps } from './FolderNav'
 interface LibraryProps extends FolderNavProps {
   query: string
   tags: string[]
-  activeTag: string | null
+  activeTags: string[]
   /** Shown below 1024 px, where the Library folds into the Filter bar. */
   open: boolean
   onQueryChange: (query: string) => void
-  onTagChange: (tag: string | null) => void
+  onToggleTag: (tag: string) => void
+  onClearTags: () => void
 }
 
-/** Search, the folders with their actions, and the tag filter. */
-export function Library({ query, tags, activeTag, open, onQueryChange, onTagChange, ...folderNav }: LibraryProps) {
+/** Below 1024 px: search, the folders with their actions, and the tag filter. */
+export function Library({ query, tags, activeTags, open, onQueryChange, onToggleTag, onClearTags, ...folderNav }: LibraryProps) {
   return (
     <section id="library" className="pane library-pane" aria-label={t("Library")} data-open={open || undefined}>
       <div className="pane__head" role="search">
@@ -36,11 +37,11 @@ export function Library({ query, tags, activeTag, open, onQueryChange, onTagChan
             <h2 id="tags-title" className="label">{t("Tags")}</h2>
             <ul className="chip-list">
               <li>
-                <Chip pressed={activeTag === null} onClick={() => onTagChange(null)}>{t("Any tag")}</Chip>
+                <Chip pressed={activeTags.length === 0} onClick={onClearTags}>{t("Any tag")}</Chip>
               </li>
               {tags.map((tag) => (
                 <li key={tag}>
-                  <Chip pressed={activeTag === tag} onClick={() => onTagChange(activeTag === tag ? null : tag)}>#{tag}</Chip>
+                  <Chip pressed={activeTags.includes(tag)} onClick={() => onToggleTag(tag)}>#{tag}</Chip>
                 </li>
               ))}
             </ul>
@@ -50,4 +51,3 @@ export function Library({ query, tags, activeTag, open, onQueryChange, onTagChan
     </section>
   )
 }
-

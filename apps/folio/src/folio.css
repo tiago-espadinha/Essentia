@@ -10,7 +10,8 @@
 /* Workspace: from 768 px the panes fill the window and scroll on their own. */
 .folio {
   display: grid;
-  grid-template-columns: 220px 300px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
+  position: relative; /* places the filter panel beside the list */
 }
 
 @media (width >= 768px) {
@@ -43,11 +44,6 @@
   min-height: 61px;
   padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--color-faint);
-}
-
-.pane__actions {
-  display: flex;
-  gap: var(--space-2);
 }
 
 .pane__body {
@@ -628,17 +624,111 @@
 /* The Filter toggle exists for the folded Library, 768 to 1023 px. */
 .filter-toggle { display: none; }
 
-/* From 1024 px the sidebar toggle hides the Library and gives its width to the editor. */
-.sidebar-toggle { padding: 0 var(--space-3); }
-
-.sidebar-toggle[aria-expanded='true'] {
-  background: var(--color-side);
-  color: var(--color-accent);
+/* From 1024 px the list column is the sidebar: search, filters, then the notes. */
+.list-filters {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) 0;
+  border-bottom: 1px solid var(--color-faint);
 }
 
+.list-filters__row { display: flex; gap: var(--space-2); }
+.list-filters__row .ui-field { flex: 1; min-width: 0; }
+
+.filter-button {
+  position: relative; /* holds the count of filters on */
+  flex: none;
+  justify-content: center;
+  min-width: 40px;
+  padding: 0;
+}
+
+.filter-button[aria-expanded='true'] { border-image-source: var(--sketch-accent); }
+
+.list-filters__chips {
+  max-height: 132px; /* many filters scroll here rather than push the list out */
+  margin: 0;
+  padding: var(--space-0-5);
+  overflow-y: auto;
+}
+
+/* A long name shortens; the full one is the chip's name and tooltip. */
+.list-filters__chips li,
+.filter-panel .chip-list li { min-width: 0; max-width: 100%; }
+.list-filters__chips .ui-chip,
+.filter-panel .ui-chip { max-width: 100%; }
+
+.chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-count { opacity: 0.7; font-variant-numeric: tabular-nums; }
+
+.list-filters__status {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  color: var(--color-mid);
+  font-size: var(--text-label);
+}
+
+.filter-panel {
+  position: absolute;
+  top: var(--space-2);
+  left: calc(320px + var(--space-2));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 360px;
+  max-height: calc(100% - 2 * var(--space-2));
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border: 1px solid transparent;
+  border-image: var(--sketch-line) 9 / 9px stretch;
+  border-radius: var(--radius);
+  background: var(--color-raised);
+  box-shadow: var(--shadow-overlay);
+}
+
+.filter-panel__head,
+.filter-panel__foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-panel__head { border-bottom: 1px solid var(--color-faint); padding-bottom: var(--space-2); }
+.filter-panel__foot { border-top: 1px solid var(--color-faint); padding-top: var(--space-3); }
+
+.filter-panel__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+}
+
+.filter-panel__close { padding: 0 var(--space-2); }
+
+.filter-panel__body {
+  position: relative; /* holds the hidden labels inside this scroller */
+  min-height: 0;
+  padding: var(--space-4) var(--space-0-5);
+  overflow-y: auto;
+}
+
+.filter-panel .tag-button { min-height: 32px; padding: 0 var(--space-2); }
+.filter-panel .library__add { margin-right: 0; padding: 0 var(--space-2); }
+.filter-panel__search { width: 100%; margin-top: var(--space-2); }
+.filter-panel__none { margin: var(--space-2) 0 0; color: var(--color-mid); }
+.folder-button__gap,
+.folder-button .category-marker { flex: none; width: 10px; margin-right: 0; }
+
 @media (width >= 1024px) {
-  .folio[data-sidebar='hidden'] { grid-template-columns: 300px minmax(0, 1fr); }
-  .folio[data-sidebar='hidden'] .library-pane { display: none; }
+  .list-pane { background: var(--color-side); }
+  .list-pane .note-row:hover,
+  .list-pane .note-row[aria-current='true'] { background: var(--color-bg); }
 }
 
 /* Back to the list exists for one-pane phones. */
@@ -669,7 +759,6 @@
   .list-pane { grid-area: list; }
   .editor-pane { grid-area: editor; }
   .filter-toggle { display: inline-flex; }
-  .sidebar-toggle { display: none; }
   .list-pane .pane__head { gap: var(--space-2); }
   .list-pane .pane__head > .label { white-space: nowrap; }
 
@@ -819,10 +908,9 @@
 }
 
 /* Desk bar from 1024 px: one 48 px row of 32 px controls; Pin and Share as text,
-   then the icon More. The list's head matches its height so the rules line up. */
+   then the icon More. */
 @media (width >= 1024px) {
   .pane__head { min-height: 48px; padding-block: var(--space-1); }
-  .sidebar-toggle { min-height: 40px; }
 
   .editor__bar {
     gap: var(--space-2);

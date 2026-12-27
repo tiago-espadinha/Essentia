@@ -1,5 +1,5 @@
 import axe from 'axe-core'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { $, blur, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody, noteAction } from './testing'
 
 setupApp()
@@ -42,6 +42,18 @@ describe('accessibility', () => {
     click(buttonNamed('Filter'))
     click(buttonNamed('#baking'))
     expect(await seriousViolations(container)).toEqual([])
+  })
+
+  it('has no serious violations with the filter panel open and a chip on', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width >= 1024px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    renderApp()
+    newNote('Sourdough')
+    const tags = $<HTMLInputElement>('.tags-field__input')
+    type(tags, 'baking')
+    blur(tags)
+    click($('.filter-button'))
+    click($('.filter-panel .ui-chip'))
+    expect(await seriousViolations(document.body)).toEqual([])
   })
 
   it('has no serious violations with a refused folder name and a chosen folder', async () => {

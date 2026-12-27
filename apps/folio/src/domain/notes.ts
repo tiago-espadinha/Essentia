@@ -162,21 +162,28 @@ export function parseTags(input: string): string[] {
   return [...new Set(tags.filter(Boolean))]
 }
 
+/** How many notes carry each tag. */
+export function countByTag(notes: Note[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const tag of notes.flatMap((note) => note.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  return counts
+}
+
 export function tagsOf(notes: Note[]): string[] {
   return [...new Set(notes.flatMap((note) => note.tags))].sort((a, b) => a.localeCompare(b))
 }
 
 /**
- * Notes matching the search (title, body text, tags), the tag and the folder;
- * pinned first, then the latest edited. A `null` tag or folder means any; the
- * folder '' means unfiled.
+ * Notes matching the search (title, body text, tags), carrying every one of the
+ * tags and in the folder; pinned first, then the latest edited. No tags or a
+ * `null` folder means any; the folder '' means unfiled.
  */
-export function filterNotes(notes: Note[], query: string, tag: string | null, folder: string | null = null): Note[] {
+export function filterNotes(notes: Note[], query: string, tags: string[], folder: string | null = null): Note[] {
   const needle = query.trim().toLowerCase()
   return notes
     .filter((note) => {
       if (folder !== null && note.folder !== folder) return false
-      if (tag !== null && !note.tags.includes(tag)) return false
+      if (!tags.every((tag) => note.tags.includes(tag))) return false
       if (!needle) return true
       return [note.title, noteText(note), note.tags.join(' ')].some((field) =>
         field.toLowerCase().includes(needle),

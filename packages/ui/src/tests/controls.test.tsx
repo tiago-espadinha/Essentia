@@ -117,6 +117,15 @@ describe('Chip', () => {
   })
 })
 
+describe('an applied Chip', () => {
+  it('is a plain button, not a toggle, since pressing it removes the filter', () => {
+    render(<Chip applied aria-label="Remove filter #work">#work</Chip>)
+    const chip = document.querySelector('.ui-chip')!
+    expect(chip.hasAttribute('aria-pressed')).toBe(false)
+    expect(chip.classList.contains('ui-chip--applied')).toBe(true)
+  })
+})
+
 describe('Checkbox', () => {
   it('is a native checkbox named by the caller, with a hidden tick', () => {
     const onChange = vi.fn()

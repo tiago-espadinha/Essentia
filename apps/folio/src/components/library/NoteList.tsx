@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { CategoryMarker, formatNumber } from '@essentia/ui'
 import { t } from '../../locale'
 import type { Note } from '../../domain/notes'
@@ -10,6 +10,8 @@ import { UndoNotice } from '../common/UndoNotice'
 const GROUP_LABELS = { pinned: 'Pinned', today: 'Today', week: 'Earlier this week', older: 'Before that' } as const satisfies Record<GroupKey, string>
 
 interface NoteListProps {
+  /** From 1024 px, the search and filters, in place of the count and the Filter toggle. */
+  head?: ReactNode
   /** The notes that pass the filters, pinned first. */
   notes: Note[]
   /** How many notes exist at all. */
@@ -20,11 +22,11 @@ interface NoteListProps {
   canFilter: boolean
   /** Only a folder narrows the list, so an empty list means an empty folder. */
   emptyFolder: boolean
+  /** A folder or tag is on, not only the search. */
+  filtered: boolean
   selectedId: string | null
   /** Whether the Filter bar (the Library, below 1024 px) is open. */
   filtersOpen: boolean
-  /** Whether the folder sidebar (the Library, from 1024 px) is hidden. */
-  sidebarHidden: boolean
   /** The latest deleted note, offered for undo. */
   deleted: Note | null
   /** The notes could not be stored here: they show with a notice and an export, and nothing adds to them. */
@@ -32,26 +34,25 @@ interface NoteListProps {
   onExport: () => void
   onSelect: (id: string) => void
   onToggleFilters: () => void
-  onToggleSidebar: () => void
   onClearFilters: () => void
   onUndo: () => void
 }
 
 export function NoteList({
+  head,
   notes,
   total,
   toneOf,
   canFilter,
   emptyFolder,
+  filtered,
   selectedId,
   filtersOpen,
-  sidebarHidden,
   deleted,
   readOnly,
   onExport,
   onSelect,
   onToggleFilters,
-  onToggleSidebar,
   onClearFilters,
   onUndo,
 }: NoteListProps) {
@@ -59,25 +60,16 @@ export function NoteList({
 
   return (
     <section className="pane list-pane" aria-labelledby="list-title">
-      <div className="pane__head">
-        <h2 id="list-title" className="label">
-          {t('Notes · {count}', { count: formatNumber(notes.length) })}
-        </h2>
-        <div className="pane__actions">
-          <button
-            type="button"
-            className="button-ghost sidebar-toggle"
-            aria-expanded={!sidebarHidden}
-            aria-controls="library"
-            aria-label={t('Folders')}
-            title={t(sidebarHidden ? 'Show folders' : 'Hide folders')}
-            onClick={onToggleSidebar}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M6 2.5v11" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-          </button>
+      {head ? (
+        <>
+          <h2 id="list-title" className="visually-hidden">{t('Notes')}</h2>
+          {head}
+        </>
+      ) : (
+        <div className="pane__head">
+          <h2 id="list-title" className="label">
+            {t('Notes · {count}', { count: formatNumber(notes.length) })}
+          </h2>
           {canFilter && (
             <button
               type="button"
@@ -88,10 +80,10 @@ export function NoteList({
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M2.5 4h11M4.5 8h7M6.5 12h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>{t("Filter")}</button>
+              </svg>{t('Filter')}</button>
           )}
         </div>
-      </div>
+      )}
 
       {readOnly && <ReadOnlyNotice onExport={onExport} />}
       <UndoNotice deleted={deleted} onUndo={onUndo} />
@@ -109,8 +101,8 @@ export function NoteList({
         ) : notes.length === 0 ? (
           <div className="empty">
             <h3 className="empty__title">{t("Nothing matches.")}</h3>
-            <p className="empty__text">{t("No notes fit this search.")}</p>
-            <button type="button" className="button-ghost button-ghost--outlined" onClick={onClearFilters}>{t("Clear search")}</button>
+            <p className="empty__text">{t(filtered ? 'No notes fit these filters.' : 'No notes fit this search.')}</p>
+            <button type="button" className="button-ghost button-ghost--outlined" onClick={onClearFilters}>{t(filtered ? 'Clear filters' : 'Clear search')}</button>
           </div>
         ) : (
           groupNotes(notes, today).map((group) => (

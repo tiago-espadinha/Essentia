@@ -15,7 +15,7 @@ import {
   parseTags,
   plainText,
   refileNotes,
-  tagsOf,
+  countByTag, tagsOf,
   type Note,
 } from '../domain/notes'
 
@@ -84,6 +84,18 @@ describe('tagsOf', () => {
   })
 })
 
+describe('filterNotes with several tags', () => {
+  const notes = [note('1', { tags: ['work', 'q2'] }), note('2', { tags: ['work'] }), note('3', { tags: ['q2'] })]
+
+  it('keeps only the notes carrying all of them', () => {
+    expect(filterNotes(notes, '', ['work', 'q2']).map((each) => each.id)).toEqual(['1'])
+  })
+
+  it('counts the notes per tag', () => {
+    expect(countByTag(notes)).toEqual(new Map([['work', 2], ['q2', 2]]))
+  })
+})
+
 describe('filterNotes', () => {
   const notes = [
     note('1', { title: 'Roadmap', body: '<p>Phase <strong>one</strong></p>', tags: ['work'] }),
@@ -93,32 +105,32 @@ describe('filterNotes', () => {
   const ids = (list: Note[]) => list.map((n) => n.id)
 
   it('puts pinned notes first, then the latest edited', () => {
-    expect(ids(filterNotes(notes, '', null))).toEqual(['2', '3', '1'])
+    expect(ids(filterNotes(notes, '', []))).toEqual(['2', '3', '1'])
     const edited = notes.map((n) => (n.id === '1' ? { ...n, updatedAt: '2022-07-01T10:00:00.000Z' } : n))
-    expect(ids(filterNotes(edited, '', null))).toEqual(['2', '1', '3'])
+    expect(ids(filterNotes(edited, '', []))).toEqual(['2', '1', '3'])
   })
 
   it('searches markdown notes by their source text', () => {
     const md = note('4', { format: 'markdown', body: '# Plan\n\n- <b>bold</b> item' })
-    expect(ids(filterNotes([md], 'bold', null))).toEqual(['4'])
+    expect(ids(filterNotes([md], 'bold', []))).toEqual(['4'])
     expect(noteText(md)).toBe('# Plan - <b>bold</b> item')
     expect(noteText(notes[0])).toBe('Phase one')
   })
 
   it('searches title, body text and tags, ignoring case', () => {
-    expect(ids(filterNotes(notes, 'ROAD', null))).toEqual(['1'])
-    expect(ids(filterNotes(notes, 'sourdough', null))).toEqual(['2'])
-    expect(ids(filterNotes(notes, 'travel', null))).toEqual(['3'])
+    expect(ids(filterNotes(notes, 'ROAD', []))).toEqual(['1'])
+    expect(ids(filterNotes(notes, 'sourdough', []))).toEqual(['2'])
+    expect(ids(filterNotes(notes, 'travel', []))).toEqual(['3'])
   })
 
   it('does not match markup', () => {
-    expect(filterNotes(notes, 'strong', null)).toEqual([])
+    expect(filterNotes(notes, 'strong', [])).toEqual([])
   })
 
   it('narrows to a tag, together with the search', () => {
-    expect(ids(filterNotes(notes, '', 'home'))).toEqual(['2', '3'])
-    expect(ids(filterNotes(notes, 'alfama', 'home'))).toEqual(['3'])
-    expect(filterNotes(notes, 'roadmap', 'home')).toEqual([])
+    expect(ids(filterNotes(notes, '', ['home']))).toEqual(['2', '3'])
+    expect(ids(filterNotes(notes, 'alfama', ['home']))).toEqual(['3'])
+    expect(filterNotes(notes, 'roadmap', ['home'])).toEqual([])
   })
 })
 
@@ -132,20 +144,20 @@ describe('filterNotes by folder', () => {
   const ids = (list: Note[]) => list.map((n) => n.id)
 
   it('keeps any folder for null, only unfiled notes for the empty folder', () => {
-    expect(ids(filterNotes(notes, '', null, null))).toEqual(['4', '3', '2', '1'])
-    expect(ids(filterNotes(notes, '', null, ''))).toEqual(['3'])
-    expect(ids(filterNotes(notes, '', null, 'Work'))).toEqual(['2', '1'])
+    expect(ids(filterNotes(notes, '', [], null))).toEqual(['4', '3', '2', '1'])
+    expect(ids(filterNotes(notes, '', [], ''))).toEqual(['3'])
+    expect(ids(filterNotes(notes, '', [], 'Work'))).toEqual(['2', '1'])
   })
 
   it('combines the folder with the tag and the search', () => {
-    expect(ids(filterNotes(notes, '', 'q2', 'Work'))).toEqual(['1'])
-    expect(ids(filterNotes(notes, 'plan b', null, 'Work'))).toEqual(['2'])
-    expect(ids(filterNotes(notes, 'plan', 'q2', ''))).toEqual(['3'])
-    expect(filterNotes(notes, 'trip', null, 'Work')).toEqual([])
+    expect(ids(filterNotes(notes, '', ['q2'], 'Work'))).toEqual(['1'])
+    expect(ids(filterNotes(notes, 'plan b', [], 'Work'))).toEqual(['2'])
+    expect(ids(filterNotes(notes, 'plan', ['q2'], ''))).toEqual(['3'])
+    expect(filterNotes(notes, 'trip', [], 'Work')).toEqual([])
   })
 
   it('matches the folder name exactly', () => {
-    expect(filterNotes(notes, '', null, 'work')).toEqual([])
+    expect(filterNotes(notes, '', [], 'work')).toEqual([])
   })
 })
 

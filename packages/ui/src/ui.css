@@ -113,8 +113,9 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.ui-chip:hover:not([aria-pressed='true']) { border-image-source: var(--sketch-ink); }
-.ui-chip[aria-pressed='true'] { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; background: var(--color-ink); color: var(--color-bg); }
+.ui-chip:hover:not([aria-pressed='true'], .ui-chip--applied) { border-image-source: var(--sketch-ink); }
+.ui-chip[aria-pressed='true'],
+.ui-chip--applied { border-image: var(--sketch-ink) 9 / 9px / 2px stretch; background: var(--color-ink); color: var(--color-bg); }
 .ui-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-0-5); }
 
 /* Checkbox: a 24 px hand-drawn box (18 px inline); done = an accent tick that overshoots it, no fill. */

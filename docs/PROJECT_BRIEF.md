@@ -56,7 +56,8 @@ catchphrase, and the whole card opens the app.
 Shared account, appearance and search controls belong in the header. Existing
 Dictum left the hub once unified Folio synced and shared notes; `/dictum/` points to Folio.
 
-Folio adopts Dictum’s writing workspace with a collapsible library aside and an
+Folio adopts Dictum’s writing workspace with the list of notes beside it, folders
+and tags in one filter panel, and an
 explicit rich-text/markdown mode control. The existing Folio editor is rich text;
 plain text, rich text and markdown are not interchangeable storage formats.
 New notes are rich text; converting a note is an explicit, confirmed action.

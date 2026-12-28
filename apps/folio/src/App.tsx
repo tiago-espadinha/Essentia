@@ -5,8 +5,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
 import { Editor } from './components/editor/Editor'
 import { Library } from './components/library/Library'
+import { ListFilters } from './components/library/ListFilters'
 import { NoteList } from './components/library/NoteList'
-import { countByFolder, existingFolder, filterNotes, noteText, tagsOf, type Note } from './domain/notes'
+import { countByFolder, countByTag, existingFolder, filterNotes, noteText, tagsOf, type Note } from './domain/notes'
 import { DeleteAnnouncer } from './components/common/UndoNotice'
 import { ConvertDialog } from './components/editor/ConvertDialog'
 import { DeleteFolderDialog } from './components/library/DeleteFolderDialog'
@@ -20,11 +21,13 @@ import { versionsOf } from './domain/versions'
 import { useAutoVersion } from './hooks/useAutoVersion'
 import { exportAll } from './data/export'
 import { SYNC_FAILED, useNotes } from './hooks/useNotes'
-import { useSidebar } from './hooks/useSidebar'
 import { useMedia } from './hooks/useMedia'
 
 /** Matches folio.css: one pane at a time below 768 px. */
 const PHONE = '(width < 768px)'
+
+/** From 1024 px the filters sit at the head of the list; below, in the Library. */
+const WIDE = '(width >= 1024px)'
 
 /** The header's create button; below 768 px the create pill stands in for it. */
 const NEW_NOTE_ID = 'new-note'
@@ -41,8 +44,8 @@ export default function App() {
   } = useNotes(client)
   const auth = useAuth(client)
   const autoVersion = useAutoVersion(saveVersion)
-  const sidebar = useSidebar()
   const phone = useMedia(PHONE)
+  const wide = useMedia(WIDE)
   // The open dialog, the note it is for and the control that opened it; it closes if the note goes.
   const [dialog, setDialog] = useState<{ kind: 'versions' | 'convert' | 'share' | 'delete'; noteId: string; returnFocusId: string } | null>(null)
   // Bumped when a restore or conversion replaces the open note's body, which the editor writes into the DOM only on mount.
@@ -58,7 +61,8 @@ export default function App() {
   // Below 768 px one pane shows at a time: the list, or the open note's editor.
   const [view, setView] = useState<'list' | 'editor'>('list')
   const [query, setQuery] = useState('')
-  const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  // A note shows only if it carries all of these.
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
   // null is every folder, '' the unfiled notes.
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
   // The folder whose deletion is being confirmed.
@@ -93,12 +97,12 @@ export default function App() {
   const counts = countByFolder(notes)
   const tags = tagsOf(notes)
   // A tag filter lapses once no note carries the tag any more.
-  const activeTag = selectedTag !== null && tags.includes(selectedTag) ? selectedTag : null
-  if (activeTag === null && selectedTag !== null) setSelectedTag(null)
+  const activeTags = selectedTags.filter((tag) => tags.includes(tag))
+  if (activeTags.length < selectedTags.length) setSelectedTags(activeTags)
   // So does a folder filter once the folder is gone.
   const activeFolder = selectedFolder === '' || (selectedFolder !== null && folders.includes(selectedFolder)) ? selectedFolder : null
   if (activeFolder === null && selectedFolder !== null) setSelectedFolder(null)
-  const visible = filterNotes(notes, query, activeTag, activeFolder)
+  const visible = filterNotes(notes, query, activeTags, activeFolder)
   // With nothing chosen yet, or the chosen note gone, the note edited last is open, pinned or not.
   const selected = notes.find((note) => note.id === selectedId) ?? lastEdited(visible) ?? null
   const dialogNote = dialog && notes.find((note) => note.id === dialog.noteId)
@@ -115,11 +119,36 @@ export default function App() {
   }
 
   // An active filter keeps the bar open, so the list is never narrowed out of sight.
-  const libraryOpen = filtersOpen || query !== '' || activeTag !== null || activeFolder !== null
+  const libraryOpen = filtersOpen || query !== '' || activeTags.length > 0 || activeFolder !== null
+
+  // The open note is held before the list is narrowed, so a filter never swaps it for another.
+  function holdOpenNote() {
+    if (selected) setSelectedId(selected.id)
+  }
+
+  function search(next: string) {
+    holdOpenNote()
+    setQuery(next)
+  }
+
+  function pickFolder(folder: string | null) {
+    holdOpenNote()
+    setSelectedFolder(folder)
+  }
+
+  function toggleTag(tag: string) {
+    holdOpenNote()
+    setSelectedTags(activeTags.includes(tag) ? activeTags.filter((other) => other !== tag) : [...activeTags, tag])
+  }
+
+  function clearTags() {
+    holdOpenNote()
+    setSelectedTags([])
+  }
 
   function clearFilters() {
     setQuery('')
-    setSelectedTag(null)
+    setSelectedTags([])
     setSelectedFolder(null)
   }
 
@@ -136,7 +165,7 @@ export default function App() {
       createFolder(name)
       setFolderNotice(t('Added the folder “{name}”.', { name }))
     }
-    setSelectedFolder(existing ?? name)
+    pickFolder(existing ?? name)
     return existing ?? name
   }
 
@@ -171,7 +200,7 @@ export default function App() {
   function newNote() {
     if (readOnly) return
     setQuery('')
-    setSelectedTag(null)
+    setSelectedTags([])
     const note = motion(() => add(activeFolder ?? ''))
     setSelectedId(note.id)
     setTitleFocusId(note.id)
@@ -207,13 +236,26 @@ export default function App() {
   // a new note, filters that would hide it are cleared.
   function undoDelete() {
     if (!deleted) return
-    if (filterNotes([deleted], query, activeTag, activeFolder).length === 0) clearFilters()
+    if (filterNotes([deleted], query, activeTags, activeFolder).length === 0) clearFilters()
     motion(() => restore(deleted))
     if (shared.includes(deleted.id)) setLinkBack({ id: deleted.id, stopped: false })
     setDeleted(null)
     setSelectedId(deleted.id)
     setTitleFocusId(deleted.id)
     setView('editor')
+  }
+
+  const toneOf = folderTones(notes)
+  const folderNav = {
+    folders,
+    counts,
+    total: notes.length,
+    activeFolder,
+    readOnly,
+    onFolderChange: pickFolder,
+    onCreateFolder: addFolder,
+    onRenameFolder: renameShownFolder,
+    onDeleteFolder: setFolderToDelete,
   }
 
   return (
@@ -235,43 +277,53 @@ export default function App() {
         className="folio"
         ref={mainRef}
         data-view={selected && view === 'editor' ? 'editor' : 'list'}
-        data-sidebar={sidebar.hidden ? 'hidden' : undefined}
       >
         <h1 className="visually-hidden">{t("Folio notes")}</h1>
         <DeleteAnnouncer deleted={deleted} />
         <p className="visually-hidden" role="status">{folderNotice}</p>
-        <Library
-          query={query}
-          folders={folders}
-          counts={counts}
-          total={notes.length}
-          activeFolder={activeFolder}
-          tags={tags}
-          activeTag={activeTag}
-          open={libraryOpen}
-          readOnly={readOnly}
-          onQueryChange={setQuery}
-          onFolderChange={setSelectedFolder}
-          onTagChange={setSelectedTag}
-          onCreateFolder={addFolder}
-          onRenameFolder={renameShownFolder}
-          onDeleteFolder={setFolderToDelete}
-        />
+        {!wide && (
+          <Library
+            {...folderNav}
+            query={query}
+            tags={tags}
+            activeTags={activeTags}
+            open={libraryOpen}
+            onQueryChange={search}
+            onToggleTag={toggleTag}
+            onClearTags={clearTags}
+          />
+        )}
         <NoteList
+          head={wide && (
+            <ListFilters
+              {...folderNav}
+              query={query}
+              tags={tags}
+              tagCounts={countByTag(notes)}
+              activeTags={activeTags}
+              shown={visible.length}
+              toneOf={toneOf}
+              onQueryChange={search}
+              onToggleTag={toggleTag}
+              onClearAll={() => {
+                clearTags()
+                setSelectedFolder(null)
+              }}
+            />
+          )}
           notes={visible}
           total={notes.length}
-          toneOf={folderTones(notes)}
+          toneOf={toneOf}
           canFilter={notes.length > 0 || folders.length > 0}
-          emptyFolder={activeFolder !== null && query === '' && activeTag === null}
+          emptyFolder={activeFolder !== null && query === '' && activeTags.length === 0}
+          filtered={activeFolder !== null || activeTags.length > 0}
           selectedId={selected?.id ?? null}
           filtersOpen={libraryOpen}
-          sidebarHidden={sidebar.hidden}
           deleted={deleted}
           readOnly={readOnly}
           onExport={() => exportAll(notes, versions)}
           onSelect={openNote}
           onToggleFilters={toggleFilters}
-          onToggleSidebar={sidebar.toggle}
           onClearFilters={clearFilters}
           onUndo={undoDelete}
         />

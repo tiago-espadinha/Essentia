@@ -353,11 +353,20 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   catchphrase, and the whole card opens the app through one link named after it.
   Cards sit flat and slightly tilted; on hover or focus they straighten and lift
   with `--shadow-overlay`. The hub uses the shared header: Search and account.
-- Folio: Dictum-inspired writing/preview workspace and collapsible library aside;
-  rich-text/markdown mode control. The aside holds search, All notes, Unfiled and
-  single-level folders with counts, then the tag filter; from 1024 px a list-header
-  toggle hides it and the choice is remembered on the device. Below 1024 px it folds
-  into the Filter bar. A note's folder is picked in the editor's details row.
+- Folio: Dictum-inspired writing/preview workspace beside the list of notes, with
+  a rich-text/markdown mode control. From 1024 px there are two columns (canvas
+  boards Main, FilterOpen, Filtered): a 320 px list column on the sidebar surface,
+  and the note. The column's head holds search, a Filter button with the number of
+  filters on, a removable ink chip for each, and a status line ("24 notes, newest
+  first", or "3 of 24 notes, newest first"). This is Folio's exception to the
+  shell's rule against active-filter chips (owner, 2026-12-23). The button opens a
+  360 px panel beside the list: All notes, each folder with its marker and count,
+  Unfiled, New folder, a tag search, tag chips with counts, Clear all and Done.
+  One folder and any number of tags; a note must carry all of them. The panel is
+  not modal and scrolls inside itself; Escape, Done, Close and a press outside
+  close it, and so does focus leaving it. Below 1024 px the list, search, folders
+  and tags stay as the Filter bar. A note's folder is picked in the editor's
+  details row.
   Convert, Versions and Delete always sit in an icon More menu. From 1024 px the
   editor bar is one 48 px row of 32 px controls: the formatting toolbar, then Pin and
   Share as text buttons and More; Pin and the Write/Preview switch show pressed as an

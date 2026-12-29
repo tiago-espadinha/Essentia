@@ -1,5 +1,6 @@
 import { Dialog, formatNumber } from '@essentia/ui'
 import { t } from '../../locale'
+import { folderMenuId } from './folderMenuId'
 
 interface DeleteFolderDialogProps {
   folder: string
@@ -18,7 +19,7 @@ export function DeleteFolderDialog({ folder, count, onDelete, onClose }: DeleteF
         ? t('Its one note moves to Unfiled.')
         : t('Its {count} notes move to Unfiled.', { count: formatNumber(count) })
   return (
-    <Dialog title={t('Delete “{name}”?', { name: folder })} titleId="delete-folder-title" returnFocusId="delete-folder" onClose={onClose}>
+    <Dialog title={t('Delete “{name}”?', { name: folder })} titleId="delete-folder-title" returnFocusId={folderMenuId(folder)} onClose={onClose}>
       <div className="dialog__text">
         <p>{moves} {t('No note is deleted.')}</p>
       </div>

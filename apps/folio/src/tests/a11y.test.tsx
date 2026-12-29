@@ -62,7 +62,7 @@ describe('accessibility', () => {
     click(buttonNamed('New folder'))
     type($<HTMLInputElement>('.folder-form input'), 'Baking')
     click(buttonNamed('Add'))
-    click(buttonNamed('Rename folder'))
+    noteAction('Rename folder', 'Baking: rename or delete')
     type($<HTMLInputElement>('.folder-form input'), ' ')
     click(buttonNamed('Rename'))
     expect(await seriousViolations(container)).toEqual([])
@@ -73,7 +73,7 @@ describe('accessibility', () => {
     click(buttonNamed('New folder'))
     type($<HTMLInputElement>('.folder-form input'), 'Baking')
     click(buttonNamed('Add'))
-    click(buttonNamed('Delete folder'))
+    noteAction('Delete folder', 'Baking: rename or delete')
     expect(await seriousViolations(document.body)).toEqual([])
   })
 

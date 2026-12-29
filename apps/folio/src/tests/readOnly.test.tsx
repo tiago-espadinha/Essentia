@@ -1,3 +1,4 @@
+import { FOLDERS_KEY } from '../data/storage'
 import { describe, expect, it, vi } from 'vitest'
 import { $, buttonNamed, click, renderApp, rowTitles, setupApp } from './testing'
 
@@ -19,8 +20,10 @@ describe('notes that cannot be stored on this device', () => {
 
   it('shows them read-only with an alert, and offers no way to change them', () => {
     localStorage.setItem('essentia-folio-notes', folioNotes)
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(['Work']))
     refuseNotes()
     const app = renderApp()
+    expect(buttonNamed('Work, 0 notes')).toBeTruthy()
     expect($('[role="alert"]').textContent).toContain('Nothing is lost')
     expect(rowTitles()).toEqual(['Groceries'])
     expect($<HTMLTextAreaElement>('#note-title').readOnly).toBe(true)
@@ -31,7 +34,7 @@ describe('notes that cannot be stored on this device', () => {
     expect(app.querySelector('.pin-button')).toBeNull()
     expect(app.querySelector('.toolbar')).toBeNull()
     expect(app.querySelector('#more-button, .share-button')).toBeNull()
-    expect(app.querySelector('#new-folder, #rename-folder, #delete-folder')).toBeNull()
+    expect(app.querySelector('#new-folder, [id^="folder-menu-"]')).toBeNull()
     expect($<HTMLSelectElement>('.folder-field select').disabled).toBe(true)
     expect(localStorage.getItem('essentia-folio-notes')).toBe(folioNotes)
     expect(localStorage.getItem('essentia-notes-migration')).toBeNull()

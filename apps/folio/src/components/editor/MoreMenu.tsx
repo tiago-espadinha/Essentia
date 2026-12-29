@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { t } from '../../locale'
 
 export const MORE_BUTTON_ID = 'more-button'
-const MENU_ID = 'more-menu'
 
 export interface MoreMenuItem {
   label: string
@@ -10,13 +9,26 @@ export interface MoreMenuItem {
   danger?: boolean
 }
 
+interface MoreMenuProps {
+  items: MoreMenuItem[]
+  /** The trigger's id; each menu on the page needs its own, with no spaces. */
+  id?: string
+  /** The trigger's name, which the menu takes too. */
+  label?: string
+  /** Its tooltip, when shorter than the name. */
+  title?: string
+  /** Placed against the screen, for a trigger inside a scrolling box that would cut the menu off. */
+  floating?: boolean
+}
+
 /**
- * The note actions that stay out of the editor bar, as a menu
- * button: it opens on the first item (the last with ArrowUp), arrows and
+ * Actions that stay out of sight, such as the open note's or a folder's, as a
+ * menu button: it opens on the first item (the last with ArrowUp), arrows and
  * Home/End move, Escape closes back to the trigger, and Tab, a click outside or
  * focus leaving it closes it where focus goes.
  */
-export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
+export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions'), title = label, floating = false }: MoreMenuProps) {
+  const menuId = `${id}-menu`
   const [open, setOpen] = useState<'first' | 'last' | null>(null)
   const wrapper = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -32,6 +44,26 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
+
+  // Below the trigger, or above it without room there; its right edge on the trigger's unless that leaves the screen.
+  useLayoutEffect(() => {
+    if (!open || !floating) return
+    const menu = wrapper.current!.querySelector<HTMLElement>('[role="menu"]')!
+    function place() {
+      const from = trigger.current!.getBoundingClientRect()
+      const { width, height } = menu.getBoundingClientRect()
+      const below = from.bottom + 4
+      menu.style.top = `${below + height > window.innerHeight ? from.top - 4 - height : below}px`
+      menu.style.left = `${Math.max(8, from.right - width)}px`
+    }
+    place()
+    window.addEventListener('resize', place)
+    document.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      document.removeEventListener('scroll', place, true)
+    }
+  }, [open, floating])
 
   function close() {
     setOpen(null)
@@ -68,14 +100,14 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
     <div className="more-menu" ref={wrapper}>
       <button
         ref={trigger}
-        id={MORE_BUTTON_ID}
+        id={id}
         type="button"
         className="button-ghost more-menu__trigger"
-        aria-label={t('More actions')}
-        title={t('More actions')}
+        aria-label={label}
+        title={title}
         aria-haspopup="menu"
         aria-expanded={open !== null}
-        aria-controls={open ? MENU_ID : undefined}
+        aria-controls={open ? menuId : undefined}
         onClick={() => (open ? close() : setOpen('first'))}
         onKeyDown={triggerKeyDown}
       >
@@ -87,10 +119,10 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
       </button>
       {open && (
         <div
-          id={MENU_ID}
-          className="more-menu__list"
+          id={menuId}
+          className={floating ? 'more-menu__list more-menu__list--floating' : 'more-menu__list'}
           role="menu"
-          aria-labelledby={MORE_BUTTON_ID}
+          aria-labelledby={id}
           onKeyDown={menuKeyDown}
           // Focus leaving by any other route (a screen reader, a script) closes it too.
           onBlur={(event) => {

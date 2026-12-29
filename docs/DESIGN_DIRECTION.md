@@ -364,8 +364,12 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   Unfiled, New folder, a tag search, tag chips with counts, Clear all and Done.
   One folder and any number of tags; a note must carry all of them. The panel is
   not modal and scrolls inside itself; Escape, Done, Close and a press outside
-  close it, and so does focus leaving it. Below 1024 px the list, search, folders
-  and tags stay as the Filter bar. A note's folder is picked in the editor's
+  close it, and so does focus leaving it. Each named folder has a "⋯" (board
+  FolderMenu) with Rename folder and Delete folder, without being picked first:
+  rename edits the name in its row, delete asks before moving the notes to
+  Unfiled, and the filter changes only if its own folder is deleted. All notes,
+  Unfiled and a read-only Folio have none. Below 1024 px the list, search, folders
+  and tags stay as the Filter bar, with the same "⋯". A note's folder is picked in the editor's
   details row.
   Convert, Versions and Delete always sit in an icon More menu. From 1024 px the
   editor bar is one 48 px row of 32 px controls: the formatting toolbar, then Pin and

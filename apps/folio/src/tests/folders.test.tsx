@@ -143,6 +143,7 @@ describe('the folder sidebar', () => {
   })
 })
 
+const folderAction = (folder: string, action: string) => noteAction(action, `${folder}: rename or delete`)
 const nameField = () => $<HTMLInputElement>('.folder-form input')
 const submit = () => click(buttonNamed(/^(Add|Rename)$/))
 const keptFolders = () => JSON.parse(localStorage.getItem(FOLDERS_KEY) ?? '[]')
@@ -197,22 +198,61 @@ describe('creating, renaming and deleting folders', () => {
     expect(localStorage.getItem(FOLDERS_KEY)).toBeNull()
   })
 
-  it('offers rename and delete only for a named folder', () => {
+  it('gives each named folder a menu, but not All notes or Unfiled', () => {
+    seed(['Empty'])
+    renderApp()
+    expect([...document.querySelectorAll('.more-menu__trigger[id^="folder-menu-"]')].map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Empty: rename or delete',
+      'Home: rename or delete',
+      'Work: rename or delete',
+    ])
+  })
+
+  it('renames a folder that is not shown, keeping the filter and the open note', () => {
     seed()
     renderApp()
-    expect(buttonNamed('Rename folder', { optional: true })).toBeNull()
-    click(buttonNamed('Unfiled, 1 note'))
-    expect(buttonNamed('Delete folder', { optional: true })).toBeNull()
-    click(buttonNamed('Work, 1 note'))
-    expect(buttonNamed('Rename folder')).toBeTruthy()
-    expect(buttonNamed('Delete folder')).toBeTruthy()
+    // Trip is open by default; refiling Plan redates it past Trip.
+    folderAction('Work', 'Rename folder')
+    type(nameField(), 'Jobs')
+    submit()
+    expect(pressed()).toBe('All notes, 3 notes')
+    expect($<HTMLTextAreaElement>('#note-title').value).toBe('Trip')
+    expect(document.activeElement).toBe(buttonNamed('Jobs, 1 note'))
+  })
+
+  it('deletes a folder that is not shown, keeping the filter and the open note', () => {
+    seed()
+    renderApp()
+    click(buttonNamed('Home, 1 note'))
+    folderAction('Work', 'Delete folder')
+    click($('dialog .button-primary'))
+    expect(pressed()).toBe('Home, 1 note')
+    expect(rowTitles()).toEqual(['Trip'])
+    expect($<HTMLTextAreaElement>('#note-title').value).toBe('Trip')
+    expect(document.activeElement).toBe(buttonNamed('All notes, 3 notes'))
+  })
+
+  it('returns focus to the folder\'s menu when a rename or deletion is cancelled', () => {
+    seed(['Old ideas'])
+    renderApp()
+    const menu = () => buttonNamed('Old ideas: rename or delete')
+    folderAction('Old ideas', 'Rename folder')
+    expect(document.activeElement).toBe(nameField())
+    click(buttonNamed('Cancel'))
+    expect(document.activeElement).toBe(menu())
+    folderAction('Old ideas', 'Rename folder')
+    press(nameField(), 'Escape')
+    expect(document.activeElement).toBe(menu())
+    folderAction('Old ideas', 'Delete folder')
+    click(buttonNamed('Cancel'))
+    expect(document.activeElement).toBe(menu())
   })
 
   it('renames a folder with its notes, keeping it shown and their tags as they were', () => {
     seed()
     renderApp()
     click(buttonNamed('Work, 1 note'))
-    click(buttonNamed('Rename folder'))
+    folderAction('Work', 'Rename folder')
     expect(nameField().value).toBe('Work')
     type(nameField(), 'Jobs')
     submit()
@@ -227,7 +267,7 @@ describe('creating, renaming and deleting folders', () => {
     renderApp()
     const before = localStorage.getItem(NOTES_KEY)
     click(buttonNamed('Work, 1 note'))
-    click(buttonNamed('Rename folder'))
+    folderAction('Work', 'Rename folder')
     submit()
     expect(localStorage.getItem(NOTES_KEY)).toBe(before)
     expect(pressed()).toBe('Work, 1 note')
@@ -237,7 +277,7 @@ describe('creating, renaming and deleting folders', () => {
     seed()
     renderApp()
     click(buttonNamed('Work, 1 note'))
-    click(buttonNamed('Rename folder'))
+    folderAction('Work', 'Rename folder')
     type(nameField(), 'HOME')
     submit()
     expect(errorOf(nameField())).toBe('Another folder has this name.')
@@ -250,14 +290,14 @@ describe('creating, renaming and deleting folders', () => {
     seed()
     renderApp()
     click(buttonNamed('Work, 1 note'))
-    click(buttonNamed('Delete folder'))
+    folderAction('Work', 'Delete folder')
     expect($('dialog').textContent).toContain('Delete “Work”?')
     expect($('dialog').textContent).toContain('Its one note moves to Unfiled. No note is deleted.')
     click(buttonNamed('Cancel'))
     expect(document.querySelector('dialog')).toBeNull()
     expect(pressed()).toBe('Work, 1 note')
 
-    click(buttonNamed('Delete folder'))
+    folderAction('Work', 'Delete folder')
     click($('dialog .button-primary'))
     expect(savedNotes()).toHaveLength(3)
     expect(savedNotes().find((saved: Note) => saved.title === 'Plan')).toMatchObject({ folder: '', tags: ['q2'] })
@@ -269,7 +309,7 @@ describe('creating, renaming and deleting folders', () => {
     seed(['Empty'])
     renderApp()
     click(buttonNamed('Empty, 0 notes'))
-    click(buttonNamed('Delete folder'))
+    folderAction('Empty', 'Delete folder')
     expect($('dialog').textContent).toContain('It holds no notes.')
     click($('dialog .button-primary'))
     expect(keptFolders()).not.toContain('Empty')

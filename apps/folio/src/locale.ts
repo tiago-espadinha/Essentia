@@ -46,6 +46,8 @@ export const messages = {
   "No note is deleted.": "Nenhuma nota é eliminada.",
   "Rename": "Mudar o nome",
   "Rename folder": "Mudar o nome da pasta",
+  "Rename or delete": "Mudar o nome ou eliminar",
+  "{name}: rename or delete": "{name}: mudar o nome ou eliminar",
   "Rename “{name}”": "Mudar o nome de “{name}”",
   "Renamed the folder to “{name}”.": "O nome da pasta passou a “{name}”.",
   "Use {count} characters or fewer.": "Use {count} carateres ou menos.",

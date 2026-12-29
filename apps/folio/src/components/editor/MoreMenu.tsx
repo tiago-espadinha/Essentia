@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { t } from '../../locale'
 
 export const MORE_BUTTON_ID = 'more-button'
-const MENU_ID = 'more-menu'
 
 export interface MoreMenuItem {
   label: string
@@ -10,13 +9,24 @@ export interface MoreMenuItem {
   danger?: boolean
 }
 
+interface MoreMenuProps {
+  items: MoreMenuItem[]
+  /** The trigger's id; each menu on the page needs its own, with no spaces. */
+  id?: string
+  /** The trigger's name, which the menu takes too. */
+  label?: string
+  /** Its tooltip, when shorter than the name. */
+  title?: string
+}
+
 /**
- * The note actions that stay out of the editor bar, as a menu
- * button: it opens on the first item (the last with ArrowUp), arrows and
+ * Actions that stay out of sight, such as the open note's or a folder's, as a
+ * menu button: it opens on the first item (the last with ArrowUp), arrows and
  * Home/End move, Escape closes back to the trigger, and Tab, a click outside or
  * focus leaving it closes it where focus goes.
  */
-export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
+export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions'), title = label }: MoreMenuProps) {
+  const menuId = `${id}-menu`
   const [open, setOpen] = useState<'first' | 'last' | null>(null)
   const wrapper = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -25,6 +35,10 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
   useEffect(() => {
     if (!open) return
     const list = entries()
+    // A trigger near the left edge opens rightwards, and a scroller shows the whole menu.
+    const menu = wrapper.current!.querySelector<HTMLElement>('[role="menu"]')!
+    if (menu.getBoundingClientRect().left < 0) menu.dataset.align = 'start'
+    menu.scrollIntoView?.({ block: 'nearest' })
     list[open === 'first' ? 0 : list.length - 1]?.focus()
     function outside(event: PointerEvent) {
       if (!wrapper.current?.contains(event.target as Node)) setOpen(null)
@@ -68,14 +82,14 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
     <div className="more-menu" ref={wrapper}>
       <button
         ref={trigger}
-        id={MORE_BUTTON_ID}
+        id={id}
         type="button"
         className="button-ghost more-menu__trigger"
-        aria-label={t('More actions')}
-        title={t('More actions')}
+        aria-label={label}
+        title={title}
         aria-haspopup="menu"
         aria-expanded={open !== null}
-        aria-controls={open ? MENU_ID : undefined}
+        aria-controls={open ? menuId : undefined}
         onClick={() => (open ? close() : setOpen('first'))}
         onKeyDown={triggerKeyDown}
       >
@@ -87,10 +101,10 @@ export function MoreMenu({ items }: { items: MoreMenuItem[] }) {
       </button>
       {open && (
         <div
-          id={MENU_ID}
+          id={menuId}
           className="more-menu__list"
           role="menu"
-          aria-labelledby={MORE_BUTTON_ID}
+          aria-labelledby={id}
           onKeyDown={menuKeyDown}
           // Focus leaving by any other route (a screen reader, a script) closes it too.
           onBlur={(event) => {

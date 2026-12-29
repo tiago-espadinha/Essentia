@@ -40,6 +40,8 @@ const inPanel = (name: string | RegExp) => {
   if (!found) throw new Error(`No ${name} in the panel`)
   return found
 }
+const menuItem = (name: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((item) => item.textContent === name)!
 const tag = (name: string) => inPanel(new RegExp(`^#${name}, `))
 const chips = () => [...document.querySelectorAll<HTMLButtonElement>('.list-filters__chips button')]
 const status = () => $('.list-filters__status').textContent
@@ -189,13 +191,29 @@ describe('the filter panel from 1024 px', () => {
     seed(library)
     open()
     click(inPanel('Work, 1 note'))
-    click(inPanel('Delete folder'))
+    click(inPanel('Work: rename or delete'))
+    click(menuItem('Delete folder'))
     press(document.querySelector<HTMLElement>('dialog button')!, 'Escape')
     mouseDown(document.querySelector('dialog')!)
     expect(panel()).not.toBeNull()
     click([...document.querySelectorAll<HTMLButtonElement>('dialog button')].find((button) => button.textContent === 'Delete folder')!)
     expect(focused()).toBe(inPanel('All notes, 4 notes'))
     expect(chips()).toEqual([])
+  })
+
+  it('moves through a folder\'s menu by keyboard, and Escape closes only the menu', () => {
+    seed(library)
+    open()
+    const trigger = inPanel('Work: rename or delete')
+    act(() => trigger.focus())
+    press(trigger, 'ArrowUp')
+    expect(focused()).toBe(menuItem('Delete folder'))
+    press(focused() as HTMLElement, 'ArrowDown')
+    expect(focused()).toBe(menuItem('Rename folder'))
+    press(focused() as HTMLElement, 'Escape')
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(focused()).toBe(trigger)
+    expect(panel()).not.toBeNull()
   })
 
   it('keeps the note that opened by default, with its typing, when a filter hides it', () => {

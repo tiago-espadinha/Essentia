@@ -31,7 +31,7 @@ describe('notes that cannot be stored on this device', () => {
     expect(app.querySelector('.pin-button')).toBeNull()
     expect(app.querySelector('.toolbar')).toBeNull()
     expect(app.querySelector('#more-button, .share-button')).toBeNull()
-    expect(app.querySelector('#new-folder, #rename-folder, #delete-folder')).toBeNull()
+    expect(app.querySelector('#new-folder, [id^="folder-menu-"]')).toBeNull()
     expect($<HTMLSelectElement>('.folder-field select').disabled).toBe(true)
     expect(localStorage.getItem('essentia-folio-notes')).toBe(folioNotes)
     expect(localStorage.getItem('essentia-notes-migration')).toBeNull()

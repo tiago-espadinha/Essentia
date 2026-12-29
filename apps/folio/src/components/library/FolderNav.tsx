@@ -1,7 +1,9 @@
 import { CategoryMarker, formatNumber } from '@essentia/ui'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../../locale'
+import { MoreMenu } from '../editor/MoreMenu'
 import { FolderForm } from './FolderForm'
+import { folderMenuId } from './folderMenuId'
 
 export interface FolderNavProps {
   /** Every folder, sorted. */
@@ -21,7 +23,7 @@ export interface FolderNavProps {
 }
 
 /**
- * The folders to pick from, with their actions. With `toneOf` it is drawn for
+ * The folders to pick from, each named one with its actions. With `toneOf` it is drawn for
  * the filter panel: a marker on each folder, Unfiled last, New folder as a plus.
  */
 export function FolderNav({
@@ -36,13 +38,11 @@ export function FolderNav({
   onRenameFolder,
   onDeleteFolder,
 }: FolderNavProps & { toneOf?: (folder: string) => number }) {
-  const [form, setForm] = useState<'create' | 'rename' | null>(null)
+  const [form, setForm] = useState<'create' | { rename: string } | null>(null)
   // What takes focus once the form has closed: a control's id, or a folder's button.
   const focusNext = useRef<{ id: string } | { folder: string } | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
-  // A named folder, shown, can be renamed or deleted; All notes and Unfiled cannot.
-  const named = activeFolder !== null && activeFolder !== '' && !readOnly ? activeFolder : null
-  const renaming = form === 'rename' && named !== null
+  const renaming = form !== null && form !== 'create' && !readOnly ? form.rename : null
   const compact = toneOf !== undefined
 
   useEffect(() => {
@@ -95,11 +95,11 @@ export function FolderNav({
           onCancel={() => close({ id: 'new-folder' })}
         />
       )}
-      <ul className="tag-list" ref={listRef}>
+      <ul className={readOnly ? 'tag-list' : 'tag-list tag-list--menus'} ref={listRef}>
         <FolderItem id="folder-all" marked={compact} name={t('All notes')} count={total} pressed={activeFolder === null} onClick={() => onFolderChange(null)} />
         {!compact && unfiled}
         {folders.map((folder) =>
-          renaming && folder === named ? (
+          folder === renaming ? (
             <li key={folder}>
               <FolderForm
                 label={t('Rename “{name}”', { name: folder })}
@@ -109,7 +109,7 @@ export function FolderNav({
                   onRenameFolder(folder, name)
                   close({ folder: name })
                 }}
-                onCancel={() => close({ id: 'rename-folder' })}
+                onCancel={() => close({ id: folderMenuId(folder) })}
               />
             </li>
           ) : (
@@ -121,17 +121,22 @@ export function FolderNav({
               count={counts.get(folder) ?? 0}
               pressed={activeFolder === folder}
               onClick={() => onFolderChange(folder)}
+              menu={readOnly ? undefined : (
+                <MoreMenu
+                  id={folderMenuId(folder)}
+                  label={t('{name}: rename or delete', { name: folder })}
+                  title={t('Rename or delete')}
+                  items={[
+                    { label: t('Rename folder'), onSelect: () => setForm({ rename: folder }) },
+                    { label: t('Delete folder'), onSelect: () => onDeleteFolder(folder), danger: true },
+                  ]}
+                />
+              )}
             />
           ),
         )}
         {compact && unfiled}
       </ul>
-      {named !== null && !renaming && (
-        <div className="folder-actions">
-          <button type="button" id="rename-folder" className="button-ghost" onClick={() => setForm('rename')}>{t('Rename folder')}</button>
-          <button type="button" id="delete-folder" className="button-ghost button-ghost--danger" onClick={() => onDeleteFolder(named)}>{t('Delete folder')}</button>
-        </div>
-      )}
     </nav>
   )
 }
@@ -147,11 +152,13 @@ interface FolderItemProps {
   count: number
   pressed: boolean
   onClick: () => void
+  /** The folder's actions, beside its button. */
+  menu?: ReactNode
 }
 
-function FolderItem({ id, folder, name, tone, marked, count, pressed, onClick }: FolderItemProps) {
+function FolderItem({ id, folder, name, tone, marked, count, pressed, onClick, menu }: FolderItemProps) {
   return (
-    <li>
+    <li className="folder-row">
       <button
         type="button"
         id={id}
@@ -166,6 +173,7 @@ function FolderItem({ id, folder, name, tone, marked, count, pressed, onClick }:
         <span className="folder-button__name">{name}</span>
         <span className="folder-button__count">{formatNumber(count)}</span>
       </button>
+      {menu}
     </li>
   )
 }

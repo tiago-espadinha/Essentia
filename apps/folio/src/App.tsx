@@ -170,16 +170,19 @@ export default function App() {
   }
 
   // Submitting the name unchanged leaves the folder and its notes' dates alone.
-  function renameShownFolder(from: string, to: string) {
+  // Renaming or deleting redates the folder's notes, so the open note is held.
+  function renameAnyFolder(from: string, to: string) {
     if (to === from) return
+    holdOpenNote()
     renameFolder(from, to)
-    setSelectedFolder(to)
+    if (activeFolder === from) setSelectedFolder(to)
     setFolderNotice(t('Renamed the folder to “{name}”.', { name: to }))
   }
 
   function confirmDeleteFolder(folder: string) {
+    holdOpenNote()
     deleteFolder(folder)
-    setSelectedFolder(null)
+    if (activeFolder === folder) setSelectedFolder(null)
     setFolderToDelete(null)
     allNotesToFocus.current = true
     setFolderNotice(t('Deleted the folder “{name}”.', { name: folder }))
@@ -254,7 +257,7 @@ export default function App() {
     readOnly,
     onFolderChange: pickFolder,
     onCreateFolder: addFolder,
-    onRenameFolder: renameShownFolder,
+    onRenameFolder: renameAnyFolder,
     onDeleteFolder: setFolderToDelete,
   }
 

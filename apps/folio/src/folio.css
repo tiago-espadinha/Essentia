@@ -571,12 +571,13 @@
   font-size: var(--text-xs);
 }
 
-.folder-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-}
+/* A folder's button with its "⋯" beside it. */
+.folder-row { display: flex; align-items: center; min-width: 0; }
+.folder-row .folder-button { flex: 1; min-width: 0; }
+.folder-row .more-menu { flex: none; }
+.folder-row .folder-button:not(:only-child) { padding-right: var(--space-1); }
+.folder-row .more-menu__trigger { border: none; background: transparent; color: var(--color-mid); }
+.folder-row .more-menu__trigger:is(:hover, [aria-expanded='true']) { background: var(--color-side); color: var(--color-ink); }
 
 /* A folder's name, cut short when long, with its note count at the end. */
 .folder-button {
@@ -722,6 +723,9 @@
 .filter-panel .library__add { margin-right: 0; padding: 0 var(--space-2); }
 .filter-panel__search { width: 100%; margin-top: var(--space-2); }
 .filter-panel__none { margin: var(--space-2) 0 0; color: var(--color-mid); }
+.filter-panel .folder-row .more-menu__trigger { min-width: 32px; min-height: 32px; }
+/* Rows without a menu keep its room, so the counts line up. */
+.filter-panel .tag-list--menus .folder-button:only-child { margin-right: 32px; }
 .folder-button__gap,
 .folder-button .category-marker { flex: none; width: 10px; margin-right: 0; }
 
@@ -866,6 +870,9 @@
   background: var(--color-side);
   box-shadow: var(--shadow-overlay);
 }
+
+.more-menu__list[data-align='start'] { right: auto; left: 0; }
+.folder-row .more-menu__list { min-width: 176px; }
 
 .more-menu__item {
   min-height: var(--control-height);

@@ -126,6 +126,7 @@ export function FolderNav({
                   id={folderMenuId(folder)}
                   label={t('{name}: rename or delete', { name: folder })}
                   title={t('Rename or delete')}
+                  floating
                   items={[
                     { label: t('Rename folder'), onSelect: () => setForm({ rename: folder }) },
                     { label: t('Delete folder'), onSelect: () => onDeleteFolder(folder), danger: true },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { t } from '../../locale'
 
 export const MORE_BUTTON_ID = 'more-button'
@@ -17,6 +17,8 @@ interface MoreMenuProps {
   label?: string
   /** Its tooltip, when shorter than the name. */
   title?: string
+  /** Placed against the screen, for a trigger inside a scrolling box that would cut the menu off. */
+  floating?: boolean
 }
 
 /**
@@ -25,7 +27,7 @@ interface MoreMenuProps {
  * Home/End move, Escape closes back to the trigger, and Tab, a click outside or
  * focus leaving it closes it where focus goes.
  */
-export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions'), title = label }: MoreMenuProps) {
+export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions'), title = label, floating = false }: MoreMenuProps) {
   const menuId = `${id}-menu`
   const [open, setOpen] = useState<'first' | 'last' | null>(null)
   const wrapper = useRef<HTMLDivElement>(null)
@@ -35,10 +37,6 @@ export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions')
   useEffect(() => {
     if (!open) return
     const list = entries()
-    // A trigger near the left edge opens rightwards, and a scroller shows the whole menu.
-    const menu = wrapper.current!.querySelector<HTMLElement>('[role="menu"]')!
-    if (menu.getBoundingClientRect().left < 0) menu.dataset.align = 'start'
-    menu.scrollIntoView?.({ block: 'nearest' })
     list[open === 'first' ? 0 : list.length - 1]?.focus()
     function outside(event: PointerEvent) {
       if (!wrapper.current?.contains(event.target as Node)) setOpen(null)
@@ -46,6 +44,26 @@ export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions')
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
+
+  // Below the trigger, or above it without room there; its right edge on the trigger's unless that leaves the screen.
+  useLayoutEffect(() => {
+    if (!open || !floating) return
+    const menu = wrapper.current!.querySelector<HTMLElement>('[role="menu"]')!
+    function place() {
+      const from = trigger.current!.getBoundingClientRect()
+      const { width, height } = menu.getBoundingClientRect()
+      const below = from.bottom + 4
+      menu.style.top = `${below + height > window.innerHeight ? from.top - 4 - height : below}px`
+      menu.style.left = `${Math.max(8, from.right - width)}px`
+    }
+    place()
+    window.addEventListener('resize', place)
+    document.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      document.removeEventListener('scroll', place, true)
+    }
+  }, [open, floating])
 
   function close() {
     setOpen(null)
@@ -102,7 +120,7 @@ export function MoreMenu({ items, id = MORE_BUTTON_ID, label = t('More actions')
       {open && (
         <div
           id={menuId}
-          className="more-menu__list"
+          className={floating ? 'more-menu__list more-menu__list--floating' : 'more-menu__list'}
           role="menu"
           aria-labelledby={id}
           onKeyDown={menuKeyDown}

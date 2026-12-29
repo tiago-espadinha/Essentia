@@ -1,3 +1,4 @@
+import { FOLDERS_KEY } from '../data/storage'
 import { describe, expect, it, vi } from 'vitest'
 import { $, buttonNamed, click, renderApp, rowTitles, setupApp } from './testing'
 
@@ -19,8 +20,10 @@ describe('notes that cannot be stored on this device', () => {
 
   it('shows them read-only with an alert, and offers no way to change them', () => {
     localStorage.setItem('essentia-folio-notes', folioNotes)
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(['Work']))
     refuseNotes()
     const app = renderApp()
+    expect(buttonNamed('Work, 0 notes')).toBeTruthy()
     expect($('[role="alert"]').textContent).toContain('Nothing is lost')
     expect(rowTitles()).toEqual(['Groceries'])
     expect($<HTMLTextAreaElement>('#note-title').readOnly).toBe(true)

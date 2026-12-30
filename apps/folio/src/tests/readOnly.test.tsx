@@ -1,6 +1,6 @@
 import { FOLDERS_KEY } from '../data/storage'
 import { describe, expect, it, vi } from 'vitest'
-import { $, buttonNamed, click, renderApp, rowTitles, setupApp } from './testing'
+import { $, buttonNamed, click, renderApp, rowTitles, setupApp, openFind } from './testing'
 
 const stamp = '2023-01-12T10:30:00.000Z'
 const folioNotes = JSON.stringify([
@@ -23,6 +23,7 @@ describe('notes that cannot be stored on this device', () => {
     localStorage.setItem(FOLDERS_KEY, JSON.stringify(['Work']))
     refuseNotes()
     const app = renderApp()
+    openFind()
     expect(buttonNamed('Work, 0 notes')).toBeTruthy()
     expect($('[role="alert"]').textContent).toContain('Nothing is lost')
     expect(rowTitles()).toEqual(['Groceries'])

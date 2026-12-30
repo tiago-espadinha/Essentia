@@ -2,7 +2,7 @@ import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 import { FOLIO_KEY } from '../data/sources'
 import { NOTES_KEY } from '../data/storage'
-import { $, buttonNamed, click, renderApp, rowTitles, setupApp, type } from './testing'
+import { $, buttonNamed, click, renderApp, rowTitles, setupApp, type, openFind } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -17,15 +17,17 @@ describe('note search', () => {
     ]))
     localStorage.setItem('essentia-dictum-documents', JSON.stringify([{ title: 'Other app sentinel' }]))
     renderApp()
-    click(buttonNamed('#work'))
-    type($<HTMLInputElement>('#search'), 'Other')
+    openFind()
+    click(buttonNamed(/^#work,/))
+    type($<HTMLInputElement>('#sheet-search'), 'Other')
     expect(rowTitles()).toEqual(['Other note'])
+    click(buttonNamed('Done'))
     click($('.ui-search-trigger'))
     type($<HTMLInputElement>('dialog input'), 'Other app sentinel')
     expect(document.querySelector('dialog button[role="option"]')).toBeNull()
     type($<HTMLInputElement>('dialog input'), query)
     click($('dialog button[role="option"]'))
-    expect($<HTMLInputElement>('#search').value).toBe('')
+    expect($('.title-note').textContent).toBe('All notes')
     expect(rowTitles()).toContain('Secret note')
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('Secret note')
     expect(document.activeElement).toBe($('#note-title'))

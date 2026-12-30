@@ -1,7 +1,8 @@
 import { Button, Chip, CloseIcon, Field, formatNumber, SearchIcon } from '@essentia/ui'
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../../locale'
-import { FolderNav, type FolderNavProps } from './FolderNav'
+import { FilterFields } from './FilterFields'
+import type { FolderNavProps } from './FolderNav'
 
 interface ListFiltersProps extends FolderNavProps {
   query: string
@@ -29,7 +30,6 @@ const FOCUSABLE = 'button, a[href], input, textarea, select, label, [contentedit
 export function ListFilters({ query, tags, tagCounts, activeTags, shown, onQueryChange, onToggleTag, onClearAll, ...folderNav }: ListFiltersProps) {
   const { activeFolder, total, onFolderChange } = folderNav
   const [open, setOpen] = useState(false)
-  const [tagQuery, setTagQuery] = useState('')
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const chipsRef = useRef<HTMLUListElement>(null)
@@ -40,9 +40,6 @@ export function ListFilters({ query, tags, tagCounts, activeTags, shown, onQuery
     ...(activeFolder === null ? [] : [{ key: 'folder', name: activeFolder || t('Unfiled'), remove: () => onFolderChange(null) }]),
     ...activeTags.map((tag) => ({ key: `#${tag}`, name: `#${tag}`, remove: () => onToggleTag(tag) })),
   ]
-  const needle = tagQuery.trim().replace(/^#+/, '').toLowerCase()
-  const found = tags.filter((tag) => tag.includes(needle))
-
   useEffect(() => {
     if (removed.current === null) return
     const buttons = chipsRef.current?.querySelectorAll('button')
@@ -115,7 +112,6 @@ export function ListFilters({ query, tags, tagCounts, activeTags, shown, onQuery
           onClick={() => {
             // Through close, since Safari does not focus a button on click.
             if (open) return close()
-            setTagQuery('')
             setOpen(true)
           }}
         >
@@ -135,44 +131,7 @@ export function ListFilters({ query, tags, tagCounts, activeTags, shown, onQuery
             </button>
           </div>
           <div className="filter-panel__body">
-            <FolderNav {...folderNav} />
-            {tags.length > 0 && (
-              <section aria-labelledby="tags-title" className="library__section">
-                <h2 id="tags-title" className="label">{t('Tags')}</h2>
-                <label htmlFor="tag-search" className="visually-hidden">{t('Find a tag')}</label>
-                <input
-                  id="tag-search"
-                  type="search"
-                  className="field-input filter-panel__search"
-                  autoComplete="off"
-                  placeholder={t('Find a tag…')}
-                  value={tagQuery}
-                  onChange={(event) => setTagQuery(event.target.value)}
-                  onKeyDown={(event) => {
-                    // The first Escape empties the field; the next closes the panel.
-                    if (event.key !== 'Escape' || event.nativeEvent.isComposing || tagQuery === '') return
-                    event.preventDefault()
-                    setTagQuery('')
-                  }}
-                />
-                {found.length === 0 && <p className="filter-panel__none" role="status">{t('No tag matches.')}</p>}
-                <ul className="chip-list">
-                  {found.map((tag) => (
-                    <li key={tag}>
-                      <Chip
-                        pressed={activeTags.includes(tag)}
-                        aria-label={t(tagCounts.get(tag) === 1 ? '{name}, {count} note' : '{name}, {count} notes', { name: `#${tag}`, count: formatNumber(tagCounts.get(tag) ?? 0) })}
-                        title={`#${tag}`}
-                        onClick={() => onToggleTag(tag)}
-                      >
-                        <span className="chip-name">#{tag}</span>
-                        <span className="chip-count">{formatNumber(tagCounts.get(tag) ?? 0)}</span>
-                      </Chip>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            <FilterFields {...folderNav} heading={t('Folder')} tags={tags} tagCounts={tagCounts} activeTags={activeTags} onToggleTag={onToggleTag} />
           </div>
           <div className="filter-panel__foot">
             <Button variant="text" onClick={onClearAll}>{t('Clear all')}</Button>

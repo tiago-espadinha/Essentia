@@ -1,11 +1,11 @@
 import { t } from './locale'
 import { ClaimDialog, getSupabase, useAuth } from '@essentia/supabase'
-import { AppHeader, Button, CreatePill, PlusIcon, Search, useLocale, useRecordMotion } from '@essentia/ui'
+import { AppHeader, Button, CreatePill, FindButton, PlusIcon, Search, useLocale, useRecordMotion } from '@essentia/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Account } from './components/common/Account'
 import { Editor } from './components/editor/Editor'
-import { Library } from './components/library/Library'
 import { ListFilters } from './components/library/ListFilters'
+import { FIND_BUTTON_ID, NoteFindSheet } from './components/library/NoteFindSheet'
 import { NoteList } from './components/library/NoteList'
 import { countByFolder, countByTag, existingFolder, filterNotes, noteText, tagsOf, type Note } from './domain/notes'
 import { DeleteAnnouncer } from './components/common/UndoNotice'
@@ -26,7 +26,7 @@ import { useMedia } from './hooks/useMedia'
 /** Matches folio.css: one pane at a time below 768 px. */
 const PHONE = '(width < 768px)'
 
-/** From 1024 px the filters sit at the head of the list; below, in the Library. */
+/** From 1024 px the filters sit at the head of the list; below, in the Find sheet. */
 const WIDE = '(width >= 1024px)'
 
 /** The header's create button; below 768 px the create pill stands in for it. */
@@ -69,8 +69,9 @@ export default function App() {
   const [folderToDelete, setFolderToDelete] = useState<string | null>(null)
   // The latest folder change, announced to screen readers.
   const [folderNotice, setFolderNotice] = useState('')
-  // Below 1024 px the search and tags fold into a Filter bar above the list.
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  // The Find sheet, below 1024 px.
+  const [finding, setFinding] = useState(false)
+  if (finding && wide) setFinding(false)
   const clearTitleFocus = useCallback(() => setTitleFocusId(null), [])
   // A row to focus once the list has rendered; `id: null` means New note.
   const rowToFocus = useRef<{ id: string | null } | null>(null)
@@ -85,7 +86,9 @@ export default function App() {
     rowToFocus.current = null
     const main = mainRef.current!
     const row = [...main.querySelectorAll<HTMLElement>('.note-row')].find((r) => r.dataset.noteId === target.id)
-    ;(row ?? document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
+    // A row folded away with the other pinned notes leaves focus on their heading.
+    const hidden = row?.closest('[hidden]') && main.querySelector<HTMLElement>('.group-head__fold')
+    ;(hidden || row || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
   })
 
   useEffect(() => {
@@ -118,9 +121,6 @@ export default function App() {
     setDialog(null)
   }
 
-  // An active filter keeps the bar open, so the list is never narrowed out of sight.
-  const libraryOpen = filtersOpen || query !== '' || activeTags.length > 0 || activeFolder !== null
-
   // The open note is held before the list is narrowed, so a filter never swaps it for another.
   function holdOpenNote() {
     if (selected) setSelectedId(selected.id)
@@ -150,12 +150,6 @@ export default function App() {
     setQuery('')
     setSelectedTags([])
     setSelectedFolder(null)
-  }
-
-  // Closing the bar also clears what it filtered.
-  function toggleFilters() {
-    if (libraryOpen) clearFilters()
-    setFiltersOpen(!libraryOpen)
   }
 
   // A name already in use, in any case, picks that folder instead of making another.
@@ -249,6 +243,12 @@ export default function App() {
   }
 
   const toneOf = folderTones(notes)
+  const searched = query.trim()
+  const filtersInUse = [
+    ...(activeFolder === null ? [] : [activeFolder || t('Unfiled')]),
+    ...activeTags.map((tag) => `#${tag}`),
+    ...(searched ? [t('“{search}”', { search: searched })] : []),
+  ]
   const folderNav = {
     folders,
     counts,
@@ -267,13 +267,21 @@ export default function App() {
         name="Folio"
         icon="folio"
         create={!readOnly && <Button id={NEW_NOTE_ID} variant="primary" icon={<PlusIcon />} onClick={newNote}>{t('New note')}</Button>}
-        actions={<Search sourceLabel={t('Your Notes')}
-          records={notes.map((note) => ({ id: note.id, title: note.title || t('Untitled'), text: `${noteText(note)} ${note.tags.join(' ')}` }))}
-          onSelect={(id) => {
-            clearFilters()
-            openNote(id)
-            setTitleFocusId(id)
+        actions={<>
+          {!wide && <FindButton id={FIND_BUTTON_ID} count={filtersInUse.length} onClick={() => {
+            // A phone shows one pane: the list, which the sheet narrows.
+            holdOpenNote()
+            setView('list')
+            setFinding(true)
           }} />}
+          <Search sourceLabel={t('Your Notes')}
+            records={notes.map((note) => ({ id: note.id, title: note.title || t('Untitled'), text: `${noteText(note)} ${note.tags.join(' ')}` }))}
+            onSelect={(id) => {
+              clearFilters()
+              openNote(id)
+              setTitleFocusId(id)
+            }} />
+        </>}
         account={<Account auth={auth} client={client} syncState={syncState} onSync={sync} />}
       />
       <main
@@ -284,18 +292,6 @@ export default function App() {
         <h1 className="visually-hidden">{t("Folio notes")}</h1>
         <DeleteAnnouncer deleted={deleted} />
         <p className="visually-hidden" role="status">{folderNotice}</p>
-        {!wide && (
-          <Library
-            {...folderNav}
-            query={query}
-            tags={tags}
-            activeTags={activeTags}
-            open={libraryOpen}
-            onQueryChange={search}
-            onToggleTag={toggleTag}
-            onClearTags={clearTags}
-          />
-        )}
         <NoteList
           head={wide && (
             <ListFilters
@@ -314,20 +310,24 @@ export default function App() {
               }}
             />
           )}
+          filters={filtersInUse}
           notes={visible}
           total={notes.length}
           toneOf={toneOf}
-          canFilter={notes.length > 0 || folders.length > 0}
           emptyFolder={activeFolder !== null && query === '' && activeTags.length === 0}
           filtered={activeFolder !== null || activeTags.length > 0}
           selectedId={selected?.id ?? null}
-          filtersOpen={libraryOpen}
+          phone={phone}
           deleted={deleted}
           readOnly={readOnly}
           onExport={() => exportAll(notes, versions)}
           onSelect={openNote}
-          onToggleFilters={toggleFilters}
-          onClearFilters={clearFilters}
+          onClearFilters={() => {
+            holdOpenNote()
+            clearFilters()
+            // Its button goes with the filters.
+            document.getElementById(FIND_BUTTON_ID)?.focus()
+          }}
           onUndo={undoDelete}
         />
         {/* Entering the editor holds its note, so a newer one arriving from another tab or device does not replace it. */}
@@ -405,6 +405,24 @@ export default function App() {
           onSave={() => saveVersion(dialogNote.id)}
           onRestore={(version) => replaceBody(dialogNote.id, () => restoreVersion(dialogNote.id, version))}
           onClose={() => setDialog(null)}
+        />
+      )}
+      {finding && !wide && (
+        <NoteFindSheet
+          {...folderNav}
+          query={query}
+          tags={tags}
+          tagCounts={countByTag(notes)}
+          activeTags={activeTags}
+          toneOf={toneOf}
+          notice={folderNotice}
+          onQueryChange={search}
+          onToggleTag={toggleTag}
+          onClearAll={() => {
+            holdOpenNote()
+            clearFilters()
+          }}
+          onClose={() => setFinding(false)}
         />
       )}
       {folderToDelete !== null && (

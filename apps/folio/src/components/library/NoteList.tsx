@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode } from 'react'
-import { CategoryMarker, formatNumber } from '@essentia/ui'
+import { Fragment, useState, type ReactNode } from 'react'
+import { CategoryMarker, ChevronDownIcon, ChevronUpIcon, formatNumber } from '@essentia/ui'
 import { t } from '../../locale'
 import type { Note } from '../../domain/notes'
 import { groupNotes, rowStamp, wordCount, type GroupKey } from '../../domain/recency'
@@ -10,53 +10,54 @@ import { UndoNotice } from '../common/UndoNotice'
 const GROUP_LABELS = { pinned: 'Pinned', today: 'Today', week: 'Earlier this week', older: 'Before that' } as const satisfies Record<GroupKey, string>
 
 interface NoteListProps {
-  /** From 1024 px, the search and filters, in place of the count and the Filter toggle. */
+  /** From 1024 px, the search and filters, in place of the title. */
   head?: ReactNode
+  /** Below 1024 px, the filters in use, named; empty with none. */
+  filters: string[]
   /** The notes that pass the filters, pinned first. */
   notes: Note[]
   /** How many notes exist at all. */
   total: number
   /** A folder's marker tone. */
   toneOf: (folder: string) => number
-  /** Whether there is anything for the Filter bar to narrow by: notes, or folders kept on their own. */
-  canFilter: boolean
   /** Only a folder narrows the list, so an empty list means an empty folder. */
   emptyFolder: boolean
   /** A folder or tag is on, not only the search. */
   filtered: boolean
   selectedId: string | null
-  /** Whether the Filter bar (the Library, below 1024 px) is open. */
-  filtersOpen: boolean
+  /** Below 768 px the Pinned group folds. */
+  phone: boolean
   /** The latest deleted note, offered for undo. */
   deleted: Note | null
   /** The notes could not be stored here: they show with a notice and an export, and nothing adds to them. */
   readOnly: boolean
   onExport: () => void
   onSelect: (id: string) => void
-  onToggleFilters: () => void
   onClearFilters: () => void
   onUndo: () => void
 }
 
 export function NoteList({
   head,
+  filters,
   notes,
   total,
   toneOf,
-  canFilter,
   emptyFolder,
   filtered,
   selectedId,
-  filtersOpen,
+  phone,
   deleted,
   readOnly,
   onExport,
   onSelect,
-  onToggleFilters,
   onClearFilters,
   onUndo,
 }: NoteListProps) {
   const today = useToday()
+  const [pinnedOpen, setPinnedOpen] = useState(true)
+  // The empty list then offers to clear them itself.
+  const nothingMatches = total > 0 && notes.length === 0 && !emptyFolder
 
   return (
     <section className="pane list-pane" aria-labelledby="list-title">
@@ -66,21 +67,13 @@ export function NoteList({
           {head}
         </>
       ) : (
-        <div className="pane__head">
-          <h2 id="list-title" className="label">
-            {t('Notes · {count}', { count: formatNumber(notes.length) })}
-          </h2>
-          {canFilter && (
-            <button
-              type="button"
-              className="button-ghost filter-toggle"
-              aria-expanded={filtersOpen}
-              aria-controls="library"
-              onClick={onToggleFilters}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M2.5 4h11M4.5 8h7M6.5 12h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>{t('Filter')}</button>
+        <div className="list-title">
+          <h2 id="list-title" className="list-title__name">{t('Recent')}</h2>
+          <p className="title-note" role="status">
+            {filters.length > 0 ? t('Showing {filters}', { filters: filters.join(` ${t('and')} `) }) : t('All notes')}
+          </p>
+          {filters.length > 0 && !nothingMatches && (
+            <button type="button" className="button-ghost list-title__clear" onClick={onClearFilters}>{t('Clear filters')}</button>
           )}
         </div>
       )}
@@ -105,21 +98,36 @@ export function NoteList({
             <button type="button" className="button-ghost button-ghost--outlined" onClick={onClearFilters}>{t(filtered ? 'Clear filters' : 'Clear search')}</button>
           </div>
         ) : (
-          groupNotes(notes, today).map((group) => (
-            <Fragment key={group.key}>
-              <div className="group-head">
-                <h3 className="group-head__title">{t(GROUP_LABELS[group.key])}</h3>
-                <span className="group-head__count">{formatNumber(group.notes.length)}</span>
-              </div>
-              <ul className="notes">
-                {group.notes.map((note) => (
-                  <li key={note.id}>
-                    <NoteRow note={note} tone={toneOf(note.folder)} today={today} selected={note.id === selectedId} onSelect={onSelect} />
-                  </li>
-                ))}
-              </ul>
-            </Fragment>
-          ))
+          groupNotes(notes, today).map((group) => {
+            const folds = phone && group.key === 'pinned'
+            const folded = folds && !pinnedOpen
+            return (
+              <Fragment key={group.key}>
+                <div className="group-head">
+                  {folds ? (
+                    <h3 className="group-head__title group-head__title--folds">
+                      <button type="button" className="group-head__fold" aria-expanded={pinnedOpen} onClick={() => setPinnedOpen(!pinnedOpen)}>
+                        <span>{t(GROUP_LABELS[group.key])} · {formatNumber(group.notes.length)}</span>
+                        {pinnedOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+                      </button>
+                    </h3>
+                  ) : (
+                    <>
+                      <h3 className="group-head__title">{t(GROUP_LABELS[group.key])}</h3>
+                      <span className="group-head__count">{formatNumber(group.notes.length)}</span>
+                    </>
+                  )}
+                </div>
+                <ul className="notes" hidden={folded}>
+                  {group.notes.map((note) => (
+                    <li key={note.id}>
+                      <NoteRow note={note} tone={toneOf(note.folder)} today={today} selected={note.id === selectedId} onSelect={onSelect} />
+                    </li>
+                  ))}
+                </ul>
+              </Fragment>
+            )
+          })
         )}
       </div>
     </section>

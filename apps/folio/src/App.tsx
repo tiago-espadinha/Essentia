@@ -87,8 +87,8 @@ export default function App() {
     const main = mainRef.current!
     const row = [...main.querySelectorAll<HTMLElement>('.note-row')].find((r) => r.dataset.noteId === target.id)
     // A row folded away with the other pinned notes leaves focus on their heading.
-    const hidden = row?.closest('[hidden]') && main.querySelector<HTMLElement>('.group-head__fold')
-    ;(hidden || row || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
+    const foldButton = row?.closest('[hidden]') && main.querySelector<HTMLElement>('.group-head__fold')
+    ;(foldButton || row || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
   })
 
   useEffect(() => {
@@ -141,12 +141,8 @@ export default function App() {
     setSelectedTags(activeTags.includes(tag) ? activeTags.filter((other) => other !== tag) : [...activeTags, tag])
   }
 
-  function clearTags() {
-    holdOpenNote()
-    setSelectedTags([])
-  }
-
   function clearFilters() {
+    holdOpenNote()
     setQuery('')
     setSelectedTags([])
     setSelectedFolder(null)
@@ -305,8 +301,8 @@ export default function App() {
               onQueryChange={search}
               onToggleTag={toggleTag}
               onClearAll={() => {
-                clearTags()
-                setSelectedFolder(null)
+                pickFolder(null)
+                setSelectedTags([])
               }}
             />
           )}
@@ -323,10 +319,9 @@ export default function App() {
           onExport={() => exportAll(notes, versions)}
           onSelect={openNote}
           onClearFilters={() => {
-            holdOpenNote()
             clearFilters()
             // Its button goes with the filters.
-            document.getElementById(FIND_BUTTON_ID)?.focus()
+            document.getElementById(wide ? 'search' : FIND_BUTTON_ID)?.focus()
           }}
           onUndo={undoDelete}
         />
@@ -407,7 +402,7 @@ export default function App() {
           onClose={() => setDialog(null)}
         />
       )}
-      {finding && !wide && (
+      {finding && (
         <NoteFindSheet
           {...folderNav}
           query={query}
@@ -418,10 +413,7 @@ export default function App() {
           notice={folderNotice}
           onQueryChange={search}
           onToggleTag={toggleTag}
-          onClearAll={() => {
-            holdOpenNote()
-            clearFilters()
-          }}
+          onClearAll={clearFilters}
           onClose={() => setFinding(false)}
         />
       )}

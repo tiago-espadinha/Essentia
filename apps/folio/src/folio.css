@@ -760,7 +760,7 @@
 .tag-search__none { margin: var(--space-2) 0 0; color: var(--color-mid); }
 .filter-panel .folder-row .more-menu__trigger { min-width: 32px; min-height: 32px; }
 /* Rows without a menu keep its room, so the counts line up. */
-.filter-panel .tag-list--menus .folder-button:only-child { margin-right: 32px; }
+.filter-panel .tag-list--menus .folder-button:only-child { margin-right: 32px; padding-right: var(--space-1); }
 
 /* In the Find sheet the same rows at touch size. */
 .find-filters { display: grid; gap: var(--space-6); }
@@ -770,7 +770,7 @@
 /* A chip is 30 px drawn and 44 px to press at every width, with rows far enough apart. */
 .find-filters .chip-list { row-gap: var(--space-4); }
 .find-filters .ui-chip::before { content: ''; position: absolute; inset: -8px 0; }
-.find-filters .tag-list--menus .folder-button:only-child { margin-right: 44px; }
+.find-filters .tag-list--menus .folder-button:only-child { margin-right: 44px; padding-right: var(--space-1); }
 .folder-button__gap,
 .folder-button .category-marker { flex: none; width: 10px; margin-right: 0; }
 

@@ -92,6 +92,11 @@ export function click(element: HTMLElement) {
   act(() => element.click())
 }
 
+/** Opens the Find sheet, where the search, folders and tags are below 1024 px. */
+export function openFind() {
+  click($('#find-button'))
+}
+
 /** Runs a note action from the editor bar's More menu (Convert, Versions, Delete). */
 export function noteAction(name: string, more = 'More actions') {
   click(buttonNamed(more))

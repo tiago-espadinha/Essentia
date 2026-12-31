@@ -23,8 +23,8 @@ export interface FolderNavProps {
 }
 
 /**
- * The folders to pick from, each named one with its actions. With `toneOf` it is drawn for
- * the filter panel: a marker on each folder, Unfiled last, New folder as a plus.
+ * The folders to pick from, each with its marker and each named one with its actions,
+ * Unfiled last and New folder as a plus. The filter panel and the Find sheet show it.
  */
 export function FolderNav({
   folders,
@@ -37,13 +37,20 @@ export function FolderNav({
   onCreateFolder,
   onRenameFolder,
   onDeleteFolder,
-}: FolderNavProps & { toneOf?: (folder: string) => number }) {
+  heading,
+  autoFocusPressed = false,
+}: FolderNavProps & {
+  /** A folder's marker tone; '' is Unfiled. */
+  toneOf: (folder: string) => number
+  heading: string
+  /** Marks the picked row as where a sheet starts. */
+  autoFocusPressed?: boolean
+}) {
   const [form, setForm] = useState<'create' | { rename: string } | null>(null)
   // What takes focus once the form has closed: a control's id, or a folder's button.
   const focusNext = useRef<{ id: string } | { folder: string } | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const renaming = form !== null && form !== 'create' && !readOnly ? form.rename : null
-  const compact = toneOf !== undefined
 
   useEffect(() => {
     const target = focusNext.current
@@ -60,30 +67,23 @@ export function FolderNav({
     setForm(null)
   }
 
-  const unfiled = (
-    <FolderItem name={t('Unfiled')} tone={toneOf?.('')} count={counts.get('') ?? 0} pressed={activeFolder === ''} onClick={() => onFolderChange('')} />
-  )
-  const plus = (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  )
-
   return (
     <nav aria-labelledby="folders-title">
       <div className="library__head">
-        <h2 id="folders-title" className="label">{t(compact ? 'Folder' : 'Folders')}</h2>
+        <h2 id="folders-title" className="label">{heading}</h2>
         {!readOnly && (
           <button
             type="button"
             id="new-folder"
             className="button-ghost library__add"
             aria-expanded={form === 'create'}
-            aria-label={compact ? t('New folder') : undefined}
-            title={compact ? t('New folder') : undefined}
+            aria-label={t('New folder')}
+            title={t('New folder')}
             onClick={() => setForm(form === 'create' ? null : 'create')}
           >
-            {plus}{!compact && t('New folder')}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
           </button>
         )}
       </div>
@@ -96,8 +96,7 @@ export function FolderNav({
         />
       )}
       <ul className={readOnly ? 'tag-list' : 'tag-list tag-list--menus'} ref={listRef}>
-        <FolderItem id="folder-all" marked={compact} name={t('All notes')} count={total} pressed={activeFolder === null} onClick={() => onFolderChange(null)} />
-        {!compact && unfiled}
+        <FolderItem id="folder-all" name={t('All notes')} count={total} pressed={activeFolder === null} autoFocus={autoFocusPressed} onClick={() => onFolderChange(null)} />
         {folders.map((folder) =>
           folder === renaming ? (
             <li key={folder}>
@@ -117,9 +116,10 @@ export function FolderNav({
               key={folder}
               folder={folder}
               name={folder}
-              tone={toneOf?.(folder)}
+              tone={toneOf(folder)}
               count={counts.get(folder) ?? 0}
               pressed={activeFolder === folder}
+              autoFocus={autoFocusPressed}
               onClick={() => onFolderChange(folder)}
               menu={readOnly ? undefined : (
                 <MoreMenu
@@ -136,7 +136,7 @@ export function FolderNav({
             />
           ),
         )}
-        {compact && unfiled}
+        <FolderItem name={t('Unfiled')} tone={toneOf('')} count={counts.get('') ?? 0} pressed={activeFolder === ''} autoFocus={autoFocusPressed} onClick={() => onFolderChange('')} />
       </ul>
     </nav>
   )
@@ -147,17 +147,17 @@ interface FolderItemProps {
   /** The folder's stored name, to find its button again. */
   folder?: string
   name: string
-  /** Its marker's tone; without one, `marked` keeps the marker's room. */
+  /** Its marker's tone; All notes has none and keeps the marker's room. */
   tone?: number
-  marked?: boolean
   count: number
   pressed: boolean
+  autoFocus?: boolean
   onClick: () => void
   /** The folder's actions, beside its button. */
   menu?: ReactNode
 }
 
-function FolderItem({ id, folder, name, tone, marked, count, pressed, onClick, menu }: FolderItemProps) {
+function FolderItem({ id, folder, name, tone, count, pressed, autoFocus, onClick, menu }: FolderItemProps) {
   return (
     <li className="folder-row">
       <button
@@ -166,11 +166,12 @@ function FolderItem({ id, folder, name, tone, marked, count, pressed, onClick, m
         data-folder={folder}
         className="tag-button folder-button"
         aria-pressed={pressed}
+        data-autofocus={autoFocus && pressed ? '' : undefined}
         aria-label={t(count === 1 ? '{name}, {count} note' : '{name}, {count} notes', { name, count: formatNumber(count) })}
         title={name}
         onClick={onClick}
       >
-        {tone !== undefined ? <CategoryMarker tone={tone} /> : marked && <span className="folder-button__gap" />}
+        {tone !== undefined ? <CategoryMarker tone={tone} /> : <span className="folder-button__gap" />}
         <span className="folder-button__name">{name}</span>
         <span className="folder-button__count">{formatNumber(count)}</span>
       </button>

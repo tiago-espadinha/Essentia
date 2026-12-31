@@ -1,7 +1,7 @@
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOTES_KEY } from '../data/storage'
-import { $, buttonNamed, click, newNote, press, renderApp, rowTitles, setupApp, type } from './testing'
+import { $, buttonNamed, click, newNote, press, renderApp, rowTitles, setupApp, type, openFind } from './testing'
 
 setupApp()
 HTMLDialogElement.prototype.close = function () { this.open = false }
@@ -256,7 +256,7 @@ describe('the filter panel from 1024 px', () => {
     expect($<HTMLInputElement>('#search').value).toBe('')
   })
 
-  it('keeps the same filters when the window narrows to the bar and widens again', () => {
+  it('keeps the same filters and typed search across 1024 px, with the panel or the sheet open', () => {
     let wide = true
     const listeners = new Set<() => void>()
     vi.stubGlobal('matchMedia', (query: string) => ({
@@ -271,12 +271,17 @@ describe('the filter panel from 1024 px', () => {
     type($<HTMLInputElement>('#search'), 'so')
     resize(false)
     expect(panel()).toBeNull()
-    expect($('#library').hasAttribute('data-open')).toBe(true)
-    expect(buttonNamed('#food').getAttribute('aria-pressed')).toBe('true')
-    click(buttonNamed('#winter'))
+    openFind()
+    expect($<HTMLInputElement>('#sheet-search').value).toBe('so')
+    expect(buttonNamed(/^#food,/).getAttribute('aria-pressed')).toBe('true')
+    click(buttonNamed(/^#winter,/))
     resize(true)
+    expect(document.querySelector('dialog')).toBeNull()
     expect($<HTMLInputElement>('#search').value).toBe('so')
     expect(chips().map((chip) => chip.textContent)).toEqual(['#food', '#winter'])
     expect(rowTitles()).toEqual(['Soup'])
+    // The sheet stays closed when the window narrows again.
+    resize(false)
+    expect(document.querySelector('dialog')).toBeNull()
   })
 })

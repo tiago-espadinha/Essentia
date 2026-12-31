@@ -1,8 +1,10 @@
 import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
-import { $, blur, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody, noteAction } from './testing'
+import { $, blur, buttonNamed, click, newNote, renderApp, setupApp, type, writeBody, noteAction, openFind } from './testing'
 
 setupApp()
+// jsdom has no dialog closing.
+HTMLDialogElement.prototype.close = function () { this.open = false }
 
 // jsdom has no layout or computed colours, so contrast is checked in the browser
 // by the design critique instead.
@@ -29,18 +31,20 @@ describe('accessibility', () => {
   it('has no serious violations when nothing matches the search', async () => {
     const container = renderApp()
     newNote('Sourdough')
-    type($<HTMLInputElement>('#search'), 'zzz')
+    openFind()
+    type($<HTMLInputElement>('#sheet-search'), 'zzz')
+    click(buttonNamed('Done'))
     expect(await seriousViolations(container)).toEqual([])
   })
 
-  it('has no serious violations with the Filter bar open on a tag', async () => {
+  it('has no serious violations with the Find sheet open on a tag', async () => {
     const container = renderApp()
     newNote('Sourdough')
     const tags = $<HTMLInputElement>('.tags-field__input')
     type(tags, 'baking')
     blur(tags)
-    click(buttonNamed('Filter'))
-    click(buttonNamed('#baking'))
+    openFind()
+    click(buttonNamed(/^#baking,/))
     expect(await seriousViolations(container)).toEqual([])
   })
 
@@ -58,6 +62,7 @@ describe('accessibility', () => {
 
   it('has no serious violations with a refused folder name and a chosen folder', async () => {
     const container = renderApp()
+    openFind()
     newNote('Sourdough')
     click(buttonNamed('New folder'))
     type($<HTMLInputElement>('.folder-form input'), 'Baking')
@@ -70,6 +75,7 @@ describe('accessibility', () => {
 
   it('has no serious violations while a folder deletion is confirmed', async () => {
     renderApp()
+    openFind()
     click(buttonNamed('New folder'))
     type($<HTMLInputElement>('.folder-form input'), 'Baking')
     click(buttonNamed('Add'))

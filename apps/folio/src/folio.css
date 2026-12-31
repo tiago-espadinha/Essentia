@@ -498,10 +498,7 @@
   color: var(--color-accent);
 }
 
-/* Library: search, folders and tags */
-.library-pane .ui-field { flex: 1; min-width: 0; }
-.library { padding: var(--space-6) var(--space-4); }
-
+/* Folders and tags, in the filter panel and the Find sheet */
 .tag-list {
   display: grid;
   /* A long folder name shortens with an ellipsis instead of widening the pane. */
@@ -622,8 +619,44 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The Filter toggle exists for the folded Library, 768 to 1023 px. */
-.filter-toggle { display: none; }
+/* Below 1024 px the list has its title, with the filters in use. */
+.list-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  min-height: 61px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-faint);
+}
+
+.list-title__name {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+
+.list-title__clear { margin: 0 calc(-1 * var(--space-3)) 0 auto; }
+/* With its button, the title keeps one line and the filters go under it. */
+.list-title:has(.list-title__clear) .title-note { order: 1; flex-basis: 100%; }
+
+/* Pinned folds on a phone; its whole heading is the button. */
+.group-head__title--folds { flex: 1; }
+
+.group-head__fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
 
 /* From 1024 px the list column is the sidebar: search, filters, then the notes. */
 .list-filters {
@@ -655,9 +688,11 @@
 
 /* A long name shortens; the full one is the chip's name and tooltip. */
 .list-filters__chips li,
-.filter-panel .chip-list li { min-width: 0; max-width: 100%; }
+.filter-panel .chip-list li,
+.find-filters .chip-list li { min-width: 0; max-width: 100%; }
 .list-filters__chips .ui-chip,
-.filter-panel .ui-chip { max-width: 100%; }
+.filter-panel .ui-chip,
+.find-filters .ui-chip { max-width: 100%; }
 
 .chip-name {
   min-width: 0;
@@ -721,11 +756,21 @@
 
 .filter-panel .tag-button { min-height: 32px; padding: 0 var(--space-2); }
 .filter-panel .library__add { margin-right: 0; padding: 0 var(--space-2); }
-.filter-panel__search { width: 100%; margin-top: var(--space-2); }
-.filter-panel__none { margin: var(--space-2) 0 0; color: var(--color-mid); }
+.tag-search { width: 100%; margin-top: var(--space-2); }
+.tag-search__none { margin: var(--space-2) 0 0; color: var(--color-mid); }
 .filter-panel .folder-row .more-menu__trigger { min-width: 32px; min-height: 32px; }
 /* Rows without a menu keep its room, so the counts line up. */
-.filter-panel .tag-list--menus .folder-button:only-child { margin-right: 32px; }
+.filter-panel .tag-list--menus .folder-button:only-child { margin-right: 32px; padding-right: var(--space-1); }
+
+/* In the Find sheet the same rows at touch size. */
+.find-filters { display: grid; gap: var(--space-6); }
+.find-filters .library__section { margin-top: 0; }
+.find-filters :is(.library__add, .folder-row .more-menu__trigger) { justify-content: center; min-width: 44px; min-height: 44px; }
+.find-filters .tag-button { min-height: 44px; }
+/* A chip is 30 px drawn and 44 px to press at every width, with rows far enough apart. */
+.find-filters .chip-list { row-gap: var(--space-4); }
+.find-filters .ui-chip::before { content: ''; position: absolute; inset: -8px 0; }
+.find-filters .tag-list--menus .folder-button:only-child { margin-right: 44px; padding-right: var(--space-1); }
 .folder-button__gap,
 .folder-button .category-marker { flex: none; width: 10px; margin-right: 0; }
 
@@ -738,55 +783,12 @@
 /* Back to the list exists for one-pane phones. */
 .back-button { display: none; }
 
-.filter-toggle[aria-expanded='true'] {
-  background: var(--color-side);
-  color: var(--color-accent);
-}
-
-/* Below 1024 px: list + editor; the Library folds into a Filter bar above the
-   list, its tags in a wrapping row; touch targets reach 44 px. */
+/* Below 1024 px: list + editor, the filters in the Find sheet, which stands in
+   for the header's Search too (Ctrl+K stays); touch targets reach 44 px. */
 @media (max-width: 1023px) {
-  .folio {
-    grid-template-columns: 320px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas:
-      'library editor'
-      'list editor';
-  }
-
-  .library-pane {
-    grid-area: library;
-    border-bottom: 1px solid var(--color-faint);
-  }
-
-  .library-pane:not([data-open]) { display: none; }
-  .list-pane { grid-area: list; }
-  .editor-pane { grid-area: editor; }
-  .filter-toggle { display: inline-flex; }
-  .list-pane .pane__head { gap: var(--space-2); }
-  .list-pane .pane__head > .label { white-space: nowrap; }
-
-  .library { padding: 0 var(--space-4) var(--space-4); }
-  .library-pane .pane__head { border-bottom: none; }
-
-  .tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-top: var(--space-2);
-  }
-
-  /* Wider between folders than between a name and its "⋯"; a rename takes a row. */
-  .tag-list--menus { column-gap: var(--space-3); }
-  .tag-list > li:has(.folder-form) { flex-basis: 100%; }
-
-  .tag-button {
-    width: auto;
-    min-height: var(--control-height);
-  }
-
-  .library__section { margin-top: var(--space-4); }
-  .folder-button__name { max-width: 16ch; }
+  .ui-app-header:has(.ui-header-find) .ui-search-trigger { display: none; }
+  .ui-app-header .ui-icon-button,
+  .ui-dialog:has(.find-filters) .ui-dialog__close { min-width: 44px; min-height: 44px; }
 
   .toolbar__button {
     min-width: 44px;
@@ -808,15 +810,11 @@
   .editor { padding: var(--space-8) var(--space-6) var(--space-12); }
 }
 
-/* Below 768 px one pane at a time: the Library sits open above the list, and
-   the editor replaces both with a back control. */
+/* Below 768 px one pane at a time: the editor replaces the list, with a back control. */
 @media (width < 768px) {
   .folio { display: block; }
   .pane { border-right: none; }
-  .library-pane:not([data-open]) { display: flex; }
-  .filter-toggle { display: none; }
   .folio[data-view='list'] .editor-pane,
-  .folio[data-view='editor'] .library-pane,
   .folio[data-view='editor'] .list-pane { display: none; }
 
   .back-button {

@@ -10,6 +10,7 @@ import {
   rowTitles,
   savedNotes,
   setupApp,
+  openFind,
   type,
   unmount,
   writeBody,
@@ -190,12 +191,13 @@ describe('undoing a delete', () => {
 
   it('clears a search that would hide the restored note', () => {
     renderApp()
+    openFind()
     newNote('Apple')
     newNote('Banana')
     noteAction('Delete')
-    type($<HTMLInputElement>('#search'), 'apple')
+    type($<HTMLInputElement>('#sheet-search'), 'apple')
     click(buttonNamed('Undo'))
-    expect($<HTMLInputElement>('#search').value).toBe('')
+    expect($<HTMLInputElement>('#sheet-search').value).toBe('')
     expect(rowTitles()).toEqual(['Banana', 'Apple'])
     expect(buttonNamed(/^Banana/).getAttribute('aria-current')).toBe('true')
   })
@@ -207,14 +209,14 @@ describe('undoing a delete', () => {
     const tags = $<HTMLInputElement>('.tags-field__input')
     type(tags, 'home')
     blur(tags)
-    click(buttonNamed('Filter'))
-    click(buttonNamed('#home'))
+    openFind()
+    click(buttonNamed(/^#home,/))
     noteAction('Delete')
-    expect(() => buttonNamed('#home')).toThrow()
+    expect(() => buttonNamed(/^#home,/)).toThrow()
 
     click(buttonNamed('Undo'))
     expect(rowTitles()).toEqual(['Chores', 'Other'])
-    expect(buttonNamed('#home').getAttribute('aria-pressed')).toBe('false')
+    expect(buttonNamed(/^#home,/).getAttribute('aria-pressed')).toBe('false')
   })
 
   it('offers undo only for the latest delete', () => {
@@ -314,11 +316,12 @@ describe('finding notes', () => {
     blur(tags)
   }
 
-  const search = (query: string) => type($<HTMLInputElement>('#search'), query)
+  const search = (query: string) => type($<HTMLInputElement>('#sheet-search'), query)
 
   it('searches titles, body text and tags', () => {
     renderApp()
     seed()
+    openFind()
     search('SOURDOUGH')
     expect(rowTitles()).toEqual(['Recipes'])
     search('road')
@@ -330,37 +333,41 @@ describe('finding notes', () => {
   it('shows when nothing matches and clears the search', () => {
     renderApp()
     seed()
+    openFind()
     search('lisbon')
     expect($('.empty__title').textContent).toBe('Nothing matches.')
     click(buttonNamed('Clear search'))
-    expect($<HTMLInputElement>('#search').value).toBe('')
+    expect($<HTMLInputElement>('#sheet-search').value).toBe('')
     expect(rowTitles()).toEqual(['Recipes', 'Roadmap'])
   })
 
   it('filters by a tag and back to all notes', () => {
     renderApp()
     seed()
-    click(buttonNamed('#home'))
-    expect(buttonNamed('#home').getAttribute('aria-pressed')).toBe('true')
+    openFind()
+    click(buttonNamed(/^#home,/))
+    expect(buttonNamed(/^#home,/).getAttribute('aria-pressed')).toBe('true')
     expect(rowTitles()).toEqual(['Recipes'])
-    click(buttonNamed('Any tag'))
+    click(buttonNamed(/^#home,/))
     expect(rowTitles()).toEqual(['Recipes', 'Roadmap'])
   })
 
   it('clears the filters for a new note so it shows in the list', () => {
     renderApp()
     seed()
-    click(buttonNamed('#home'))
+    openFind()
+    click(buttonNamed(/^#home,/))
     search('sour')
     newNote()
     expect(rowTitles()).toEqual(['Untitled', 'Recipes', 'Roadmap'])
-    expect($<HTMLInputElement>('#search').value).toBe('')
+    expect($<HTMLInputElement>('#sheet-search').value).toBe('')
   })
 
   it('drops the tag filter once no note has the tag', () => {
     renderApp()
     seed()
-    click(buttonNamed('#home'))
+    openFind()
+    click(buttonNamed(/^#home,/))
     const tags = $<HTMLInputElement>('.tags-field__input')
     type(tags, '')
     blur(tags)
@@ -397,7 +404,8 @@ describe('editing while the list changes', () => {
     newNote('Beta')
     unmount()
     renderApp()
-    type($<HTMLInputElement>('#search'), 'beta')
+    openFind()
+    type($<HTMLInputElement>('#sheet-search'), 'beta')
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('Beta')
     type($<HTMLTextAreaElement>('#note-title'), 'Gamma')
     expect($<HTMLTextAreaElement>('#note-title').value).toBe('Gamma')

@@ -10,7 +10,7 @@ import {
   clearKept, FOLDERS_KEY, joinKept, loadFolders, loadKept, loadNotes, loadStamps, loadVersions, NOTES_KEY, save,
   saveFolders, saveNotes, saveStamps, setAside, SYNC_KEY, VERSIONS_KEY,
 } from '../data/storage'
-import { merge, NO_STAMPS, readRemote, readRemoteFolders, sharedNoteIds, stampDeletions, stampFolders, type Stamps } from '../data/sync'
+import { merge, NO_STAMPS, readRemote, readRemoteFolders, sharedLinks, stampDeletions, stampFolders, type Stamps } from '../data/sync'
 
 /** One wording for a failed sync, on the page and in the account dialog. */
 export const SYNC_FAILED = 'Couldn’t sync with your account. Your notes are kept on this device.'
@@ -24,6 +24,16 @@ interface Store {
   /** Folders kept on their own; notes can be in others too (see `foldersOf`). */
   folders: string[]
   stamps: Stamps
+}
+
+/** The links with each change applied: a new link id, or null for none. */
+function withChanges(links: Map<string, string>, changes: Map<string, string | null>): Map<string, string> {
+  const next = new Map(links)
+  for (const [id, linkId] of changes) {
+    if (linkId === null) next.delete(id)
+    else next.set(id, linkId)
+  }
+  return next
 }
 
 /** New lists each time, not shared ones: clearing then writes them over the stored copy. */
@@ -80,8 +90,11 @@ export function useNotes(client: SupabaseClient | null = null) {
   const queued = useRef(false)
   // Set by Supabase's auth events, which can come from another app or tab.
   const userId = useRef<string | null>(null)
-  // The account's notes that have a share link, as of the last sync or share change; never stored.
-  const [shared, setShared] = useState<string[]>([])
+  // The account's share links by note id, as of the last sync or share change, or
+  // null until the account has answered; never stored.
+  const [links, setLinks] = useState<Map<string, string> | null>(null)
+  // Share changes made while the account is being read, which its reply may predate.
+  const linkChanges = useRef(new Map<string, string | null>())
 
   function show(next: Store) {
     latest.current = next
@@ -149,10 +162,11 @@ export function useNotes(client: SupabaseClient | null = null) {
     try {
       do {
         queued.current = false
+        linkChanges.current.clear()
         const fetched = await fetchRemote(client)
         // Signed out while the request was out: the notes are no longer this account's.
         if (latest.current.stamps.owner !== user) return false
-        setShared(sharedNoteIds(fetched.notes))
+        setLinks(withChanges(sharedLinks(fetched.notes), linkChanges.current))
         const current = latest.current
         const result = merge(
           { notes: current.notes, folders: current.folders },
@@ -199,10 +213,11 @@ export function useNotes(client: SupabaseClient | null = null) {
    * device, so those wait for `answer`.
    */
   const claim = useEffectEvent((user: string | null) => {
+    // Another account's links, or none signed out; the next sync reads this account's.
+    // A repeat event for the same account keeps what is already known.
+    if (user !== userId.current) setLinks(null)
     userId.current = user
     setAsking(false)
-    // Another account's links, or none signed out; the next sync reads this account's.
-    setShared([])
     const { owner } = latest.current.stamps
     // Offline with an expired token, Supabase reports no session yet keeps it: the copy stays until the session goes.
     // Another account's copy; signing out may have removed it already.
@@ -290,11 +305,13 @@ export function useNotes(client: SupabaseClient | null = null) {
     saveFailed,
     syncState,
     sync,
-    /** The ids of the account's notes that have a share link. */
-    shared,
-    /** Records a share change made through the account (see `ShareDialog`). */
-    markShared: (id: string, on: boolean) =>
-      setShared((current) => (on ? (current.includes(id) ? current : [...current, id]) : current.filter((other) => other !== id))),
+    /** Share link ids by note id; null until the account has answered. */
+    links,
+    /** Records a note's link, or (null) its end, as the account just answered. */
+    markShared: (id: string, linkId: string | null) => {
+      linkChanges.current.set(id, linkId)
+      setLinks((current) => current && withChanges(current, new Map([[id, linkId]])))
+    },
     /** How many notes made while signed out wait for `answer`; 0 when there is no question. */
     unclaimed: asking ? store.notes.length : 0,
     /**

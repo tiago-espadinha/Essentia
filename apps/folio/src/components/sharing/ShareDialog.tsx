@@ -15,8 +15,8 @@ interface ShareDialogProps {
   returnFocusId: string
   /** Resolves to whether this device's notes reached the account. */
   onSync: () => Promise<boolean>
-  /** Called with whether the note has a link after the account answered. */
-  onShared: (on: boolean) => void
+  /** Called with the note's link id, or null, after the account answered. */
+  onShared: (linkId: string | null) => void
   onClose: () => void
 }
 
@@ -41,7 +41,7 @@ interface ShareLinkProps {
   note: Note
   client: SupabaseClient
   onSync: () => Promise<boolean>
-  onShared: (on: boolean) => void
+  onShared: (linkId: string | null) => void
 }
 
 function ShareLink({ note, client, onSync, onShared }: ShareLinkProps) {
@@ -75,7 +75,7 @@ function ShareLink({ note, client, onSync, onShared }: ShareLinkProps) {
           if (!current) return
           focusNext.current = true
           setState({ status: 'ready', linkId })
-          reportShared(linkId !== null)
+          reportShared(linkId)
         },
         () => {
           if (!current) return
@@ -96,7 +96,7 @@ function ShareLink({ note, client, onSync, onShared }: ShareLinkProps) {
       const linkId = await change()
       focusNext.current = true
       setState({ status: 'ready', linkId })
-      onShared(linkId !== null)
+      onShared(linkId)
       setMessage({ text: done, failed: false })
     } catch {
       setMessage({ text: 'Couldn’t reach your account. Try again.', failed: true })

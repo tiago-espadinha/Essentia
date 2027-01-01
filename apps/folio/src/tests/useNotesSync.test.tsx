@@ -322,10 +322,10 @@ describe('share links', () => {
     await write(d, 'Private')
     await shareOnServer(id)
     await act(() => d.notes().sync())
-    expect(d.notes().shared).toEqual([id])
+    expect([...d.notes().links!.keys()]).toEqual([id])
 
     await d.signIn(null)
-    expect(d.notes().shared).toEqual([])
+    expect(d.notes().links).toBeNull()
   })
 
   it('never sends the link with a synced edit, so the link survives it', async () => {

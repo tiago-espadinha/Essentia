@@ -39,7 +39,7 @@ export default function App() {
   const locale = useLocale()
   useEffect(() => { document.title = `Folio · ${t('Your Notes')} · Essentia` }, [locale])
   const {
-    notes, versions, folders, readOnly, saveFailed, syncState, sync, shared, markShared, unclaimed, answer, add, update, saveVersion,
+    notes, versions, folders, readOnly, saveFailed, syncState, sync, links, markShared, unclaimed, answer, add, update, saveVersion,
     restoreVersion, convert, remove, restore, createFolder, renameFolder, deleteFolder, moveNote,
   } = useNotes(client)
   const auth = useAuth(client)
@@ -97,6 +97,7 @@ export default function App() {
     document.getElementById('folder-all')?.focus()
   })
 
+  const isShared = (id: string) => links?.has(id) ?? false
   const counts = countByFolder(notes)
   const tags = tagsOf(notes)
   // A tag filter lapses once no note carries the tag any more.
@@ -231,7 +232,7 @@ export default function App() {
     if (!deleted) return
     if (filterNotes([deleted], query, activeTags, activeFolder).length === 0) clearFilters()
     motion(() => restore(deleted))
-    if (shared.includes(deleted.id)) setLinkBack({ id: deleted.id, stopped: false })
+    if (isShared(deleted.id)) setLinkBack({ id: deleted.id, stopped: false })
     setDeleted(null)
     setSelectedId(deleted.id)
     setTitleFocusId(deleted.id)
@@ -341,14 +342,14 @@ export default function App() {
           {saveFailed && (
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
           )}
-          {client && selected && linkBack?.id === selected.id && (linkBack.stopped || shared.includes(selected.id)) && (
+          {client && selected && linkBack?.id === selected.id && (linkBack.stopped || isShared(selected.id)) && (
             <LinkBackNotice
               title={selected.title}
               stopped={linkBack.stopped}
               onStop={async () => {
                 await unshareNote(client, selected.id)
                 setLinkBack({ id: selected.id, stopped: true })
-                markShared(selected.id, false)
+                markShared(selected.id, null)
               }}
             />
           )}
@@ -373,7 +374,7 @@ export default function App() {
               onShare={client ? (returnFocusId) => setDialog({ kind: 'share', noteId: selected.id, returnFocusId }) : undefined}
               // A shared note's link stops working while it is deleted, so that is asked first.
               onDelete={(returnFocusId) =>
-                shared.includes(selected.id) ? setDialog({ kind: 'delete', noteId: selected.id, returnFocusId }) : deleteNote(selected.id)
+                isShared(selected.id) ? setDialog({ kind: 'delete', noteId: selected.id, returnFocusId }) : deleteNote(selected.id)
               }
             />
           ) : (
@@ -432,7 +433,7 @@ export default function App() {
           client={client}
           returnFocusId={dialog.returnFocusId}
           onSync={sync}
-          onShared={(on) => markShared(dialogNote.id, on)}
+          onShared={(linkId) => markShared(dialogNote.id, linkId)}
           onClose={() => setDialog(null)}
         />
       )}

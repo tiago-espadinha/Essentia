@@ -6,7 +6,7 @@ import type { Push } from './sync'
 /** PostgREST's default cap on rows per response; longer tables are read in pages. */
 const PAGE = 1000
 
-// share_id only tells which notes have a link (see `sharedNoteIds`); it is never sent back.
+// share_id gives the notes that have a link (see `sharedLinks`); it is never sent back.
 const NOTE_COLUMNS = 'id, format, title, content, folder, tags, pinned, share_id, created_at, updated_at, deleted_at'
 
 async function fetchAll(client: SupabaseClient, table: string, columns: string, key: string): Promise<unknown[]> {

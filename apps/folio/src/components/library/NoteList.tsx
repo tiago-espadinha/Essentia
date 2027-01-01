@@ -10,13 +10,19 @@ import { UndoNotice } from '../common/UndoNotice'
 const GROUP_LABELS = { pinned: 'Pinned', today: 'Today', week: 'Earlier this week', older: 'Before that' } as const satisfies Record<GroupKey, string>
 
 interface NoteListProps {
+  /** The view's name, shown below 1024 px. */
+  title: string
+  /** Below 1024 px, what the list holds while no filter is on. */
+  unfiltered: string
+  /** In place of the list while the view holds no notes. */
+  empty?: ReactNode
   /** From 1024 px, the search and filters, in place of the title. */
   head?: ReactNode
   /** Below 1024 px, the filters in use, named; empty with none. */
   filters: string[]
   /** The notes that pass the filters, pinned first. */
   notes: Note[]
-  /** How many notes exist at all. */
+  /** How many notes the view holds before the search and filters. */
   total: number
   /** A folder's marker tone. */
   toneOf: (folder: string) => number
@@ -38,6 +44,9 @@ interface NoteListProps {
 }
 
 export function NoteList({
+  title,
+  unfiltered,
+  empty,
   head,
   filters,
   notes,
@@ -68,9 +77,9 @@ export function NoteList({
         </>
       ) : (
         <div className="list-title">
-          <h2 id="list-title" className="list-title__name">{t('Recent')}</h2>
+          <h2 id="list-title" className="list-title__name">{title}</h2>
           <p className="title-note" role="status">
-            {filters.length > 0 ? t('Showing {filters}', { filters: filters.join(` ${t('and')} `) }) : t('All notes')}
+            {filters.length > 0 ? t('Showing {filters}', { filters: filters.join(` ${t('and')} `) }) : unfiltered}
           </p>
           {filters.length > 0 && !nothingMatches && (
             <button type="button" className="button-ghost list-title__clear" onClick={onClearFilters}>{t('Clear filters')}</button>
@@ -82,7 +91,7 @@ export function NoteList({
       <UndoNotice deleted={deleted} onUndo={onUndo} />
 
       <div className="pane__body">
-        {total === 0 ? (
+        {total === 0 ? empty ?? (
           <div className="empty">
             <h3 className="empty__title">{t("No notes yet.")}</h3>
             {!readOnly && <p className="empty__text">{t("Start one and it stays on this device.")}</p>}

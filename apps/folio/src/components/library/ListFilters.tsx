@@ -12,6 +12,8 @@ interface ListFiltersProps extends FolderNavProps {
   activeTags: string[]
   /** How many notes pass the search and filters. */
   shown: number
+  /** The list holds only notes with a link. */
+  linked: boolean
   toneOf: (folder: string) => number
   onQueryChange: (query: string) => void
   onToggleTag: (tag: string) => void
@@ -27,7 +29,7 @@ const FOCUSABLE = 'button, a[href], input, textarea, select, label, [contentedit
  * panel, a chip for each filter on, and how many notes that leaves. The panel is
  * not modal: tabbing or clicking away closes it, and the filters stay.
  */
-export function ListFilters({ query, tags, tagCounts, activeTags, shown, onQueryChange, onToggleTag, onClearAll, ...folderNav }: ListFiltersProps) {
+export function ListFilters({ query, tags, tagCounts, activeTags, shown, linked, onQueryChange, onToggleTag, onClearAll, ...folderNav }: ListFiltersProps) {
   const { activeFolder, total, onFolderChange } = folderNav
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -164,9 +166,13 @@ export function ListFilters({ query, tags, tagCounts, activeTags, shown, onQuery
       <p className="list-filters__status" role="status">
         {total === 0
           ? ''
-          : filtered
-            ? t(total === 1 ? '{shown} of {count} note, newest first' : '{shown} of {count} notes, newest first', { shown: formatNumber(shown), count })
-            : t(total === 1 ? '{count} note, newest first' : '{count} notes, newest first', { count })}
+          : linked
+            ? filtered
+              ? t(total === 1 ? '{shown} of {count} note with a link' : '{shown} of {count} notes with a link', { shown: formatNumber(shown), count })
+              : t(total === 1 ? '{count} note with a link' : '{count} notes with a link', { count })
+            : filtered
+              ? t(total === 1 ? '{shown} of {count} note, newest first' : '{shown} of {count} notes, newest first', { shown: formatNumber(shown), count })
+              : t(total === 1 ? '{count} note, newest first' : '{count} notes, newest first', { count })}
       </p>
     </div>
   )

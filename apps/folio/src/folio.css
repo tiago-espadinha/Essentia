@@ -5,6 +5,8 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  /* The tabs line up with the open note's edge, beside the 320 px list column. */
+  --header-sidebar: calc(320px - var(--desk-pane-gutter) + var(--space-4));
 }
 
 /* Workspace: from 768 px the panes fill the window and scroll on their own. */
@@ -121,6 +123,24 @@
 }
 
 .link-notice[data-failed] { color: var(--color-danger); }
+
+/* Shared view: who can read the open note, above its page. */
+.shared-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-2) var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-side);
+}
+
+.shared-banner__text { flex: 1 1 240px; }
+.shared-banner__actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.shared-banner__link { flex: 1 0 100%; min-width: 0; }
+.shared-banner__status { flex: 1 0 100%; color: var(--color-mid); }
+.shared-banner__status:empty { position: absolute; }
+.shared-banner__status[data-failed] { color: var(--color-danger); }
 
 /* Share dialog */
 .share {

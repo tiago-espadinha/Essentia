@@ -68,6 +68,7 @@ four-app destination is specified separately below; it is not yet delivered.
 | Sign in | One form, session shared across apps | Labelled fields, errors announced | Plain error, retry; local mode still usable (except Merces) |
 | Sync | Background; status in the account panel | Status text, not only colour | Notice with Try again on the page; local copy kept |
 | Share (Folio) | Generates link, copy button, stop sharing | Copy confirmed in a status region | Error with retry; if copying fails the link is selected for Ctrl+C |
+| Shared view (Folio) | Header tabs Recent and Shared from 768 px, a view menu with New note last on phones; Shared lists the notes with a link, and the open one shows Copy link and Stop sharing above the page; it leaves the list once the account has stopped the link, and focus goes to the next row | Copy and stop results announced in a status region | Signed out or without account settings it says sharing needs an account; while the account is unread it says it is checking or couldn't check (with retry), never that nothing is shared |
 
 ## Empty, error, and no-permission content
 - Empty: a serif one-liner ("Nothing on the list."), one muted sentence, and the primary action.

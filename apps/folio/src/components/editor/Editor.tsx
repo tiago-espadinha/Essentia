@@ -1,6 +1,6 @@
 import { formatNumber, isSearchFocus } from '@essentia/ui'
 import { t } from '../../locale'
-import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { insertTransfer, placeCaretAt } from '../../domain/editing'
 import { countWords, formatDate, noteText, parseTags, type Note, type NoteChanges } from '../../domain/notes'
 import { sanitizeHtml } from '../../domain/sanitize'
@@ -33,6 +33,8 @@ interface EditorProps {
   onShare?: (returnFocusId: string) => void
   /** Deletes, or asks first; a dialog returns focus to the control with this id. */
   onDelete: (returnFocusId: string) => void
+  /** Shown between the bar and the page. */
+  banner?: ReactNode
 }
 
 const SHARE_BUTTON_ID = 'share-button'
@@ -42,7 +44,7 @@ const SHARE_BUTTON_ID = 'share-button'
  * A markdown note is edited as its source text, with a preview beside it: the
  * rich editor would turn it into HTML.
  */
-export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange, onMove, onBack, onVersions, onConvert, onShare, onDelete }: EditorProps) {
+export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange, onMove, onBack, onVersions, onConvert, onShare, onDelete, banner }: EditorProps) {
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const sourceRef = useRef<HTMLTextAreaElement>(null)
@@ -139,6 +141,8 @@ export function Editor({ note, folders, readOnly, autoFocus, onFocused, onChange
           </>
         )}
       </div>
+
+      {banner}
 
       <div className="pane__body">
         <article className={markdown ? 'editor editor--markdown' : 'editor'}>

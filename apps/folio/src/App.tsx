@@ -15,6 +15,9 @@ import { VersionsDialog } from './components/editor/VersionsDialog'
 import { ShareDialog } from './components/sharing/ShareDialog'
 import { DeleteSharedDialog } from './components/sharing/DeleteSharedDialog'
 import { LinkBackNotice } from './components/sharing/LinkBackNotice'
+import { SharedBanner } from './components/sharing/SharedBanner'
+import { SharedEmpty, type SharedState } from './components/sharing/SharedEmpty'
+import { shareUrl } from './domain/share'
 import { unshareNote } from './data/remote'
 import { folderTones, lastEdited } from './domain/recency'
 import { versionsOf } from './domain/versions'
@@ -39,7 +42,7 @@ export default function App() {
   const locale = useLocale()
   useEffect(() => { document.title = `Folio · ${t('Your Notes')} · Essentia` }, [locale])
   const {
-    notes, versions, folders, readOnly, saveFailed, syncState, sync, shared, markShared, unclaimed, answer, add, update, saveVersion,
+    notes, versions, folders, readOnly, saveFailed, syncState, sync, links, markShared, unclaimed, answer, add, update, saveVersion,
     restoreVersion, convert, remove, restore, createFolder, renameFolder, deleteFolder, moveNote,
   } = useNotes(client)
   const auth = useAuth(client)
@@ -47,7 +50,7 @@ export default function App() {
   const phone = useMedia(PHONE)
   const wide = useMedia(WIDE)
   // The open dialog, the note it is for and the control that opened it; it closes if the note goes.
-  const [dialog, setDialog] = useState<{ kind: 'versions' | 'convert' | 'share' | 'delete'; noteId: string; returnFocusId: string } | null>(null)
+  const [dialog, setDialog] = useState<{ kind: 'versions' | 'convert' | 'share' | 'delete'; noteId: string; returnFocusId: string; nextId?: string | null } | null>(null)
   // Bumped when a restore or conversion replaces the open note's body, which the editor writes into the DOM only on mount.
   // The editor's key also holds the note's format, so a conversion made in another tab remounts it too.
   const [revision, setRevision] = useState(0)
@@ -60,6 +63,8 @@ export default function App() {
   const [titleFocusId, setTitleFocusId] = useState<string | null>(null)
   // Below 768 px one pane shows at a time: the list, or the open note's editor.
   const [view, setView] = useState<'list' | 'editor'>('list')
+  // The header view: every note, newest first, or only the ones with a link.
+  const [list, setList] = useState<'recent' | 'shared'>('recent')
   const [query, setQuery] = useState('')
   // A note shows only if it carries all of these.
   const [selectedTags, setSelectedTags] = useState<string[]>([])
@@ -67,8 +72,8 @@ export default function App() {
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
   // The folder whose deletion is being confirmed.
   const [folderToDelete, setFolderToDelete] = useState<string | null>(null)
-  // The latest folder change, announced to screen readers.
-  const [folderNotice, setFolderNotice] = useState('')
+  // The latest folder or sharing change, announced to screen readers.
+  const [notice, setNotice] = useState('')
   // The Find sheet, below 1024 px.
   const [finding, setFinding] = useState(false)
   if (finding && wide) setFinding(false)
@@ -88,7 +93,8 @@ export default function App() {
     const row = [...main.querySelectorAll<HTMLElement>('.note-row')].find((r) => r.dataset.noteId === target.id)
     // A row folded away with the other pinned notes leaves focus on their heading.
     const foldButton = row?.closest('[hidden]') && main.querySelector<HTMLElement>('.group-head__fold')
-    ;(foldButton || row || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
+    // A row that has gone since it was chosen leaves focus on the open note's.
+    ;(foldButton || row || main.querySelector<HTMLElement>('.note-row[aria-current]') || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
   })
 
   useEffect(() => {
@@ -97,6 +103,10 @@ export default function App() {
     document.getElementById('folder-all')?.focus()
   })
 
+  const isShared = (id: string) => links?.has(id) ?? false
+  const inShared = list === 'shared'
+  // What the view holds, before the search and filters.
+  const listed = inShared ? notes.filter((note) => isShared(note.id)) : notes
   const counts = countByFolder(notes)
   const tags = tagsOf(notes)
   // A tag filter lapses once no note carries the tag any more.
@@ -105,8 +115,9 @@ export default function App() {
   // So does a folder filter once the folder is gone.
   const activeFolder = selectedFolder === '' || (selectedFolder !== null && folders.includes(selectedFolder)) ? selectedFolder : null
   if (activeFolder === null && selectedFolder !== null) setSelectedFolder(null)
-  const visible = filterNotes(notes, query, activeTags, activeFolder)
+  const visible = filterNotes(listed, query, activeTags, activeFolder)
   // With nothing chosen yet, or the chosen note gone, the note edited last is open, pinned or not.
+  // An open note stays open if its link ends elsewhere, so typing is never cut off.
   const selected = notes.find((note) => note.id === selectedId) ?? lastEdited(visible) ?? null
   const dialogNote = dialog && notes.find((note) => note.id === dialog.noteId)
   if (dialog && !dialogNote) setDialog(null)
@@ -153,7 +164,7 @@ export default function App() {
     const existing = existingFolder(folders, name)
     if (!existing) {
       createFolder(name)
-      setFolderNotice(t('Added the folder “{name}”.', { name }))
+      setNotice(t('Added the folder “{name}”.', { name }))
     }
     pickFolder(existing ?? name)
     return existing ?? name
@@ -166,7 +177,7 @@ export default function App() {
     holdOpenNote()
     renameFolder(from, to)
     if (activeFolder === from) setSelectedFolder(to)
-    setFolderNotice(t('Renamed the folder to “{name}”.', { name: to }))
+    setNotice(t('Renamed the folder to “{name}”.', { name: to }))
   }
 
   function confirmDeleteFolder(folder: string) {
@@ -175,7 +186,7 @@ export default function App() {
     if (activeFolder === folder) setSelectedFolder(null)
     setFolderToDelete(null)
     allNotesToFocus.current = true
-    setFolderNotice(t('Deleted the folder “{name}”.', { name: folder }))
+    setNotice(t('Deleted the folder “{name}”.', { name: folder }))
   }
 
   // The note stays open even when it leaves the folder shown, as it does while edited.
@@ -185,7 +196,24 @@ export default function App() {
     const id = note.id
     setSelectedId(id)
     moveNote(id, folder)
-    setFolderNotice(folder ? t('Moved to “{name}”.', { name: folder }) : t('Moved to Unfiled.'))
+    setNotice(folder ? t('Moved to “{name}”.', { name: folder }) : t('Moved to Unfiled.'))
+  }
+
+  // Shared asks the account again, as a link may have changed on another device.
+  function chooseList(next: 'recent' | 'shared') {
+    setView('list')
+    if (next === list) return
+    setList(next)
+    if (next !== 'shared') return
+    // A note without a link is not carried over.
+    if (selectedId !== null && !isShared(selectedId)) setSelectedId(null)
+    void sync()
+  }
+
+  /** The note that takes this one's place in the list. */
+  function neighbourOf(id: string): string | null {
+    const position = visible.findIndex((note) => note.id === id)
+    return (visible[position + 1] ?? visible[position - 1])?.id ?? null
   }
 
   // A new note is blank, so the search and tag are cleared to show it; it goes
@@ -194,6 +222,8 @@ export default function App() {
     if (readOnly) return
     setQuery('')
     setSelectedTags([])
+    // It has no link yet, so it opens among all the notes.
+    setList('recent')
     const note = motion(() => add(activeFolder ?? ''))
     setSelectedId(note.id)
     setTitleFocusId(note.id)
@@ -214,8 +244,7 @@ export default function App() {
 
   // The next note in the list opens (or the previous one at the end), and focus goes to its row.
   function deleteNote(id: string) {
-    const position = visible.findIndex((note) => note.id === id)
-    const next = (visible[position + 1] ?? visible[position - 1])?.id ?? null
+    const next = neighbourOf(id)
     autoVersion.cancel(id)
     setLinkBack(null)
     setDeleted(notes.find((note) => note.id === id)!)
@@ -231,13 +260,30 @@ export default function App() {
     if (!deleted) return
     if (filterNotes([deleted], query, activeTags, activeFolder).length === 0) clearFilters()
     motion(() => restore(deleted))
-    if (shared.includes(deleted.id)) setLinkBack({ id: deleted.id, stopped: false })
+    if (isShared(deleted.id)) setLinkBack({ id: deleted.id, stopped: false })
+    else setList('recent')
     setDeleted(null)
     setSelectedId(deleted.id)
     setTitleFocusId(deleted.id)
     setView('editor')
   }
 
+  // The note has left Shared: the next one opens, and a phone returns to the list.
+  function leaveShared(next: string | null, moveFocus: boolean) {
+    setSelectedId(next)
+    setView('list')
+    if (moveFocus) rowToFocus.current = { id: next }
+  }
+
+  function sharedState(): SharedState {
+    if (!client) return 'unavailable'
+    if (auth.status === 'signed-out') return 'signed-out'
+    const unreachable = syncState === 'failed' || readOnly
+    if (links === null) return unreachable ? 'unchecked' : 'checking'
+    return unreachable ? 'none-last-time' : 'none'
+  }
+
+  const link = selected && links?.get(selected.id)
   const toneOf = folderTones(notes)
   const searched = query.trim()
   const filtersInUse = [
@@ -247,8 +293,8 @@ export default function App() {
   ]
   const folderNav = {
     folders,
-    counts,
-    total: notes.length,
+    counts: countByFolder(listed),
+    total: listed.length,
     activeFolder,
     readOnly,
     onFolderChange: pickFolder,
@@ -262,6 +308,17 @@ export default function App() {
       <AppHeader
         name="Folio"
         icon="folio"
+        viewMenu
+        views={{
+          label: t('Views'),
+          items: [
+            { id: 'recent', label: t('Recent'), hint: t('Newest first') },
+            { id: 'shared', label: t('Shared'), hint: t('Notes with a link') },
+          ],
+          current: list,
+          onSelect: (id) => chooseList(id as 'recent' | 'shared'),
+          action: readOnly ? undefined : { label: t('New note'), onSelect: newNote },
+        }}
         create={!readOnly && <Button id={NEW_NOTE_ID} variant="primary" icon={<PlusIcon />} onClick={newNote}>{t('New note')}</Button>}
         actions={<>
           {!wide && <FindButton id={FIND_BUTTON_ID} count={filtersInUse.length} onClick={() => {
@@ -274,6 +331,7 @@ export default function App() {
             records={notes.map((note) => ({ id: note.id, title: note.title || t('Untitled'), text: `${noteText(note)} ${note.tags.join(' ')}` }))}
             onSelect={(id) => {
               clearFilters()
+              if (!isShared(id)) setList('recent')
               openNote(id)
               setTitleFocusId(id)
             }} />
@@ -287,16 +345,20 @@ export default function App() {
       >
         <h1 className="visually-hidden">{t("Folio notes")}</h1>
         <DeleteAnnouncer deleted={deleted} />
-        <p className="visually-hidden" role="status">{folderNotice}</p>
+        <p className="visually-hidden" role="status">{notice}</p>
         <NoteList
+          title={t(inShared ? 'Shared' : 'Recent')}
+          unfiltered={t(inShared ? 'Notes with a link' : 'All notes')}
+          empty={inShared ? <SharedEmpty state={sharedState()} onRetry={syncState === 'failed' ? () => void sync() : undefined} /> : undefined}
           head={wide && (
             <ListFilters
               {...folderNav}
               query={query}
               tags={tags}
-              tagCounts={countByTag(notes)}
+              tagCounts={countByTag(listed)}
               activeTags={activeTags}
               shown={visible.length}
+              linked={inShared}
               toneOf={toneOf}
               onQueryChange={search}
               onToggleTag={toggleTag}
@@ -308,9 +370,9 @@ export default function App() {
           )}
           filters={filtersInUse}
           notes={visible}
-          total={notes.length}
+          total={listed.length}
           toneOf={toneOf}
-          emptyFolder={activeFolder !== null && query === '' && activeTags.length === 0}
+          emptyFolder={!inShared && activeFolder !== null && query === '' && activeTags.length === 0}
           filtered={activeFolder !== null || activeTags.length > 0}
           selectedId={selected?.id ?? null}
           phone={phone}
@@ -341,14 +403,15 @@ export default function App() {
           {saveFailed && (
             <p className="notice" role="alert">{t("Couldn’t save on this device. Your changes last until you close the page.")}</p>
           )}
-          {client && selected && linkBack?.id === selected.id && (linkBack.stopped || shared.includes(selected.id)) && (
+          {/* In Shared, the banner already says the link works. */}
+          {client && !inShared && selected && linkBack?.id === selected.id && (linkBack.stopped || isShared(selected.id)) && (
             <LinkBackNotice
               title={selected.title}
               stopped={linkBack.stopped}
               onStop={async () => {
                 await unshareNote(client, selected.id)
                 setLinkBack({ id: selected.id, stopped: true })
-                markShared(selected.id, false)
+                markShared(selected.id, null)
               }}
             />
           )}
@@ -370,10 +433,30 @@ export default function App() {
               onBack={() => backToList(selected.id)}
               onVersions={(returnFocusId) => setDialog({ kind: 'versions', noteId: selected.id, returnFocusId })}
               onConvert={(returnFocusId) => setDialog({ kind: 'convert', noteId: selected.id, returnFocusId })}
-              onShare={client ? (returnFocusId) => setDialog({ kind: 'share', noteId: selected.id, returnFocusId }) : undefined}
+              onShare={client ? (returnFocusId) => {
+                setSelectedId(selected.id)
+                setDialog({ kind: 'share', noteId: selected.id, returnFocusId, nextId: neighbourOf(selected.id) })
+              } : undefined}
+              banner={client && inShared && link && (
+                <SharedBanner
+                  key={selected.id}
+                  url={shareUrl(link)}
+                  onStop={() => unshareNote(client, selected.id)}
+                  onStopped={(showing) => {
+                    const { activeElement } = document
+                    const next = neighbourOf(selected.id)
+                    markShared(selected.id, null)
+                    // Named, so a second stop in a row is announced too.
+                    setNotice(t('Stopped sharing “{title}”. The old link no longer works.', { title: selected.title.trim() || t('Untitled') }))
+                    // Focus moves unless the person has gone elsewhere since. A row can still hold it,
+                    // as a clicked button does not take focus in every browser.
+                    if (showing) leaveShared(next, activeElement === document.body || !!activeElement?.closest('.editor-pane, .note-row'))
+                  }}
+                />
+              )}
               // A shared note's link stops working while it is deleted, so that is asked first.
               onDelete={(returnFocusId) =>
-                shared.includes(selected.id) ? setDialog({ kind: 'delete', noteId: selected.id, returnFocusId }) : deleteNote(selected.id)
+                isShared(selected.id) ? setDialog({ kind: 'delete', noteId: selected.id, returnFocusId }) : deleteNote(selected.id)
               }
             />
           ) : (
@@ -407,10 +490,10 @@ export default function App() {
           {...folderNav}
           query={query}
           tags={tags}
-          tagCounts={countByTag(notes)}
+          tagCounts={countByTag(listed)}
           activeTags={activeTags}
           toneOf={toneOf}
-          notice={folderNotice}
+          notice={notice}
           onQueryChange={search}
           onToggleTag={toggleTag}
           onClearAll={clearFilters}
@@ -432,8 +515,12 @@ export default function App() {
           client={client}
           returnFocusId={dialog.returnFocusId}
           onSync={sync}
-          onShared={(on) => markShared(dialogNote.id, on)}
-          onClose={() => setDialog(null)}
+          onShared={(linkId) => markShared(dialogNote.id, linkId)}
+          onClose={() => {
+            // Stopped from Shared: the note has left the list, so its row cannot take focus back.
+            if (inShared && !isShared(dialogNote.id)) leaveShared(dialog.nextId ?? null, true)
+            setDialog(null)
+          }}
         />
       )}
       {dialog?.kind === 'delete' && dialogNote && (

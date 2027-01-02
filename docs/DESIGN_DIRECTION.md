@@ -377,6 +377,14 @@ The filled-in template: a persistent paper sidebar with the day's total and the 
   “soup”" with Clear filters, as in Virtus. From 768 px the list stays beside the
   note. Below 768 px the Pinned heading is a button that folds its notes; it opens
   by default.
+  The header's views are Recent and Shared (canvas boards Shared, PhoneMenu): tabs
+  from 768 px, lined up with the note's edge from 1024 px, and a view menu with New
+  note last below that. Shared is the same list and filters narrowed to notes with a
+  link, with "2 notes with a link" as its status line. The open note shows "Anyone
+  with the link can read this note." with Copy link and Stop sharing between the bar
+  and the page; if copying fails the link appears there, selected. A note leaves the
+  list only once the account has stopped its link. Until the account has answered,
+  the view says it is checking or couldn't check, never that nothing is shared.
   Convert, Versions and Delete always sit in an icon More menu. From 1024 px the
   editor bar is one 48 px row of 32 px controls: the formatting toolbar, then Pin and
   Share as text buttons and More; Pin and the Write/Preview switch show pressed as an

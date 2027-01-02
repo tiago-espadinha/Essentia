@@ -62,7 +62,7 @@ export function SharedBanner({ url, onStop, onStopped }: SharedBannerProps) {
       <p className="shared-banner__text">{t('Anyone with the link can read this note.')}</p>
       <div className="shared-banner__actions">
         <button type="button" className="button-ghost button-ghost--outlined" onClick={() => void copy()}>{t('Copy link')}</button>
-        <button type="button" className="button-ghost button-ghost--outlined shared-banner__stop" aria-disabled={pending} onClick={() => void stop()}>
+        <button type="button" className="button-ghost button-ghost--outlined" aria-disabled={pending} onClick={() => void stop()}>
           {t(pending ? 'Stopping…' : 'Stop sharing')}
         </button>
       </div>

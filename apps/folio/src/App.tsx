@@ -93,7 +93,8 @@ export default function App() {
     const row = [...main.querySelectorAll<HTMLElement>('.note-row')].find((r) => r.dataset.noteId === target.id)
     // A row folded away with the other pinned notes leaves focus on their heading.
     const foldButton = row?.closest('[hidden]') && main.querySelector<HTMLElement>('.group-head__fold')
-    ;(foldButton || row || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
+    // A row that has gone since it was chosen leaves focus on the open note's.
+    ;(foldButton || row || main.querySelector<HTMLElement>('.note-row[aria-current]') || document.querySelector<HTMLElement>(phone ? '.ui-create-pill' : `#${NEW_NOTE_ID}`))?.focus()
   })
 
   useEffect(() => {
@@ -116,9 +117,8 @@ export default function App() {
   if (activeFolder === null && selectedFolder !== null) setSelectedFolder(null)
   const visible = filterNotes(listed, query, activeTags, activeFolder)
   // With nothing chosen yet, or the chosen note gone, the note edited last is open, pinned or not.
-  const selected = listed.find((note) => note.id === selectedId) ?? lastEdited(visible) ?? null
-  // A phone's open note that loses its link elsewhere gives way to the list, not to another note.
-  if (inShared && view === 'editor' && selectedId !== null && !isShared(selectedId)) setView('list')
+  // An open note stays open if its link ends elsewhere, so typing is never cut off.
+  const selected = notes.find((note) => note.id === selectedId) ?? lastEdited(visible) ?? null
   const dialogNote = dialog && notes.find((note) => note.id === dialog.noteId)
   if (dialog && !dialogNote) setDialog(null)
   // The link notice is for the note put back; it goes once another note is open.
@@ -204,7 +204,10 @@ export default function App() {
     setView('list')
     if (next === list) return
     setList(next)
-    if (next === 'shared') void sync()
+    if (next !== 'shared') return
+    // A note without a link is not carried over.
+    if (selectedId !== null && !isShared(selectedId)) setSelectedId(null)
+    void sync()
   }
 
   /** The note that takes this one's place in the list. */
@@ -280,6 +283,7 @@ export default function App() {
     return unreachable ? 'none-last-time' : 'none'
   }
 
+  const link = selected && links?.get(selected.id)
   const toneOf = folderTones(notes)
   const searched = query.trim()
   const filtersInUse = [
@@ -289,7 +293,7 @@ export default function App() {
   ]
   const folderNav = {
     folders,
-    counts: inShared ? countByFolder(listed) : counts,
+    counts: countByFolder(listed),
     total: listed.length,
     activeFolder,
     readOnly,
@@ -345,7 +349,7 @@ export default function App() {
         <NoteList
           title={t(inShared ? 'Shared' : 'Recent')}
           unfiltered={t(inShared ? 'Notes with a link' : 'All notes')}
-          empty={inShared ? <SharedEmpty state={sharedState()} onRetry={links === null && syncState === 'failed' ? () => void sync() : undefined} /> : undefined}
+          empty={inShared ? <SharedEmpty state={sharedState()} onRetry={syncState === 'failed' ? () => void sync() : undefined} /> : undefined}
           head={wide && (
             <ListFilters
               {...folderNav}
@@ -433,16 +437,17 @@ export default function App() {
                 setSelectedId(selected.id)
                 setDialog({ kind: 'share', noteId: selected.id, returnFocusId, nextId: neighbourOf(selected.id) })
               } : undefined}
-              banner={client && inShared && links?.has(selected.id) && (
+              banner={client && inShared && link && (
                 <SharedBanner
                   key={selected.id}
-                  url={shareUrl(links.get(selected.id)!)}
+                  url={shareUrl(link)}
                   onStop={() => unshareNote(client, selected.id)}
                   onStopped={(showing) => {
                     const { activeElement } = document
                     const next = neighbourOf(selected.id)
                     markShared(selected.id, null)
-                    setNotice(t('Sharing stopped. The old link no longer works.'))
+                    // Named, so a second stop in a row is announced too.
+                    setNotice(t('Stopped sharing “{title}”. The old link no longer works.', { title: selected.title.trim() || t('Untitled') }))
                     // Focus moves unless the person has gone elsewhere since. A row can still hold it,
                     // as a clicked button does not take focus in every browser.
                     if (showing) leaveShared(next, activeElement === document.body || !!activeElement?.closest('.editor-pane, .note-row'))

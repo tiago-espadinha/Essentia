@@ -181,6 +181,7 @@ export const messages = {
   "This note is shared. Anyone with the link will lose access.": "Esta nota está partilhada. Quem tiver a ligação perde o acesso.",
   "Delete note": "Eliminar nota",
   "The share link for “{title}” works again.": "A ligação de partilha de “{title}” volta a funcionar.",
+  "Stopped sharing “{title}”. The old link no longer works.": "A partilha de “{title}” foi interrompida. A ligação anterior já não funciona.",
   "Views": "Vistas",
   "Newest first": "As mais recentes primeiro",
   "Shared": "Partilhadas",

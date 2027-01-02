@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { t } from '../../locale'
 
 export type SharedState = 'unavailable' | 'signed-out' | 'checking' | 'unchecked' | 'none' | 'none-last-time'
@@ -14,11 +15,16 @@ const TEXT: Record<SharedState, { title: string; text?: string }> = {
 /** Why the Shared view lists nothing. */
 export function SharedEmpty({ state, onRetry }: { state: SharedState; onRetry?: () => void }) {
   const { title, text } = TEXT[state]
+  const heading = useRef<HTMLHeadingElement>(null)
   return (
     <div className="empty" role="status">
-      <h3 className="empty__title">{t(title)}</h3>
+      <h3 ref={heading} tabIndex={-1} className="empty__title">{t(title)}</h3>
       {text && <p className="empty__text">{t(text)}</p>}
-      {onRetry && <button type="button" className="button-ghost button-ghost--outlined" onClick={onRetry}>{t('Try again')}</button>}
+      {onRetry && <button type="button" className="button-ghost button-ghost--outlined" onClick={() => {
+        // The button goes while the account is read again, so focus waits on the heading.
+        heading.current?.focus()
+        onRetry()
+      }}>{t('Try again')}</button>}
     </div>
   )
 }

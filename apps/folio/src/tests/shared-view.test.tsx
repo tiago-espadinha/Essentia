@@ -137,7 +137,7 @@ describe('the Shared view', () => {
     expect(rowTitles()).toEqual(['One'])
     expect(openTitle()).toBe('One')
     expect(document.activeElement).toBe(rowNamed('One'))
-    expect($('main').textContent).toContain('Sharing stopped.')
+    expect($('main').textContent).toContain('Stopped sharing “Three”.')
   })
 
   it('says so when stopping fails, and stops on a second try', async () => {
@@ -219,6 +219,26 @@ describe('the Shared view', () => {
     expect(emptyText()).toContain('Sharing needs an account.')
   })
 
+  it.each(['wide', 'phone'])('keeps the open note when its link ends elsewhere (%s)', async (size) => {
+    if (size === 'phone') {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width < 768px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    }
+    await openShared()
+    click(rowNamed('Three'))
+    row('Three').share_id = null
+    await refresh()
+    expect(rowTitles()).toEqual(['One'])
+    expect(openTitle()).toBe('Three')
+    expect($('main').dataset.view).toBe('editor')
+    expect(banner()).toBeNull()
+  })
+
+  it('does not carry a note without a link into Shared', async () => {
+    click(rowNamed('Private'))
+    await openShared()
+    expect(openTitle()).toBe('Three')
+  })
+
   it('returns a phone to the list after Stop sharing', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(width < 768px)', addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     await refresh()
@@ -273,5 +293,10 @@ describe('the Shared view with nothing to list', () => {
     server.fail(true)
     await openShared()
     expect(emptyText()).toContain('No notes were shared when last checked.')
+    server.fail(false)
+    click(buttonNamed('Try again'))
+    expect(document.activeElement).toBe($('.list-pane .empty__title'))
+    await settle()
+    expect(emptyText()).toContain('No notes are shared.')
   })
 })
